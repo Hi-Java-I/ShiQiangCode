@@ -1,0 +1,20 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+participant 任务基础业务链 order 1
+participant 级联更新处理器 order 2
+participant 级联更新消费者 order 3
+participant 日志记录 order 4
+participant 定时任务 order 5
+
+任务基础业务链 -> 任务基础业务链: 任务处理
+任务基础业务链 -> 级联更新处理器: 任务事件配置信息
+级联更新处理器 -> 级联更新处理器: 级联更新策略选择
+
+级联更新处理器 -> 级联更新消费者:
+
+级联更新处理器 -> 定时任务: AA
+级联更新处理器 -> 级联更新消费者:
+定时任务 -> 任务基础业务链: AA;
+任务基础业务链 -> 定时任务:回退;
+@enduml

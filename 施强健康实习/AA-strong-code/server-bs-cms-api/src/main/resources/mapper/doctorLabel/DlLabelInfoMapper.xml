@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.DlLabelInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlLabelInfoEntity">
+        <id column="id" property="id"/>
+        <result column="label_id" property="labelId"/>
+        <result column="label_template" property="labelTemplate"/>
+        <result column="label_name" property="labelName"/>
+        <result column="label_definition" property="labelDefinition"/>
+        <result column="label_type" property="labelType"/>
+        <result column="label_visible" property="labelVisible"/>
+        <result column="label_status" property="labelStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        , label_id, label_template, label_name, label_definition, label_type, label_visible, label_status, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="selectLabelByCondition" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelVO">
+        SELECT
+        dli.label_id AS labelId,
+        dli.label_name AS labelName,
+        dli.label_definition AS labelDefinition,
+        dli.label_type AS labelType,
+        dli.label_visible AS labelvisible,
+        dli.created_at AS createdAt,
+        dli.changed_at AS changedAt,
+        dli.created_by AS createdBy,
+        count(ddlr.id) AS doctorNum
+        FROM dl_label_info dli
+        LEFT JOIN dl_doctor_label_result ddlr
+        ON dli.label_id = ddlr.label_id
+        WHERE 1 = 1
+        AND dli.label_status = #{query.labelStatus}
+        <if test="query.labelType != null">
+            AND dli.label_type = #{query.labelType}
+        </if>
+        <if test="query.labelName != null and query.labelName != ''">
+            AND dli.label_name LIKE CONCAT('%', #{query.labelName},'%')
+        </if>
+        <if test="query.startDate != null and query.startDate != '' and query.endDate != null and query.endDate != ''">
+            AND dli.created_at BETWEEN CONCAT(#{query.startDate}, ' 00:00:00') AND CONCAT(#{query.endDate}, ' 23:59:59')
+        </if>
+        GROUP BY dli.label_id
+        ORDER BY dli.changed_at DESC,dli.created_at DESC
+    </select>
+
+    <insert id="insertLabel" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlLabelInfoEntity">
+        INSERT INTO dl_label_info (label_name, label_template, label_definition, label_type, label_visible,
+                                   label_status, created_by)
+        VALUES (#{label.labelName}, #{label.labelTemplate}, #{label.labelDefinition}, #{label.labelType},
+                #{label.labelVisible}, #{label.labelStatus}, #{label.createdBy})
+    </insert>
+
+    <select id="selectLabelVOByLabelId" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelVO">
+        SELECT dli.id,
+               dli.label_id,
+               dli.label_name,
+               dli.label_definition,
+               dli.label_type,
+               dli.label_visible,
+               dli.label_status,
+               dli.created_at,
+               dli.created_by,
+               dli.changed_at,
+               dli.changed_by,
+               count(ddlr.id) doctorNum
+        FROM dl_label_info dli
+                 LEFT JOIN dl_doctor_label_result ddlr
+                           ON dli.label_type = ddlr.label_type
+                               AND dli.label_id = ddlr.label_id
+        WHERE dli.label_status = #{query.labelStatus}
+          AND dli.label_id = #{query.labelId}
+    </select>
+
+    <select id="selectLabelCountByName" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM dl_label_info
+        WHERE label_status = 0
+          AND label_name = #{labelName}
+    </select>
+
+    <select id="selectLabelCountById" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM dl_label_info
+        WHERE label_status = 0
+          AND label_id = #{labelId}
+    </select>
+
+    <select id="selectLabelCountByIdName" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM dl_label_info
+        WHERE label_status = 0
+          AND label_name = #{labelName}
+          AND label_id != #{labelId}
+    </select>
+    <select id="getLabelList" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelInfoVO">
+        select label_id,label_name
+        FROM dl_label_info
+        WHERE label_status = 0
+        <if test="systemType != null">
+            and label_visible like CONCAT('%',#{systemType},'%')
+        </if>
+        <if test="labelName != null">
+            AND label_name like CONCAT('%',#{labelName},'%')
+        </if>
+    </select>
+    <select id="selectByIds" resultType="com.drstrong.health.message.model.response.middleground.OrgResponse">
+        select id,label_name as orgName
+        FROM dl_label_info
+        WHERE label_status = 0 and id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+
+</mapper>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.BsUserInfoDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.BsUserInfoEntity">
+        <id column="id" property="id" />
+        <result column="user_name" property="userName" />
+        <result column="phone" property="phone" />
+        <result column="erp_id" property="erpId" />
+        <result column="department_id" property="departmentId" />
+        <result column="company_id" property="companyId" />
+        <result column="title_id" property="titleId" />
+        <result column="account_status" property="accountStatus" />
+        <result column="resignation_time" property="resignationTime" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="flag" property="flag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_name, phone, erp_id, department_id, company_id, title_id, account_status, resignation_time, created_at, created_by, changed_by, changed_at, uc_user_id, flag
+    </sql>
+    <select id="getUcUserIdByBusinessId" resultType="java.lang.Long">
+        select uc_user_id from bs_user_info where id = #{businessId} limit 1
+    </select>
+
+    <update id="resetUcUserData">
+        update bs_user_info set uc_user_id = 0
+    </update>
+
+    <select id="getPhoneList" resultType="java.lang.String">
+        select phone from bs_user_info
+        WHERE uc_user_id = 0 AND length(phone) = 11
+    </select>
+
+    <select id="getInitUcUserIdPendingCount" resultType="java.lang.Long">
+        select count(1)
+        from bs_user_info
+        WHERE uc_user_id = 0
+    </select>
+
+    <select id="getAccountNum" resultType="java.lang.Integer" parameterType="java.util.Map" >
+        select count(1)
+        from bs_user_info
+        WHERE account_status = 0 and title_id = #{postId} and company_id = #{companyId}
+    </select>
+    <select id="selectByErpId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where erp_id = #{erpId}
+        limit 1;
+    </select>
+
+    <select id="selectByUcUserId" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where uc_user_id = #{ucUserId}
+        limit 1;
+    </select>
+    <select id="selectByUcUserIds" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where
+        uc_user_id in
+        <foreach collection="ucUserIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectByPhone" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where phone = #{phone}
+        limit 1;
+    </select>
+    <select id="selectBDByUcDoctorId" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select    <include refid="Base_Column_List"></include>
+        from bs_user_info where id in
+              (select business_id from bs_user_doctor where ud_status = 0 and
+                       doctor_id in   (select id  from doctor where uc_user_id = #{ucDoctorId}) )
+        limit 1;
+    </select>
+
+    <select id="selectBDByOldDoctorId" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where id in
+            (select business_id
+            from bs_user_doctor
+            where ud_status = 0
+            and doctor_id in
+                (select id
+                from doctor
+                where id = #{doctorId})
+            )
+        limit 1;
+    </select>
+
+    <select id="selectDoctorIdByBD" resultType="java.lang.Integer">
+        select bud.doctor_id from bs_user_doctor bud left join bs_user_info bui on bud.business_id = bui.id and bud.ud_status = 0
+        where bui.erp_id in
+        <foreach collection="erpIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectDoctorUcIdByBD" resultType="com.drstrong.health.user.vo.doctor.DoctotIdInfoVO">
+        select
+        d.id as doctorId,
+        d.uc_user_id as doctorUcId,
+        bui.erp_id as erpId,
+        d.name as doctorName,
+        bui.user_name as bsUserName
+        from bs_user_doctor bud
+        left join bs_user_info bui on bud.business_id = bui.id and bud.ud_status = 0
+        left join doctor d on d.id = bud.doctor_id
+        where bui.erp_id in
+        <foreach collection="erpIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByIds" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info
+        where
+        id in
+        <foreach collection="businessIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectAllEffectiveBdErpId" resultType="java.lang.String">
+        SELECT erp_id FROM bs_user_info WHERE account_status = 0
+    </select>
+    <select id="selectAllEffectiveBdUcId" resultType="java.lang.Long">
+        SELECT uc_user_id FROM bs_user_info WHERE account_status = 0
+    </select>
+
+    <select id="selectBDByUcDoctorIds" resultType="com.drstrong.health.user.vo.BsUserInfoVO">
+        select b.id, b.user_name, b.phone, b.erp_id, b.department_id, b.company_id, b.title_id, b.account_status, b.resignation_time, b.created_at, b.created_by, b.changed_by, b.changed_at, b.uc_user_id, b.flag ,u.uc_user_id AS ucDoctorId, u.name AS doctorName
+        FROM bs_user_info b
+        LEFT JOIN bs_user_doctor d ON b.id = d.business_id
+        LEFT JOIN doctor u ON u.id = d.doctor_id
+        WHERE u.uc_user_id in
+        <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and d.ud_status = 0
+    </select>
+
+    <select id="selectBDByBdName" resultType="com.drstrong.health.user.vo.BsUserInfoVO">
+        select b.id, b.user_name, b.phone, b.erp_id, b.department_id, b.company_id, b.title_id, b.account_status, b.resignation_time, b.created_at, b.created_by, b.changed_by, b.changed_at, b.uc_user_id, b.flag
+        FROM bs_user_info b
+        where b.user_name = #{bdName}
+    </select>
+
+    <select id="selectDoctorByUcBdId" resultType="com.drstrong.health.user.vo.doctor.DoctotIdInfoVO">
+        select
+        d.id as doctorId,
+        d.uc_user_id as doctorUcId,
+        bui.erp_id as erpId,
+        d.name as doctorName,
+        bui.user_name as bsUserName
+        from bs_user_doctor bud
+        left join bs_user_info bui on bud.business_id = bui.id and bud.ud_status = 0
+        left join doctor d on d.id = bud.doctor_id
+        where bui.uc_user_id in
+        <foreach collection="ucBdId" item="uc_user_id" open="(" separator="," close=")">
+            #{uc_user_id}
+        </foreach>
+    </select>
+
+    <select id="getBdByUcUserId" resultType="com.drstrong.health.user.entity.BsUserInfoEntity">
+        select
+        id,
+        uc_user_id as ucUserId ,
+        user_name as userName,
+        erp_id as erpId
+        from bs_user_info
+        where account_status = 0
+        and uc_user_id = #{userId}
+        order by id desc
+    </select>
+</mapper>

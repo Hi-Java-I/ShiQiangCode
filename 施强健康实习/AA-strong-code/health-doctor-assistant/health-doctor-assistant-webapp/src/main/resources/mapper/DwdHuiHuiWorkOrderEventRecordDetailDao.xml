@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DwdHuiHuiWorkOrderEventRecordDetailDao">
+
+    <select id="pageMoreThreeRollBack" resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+        SELECT
+        processing_order as dealOrder,
+        work_order_created_at as createdAt,
+        work_order_complete_time as completeTime,
+        work_order_id as workOrderId,
+        work_order_type as workOrderType
+        FROM
+        (select distinct * from dwd_huihui_work_order_event_record_detail final
+        WHERE 1=1
+        AND calculate_del_flag=0
+        AND order_del_flag=0
+        AND event_del_flag=0
+        AND business_del_flag = 0
+        AND processing_order>3
+        AND CAST(calculate_result AS DECIMAL(10, 4)) > CAST(0 AS DECIMAL(10, 4))
+        AND calculate_type='rollBackMoreThanThreeWorkOrdersNum'
+        AND user_id = #{request.daUcUserId}
+        <if test="request.businessId != null and request.businessId != ''">
+            AND work_order_id = #{request.businessId}
+        </if>
+        <if test="request.startDate != null">
+            AND toDate(work_order_created_at) >= toDate(#{request.startDate})
+        </if>
+        <if test="request.endDate != null">
+            AND toDate(work_order_created_at) &lt;= toDate(#{request.endDate})
+        </if>
+        <!-- 数据权限,需要匹配多部门字符串 -->
+        <if test="request.userDepts != null and request.userDepts.size() > 0">
+            and arrayExists(x -> (x IN
+            <foreach item="item" collection="request.userDepts" open="(" close=")" separator=",">
+                #{item}
+            </foreach>), arrayMap(i -> toInt32(i), arrayFilter(i -> length(i) > 0, splitByChar(',', department_ids))))
+        </if>
+        <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+            AND work_order_type = #{request.workOrderBusinessType}
+        </if>) a
+        order by completeTime desc
+    </select>
+</mapper>

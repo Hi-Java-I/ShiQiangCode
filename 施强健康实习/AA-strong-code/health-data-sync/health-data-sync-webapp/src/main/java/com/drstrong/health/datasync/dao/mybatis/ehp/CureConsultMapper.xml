@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.ehp.CureConsultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.ehp.entity.CureConsult">
+        <id column="id" property="id"/>
+        <result column="group_id" property="groupId"/>
+        <result column="consult_type" property="consultType"/>
+        <result column="consult_status" property="consultStatus"/>
+        <result column="consult_source" property="consultSource"/>
+        <result column="creator_type" property="creatorType"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="patient_id" property="patientId"/>
+        <result column="doctor_assistant_id" property="doctorAssistantId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="free" property="free"/>
+        <result column="price" property="price"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="old_patient_id" property="oldPatientId"/>
+        <result column="agency_id" property="agencyId"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        , group_id, consult_type, consult_status, consult_source, creator_type, doctor_id, patient_id, doctor_assistant_id, start_time, end_time, free, price, created_at, created_by, changed_at, changed_by, delete_flag, old_patient_id, agency_id
+    </sql>
+
+    <update id="updateByUcDoctorIdAndUcPatientId">
+        update consult_fee_config
+        set charge = #{charge}
+        where uc_doctor_id = #{ucDoctorId}
+          and uc_patient_id = #{ucPatientId}
+          and service_type = 0;
+    </update>
+
+    <update id="deleteByUcDoctorIdAndUcPatientId">
+        update consult_fee_config
+        set del_flag = 1
+        where uc_doctor_id = #{ucDoctorId}
+          and uc_patient_id = #{ucPatientId}
+          and service_type = 0;
+    </update>
+
+    <update id="deleteByDoctorIds">
+        update consult_fee_config
+        set del_flag = 1
+        where id in
+        <foreach item="item" collection="ids" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="deleteConfigByIds">
+        update consult_fee_config
+        set del_flag = 1
+        where id in
+        <foreach item="item" collection="ids" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </update>
+
+    <select id="selectByPage" resultType="com.drstrong.health.datasync.model.ehp.entity.DrMessageConsultChargeEntity">
+        select doctor_id,
+               patient_id,
+               charge,
+               uc_doctor_id,
+               uc_patient_id,
+               created_at,
+               changed_at
+        from dr_message_consult_charge
+        order by created_at
+            limit #{pageNum}, #{pageSize}
+    </select>
+
+    <select id="listByDoctorIds"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.DrMessageConsultChargeEntity">
+        select doctor_id, patient_id, charge, uc_doctor_id, uc_patient_id,created_at,changed_at
+        from dr_message_consult_charge
+        where doctor_id in
+        <foreach item="item" collection="doctorIds" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="queryUcIdByDoctorIds"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.DrMessageConsultChargeEntity">
+        select
+        id as doctorId,
+        uc_user_id as ucDoctorId
+        from doctor where id in
+        <foreach item="item" collection="doctorIds" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="queryUcIdByPatientIds"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.DrMessageConsultChargeEntity">
+        select
+        id as patientId,
+        uc_user_id as ucPatientId
+        from patient where id in
+        <foreach item="item" collection="patientIds" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectByAllFile"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.ConsultFeeConfigEntity">
+        SELECT id
+        FROM consult_fee_config
+        WHERE uc_doctor_id = #{entity.ucDoctorId}
+          AND uc_patient_id = #{entity.ucPatientId}
+          AND charge = #{entity.charge}
+          AND times = #{entity.times}
+          AND duration = #{entity.duration}
+          AND service_type = #{entity.serviceType}
+          AND del_flag = 0
+    </select>
+
+    <select id="queryUcDoctorIdByIds" resultType="java.lang.Long">
+        select
+            uc_user_id as ucDoctorId
+        from doctor
+        <if test="doctorIds != null and doctorIds.size() != 0">
+            where id in
+            <foreach item="item" collection="doctorIds" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="queryNeedRepairGlobalFeeConfig"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.ConsultFeeConfigEntity">
+        select *
+        from consult_fee_config
+        where uc_doctor_id > 0
+          and uc_patient_id = 0
+          and created_by > 0
+          and del_flag = 0
+          and config_status = 1
+        <if test="ucDoctorIds != null and ucDoctorIds.size() != 0">
+            and uc_doctor_id in
+            <foreach item="item" collection="ucDoctorIds" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+    <select id="queryDoctorIdByUcIds" resultType="java.lang.Long">
+        select
+            id as doctorId
+        from doctor
+        <if test="ucDoctorIds != null and ucDoctorIds.size() != 0">
+            where uc_user_id in
+            <foreach item="item" collection="ucDoctorIds" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+    <select id="queryOldGlobalFeeConfig"
+            resultType="com.drstrong.health.datasync.model.ehp.entity.DrMessageConsultChargeEntity">
+        select doctor_id,
+        patient_id,
+        charge,
+        uc_doctor_id,
+        uc_patient_id,
+        created_at,
+        changed_at
+        from dr_message_consult_charge
+        where doctor_id in
+        <foreach item="item" collection="doctorIds" separator="," open="(" close=")" index="">
+            #{item}
+        </foreach>
+        and patient_id = 0
+    </select>
+
+    <!-- 插入咨询费配置：包含所有非自增字段 -->
+    <insert id="batchInsertConsultFeeConfig"
+            parameterType="com.drstrong.health.datasync.model.ehp.entity.ConsultFeeConfigEntity">
+        INSERT INTO consult_fee_config (uc_doctor_id,
+        uc_patient_id,
+        service_type,
+        charge,
+        times,
+        duration,
+        config_status,
+        version,
+        del_flag,
+        created_by,
+        created_at,
+        changed_by,
+        changed_at)
+        VALUES
+        <foreach collection="list" item="entity" separator=",">
+            (
+            #{entity.ucDoctorId},
+            #{entity.ucPatientId},
+            #{entity.serviceType},
+            #{entity.charge},
+            #{entity.times},
+            #{entity.duration},
+            #{entity.configStatus},
+            #{entity.version},
+            #{entity.delFlag},
+            #{entity.createdBy},
+            #{entity.createdAt},
+            #{entity.changedBy},
+            #{entity.changedAt}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectIdsByCondition" resultType="java.lang.Long">
+        select
+        id
+        from
+        consult_fee_config
+        where
+        service_type = 2
+        and del_flag = 0
+        and (
+        (charge = 30000 and times = -1 and duration = 15)
+        or
+        (charge = 60000 and times = -1 and duration = 30)
+        )
+        and config_status = 0
+        and created_by = 0
+        and changed_by = 0
+        and created_at > '2025-12-02 09:00:00'
+        <if test="doctorIds != null and doctorIds.size() != 0">
+            and uc_doctor_id in
+            <foreach item="item" collection="doctorIds" separator="," open="(" close=")" index="">
+                #{item}
+            </foreach>
+        </if>
+        <if test="minId != null">
+            and id >= #{minId}
+        </if>
+        order by id limit 1000
+    </select>
+</mapper>

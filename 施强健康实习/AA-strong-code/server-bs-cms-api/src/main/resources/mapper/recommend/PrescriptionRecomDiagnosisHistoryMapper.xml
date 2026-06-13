@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.PrescriptionRecomDiagnosisHistoryMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDiagnosisHistory">
+          <id column="id" property="id" />
+          <result column="prescription_recom_id" property="prescriptionRecomId" />
+          <result column="modify_history_id" property="modifyHistoryId" />
+          <result column="recom_type" property="recomType" />
+          <result column="agency_id" property="agencyId" />
+          <result column="diagnosis_id" property="diagnosisId" />
+          <result column="diagnosis_name" property="diagnosisName" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+          <result column="version" property="version" />
+          <result column="invalid" property="invalid" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, prescription_recom_id, modify_history_id, recom_type, agency_id, diagnosis_id, diagnosis_name, created_at, created_by, changed_at, changed_by, version, invalid
+    </sql>
+
+    <insert id="insertBatch">
+        insert into
+        prescription_recom_diagnosis_history(recom_type,agency_id,prescription_recom_id,modify_history_id,diagnosis_id,diagnosis_name,
+        created_at,created_by,changed_at,changed_by,version,invalid)
+        values
+        <foreach collection="list" item="t" open="" close="" separator=",">
+            (#{t.recomType},#{t.agencyId},#{t.prescriptionRecomId},#{t.modifyHistoryId},#{t.diagnosisId},#{t.diagnosisName},
+            #{t.createdAt},#{t.createdBy},#{t.changedAt},#{t.changedBy},0,0)
+        </foreach>
+    </insert>
+
+    <select id="selectByRecomIdAndHistoryId" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDiagnosisHistory">
+        SELECT * FROM prescription_recom_diagnosis_history WHERE prescription_recom_id = #{recomId} AND modify_history_id = #{historyId}
+    </select>
+</mapper>

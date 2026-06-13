@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.FailureReasonMapper">
+    <insert id="insertFailureReason">
+        INSERT INTO failure_reason ( user_id, audit_type, failure_name, created_at, created_by )
+            VALUES (#{userId}, #{type}, #{name}, NOW( ), #{userId})
+    </insert>
+
+    <update id="deleteFailureReason">
+        UPDATE failure_reason SET del_flag = 1 ,changed_at=NOW(),changed_by=#{userId} WHERE id = #{id} and audit_type = #{type};
+    </update>
+
+    <update id="updateFailureReason">
+        UPDATE failure_reason SET failure_name = #{value} ,changed_at=NOW(),changed_by=#{userId} WHERE id = #{id} and audit_type = #{type};
+    </update>
+
+    <select id="selectFailureReason" resultType="com.naiterui.ehp.bs.cms.modules.user.bo.record.ExistFailureReasonsBO">
+        SELECT
+            id,
+            failure_name AS value
+        FROM
+            failure_reason
+        WHERE
+            user_id = #{userId}
+            <if test="value != null">
+                AND failure_name = #{value}
+            </if>
+            AND del_flag = 0 and audit_type = #{type}
+            ORDER BY created_at DESC
+    </select>
+</mapper>

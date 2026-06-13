@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.BsDataPermissionDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.BsDataPermissionEntity">
+        <id column="id" property="id" />
+        <result column="erp_id" property="erpId" />
+        <result column="dept_ids" property="deptIds" typeHandler="com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler" javaType="java.util.List"  />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, erp_id, dept_ids, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+    <delete id="removeById">
+        update bs_data_permission
+        set del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@YES.getValue()}'
+        where id = #{id}
+    </delete>
+    <select id="selectByErpId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        bs_data_permission
+        where
+        erp_id = #{erpId}
+        and user_role_type = 3
+        and
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+    <select id="selectByErpIdAndRoleId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        bs_data_permission
+        where
+        erp_id = #{erpId}
+        and user_role_type = #{roleId}
+        and
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.ReturnGoodsOrderMapper">
+    <select id="getByOrderId" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ReturnGoodsOrderVO">
+        SELECT ro.*
+        FROM e_return_goods_order ro
+        WHERE ro.order_id = #{orderId}
+    </select>
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ReturnGoodsOrderVO">
+        SELECT
+        t.*,
+        u.NAME user_name,
+        u.id user_id
+        FROM
+        e_return_goods_order t
+        LEFT JOIN e_order eo ON t.order_id = eo.id
+        LEFT JOIN patient u ON eo.user_id = u.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+</mapper>

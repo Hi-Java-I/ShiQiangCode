@@ -1,0 +1,20 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 192.168.1.5:8848
+#rocketmq:
+#  nameServer: 192.168.1.186:8100;192.168.1.97:8100
+#  producer:
+#    group: imCallBack
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

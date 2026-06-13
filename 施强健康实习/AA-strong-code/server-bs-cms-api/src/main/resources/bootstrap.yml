@@ -1,0 +1,13 @@
+#spring:
+#  application:
+#      name: health-cms
+#  profiles:
+#    include: apollo
+#    active: test
+3
+#
+#logging:
+#  pattern:
+#    dateformat: HH:mm:ss.SSS
+#  level:
+#    com.alibaba.nacos.client: WARN

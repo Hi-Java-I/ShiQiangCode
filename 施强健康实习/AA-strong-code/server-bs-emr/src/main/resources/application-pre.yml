@@ -1,0 +1,80 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.1.5:8848
+#        namespace: 1736d936-4744-4ba1-8495-99b3594e1de6
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.1.130:3306,192.168.1.47:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: strongEhp
+#    password: WgqciKVG
+#  jpa:
+#    show-sql: true
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@redis-60dfc157-7781-4983-a3c5-c3c8b21c762a.cn-east-2.dcs.myhuaweicloud.com:6379
+#    host: redis-60dfc157-7781-4983-a3c5-c3c8b21c762a.cn-east-2.dcs.myhuaweicloud.com
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  data:
+#    mongodb:
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.1.52:27017,192.168.1.80:27017,192.168.1.82:27017/ehpEmr
+#
+#ehp:
+#  domain:
+#    ad: http://adpre.drstrong.cn
+#    tuijian: http://tuijianpre.drstrong.cn
+#    ap: http://appre.drstrong.cn
+#
+#file:
+#  base:
+#    prefix: ehp
+#    chat: chat
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#logging:
+#  config: classpath:log4j2-pre.xml
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://file.drstrong.cn
+#      accessKey: Edoddv4XHu-4HiK7yTIrZS-W9oaj2AlJ55xOAQXw
+#      secretKey: zkrp7Js25iheiXgTKtGh9PPWGAv1EfrLIR_UjQRe
+#      bucket: drstrong
+#    upload:
+#      oldServer: true
+#
+#rocketmq:
+#  #NameServer的服务地址, 多个地址使用分号";"分隔
+#  name-server: 192.168.1.186:8100;192.168.1.97:8100
+#  producer:
+#    #发送失败重试次数(默认2次)
+#    retry-times-when-send-failed: 3
+#    #超时时间
+#    send-message-timeout: 30000
+#    #发送组
+#    group: gid-emr-producer-product-pre
+#  consumer:
+#    group: gid-emr-consumer-product-pre
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ActivityProjectRecordDao">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.ActivityProjectScaleRecordEntity">
+        <id column="id" property="id" />
+        <result column="project_id" property="projectId" />
+        <result column="org_id" property="orgId" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="scale_id" property="scaleId" />
+        <result column="scale_result_id" property="scaleResultId" />
+        <result column="scale_status" property="scaleStatus" />
+        <result column="recommend_uc_doctor_id" property="recommendUcDoctorId" />
+        <result column="extra_info" property="extraInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="version" property="version" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <select id="selectOrgSacaleCount" resultType="com.drstrong.health.user.dto.ActivityOrgDTO">
+        select
+        project_id as projectId,
+        org_id as orgId,
+        count(1) as scaleCount,
+        SUM(
+        <choose>
+            <when test="request.startTime != null and request.endTime != null">
+                CASE WHEN writing_at BETWEEN #{request.startTime} AND #{request.endTime} THEN 1 ELSE 0 END
+            </when>
+            <otherwise>
+                CASE WHEN writing_at >= CURDATE() AND writing_at &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY) THEN 1 ELSE 0 END
+            </otherwise>
+        </choose>
+        ) AS rangeScaleCount
+        from activity_project_scale_record
+        where org_id in
+        <foreach collection="request.orgIds" item="orgId" open="(" separator="," close=")">
+            #{orgId}
+        </foreach>
+        and project_id in
+        <foreach collection="request.projectIds" item="projectId" open="(" separator="," close=")">
+            #{projectId}
+        </foreach>
+        and scale_status = 1
+        and del_flag = 0
+        group by org_id, project_id
+    </select>
+
+    <select id="pageQuerySurveyDetail" resultType="com.drstrong.health.user.dto.response.activity.SurveyDetailResponse">
+        SELECT
+            app.union_id as unionId,
+            app.uc_user_id AS patientUcUserId,
+            p.name AS patientName,
+            p.age AS patientAge,
+            p.phone AS phoneNumber,
+            apsr.scale_status AS scaleStatus,
+            app.created_at AS scanTime,
+            apsr.writing_at AS completeSurveyTime
+        FROM
+            activity_project_patient app
+        left JOIN
+            activity_project_scale_record apsr
+            ON app.uc_user_id = apsr.uc_user_id
+            AND apsr.del_flag = 0
+            <if test="queryParam.projectId != null">
+                and apsr.project_id = #{queryParam.projectId}
+            </if>
+            <if test="queryParam.orgId != null">
+                and apsr.org_id = #{queryParam.orgId}
+            </if>
+            <if test="queryParam.orgIds != null and !queryParam.orgIds.isEmpty()">
+                and apsr.org_id in
+                <foreach item="orgId" collection="queryParam.orgIds" open="(" separator="," close=")">
+                    #{orgId}
+                </foreach>
+            </if>
+            and apsr.uc_user_id > 0 and apsr.user_type = 1
+        left JOIN
+            patient p
+            ON app.uc_user_id = p.uc_user_id and p.agency_id = 2
+        WHERE
+            app.del_flag = 0
+            AND app.uc_user_id > 0 and app.user_type = 1
+        <if test="queryParam.projectId != null">
+            and app.project_id = #{queryParam.projectId}
+        </if>
+        <if test="queryParam.orgId != null">
+            and app.org_id = #{queryParam.orgId}
+        </if>
+        <if test="queryParam.orgIds != null and !queryParam.orgIds.isEmpty()">
+            and app.org_id in
+            <foreach item="orgId" collection="queryParam.orgIds" open="(" separator="," close=")">
+                #{orgId}
+            </foreach>
+        </if>
+        <if test="queryParam.patientUcUserId != null">
+            and app.uc_user_id = #{queryParam.patientUcUserId}
+        </if>
+        <if test="queryParam.patientName != null and queryParam.patientName != '' ">
+            AND p.name LIKE CONCAT('%', #{queryParam.patientName}, '%')
+        </if>
+        <if test="queryParam.phoneNumber != null">
+            and p.phone = #{queryParam.phoneNumber}
+        </if>
+        <if test="queryParam.scaleStatus != null and queryParam.scaleStatus == -1">
+            and apsr.scale_status is null
+        </if>
+        <if test="queryParam.scaleStatus != null and queryParam.scaleStatus != -1">
+            and apsr.scale_status = #{queryParam.scaleStatus}
+        </if>
+        <if test="queryParam.scanStartTime != null">
+            and app.created_at >= #{queryParam.scanStartTime}
+        </if>
+        <if test="queryParam.scanEndTime != null">
+            and app.created_at &lt;= #{queryParam.scanEndTime}
+        </if>
+        <if test="queryParam.completeSurveyStartTime != null and queryParam.completeSurveyEndTime != null">
+            and (
+            apsr.scale_status = 1
+            and apsr.writing_at >= #{queryParam.completeSurveyStartTime}
+            and apsr.writing_at &lt;= #{queryParam.completeSurveyEndTime}
+            )
+        </if>
+        ORDER BY scanTime DESC
+    </select>
+</mapper>

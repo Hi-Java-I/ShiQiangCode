@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaWorkOrderDealHistoryDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaWorkOrderDealHistoryEntity">
+        <id column="id" property="id" />
+        <result column="deal_assistant_id" property="dealAssistantId" />
+        <result column="work_order_id" property="workOrderId" />
+        <result column="transfer_id" property="transferId" />
+        <result column="order_status" property="orderStatus"/>
+        <result column="allot_time" property="allotTime" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, deal_assistant_id, work_order_id, transfer_id, order_status, allot_time, start_time, end_time, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <insert id="insertHistory">
+        INSERT INTO da_work_order_deal_history (deal_assistant_id, work_order_id, order_status, allot_time, start_time, end_time)
+        SELECT uc_assistant_id, id, order_status, manage_allot_time, manage_start_time, manage_end_time
+        FROM da_work_order
+        WHERE id IN
+        <foreach collection="workOrderIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </insert>
+
+    <update id="updateTransferIdByWorkOrderId">
+        UPDATE da_work_order_deal_history
+        SET transfer_id = #{transferId},
+        end_time = #{nowDate}
+        WHERE work_order_id = #{workOrderId}
+        ORDER BY id DESC LIMIT 1
+    </update>
+
+    <select id="queryTransferHistory" resultType="com.drstrong.health.assistant.entity.DaWorkOrderDealHistoryEntity" parameterType="com.drstrong.health.assistant.model.dto.WorkOrderDTO">
+        select transfer_id, work_order_id
+        from da_work_order_deal_history dw
+        where deal_assistant_id = #{workOrderDTO.ucAssistantId}
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and dw.allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and dw.allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and dw.start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and dw.start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and dw.end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and dw.end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.PlanTimeMapper">
+
+    <select id="getPlanTimeByPlanId" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.PlanTime">
+        SELECT
+        	*
+        FROM
+        	dr_plan_time t
+        WHERE
+        	t.plan_id = #{planId}
+        ORDER BY t.day asc
+    </select>
+
+</mapper>

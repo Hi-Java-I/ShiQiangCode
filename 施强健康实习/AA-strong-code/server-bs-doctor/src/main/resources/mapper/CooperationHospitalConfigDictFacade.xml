@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.DrServiceRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.doctor.domain.ServiceRecord">
+        <id column="id" property="id"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="uc_doctor_id" property="ucDoctorId"/>
+        <result column="patient_id" property="patientId"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="service_type" property="serviceType"/>
+        <result column="follow_up_status" property="followUpStatus"/>
+        <result column="push_date" property="pushDate"/>
+        <result column="service_date" property="serviceDate"/>
+        <result column="statistics_date" property="statisticsDate"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        , doctor_id, uc_doctor_id, patient_id, uc_patient_id, service_type, follow_up_status, push_date, service_date, statistics_date, created_at, created_by, changed_at, changed_by, del_flag, version
+    </sql>
+
+    <select id="getDoctorServiceRecordList"
+            resultType="com.drstrong.health.common.vo.evaluation.DoctorServiceRecordVO">
+        SELECT
+            r.id id,
+            r.doctor_id doctorId,
+            r.uc_doctor_id ucDoctorId,
+            r.patient_id patientId,
+            r.uc_patient_id ucPatientId,
+            r.push_date pushDate,
+            r.service_date serviceDate,
+            r.statistics_date statisticsDate,
+            r.service_type serviceType,
+            r.follow_up_status followUpStatus,
+            d.name doctorName,
+            p.name patientName
+        FROM dr_service_record r
+        LEFT JOIN doctor d on d.id = r.doctor_id
+        LEFT JOIN patient p on p.id = r.patient_id
+        <where>
+            r.del_flag = 0
+            <if test="request.doctorName != null and request.doctorName != ''">
+                AND d.name LIKE CONCAT('%', #{request.doctorName}, '%')
+            </if>
+            <if test="request.patientName != null and request.patientName != ''">
+                AND p.name LIKE CONCAT('%', #{request.patientName}, '%')
+            </if>
+            <if test="request.pushDate != null">
+                AND DATE_FORMAT( r.push_date, '%Y-%m' ) = DATE_FORMAT(#{request.pushDate}, '%Y-%m')
+            </if>
+            <if test="request.serviceDate != null">
+                AND DATE_FORMAT( r.service_date, '%Y-%m' ) = DATE_FORMAT(#{request.serviceDate}, '%Y-%m')
+            </if>
+        </where>
+    </select>
+    <select id="getDetailById" resultType="com.drstrong.health.common.vo.evaluation.DoctorServiceRecordVO">
+        SELECT
+            r.id id,
+            r.doctor_id doctorId,
+            r.uc_doctor_id ucDoctorId,
+            r.patient_id patientId,
+            r.uc_patient_id ucPatientId,
+            r.push_date pushDate,
+            r.service_date serviceDate,
+            r.statistics_date statisticsDate,
+            r.service_type serviceType,
+            r.follow_up_status followUpStatus,
+            r.created_at createdAt,
+            d.name doctorName,
+            p.name patientName,
+            drr.agency_id agencyId
+        FROM dr_service_record r
+        LEFT JOIN doctor d ON d.id = r.doctor_id
+        LEFT JOIN patient p ON p.id = r.patient_id
+        LEFT JOIN dr_record_relation drr ON drr.doctor_id = d.id
+        <where>
+            r.del_flag = 0 AND r.id = #{id}
+        </where>
+    </select>
+
+</mapper>

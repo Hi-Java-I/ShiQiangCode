@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.PostSaleOrderMapper">
+    <update id="updateReturned">
+        update ehp.e_order set returned = 0 where order_sn = #{orderSn}
+    </update>
+    <update id="updateDeal">
+        update ehp.e_postsale_order set sales_status = 3 where order_sn = #{orderSn} and sales_status != 2
+    </update>
+    <select id="getByOrderId" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleVO">
+
+        select  eo.id orderId, eo.order_sn,eo.order_status,ROUND( eo.freight / 100,2) as freight,ROUND( eo.freight / 100,2) as realFreight,
+                eo.pharmacy_id ,   IFNULL(p.name,w.name) AS wpName,
+                eo.warehouse_id ,eo.recom_type,eo.recom_id,
+                eou.receiver,  eou.phone , eo.pay_type from e_order eo
+        left join e_order_user eou  on     eou.order_id = eo.id
+        left join p_pharmacy p     on p.id = eo.pharmacy_id
+        left join p_warehouse  w   on w.id = eo.warehouse_id
+        where eo.id= #{orderId}
+    </select>
+    
+    <select id="getOrderItem" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleItemVO" >
+        select t.id,t.quantity, ROUND( t.sale_price / 100,2) salePrice,t.recom_id,
+               t.sku_name,t.sku_id,   ROUND(t.quantity* t.sale_price / 100,2) realPay, ps.number skuNumber, IFNULL(ps.packing_spec,m.specification) AS specification
+        from e_order_item t
+                 left join p_sku ps on t.sku_id = ps.id
+                 left JOIN p_medicine m ON t.product_id = m.product_id
+        where t.order_id = #{orderId}
+    </select>
+    <select id="getByorderSn" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleVO" >
+        SELECT eo.*,ROUND( o.freight / 100,2) as realFreight, 
+               IFNULL(p.name,w.name) AS wpName,
+               sri.refund_order_sn refundOrderSn,sri.trade_sn tradeSn,
+               IFNULL(sri.changed_at,eo.refund_at) refundAt  ,'微信' refundPayName,o.recom_id
+        FROM `e_postsale_order` eo
+        left join p_pharmacy p     on p.id = eo.pharmacy_id
+        left join p_warehouse  w   on w.id = eo.warehouse_id
+        left join e_order o on o.order_sn = eo.order_sn
+        left join service_refund_info sri on sri.order_sn=eo.order_sn and sri.status = 2
+        where  eo.order_sn = #{orderSn}
+        order by id desc limit 1
+    </select>
+
+    <select id="getSaleIdByOrderSn" resultType="java.lang.Long" >
+        SELECT  id
+        FROM `e_postsale_order`
+        where   order_sn = #{orderSn}
+    </select>
+
+    <select id="getBySaleId" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleItemVO" >
+        SELECT t.sku_name,t.sku_id,t.id,t.quantity ,t.return_quantity, t.specification, ROUND( t.sale_price / 100,2) salePrice, ROUND( t.should_refund / 100,2) shouldRefund ,ROUND( t.return_price / 100,2) returnPrice,
+               ROUND(t.quantity* t.sale_price / 100,2) realPay,IFNULL(ps.number,pc.code) skuNumber,t.count_ok,t.erpcount,t.recom_id
+        FROM `e_postsale_order_item` t
+         left join p_sku ps on t.sku_id = ps.id
+         left join  chinese_medicine  pc on pc.id = t.sku_id
+        where  t.sales_id = #{salesId}
+
+    </select>
+
+    <select id="getAppBySaleId" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleItemVO" >
+        SELECT t.sku_name,t.sku_id,t.id,t.quantity ,t.return_quantity, t.specification, ROUND( t.sale_price / 100,2) salePrice, ROUND( t.return_price / 100,2) returnPrice,
+               ROUND(t.quantity* t.sale_price / 100,2) realPay,IFNULL(ps.number,pc.code) skuNumber,t.count_ok,t.erpcount,t.recom_id,pp.nmpa_type
+        FROM `e_postsale_order_item` t
+         left join p_sku ps on t.sku_id = ps.id
+         left join  chinese_medicine  pc on pc.id = t.sku_id
+         left join p_product pp on ps.product_id = pp.id
+        where  t.sales_id = #{salesId}
+
+    </select>
+
+    <select id="getConfirm" resultType="java.lang.Integer" >
+        SELECT  confirm_status
+        FROM `e_postsale_order`
+        where   id = #{saleId}
+    </select>
+    <select id="getById" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleVO" >
+        SELECT eo.*,  IFNULL(p.name,w.name) AS wpName, epi.channel_trade_sn tradeSn, epi.channel_type, epi.trade_sn refundOrderSn,ROUND( o.freight / 100,2)  as realFreight,
+               IFNULL(sri.changed_at,eo.refund_at) refundAt  ,'微信' refundPayName,o.recom_id as recomId,eo.sales_selection saleSelection,o.pay_type as payType
+        FROM `e_postsale_order` eo
+            left join p_pharmacy p     on p.id = eo.pharmacy_id
+            left join p_warehouse  w   on w.id = eo.warehouse_id
+            left join e_order o on o.order_sn = eo.order_sn
+            left join service_refund_info sri on sri.order_sn=eo.order_sn and sri.status = 2
+            LEFT JOIN service_pay_info epi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = epi.order_sn
+        where  eo.id = #{saleId}
+        order by id desc limit 1
+    </select>
+    <select id="getLogById" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleLogVO">
+        select *
+        from e_postsale_order_log
+        where sales_id = #{salesId}
+        order by created_at desc
+    </select>
+
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleVO" >
+        select ep.id,ep.sales_sn,ep.order_sn,epi.channel_type,ep.receiver,ep.sales_type,ep.sales_status, ep.confirm_status,ifnull(ep.warehouse_id,ep.pharmacy_id) as wpId,
+               ep.created_at,ep.created_by,ep.changed_at,IFNULL(sri.changed_at,ep.refund_at)  refund_at,ROUND(ep.sales_pay / 100,2) sales_pay,ROUND(ep.should_refund / 100,2) shouldRefund
+               from e_postsale_order ep
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = ep.order_sn and sri.status = 2
+        LEFT JOIN service_pay_info epi on IF( ep.order_sn LIKE '%-%', LEFT ( ep.order_sn, char_length( ep.order_sn )- 3 ), ep.order_sn ) = epi.order_sn
+
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by ep.changed_at desc
+    </select>
+    <select id="getImg" resultType="string">
+        select path
+        from e_postsale_image
+        where postsale_id = #{salesId}
+        and type =  #{type}
+        order by created_at desc
+    </select>
+    <select id="getrefund" resultType="com.naiterui.ehp.bp.bo.payment.NotifyBusinessRefundBO">
+        select order_sn orderSn,status,fail_msg  as errMsg from service_refund_info where order_sn =  #{orderSn}
+        order by created_at desc  limit 1
+    </select>
+    <select id="getExcelPage" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleExcelVO" >
+        select * from (  select ep.id,ep.sales_sn,ep.order_sn,ep.receiver,ep.sales_type,ep.sales_status, ifnull(ep.warehouse_id,ep.pharmacy_id) as wpId,
+        ep.created_at,ep.created_by,IFNULL(sri.changed_at,ep.refund_at)  refund_at,ROUND(ep.sales_pay / 100,2) sales_pay, ROUND(ep.should_refund / 100, 2) as shouldRefundSum,epi.channel_trade_sn channelTradeSn, eo.agency_id, epi.channel_type,
+        ep.sales_selection saleSelection,ep.returned_at,epo.sku_name,ROUND(epo.return_price / 100,2) returnPrice ,epo.return_quantity,
+               ROUND(epo.sale_price / 100,2) salePrice,ROUND(epo.should_refund / 100, 2) as shouldRefund,ep.phone,ep.refund_method,ep.sales_reason as addPostsaleRemark,
+        ep.id as postsaleId,ep.pharmacy_id,ep.warehouse_id
+        from e_postsale_order ep
+        join e_order eo on eo.order_sn = ep.order_sn
+        left join e_postsale_order_item epo on ep.id=epo.sales_id
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = ep.order_sn and sri.status = 2
+        LEFT JOIN service_pay_info epi ON IF(ep.order_sn LIKE '%-%',left(ep.order_sn,char_length(ep.order_sn)-3),ep.order_sn) = epi.order_sn
+        union all
+        select ep.id,ep.sales_sn,ep.order_sn,ep.receiver,ep.sales_type,ep.sales_status, ifnull(ep.warehouse_id,ep.pharmacy_id) as wpId,
+        ep.created_at,ep.created_by,IFNULL(sri.changed_at,ep.refund_at)  refund_at,ROUND(ep.sales_pay / 100,2) sales_pay,  ROUND(ep.should_refund / 100, 2) as shouldRefundSum, epi.channel_trade_sn channelTradeSn, eo.agency_id,epi.channel_type,
+        ep.sales_selection saleSelection,ep.returned_at,'运费' skuName,ROUND(ep.freight / 100,2) returnPrice ,ROUND(ep.should_refund_freight / 100, 2) as shouldRefund, 0 returnQuantity,
+         0 salePrice,ep.phone,ep.refund_method,ep.sales_reason as addPostsaleRemark,
+        ep.id as postsaleId,ep.pharmacy_id,ep.warehouse_id
+        from e_postsale_order ep
+        join e_order eo on eo.order_sn = ep.order_sn
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = ep.order_sn and sri.status = 2
+        LEFT JOIN service_pay_info epi ON IF(ep.order_sn LIKE '%-%',left(ep.order_sn,char_length(ep.order_sn)-3),ep.order_sn) = epi.order_sn ) ep
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getMedicationRecom" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.RecomTransformVO">
+        select distinct  dmr.serial_number businessId,dmr.doctor_id,dmr.patient_id
+        from ehp.e_order_item epi
+                 join ehp.e_order epo on epo.id = epi.order_id
+                 left join ehp.dr_medication_recom dmr on dmr.id = epi.recom_id
+        where epo.recom_type =1 and epo.order_sn = #{orderSn}
+    </select>
+    <select id="getHealthRecom" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.RecomTransformVO">
+        select distinct dmr.serial_number businessId,dmr.doctor_id,dmr.patient_id
+        from ehp.e_order_item epi
+            join ehp.e_order epo on epo.id = epi.order_id
+            left join ehp.dr_health_prescription dmr on dmr.id = epi.recom_id
+        where epo.recom_type = 3 and epo.order_sn = #{orderSn} and dmr.send_state = 1
+    </select>
+    <select id="getChineseRecom" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.RecomTransformVO">
+        select  dmr.serial_number businessId,dmr.doctor_id,dmr.patient_id
+        from   ehp.e_order epo
+        left join ehp.dr_medication_recom dmr on dmr.id = epo.recom_id
+        where epo.recom_type = 2 and epo.order_sn = #{orderSn}
+    </select>
+    <select id="getOrderInfoById" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.OrderInfoVO">
+        select distinct eo.order_sn,ifnull(eo.total_amount,0) total_amount ,ifnull(eo.real_pay,0) real_pay , ifnull(eo.freight,0) freight,eo.coupon_pay,
+              (case when eo.returned =1 then 9 when   eo.returned = 2 then 10 else eo.order_status end) order_status,
+                        eo.created_at,   epi.pay_time,eo.send_time,elo.delivery_id ,IFNULL(sri.changed_at,epo.refund_at)  refund_at ,ifnull(epo.sales_pay,0) sales_pay
+        FROM
+            e_order eo
+                left join e_order_item eoi on eoi.order_id = eo.id
+                left join e_logistics_order elo on eo.id= elo.order_id and elo.del_flag = 0
+                left join e_postsale_order epo on epo.order_sn=eo.order_sn
+                LEFT JOIN   service_refund_info sri ON   sri.order_sn = eo.order_sn and sri.status = 2
+                LEFT JOIN service_pay_info epi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = epi.order_sn
+
+        WHERE  eoi.recom_id =  #{recomId} and eo.recom_type=  #{recomType}
+    </select>
+    <select id="getOrderInfoChinese" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.OrderInfoVO">
+        select eo.order_sn,ifnull(eo.total_amount,0) total_amount,ifnull(eo.real_pay,0) real_pay ,
+               ifnull(eo.freight,0) freight,eo.coupon_pay,(case when eo.returned =1 then 9 when
+               eo.returned = 2 then 10 else eo.order_status end) order_status,
+               eo.created_at,eo.send_time,    epi.pay_time,elo.delivery_id ,IFNULL(sri.changed_at,epo.refund_at)  refund_at,ifnull(epo.sales_pay,0) sales_pay
+        FROM
+            e_order eo
+                left join e_logistics_order elo on eo.id= elo.order_id and elo.del_flag = 0
+                left join e_postsale_order epo on epo.order_sn=eo.order_sn
+                LEFT JOIN   service_refund_info sri ON   sri.order_sn = eo.order_sn and sri.status = 2
+                LEFT JOIN service_pay_info epi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = epi.order_sn
+
+        WHERE  eo.recom_id = #{recomId}
+    </select>
+    <select id="getPostPrescription" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleRelatedVO">
+        select   epo.order_sn,epo.sales_sn,  ps.number  skuNumber,epi.sku_name,epi.quantity,
+               ifnull(epi.sale_price,0) sale_price,epi.should_refund as shouldRefund,epi.return_quantity, ifnull(epi.return_price,0) return_price,
+                 epo.sales_selection,epo.sales_reason
+        from e_postsale_order_item epi
+                 join e_postsale_order epo on epo.id=epi.sales_id
+                 left join p_sku ps on ps.id=epi.sku_id
+        where epi.recom_id = #{recomId} and epo.recom_type = #{recomType}
+    </select>
+    <select id="getPostChinePrescription"
+            resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.PostSaleRelatedVO">
+        select   epo.order_sn,epo.sales_sn, pc.code skuNumber,epi.sku_name,epi.quantity,
+                 ifnull(epi.sale_price,0) sale_price,should_refund,epi.return_quantity, ifnull(epi.return_price,0) return_price,
+                 epo.sales_selection,epo.sales_reason
+        from e_postsale_order_item epi
+                 join e_postsale_order epo on epo.id=epi.sales_id
+                 left join  chinese_medicine  pc on pc.id = epi.sku_id
+        where epo.recom_id = #{recomId}
+    </select>
+    <select id="findPostsaleExcelDTO" resultType="com.drstrong.health.postsale.model.dto.PostsaleExcelDTO">
+        SELECT
+        sales_sn as postsaleSn,
+        o.id as postsaleId,
+        o.order_sn as orderSn,
+        receiver,
+        phone,
+        sales_status as postsaleType,
+        o.created_at as createdAt,
+        refund_at as refundAt,
+        returned_at as returnedAt,
+        refund_method as refundMethod,
+        sales_type as postsaleType,
+        sales_reason as startReasonRemark,
+        sales_selection as startReason,
+        epi.channel_trade_sn as channelTradeSn,
+        epi.channel_type as payChannel,
+        o.changed_by as handleUserName,
+        ROUND( o.freight / 100,2)  as freightReturn,
+        ROUND( o.should_refund_freight / 100,2)  as freightShould,
+        ROUND( o.sales_pay / 100,2)  as returnSumPrice,
+        ROUND( o.should_refund / 100,2)  as returnShouldSumPrice,
+        i.sku_name as skuName,
+        i.return_quantity as returnQuantity,
+        ROUND( i.sale_price / 100,2) as salePrice,
+        ROUND( i.return_price / 100,2) as returnPrice,
+        ROUND( i.should_refund / 100,2) as returnShould
+        FROM e_postsale_order o
+        JOIN e_postsale_order_item i
+        ON o.id = i.sales_id
+        LEFT JOIN service_refund_info sri ON   sri.order_sn = o.order_sn and sri.status = 2
+        LEFT JOIN service_pay_info epi    ON   IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = epi.order_sn
+        WHERE o.recom_type = 2
+        <if test="request.postsaleSn != null and request.postsaleSn != '' ">
+            AND o.sales_sn = #{request.postsaleSn}
+        </if>
+        <if test="request.orderSn != null and request.orderSn != '' ">
+            AND o.order_sn = #{request.orderSn}
+        </if>
+        <if test="request.receiver != null and request.receiver != '' ">
+            AND o.receiver = LIKE CONCAT('%', #{request.receiver}, '%')
+        </if>
+        <if test="request.handleUserName != null and request.handleUserName != ''">
+            AND o.created_by=#{request.handleUserName}
+        </if>
+        <if test="request.postsaleType != null ">
+            AND o.sales_type = #{request.postsaleType}
+        </if>
+        <if test="request.postsaleStatus != null">
+            AND o.sales_status = #{request.postsaleStatus}
+        </if>
+        <if test="request.creatStartTime != null and request.creatEndTime != null ">
+            AND o.created_at BETWEEN #{request.creatStartTime} AND #{request.creatEndTime}
+        </if>
+        <if test="request.refundStartTime != null and request.refundEndTime != null ">
+            AND o.refund_at BETWEEN #{request.refundStartTime} AND #{request.refundEndTime}
+        </if>
+        ORDER BY o.created_at ,o.sales_sn
+    </select>
+
+
+    <select id="getHealthPrescriptionPostSaleInfo" resultType="com.naiterui.ehp.bs.cms.modules.mall.vo.HealthPrescriptionPostSaleVO">
+        select
+            item.recom_id healthPrescriptionId,
+            po.sales_status salesStatus
+        from e_order o
+        left join e_order_item item on o.id = item.order_id
+        left join e_postsale_order po on po.order_sn = o.order_sn
+        where o.recom_type =3
+        AND item.recom_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+
+</mapper>

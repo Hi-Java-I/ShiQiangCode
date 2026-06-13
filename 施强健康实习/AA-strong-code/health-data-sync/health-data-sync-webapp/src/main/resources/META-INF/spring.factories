@@ -1,0 +1,4 @@
+# Auto Configuration
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.drstrong.health.datasync.config.DynamicLog4j2Configuration
+

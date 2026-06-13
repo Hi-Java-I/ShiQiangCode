@@ -1,0 +1,72 @@
+package com.drstrong.ai.assistant.core.chatmodel;
+
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+import com.alibaba.cloud.ai.memory.jdbc.JdbcChatMemoryRepository;
+import com.drstrong.ai.assistant.core.advisors.StrongLoggerAdvisor;
+import com.drstrong.ai.assistant.domain.Chat;
+import com.drstrong.ai.assistant.model.constants.ChatModelConstant;
+import com.drstrong.ai.assistant.model.enums.ChatModelEnum;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+import reactor.core.publisher.Flux;
+
+import static org.springframework.ai.chat.client.advisor.vectorstore.VectorStoreChatMemoryAdvisor.TOP_K;
+import static org.springframework.ai.chat.memory.ChatMemory.CONVERSATION_ID;
+
+/**
+ * @Author Zan
+ * @Create 2025/11/22 14:37
+ * @ClassName: StrongRagChunkMe
+ * @Description : 施强药品RAG(不包含FAQ)
+ */
+@Component(value = ChatModelConstant.STRONG_CHUNK_MEDICINE_MODEL)
+@Slf4j
+public class StrongRagChunkMedicineModel extends AbstractChatModel {
+
+    public StrongRagChunkMedicineModel(@Qualifier("openAiChatModel") ChatModel openAiChatModel,
+                                   JdbcChatMemoryRepository chatMemoryRepository) {
+        this.chatMemoryRepository = chatMemoryRepository;
+        OpenAiChatOptions openAiChatOptions = OpenAiChatOptions.fromOptions((OpenAiChatOptions) openAiChatModel.getDefaultOptions());
+        openAiChatOptions.setModel(ChatModelEnum.STRONG_CHUNK_MEDICINE.getModelName());
+        this.chatClient = ChatClient.builder(openAiChatModel)
+                .defaultOptions(openAiChatOptions)
+                .defaultAdvisors(SpringUtil.getBean(StrongLoggerAdvisor.class))
+                .build();
+    }
+
+    @Override
+    public ChatResponse callChat(Chat chat) {
+        ChatClient.ChatClientRequestSpec chatClientRequestSpec = chatClient.prompt(new Prompt(chat.getSystemContent()))
+                .user(StrUtil.isEmpty(chat.getUserContent()) ? "无" : chat.getUserContent());
+        chatClientRequestSpec.advisors(advisorSpec -> advisorSpec.param(ChatModelConstant.CHAT_BO, chat));
+        if (chat.getIsMemory()) {
+            chatClientRequestSpec.advisors(MessageChatMemoryAdvisor.builder(getChatMemory()).build())
+                    .advisors(advisorSpec -> advisorSpec.param(CONVERSATION_ID, chat.getChatId()).param(TOP_K, 6));
+        }
+        ChatResponse chatResponse = chatClientRequestSpec.call()
+                .chatResponse();
+        return chatResponse;
+    }
+
+    @Override
+    public Flux<ChatResponse> streamChat(Chat chat) {
+        ChatClient.ChatClientRequestSpec chatClientRequestSpec = chatClient.prompt(new Prompt(chat.getSystemContent()))
+                .user(StrUtil.isEmpty(chat.getUserContent()) ? "无" : chat.getUserContent());
+        chatClientRequestSpec.advisors(advisorSpec -> advisorSpec.param(ChatModelConstant.CHAT_BO, chat));
+        if (chat.getIsMemory()) {
+            chatClientRequestSpec.advisors(MessageChatMemoryAdvisor.builder(getChatMemory()).build())
+                    .advisors(advisorSpec -> advisorSpec.param(CONVERSATION_ID, chat.getChatId()).param(TOP_K, 6));
+        }
+        Flux<ChatResponse> chatResponseFlux = chatClientRequestSpec.stream()
+                .chatResponse();
+        return chatResponseFlux;
+    }
+}

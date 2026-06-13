@@ -1,0 +1,47 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+title 业务系统自闭环场景流程时序图
+footer created by zhangzhixing@cnstrong.cn
+'!theme toy
+
+skinparam sequenceArrowThickness 2
+skinparam backgroundColor #fff
+skinparam messageFontSize 30
+
+
+actor "用户" as user #yellow
+participant "业务系统侧" as bizSystem #pink
+participant "任务系统" as taskSystem #orange
+participant "乐桃工作台" as workbench #lightgreen
+
+activate user
+user -> bizSystem: 发起业务系统流程
+activate bizSystem
+
+bizSystem -> taskSystem: 调用待办创建接口发起业务待办
+activate taskSystem
+taskSystem -> workbench: 通知乐桃工作台显示业务待办
+activate workbench
+
+workbench -> workbench: 显示用户最新待办列表
+deactivate bizSystem
+deactivate taskSystem
+
+
+... ...
+user -> workbench: 发起完成待办操作
+workbench -> workbench: 点击“去处理”（跳转进入业务系统详情页）
+workbench --> bizSystem: 跳转进入业务系统详情页
+
+user -> bizSystem: 用户进入乐桃待办列表页
+activate bizSystem
+
+bizSystem -> bizSystem: 完成业务系统内部逻辑
+bizSystem -> taskSystem: 调用待办完成接口更新待办状态
+activate taskSystem
+
+taskSystem -> workbench: 通知乐桃工作台消除业务待办
+
+workbench -> workbench: 刷新显示用户最新待办列表
+@enduml

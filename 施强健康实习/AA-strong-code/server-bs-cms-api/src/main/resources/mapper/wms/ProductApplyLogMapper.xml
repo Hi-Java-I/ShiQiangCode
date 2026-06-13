@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.ProductApplyLogMapper">
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.entity.ProductApplyLog">
+        SELECT t.* FROM p_product_apply_log t
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+</mapper>

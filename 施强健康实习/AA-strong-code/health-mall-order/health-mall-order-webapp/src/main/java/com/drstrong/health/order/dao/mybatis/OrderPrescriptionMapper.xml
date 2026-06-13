@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderPrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderPrescriptionDO">
+        <id column="id" property="id" />
+        <result column="order_parent_sn" property="orderParentSn" />
+        <result column="business_type" property="businessType" />
+        <result column="hospital_id" property="hospitalId" />
+        <result column="business_id" property="businessId" />
+        <result column="business_desc" property="businessDesc" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="business_sn" property="businessSn" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_parent_sn,business_type,business_desc,hospital_id,business_id,doctor_id,business_sn,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+
+</mapper>

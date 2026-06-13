@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.LicenceMapper">
+    <select id="getByDoctorId" resultType="com.naiterui.ehp.bs.cms.modules.user.entity.Licence">
+        select *
+        from dr_licence
+        where doctor_id = #{doctorId}
+    </select>
+
+    <select id="getLicenceByIds" resultType="com.naiterui.ehp.bs.cms.modules.user.entity.Licence">
+        select *
+        from dr_licence
+        where doctor_id in
+        <foreach collection="doctorIds" open="(" separator="," close=")" item="doctorId">
+            #{doctorId}
+        </foreach>
+    </select>
+
+</mapper>

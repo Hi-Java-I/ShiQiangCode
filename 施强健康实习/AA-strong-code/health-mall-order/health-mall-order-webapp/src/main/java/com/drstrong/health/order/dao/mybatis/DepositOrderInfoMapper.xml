@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.DepositOrderInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.dao.mysql.DepositOrderInfoDO">
+        <id column="id" property="id" />
+        <result column="order_sn" property="orderSn" />
+        <result column="order_status" property="orderStatus" />
+        <result column="returned" property="returned" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_sn, order_status, returned, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+    <select id="getConfirmDepositOrderInfo"
+            resultType="com.drstrong.health.order.dao.mysql.DepositOrderInfoDO">
+        SELECT d.*
+        FROM oms_deposit_order_info d
+        LEFT JOIN oms_order o ON d.order_id = o.id
+        WHERE o.store_id = #{storeId}
+          AND d.order_status = 2
+          AND o.order_sub_status = 25
+    </select>
+
+</mapper>

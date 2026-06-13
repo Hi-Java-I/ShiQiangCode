@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.third.party.sign.mapper.ThirdPartyInterfaceCallRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.third.party.sign.entity.pgsql.ThirdPartyInterfaceCallRecordEntity">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="thirdPartyApiKey" column="third_party_api_key" jdbcType="VARCHAR"/>
+            <result property="requestPath" column="request_path" jdbcType="VARCHAR"/>
+            <result property="httpType" column="http_type" jdbcType="VARCHAR"/>
+            <result property="requestHeaders" column="request_headers" jdbcType="OTHER"/>
+            <result property="requestParam" column="request_param" jdbcType="OTHER"/>
+            <result property="responseParam" column="response_param" jdbcType="OTHER"/>
+            <result property="requestState" column="request_state" jdbcType="VARCHAR"/>
+            <result property="exceptionDesc" column="exception_desc" jdbcType="VARCHAR"/>
+            <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="changedBy" column="changed_by" jdbcType="BIGINT"/>
+            <result property="changedAt" column="changed_at" jdbcType="TIMESTAMP"/>
+            <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
+            <result property="delFlag" column="del_flag" jdbcType="SMALLINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,third_party_api_key,request_path,
+        http_type,request_headers,request_param,
+        response_param,request_state,exception_desc,
+        created_by,created_at,changed_by,
+        changed_at,remarks,del_flag
+    </sql>
+</mapper>

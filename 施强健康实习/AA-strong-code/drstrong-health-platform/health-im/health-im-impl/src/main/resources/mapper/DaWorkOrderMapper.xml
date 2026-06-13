@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.im.mapper.DaWorkOrderMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.im.entity.DaWorkOrder">
+          <id column="id" property="id" />
+          <result column="uc_assistant_id" property="ucAssistantId" />
+          <result column="uc_doctor_id" property="ucDoctorId" />
+          <result column="doctor_id" property="doctorId" />
+          <result column="uc_patient_id" property="ucPatientId" />
+          <result column="patient_id" property="patientId" />
+          <result column="event_id" property="eventId" />
+          <result column="business_id" property="businessId" />
+          <result column="business_extend" property="businessExtend" />
+          <result column="order_status" property="orderStatus" />
+          <result column="manage_start_time" property="manageStartTime" />
+          <result column="manage_end_time" property="manageEndTime" />
+          <result column="doctor_patient_group_id" property="doctorPatientGroupId" />
+          <result column="assistant_patient_group_id" property="assistantPatientGroupId" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+          <result column="manage_allot_time" property="manageAllotTime" />
+          <result column="manage_expire_time" property="manageExpireTime" />
+          <result column="transfer_flag" property="transferFlag" />
+          <result column="priority" property="priority" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, uc_assistant_id, uc_doctor_id, doctor_id, uc_patient_id, patient_id, event_id, business_id, business_extend, order_status, manage_start_time, manage_end_time, doctor_patient_group_id, assistant_patient_group_id, created_at, created_by, changed_at, changed_by, manage_allot_time, manage_expire_time, transfer_flag, priority
+    </sql>
+</mapper>

@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ActivityProjectPatientDao">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.ActivityProjectPatientEntity">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userType" column="user_type" jdbcType="TINYINT"/>
+            <result property="ucUserId" column="uc_user_id" jdbcType="BIGINT"/>
+            <result property="projectId" column="project_id" jdbcType="BIGINT"/>
+            <result property="orgId" column="org_id" jdbcType="BIGINT"/>
+            <result property="userStatus" column="user_status" jdbcType="TINYINT"/>
+            <result property="version" column="version" jdbcType="INTEGER"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+            <result property="changedAt" column="changed_at" jdbcType="TIMESTAMP"/>
+            <result property="changedBy" column="changed_by" jdbcType="BIGINT"/>
+            <result property="delFlag" column="del_flag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_type,uc_user_id,project_id,
+        org_id,user_status,version,
+        created_at,created_by,changed_at,
+        changed_by,del_flag
+    </sql>
+
+    <select id="findPatientActivityProjectList" resultType="com.drstrong.health.user.dto.response.activity.ActivityManageInfoResponse">
+        select
+            pm.id projectId,
+            pp.org_id orgId,
+            pm.project_name projectName,
+            pm.project_code projectCode,
+            pm.project_status projectStatus,
+            pm.start_time startTime,
+            pm.end_time endTime,
+            pm.project_img_url projectImgUrl
+        from activity_project_patient pp
+        left join activity_project_manage pm on pp.project_id = pm.id
+        where pp.uc_user_id = #{ucUserId}
+        and pp.del_flag = 0
+        and pm.del_flag = 0
+        and pp.user_status = 0
+        group by pm.id
+    </select>
+
+    <select id="getJoinProjectDoctorOrPatient"
+            resultType="com.drstrong.health.user.dto.response.activity.ActivityJoinResponse">
+        select m.id projectId,
+        m.project_code projectCode,
+        m.project_name projectName,
+        m.project_status projectStatus,
+        m.start_time startTime,
+        m.end_time endTime,
+        p.user_type userType,
+        p.uc_user_id ucUserId,
+        p.org_id orgId,
+        p.user_status userStatus,
+        p.union_id unionId,
+        p.created_at as joinTime,
+        m.project_common_config
+        from activity_project_manage m
+        left join activity_project_patient p on m.id = p.project_id
+        <where>
+            <if test="request.projectCode != null">
+                and m.project_code = #{request.projectCode}
+            </if>
+            <if test="request.projectCodes != null and request.projectCodes.size() > 0">
+                and m.project_code in
+                <foreach collection="request.projectCodes" item="projectCode" open="(" separator="," close=")">
+                    #{projectCode}
+                </foreach>
+            </if>
+            <if test="request.showType != null">
+                and m.show_type = #{request.showType}
+            </if>
+            and m.del_flag = 0
+            and p.del_flag = 0
+            and p.user_status = 0
+            and p.user_type = #{request.userType}
+            <if test="request.ucUserId != null">
+                and p.uc_user_id = #{request.ucUserId}
+            </if>
+        </where>
+        order by p.created_at desc
+    </select>
+
+    <select id="getProjectBindUserList" resultType="com.drstrong.health.user.entity.ActivityProjectPatientEntity">
+        select *
+        from activity_project_patient
+        where project_id in
+        <foreach collection="projectIds" item="projectId" open="(" separator="," close=")">
+            #{projectId}
+        </foreach>
+        and del_flag = 0
+        and user_status = 0
+        and user_type = #{userType}
+        group by uc_user_id
+        order by created_at desc
+    </select>
+
+    <select id="getJoinProjectCount" resultType="int">
+        select count(distinct p.uc_user_id)
+        from activity_project_manage m
+                 left join activity_project_patient p on m.id = p.project_id
+        where m.project_code = #{projectCode}
+          and m.del_flag = 0
+          and p.del_flag = 0
+          and p.user_status = 0
+          and p.user_type = #{userType}
+    </select>
+
+    <select id="searchProjectPatientPageList" resultType="com.drstrong.health.user.dto.response.DoctorProjectPatientVO">
+        select
+        p.id as patientId,
+        p.uc_user_id as patientUcId,
+        CASE
+        WHEN p.NAME IS NULL OR p.NAME = '' THEN p.nick_name
+        ELSE p.NAME
+        END AS patientName,
+        p.gender as gender,
+        FLOOR(DATEDIFF(CURDATE(), p.birthday) / 365)  AS age,
+        p.head_url as headUrl,
+        IFNULL(apsr.scale_status, 0) as scaleStatus
+        from activity_project_patient as app
+        join patient_personal_doctor as ppd on ppd.uc_patient_id = app.uc_user_id
+        join patient as p on p.uc_user_id = ppd.uc_patient_id
+        left join activity_project_scale_record as apsr on ppd.uc_patient_id = apsr.uc_user_id and apsr.del_flag = 0 and
+        apsr.user_type = 1
+        where app.user_type = 1 and app.del_flag = 0 and app.project_id =#{projectId}
+        and ppd.uc_doctor_id = #{doctorUcId} and ppd.relation_flag = 0
+        <if test="patientName != null and patientName != ''">
+            AND (
+            (p.name IS NOT NULL AND p.name != '' AND p.name LIKE CONCAT('%', #{patientName}, '%'))
+            OR
+            (p.name IS NULL OR p.name = '' AND p.nick_name IS NOT NULL AND p.nick_name != '' AND p.nick_name LIKE
+            CONCAT('%', #{patientName}, '%'))
+            )
+        </if>
+        group by p.uc_user_id,app.project_id,app.org_id
+    </select>
+
+    <select id="getJoinProjectDoctorOrPatients"
+            resultType="com.drstrong.health.user.dto.response.activity.ActivityJoinResponse">
+        select m.id projectId,
+        m.project_code projectCode,
+        m.project_name projectName,
+        m.project_status projectStatus,
+        m.start_time startTime,
+        m.end_time endTime,
+        m.project_type projectType,
+        p.user_type userType,
+        p.uc_user_id ucUserId,
+        p.org_id orgId,
+        p.user_status userStatus,
+        p.union_id unionId
+        from activity_project_manage m
+        left join activity_project_patient p on m.id = p.project_id
+        <where>
+            <if test="request.projectCode != null">
+                and m.project_code = #{request.projectCode}
+            </if>
+            <if test="request.showType != null">
+                and m.show_type = #{request.showType}
+            </if>
+            and m.del_flag = 0
+            and m.project_status = 1
+            and p.del_flag = 0
+            and p.user_status = 0
+            and p.user_type = #{request.userType}
+            and p.uc_user_id in
+            <foreach collection="request.ucUserIds" item="ucUserId" open="(" separator="," close=")">
+                #{ucUserId}
+            </foreach>
+        </where>
+        order by p.created_at
+    </select>
+
+    <select id="getProjectDoctorDetailPage" resultType="com.drstrong.health.user.dto.response.activity.ActivityProjectDoctorDetailResponse">
+        select p.id id,
+        d.id as doctorId,
+        d.uc_user_id as ucUserId,
+        d.name as doctorName,
+        d.record_status as authStatus,
+        CASE
+            WHEN t.tax_status = 2 THEN
+                CASE WHEN bc.bank_card_num IS NOT NULL AND bc.bank_card_num != '' THEN 2
+                    ELSE 1
+                END
+            ELSE 0
+        END AS taxStatus,
+        us.user_status as registerStatus,
+        p.backlog_flag as backlogFlag
+        from activity_project_patient p
+        left join doctor d on p.uc_user_id = d.uc_user_id
+        left join tax_status t on t.uc_user_id = p.uc_user_id and t.agency_id = 2
+        left join third_party_user_status us on d.phone = us.phone and us.del_flag = 0 and us.third_party_type = #{request.thirdPartyType}
+        LEFT JOIN bank_card bc ON d.id = bc.user_id
+        where p.del_flag = 0
+        and p.user_status = 0
+        and p.user_type = 2
+        <if test="request.projectId != null">
+            and p.project_id = #{request.projectId}
+        </if>
+        <if test="request.doctorId != null">
+            and d.id = #{request.doctorId}
+        </if>
+        <if test="request.ucUserId != null">
+            and p.uc_user_id = #{request.ucUserId}
+        </if>
+        <if test="request.doctorName != null and request.doctorName != ''">
+            and d.name like concat('%',#{request.doctorName},'%')
+        </if>
+        <!-- 认证状态多选 -->
+        <if test="request.authStatusList != null and !request.authStatusList.isEmpty">
+            AND d.record_status IN
+            <foreach collection="request.authStatusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        <!-- 税务状态多选 -->
+        <if test="request.taxStatusList != null and !request.taxStatusList.isEmpty">
+            AND t.tax_status IN
+            <foreach collection="request.taxStatusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="request.bankFlag != null">
+            <choose>
+                <when test="request.bankFlag == 1">
+                    AND (bc.bank_card_num IS NOT NULL AND bc.bank_card_num != '')
+                </when>
+                <otherwise>
+                    AND (bc.bank_card_num IS NULL OR bc.bank_card_num = '')
+                </otherwise>
+            </choose>
+        </if>
+        <!-- 注册状态多选 -->
+        <if test="request.registerStatusList != null and !request.registerStatusList.isEmpty">
+            AND us.user_status IN
+            <foreach collection="request.registerStatusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+        </if>
+        order by p.created_at desc
+    </select>
+
+    <select id="getProjectDoctorDetailList" resultType="com.drstrong.health.user.dto.response.activity.ActivityProjectDoctorDetailResponse">
+        select p.id id,
+        d.id as doctorId,
+        d.uc_user_id as ucUserId,
+        d.name as doctorName,
+        d.status as authStatus,
+        t.tax_status as taxStatus,
+        us.user_status as registerStatus,
+        p.backlog_flag as backlogFlag
+        from activity_project_patient p
+        left join doctor d on p.uc_user_id = d.uc_user_id
+        left join tax_status t on t.uc_user_id = p.uc_user_id and t.agency_id = 2
+        left join third_party_user_status us on d.phone = us.phone and us.del_flag = 0 and us.third_party_type = #{request.thirdPartyType}
+        where p.del_flag = 0
+        and p.user_status = 0
+        and p.user_type = 2
+        <if test="request.projectId != null">
+            and p.project_id = #{request.projectId}
+        </if>
+        <if test="request.doctorId != null">
+            and d.id = #{request.doctorId}
+        </if>
+        <if test="request.ucUserId != null">
+            and p.uc_user_id = #{request.ucUserId}
+        </if>
+        <if test="request.doctorName != null and request.doctorName != ''">
+            and d.name like concat('%',#{request.doctorName},'%')
+        </if>
+        <if test="request.authStatus != null">
+            and d.status = #{request.authStatus}
+        </if>
+        <if test="request.taxStatus != null">
+            and t.tax_status = #{request.taxStatus}
+        </if>
+        <if test="request.registerStatus != null">
+            and us.user_status = #{request.registerStatus}
+        </if>
+        order by p.created_at desc
+    </select>
+
+    <select id="getJoinProjectUser"
+            resultType="com.drstrong.health.user.dto.response.activity.ActivityJoinResponse">
+        select m.id projectId,
+        m.project_code projectCode,
+        m.project_name projectName,
+        m.project_status projectStatus,
+        m.start_time startTime,
+        m.end_time endTime,
+        p.user_type userType,
+        p.uc_user_id ucUserId,
+        p.org_id orgId,
+        p.user_status userStatus,
+        p.union_id unionId
+        from activity_project_manage m
+        left join activity_project_patient p on m.id = p.project_id
+        <where>
+            <if test="request.projectCode != null">
+                and m.project_code = #{request.projectCode}
+            </if>
+            <if test="request.showType != null">
+                and m.show_type = #{request.showType}
+            </if>
+            <if test="request.userType != null">
+                and p.user_type = #{request.userType}
+            </if>
+            <if test="request.ucUserId != null">
+                and p.uc_user_id = #{request.ucUserId}
+            </if>
+            <if test="request.projectId != null">
+                and p.project_id = #{request.projectId}
+            </if>
+            and m.del_flag = 0
+            and p.del_flag = 0
+            and p.user_status = 0
+        </where>
+        order by p.created_at desc
+    </select>
+
+    <select id="getWillRegisterDigitalDoctor" resultType="com.drstrong.health.user.dto.response.activity.ActivityProjectDoctorDetailResponse">
+        SELECT
+            p.id AS id,
+            d.id AS doctorId,
+            d.uc_user_id AS ucUserId,
+            d.NAME AS doctorName,
+            d.STATUS AS authStatus,
+            d.phone AS phone,
+            MAX( us.user_status ) AS registerStatus
+        FROM
+            activity_project_patient p
+                LEFT JOIN activity_project_manage m ON p.project_id = m.id
+                LEFT JOIN doctor d ON p.uc_user_id = d.uc_user_id
+                LEFT JOIN third_party_user_status us ON d.phone = us.phone
+                AND us.del_flag = 0
+        WHERE m.project_type = 1
+            AND p.user_type = 2
+        GROUP BY
+            d.phone
+        HAVING
+            MAX( us.user_status ) = 0
+            OR MAX( us.user_status ) IS NULL
+    </select>
+
+    <select id="getUserJoinProjectInfo" resultType="com.drstrong.health.user.dto.response.activity.ActivityJoinResponse">
+        select
+        app.uc_user_id as ucUserId,
+        apm.project_code as projectCode,
+        app.created_at as joinTime
+        from activity_project_patient as app
+        left join activity_project_manage as apm on apm.id = app.project_id
+        where app.uc_user_id in
+        <foreach collection="ucUserIds" item="ucUserId" open="(" separator="," close=")">
+            #{ucUserId}
+        </foreach>
+        and apm.project_code in
+        <foreach collection="projectCodes" item="projectCode" open="(" separator="," close=")">
+            #{projectCode}
+        </foreach>
+        and app.user_type = #{userType}
+        and app.user_status = 0
+        and app.del_flag = 0
+        and apm.del_flag = 0
+    </select>
+
+</mapper>

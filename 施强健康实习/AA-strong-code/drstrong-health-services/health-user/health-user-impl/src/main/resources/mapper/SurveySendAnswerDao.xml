@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.SurveySendAnswerDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.SurveySendAnswerEntity">
+        <id column="id" property="id" />
+        <result column="survey_send_id" property="surveySendId" />
+        <result column="survey_id" property="surveyId" />
+        <result column="survey_question_id" property="surveyQuestionId" />
+        <result column="answer_order" property="answerOrder" />
+        <result column="answer_detail" property="answerDetail" />
+        <result column="answer_score" property="answerScore" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, survey_send_id, survey_id, survey_question_id, answer_order, answer_detail, answer_score, created_at, changed_at, created_by, changed_by, version
+    </sql>
+    <select id="findBySurveySendId" resultType="com.drstrong.health.user.entity.SurveySendAnswerEntity">
+      select *   from   dr_survey_send_answer where survey_send_id =  #{surveySendId}
+    </select>
+
+</mapper>

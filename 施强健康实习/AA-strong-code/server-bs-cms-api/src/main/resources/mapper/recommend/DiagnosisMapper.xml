@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.DiagnosisMapper">
+
+    <select id="getCnDiagnosisList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.DiagnosisRecomVO">
+        SELECT DISTINCT
+        id diagnosisId,
+        name diagnosisName
+        FROM chinese_diagnosis
+        WHERE 1 = 1
+        <if test="searchKey != null and searchKey != ''">
+            AND name LIKE CONCAT('%', #{searchKey}, '%')
+        </if>
+        LIMIT 100
+    </select>
+
+    <select id="getDrDiagnosisList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.DiagnosisRecomVO">
+        SELECT DISTINCT
+        id diagnosisId,
+        name diagnosisName
+        FROM dr_standard_diagnosis
+        WHERE 1 = 1
+        <if test="searchKey != null and searchKey != ''">
+            AND name LIKE CONCAT('%', #{searchKey}, '%')
+        </if>
+        AND data_version = #{dataVersion}
+        LIMIT 100
+    </select>
+
+    <select id="queryRecomInfoByDiagnosisIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.IntelligenceRecomVO">
+        SELECT prd.diagnosis_id diagnosisId,
+        prd.diagnosis_name diagnosisName,
+        prd.prescription_recom_id recomId,
+        pr.name recomName
+        FROM prescription_recom pr
+        JOIN prescription_recom_diagnosis prd
+        ON pr.id = prd.prescription_recom_id
+        AND prd.diagnosis_id IN
+        <foreach item="diagnosisId" collection="request.diagnosisIdList" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        WHERE pr.invalid = 0
+        <if test="request.agencyId != null">
+            AND pr.agency_id = #{request.agencyId}
+        </if>
+    </select>
+
+</mapper>

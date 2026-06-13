@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.ChinesePrescriptionInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.ChinesePrescriptionInfoEntity">
+        <id column="id" property="id" />
+        <result column="prescription_sn" property="prescriptionSn" />
+        <result column="dosage_type" property="dosageType" />
+        <result column="prescription_taboo_info" property="prescriptionTabooInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="recom_reason" property="recomReason" />
+        <result column="source_remark" property="sourceRemark" />
+        <result column="efficacy" property="efficacy" />
+        <result column="indications" property="indications"/>
+        <result column="base_frequency_num" property="baseFrequencyNum" />
+        <result column="image_url" property="imageUrl" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="doctor_use_num" property="doctorUseNum" />
+        <result column="price" property="price" />
+        <result column="dosages_show_state" property="dosagesShowState" />
+        <result column="efficient_show_state" property="efficientShowState" />
+        <result column="bibliography" property="bibliography" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_sn, dosage_type, prescription_taboo_info, recom_reason, source_remark, efficacy, indications, base_frequency_num, image_url, doctor_use_num, price, dosages_show_state, efficient_show_state, bibliography, version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+</mapper>

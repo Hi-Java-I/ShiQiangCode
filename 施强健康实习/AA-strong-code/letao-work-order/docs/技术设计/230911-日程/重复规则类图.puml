@@ -1,0 +1,45 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class RuleFactory
+interface Rule
+abstract class AbstractRule
+class OnceTimeRule
+abstract class AbstractRecurRule
+class DailyRule
+class WeeklyRule
+abstract class AbstractMonthlyRule
+abstract class AbstractYearlyRule
+class GregorianMonthlyRule
+class LunarMonthlyRule
+class GregorianYearlyRule
+class LunarYearlyRule
+
+interface Rule {
+    + Date nextOccurDate(Date offsetDate)
+    + boolean includes(Date theDay)
+}
+
+class Event {
+    - String rule
+}
+
+RuleFactory ..> Rule
+RuleFactory ..> Event
+
+Event ..o AbstractRule
+Rule <|.. AbstractRule
+AbstractRule <|-- OnceTimeRule
+AbstractRule <|-- AbstractRecurRule
+AbstractRecurRule <|-- DailyRule
+AbstractRecurRule <|-- WeeklyRule
+AbstractRecurRule <|-- AbstractMonthlyRule
+AbstractRecurRule <|-- AbstractYearlyRule
+AbstractMonthlyRule <|-- GregorianMonthlyRule
+AbstractMonthlyRule <|-- LunarMonthlyRule
+AbstractYearlyRule <|-- GregorianYearlyRule
+AbstractYearlyRule <|-- LunarYearlyRule
+
+
+
+@enduml

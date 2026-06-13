@@ -1,0 +1,22 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 处理任务
+
+:参数校验;
+partition #palegreen 校验处理链 {
+    :数据校验：判断任务是否存在;
+    :状态校验：待处理任务才可以处理\n（支持配置可处理的状态列表）;
+    :权限校验：只有任务执行人可以处理;
+}
+
+partition #gold 核心处理 {
+    :修改任务状态为“处理中”;
+    :新增任务处理过程;
+}
+
+stop
+
+@enduml

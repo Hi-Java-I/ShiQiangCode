@@ -1,0 +1,559 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.DoctorMapper">
+
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.Doctor">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="phone" property="phone"/>
+        <result column="status" property="status"/>
+        <result column="title_id" property="titleId"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="custom_department" property="customDepartment"/>
+        <result column="hospital_id" property="hospitalId"/>
+        <result column="hospital_name" property="hospitalName"/>
+        <result column="introduction" property="introduction"/>
+        <result column="expertise" property="expertise"/>
+        <result column="notice" property="notice"/>
+        <result column="consultation_time" property="consultationTime"/>
+        <result column="outpatien_on" property="outpatienOn"/>
+        <result column="account_status" property="accountStatus"/>
+        <result column="head_url" property="headUrl"/>
+        <result column="city_id" property="cityId"/>
+        <result column="recomm_code" property="recommCode"/>
+        <result column="type" property="type"/>
+        <result column="partner_id" property="partnerId"/>
+        <result column="seal_image_origin" property="sealImageOrigin"/>
+        <result column="seal_image" property="sealImage"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="label_type" property="labelType"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="submit_audit_time" property="submitAuditTime"/>
+        <result column="id_no" property="idNo"/>
+        <result column="cert_no" property="certNo"/>
+        <result column="record_status" property="recordStatus"/>
+        <result column="is_public" property="isPublic"/>
+        <result column="authorize_status" property="authorizeStatus"/>
+        <result column="prac_type" property="pracType"/>
+        <result column="uc_user_id" property="ucUserId"/>
+        <result column="encrypt_mobile" property="encryptMobile"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, name, gender, phone, status, title_id, department_id, custom_department, hospital_id, hospital_name, introduction, expertise, notice, consultation_time, outpatien_on, account_status, head_url, city_id, recomm_code, type, partner_id, seal_image_origin, seal_image, created_at, changed_at, label_type, created_by, changed_by, submit_audit_time, id_no, cert_no, record_status, is_public, authorize_status, prac_type, uc_user_id, encrypt_mobile
+    </sql>
+    <select id="getDoctorByPhone" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from `doctor`
+        where encrypt_mobile = #{phoneNum} ;
+    </select>
+
+
+    <sql id="doctor_by_applets">
+        d.department_id departmentId,
+        d.id doctorId,
+        d.name doctorName,
+        d.expertise expertise,
+        d.head_url headUrl,
+        d.hospital_id hospitalId,
+        d.title_id titleId,
+        d.uc_user_id ucUserId
+    </sql>
+
+
+    <select id="getDoctorByAppletsDoctorQueryRequestComprehensiveSorting" resultType="com.naiterui.ehp.bs.doctor.vo.CooperativeHospitalDoctorVo">
+        select
+        <include refid="doctor_by_applets"/>
+        from doctor d
+        where d.account_status = 0
+        and d.status = 1
+        and d.record_status = 2
+        and d.hospital_id = #{hospitalId}
+        <if test="departmentList != null and departmentList.size() > 0">
+            and d.department_id in
+        <foreach collection="departmentList" item="item" open="(" close=")" separator="," >
+            #{item}
+        </foreach>
+        </if>
+        <if test="doctorIds != null and doctorIds.size() > 0">
+            and d.id in
+            <foreach collection="doctorIds" item="item" open="(" close=")" separator="," >
+                #{item}
+            </foreach>
+        </if>
+        <if test="titleId != null">
+            and d.title_id = #{titleId}
+        </if>
+        <if test="doctorName != null and doctorName !=''">
+           and d.name LIKE CONCAT('%', #{doctorName}, '%')
+        </if>
+    </select>
+
+
+
+    <select id="doctorPage"
+            resultType="com.drstrong.health.cooperation.hospital.model.response.doctor.DoctorListResponse">
+        SELECT CASE
+        WHEN department_id = 0 then do.custom_department
+        ELSE de.name
+        END as departmentName,
+        do.id as doctorId,
+        do.name,
+        do.head_url,
+        do.hospital_id,
+        do.hospital_name,
+        do.department_id,
+        do.title_id,
+        do.phone,
+        do.status,
+        do.record_status,
+        do.created_at
+        FROM doctor do
+        LEFT JOIN dr_department de
+        ON do.department_id = de.id
+        WHERE
+        account_status = 0
+        <if test="request.hospitalDepartmentIdDTOList != null">
+           AND (hospital_id, department_id) IN
+            <foreach item="item" collection="request.hospitalDepartmentIdDTOList" open="(" separator="," close=")">
+                (#{item.hospitalId},#{item.departmentId})
+            </foreach>
+        </if>
+        <if test="request.doctorId != null">
+            AND do.id = #{request.doctorId}
+        </if>
+        <if test="request.name != null">
+            AND do.name LIKE CONCAT('%', #{request.name}, '%')
+        </if>
+        <if test="request.status != null">
+            AND do.status = #{request.status}
+        </if>
+        <if test="request.recordStatus != null">
+            AND record_status = #{request.recordStatus}
+        </if>
+        ORDER BY created_at desc
+    </select>
+
+    <select id="getDoctorByHospitalIdOrDepartmentId" resultType="com.naiterui.ehp.bs.doctor.vo.CooperativeHospitalDoctorVo">
+        select
+        d.department_id departmentId,
+        d.id doctorId,
+        d.name doctorName,
+        d.expertise expertise,
+        d.head_url headUrl,
+        d.hospital_id hospitalId,
+        d.title_id titleId,
+        d.uc_user_id ucUserId,
+        d.status,
+        d.record_status
+        from doctor d
+        where account_status = 0
+        and hospital_id = #{hospitalId}
+        <if test="departmentIdList != null and departmentIdList.size() != 0">
+            and department_id in (
+            <foreach collection="departmentIdList" item="item" separator=",">
+                #{item}
+            </foreach>
+            )
+        </if>
+
+    </select>
+    <select id="selectDoctorSimpleUserInfoById"
+            resultType="com.drstrong.health.user.dto.response.DoctorSimpleUserInfoResponse">
+        select d.id as doctorId, d.uc_user_id as ucDoctorId, dl.number as idCard, d.name as name
+        from doctor d
+        left join dr_licence dl on d.id = dl.doctor_id
+        where d.id in
+        <foreach collection="doctorIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and dl.type= 4
+    </select>
+
+
+
+    <select id="checkIdCardExist"
+            resultType="com.naiterui.ehp.bs.doctor.dto.DoctorIdCardDTO">
+        select d.id as doctorId, d.uc_user_id as ucDoctorId, dl.number as idCard, d.name as name, d.phone
+        from doctor d
+        left join dr_licence dl on d.id = dl.doctor_id
+        where dl.number in
+        <foreach collection="idCardIdList" item="idCard" open="(" separator="," close=")">
+            #{idCard}
+        </foreach>
+        and dl.type= 4
+        and d.id != #{doctorId}
+<!--        and d.record_status in (1,2)-->
+        order by d.id desc
+    </select>
+    <select id="selectDoctorBankCardInfoByUcUserId"
+            resultType="com.naiterui.ehp.bs.doctor.vo.BankCardInfoH5VO">
+        SELECT
+            d.NAME AS doctorName,
+            dl.number AS doctorIdCard,
+            dc.NAME AS NAME,
+            dc.bank_card_num AS bankCardNum,
+            dc.bank_name AS bankName
+        FROM
+            doctor d
+            LEFT JOIN dr_licence dl ON d.id = dl.doctor_id AND dl.type = 4
+            LEFT JOIN bank_card dc ON d.id = dc.user_id and user_type = 1
+        WHERE
+            d.uc_user_id = #{ucDoctorId}
+    </select>
+    <select id="verifyDoctorIdentityCard" resultType="java.lang.Long">
+        SELECT
+            d.id
+        FROM
+            doctor d
+                left JOIN dr_licence dl ON dl.doctor_id = d.id
+        WHERE
+            d.id = #{doctorId}
+            AND (
+                d.record_status = 0
+                or d.record_status = 3
+                or
+                (dl.type = 4
+                AND dl.valid_end_time IS NOT NULL
+                AND TIMESTAMPDIFF( DAY, CURRENT_TIMESTAMP, dl.valid_end_time ) <![CDATA[<=]]> 90
+                )
+            )
+        group by d.id
+    </select>
+
+
+    <select id="queryCooperationHospitalDoctorInfo" resultType="com.naiterui.ehp.bs.doctor.reponse.cooperation.hospital.DoctorInfoVO">
+        SELECT
+        r.agency_id as agencyId,
+        m.id as departmentId,
+        m.`name` as departmentName,
+        d.id as doctorId,
+        d.phone as phone,
+        d.`name` as doctorName,
+        d.expertise as expertise,
+        d.head_url as headUrl,
+        case
+        d.title_id
+        when 0 then '医师'
+        when 1 then '副主任医师'
+        when 2 then '主任医师'
+        when 3 then '主治医师'
+        when 4 then '住院医师'
+        else '其他'
+        end titleName,
+        d.uc_user_id as ucUserId
+        FROM
+        doctor d,
+        dr_department m,
+        dr_record_relation r
+        WHERE
+        d.department_id = m.id
+        and  r.doctor_id = d.id
+        and d.id IN
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="queryByHospitalIdAndDepartmentId" resultType="com.naiterui.ehp.bp.domain.Doctor">
+        select id from doctor where hospital_id = #{hospitalId} and department_id = #{departmentId};
+    </select>
+    <select id="selectByIds" resultType="com.naiterui.ehp.bp.domain.Doctor">
+        select *
+        from doctor
+        where id in
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getCertifiedDoctorInfoList" resultType="com.drstrong.health.finance.model.response.policy.DoctorPolicyListResponse">
+        SELECT
+        d.id as doctorId,
+        d.uc_user_id as ucDoctorId,
+        d.name as doctorName,
+        dd.id as deptId,
+        dd.name as deptName,
+        dh.id as hospitalId,
+        dh.name as hospitalName,
+        drr.agency_id as agencyId
+        FROM doctor d
+        left join dr_department dd on d.department_id = dd.id
+        left join dr_hospital dh on d.hospital_id = dh.id
+        left join dr_record_relation drr on drr.doctor_id = d.id
+        where
+            1 = 1
+        <if test="request.certifiedDoctorFlag == null or request.certifiedDoctorFlag == 1">
+            and d.record_status = 2 AND d.status = 1
+        </if>
+        <if test="request.doctorName != null and request.doctorName !=''">
+            and d.name LIKE CONCAT('%', #{request.doctorName}, '%')
+        </if>
+        <if test="request.doctorId != null">
+            and (d.id = #{request.doctorId} or d.uc_user_id = #{request.doctorId} )
+        </if>
+        <if test="request.doctorIds != null and request.doctorIds.size != 0">
+            AND d.id in
+            <foreach collection="request.doctorIds" item="doctorId" open="(" separator="," close=")">
+                #{doctorId}
+            </foreach>
+        </if>
+        <if test="request.ucDoctorIdsIn != null and request.ucDoctorIdsIn.size != 0">
+            AND d.uc_user_id in
+            <foreach collection="request.ucDoctorIdsIn" item="ucUserIdIn" open="(" separator="," close=")">
+                #{ucUserIdIn}
+            </foreach>
+        </if>
+        <if test="request.ucDoctorIdsNotIn != null and request.ucDoctorIdsNotIn.size != 0">
+            AND d.uc_user_id not in
+            <foreach collection="request.ucDoctorIdsNotIn" item="ucUserIdNotIn" open="(" separator="," close=")">
+                #{ucUserIdNotIn}
+            </foreach>
+        </if>
+        order by d.id desc
+    </select>
+    <select id="getDoctorPoolList" resultType="com.naiterui.ehp.bp.domain.pool.DoctorPoolVO">
+        SELECT
+            d.id as doctorId,
+            d.uc_user_id as ucDoctorId,
+            d.name as doctorName,
+            d.phone as doctorPhone,
+            dd.name as deptName,
+            dh.name as hospitalName,
+            drr.agency_id as agencyId,
+            bui.id as bdId,
+            bui.user_name as bdName,
+            bui.phone as bdPhone,
+            DATE_FORMAT(d.created_at, '%Y-%m-%d %H:%i:%s') as createAt,
+            d.status as status,
+            d.record_status as recordStatus,
+            d.is_cancel as isCancel,
+            d.career_type as careerType,
+            d.created_at as createdAt
+        FROM doctor d
+            left join bs_user_doctor bud on bud.doctor_id = d.id and bud.ud_status = 0
+            left join bs_user_info bui on bui.id = bud.business_id and bui.account_status = 0
+            left join dr_department dd on d.department_id = dd.id
+            left join dr_hospital dh on d.hospital_id = dh.id
+            left join dr_record_relation drr on drr.doctor_id = d.id
+        where d.account_status = 0
+            <if test="doctorPoolParam.startTime != null and doctorPoolParam.endTime != null">
+                AND d.created_at BETWEEN #{doctorPoolParam.startTime} and #{doctorPoolParam.endTime}
+            </if>
+            <if test="doctorPoolParam.bdId != null">
+                AND bui.id = #{doctorPoolParam.bdId}
+            </if>
+            <if test="doctorPoolParam.doctorId != null and doctorPoolParam.doctorId.size() != 0">
+                AND d.id in
+                <foreach collection="doctorPoolParam.doctorId" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="doctorPoolParam.doctorName != null">
+                AND d.name LIKE CONCAT('%', #{doctorPoolParam.doctorName}, '%')
+            </if>
+            <if test="doctorPoolParam.deptIds != null and doctorPoolParam.deptIds.size != 0">
+                AND dd.id in
+                <foreach collection="doctorPoolParam.deptIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="doctorPoolParam.cityIds != null and doctorPoolParam.cityIds.size != 0">
+                AND dh.city_id in
+                <foreach collection="doctorPoolParam.cityIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="doctorPoolParam.status != null">
+                AND d.status = #{doctorPoolParam.status}
+            </if>
+            <if test="doctorPoolParam.recordStatus != null">
+                AND d.record_status = #{doctorPoolParam.recordStatus}
+            </if>
+            <if test="doctorPoolParam.isCancel != null">
+                AND d.is_cancel = #{doctorPoolParam.isCancel}
+            </if>
+            <if test="doctorPoolParam.careerType != null">
+                AND d.career_type = #{doctorPoolParam.careerType}
+            </if>
+            order by d.created_at desc
+    </select>
+    <select id="getBoundPatientNumByDoctorIds" resultType="com.naiterui.ehp.bp.domain.pool.DoctorPoolVO">
+        select
+             doctor_id,
+             count(1) as boundPatientNum
+        from patient_personal_doctor
+        where doctor_id in
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        group by doctor_id
+    </select>
+    <select id="getBoundDoctorByUcPatientId" resultType="java.lang.Long">
+        select
+             doctor_id
+        from patient_personal_doctor ppd
+        join patient p on p.id = ppd.patient_id
+        where ppd.relation_flag = 0 and p.uc_user_id =  #{ucPatientId}
+    </select>
+    <select id="getUcDoctorIdsByDoctorIds" resultType="com.naiterui.ehp.bs.doctor.reponse.cooperation.hospital.DoctorInfoVO">
+        select id as doctorId, uc_user_id as ucUserId from doctor
+        <where>
+            id in
+            <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getAllDoctorCloseAuthorizeAssistant" resultType="java.lang.Long">
+        select id from doctor
+        where authorize_status = 0
+          and status = 1
+          and account_status = 0
+          and record_status = 2
+          and is_cancel = 0
+    </select>
+    <select id="findPatientPageByDoctorId" resultType="java.lang.Long">
+        select d.patient_id
+        from patient_personal_doctor d
+        join patient p on d.patient_id = p.id
+        left join dr_patient_remarkname dpr on d.doctor_id = dpr.doctor_id and p.id = dpr.patient_id
+        where d.relation_flag = 0 and d.doctor_id = #{doctorId}
+        <if test="onlySearchCompleteInfo">
+            and (p.status = 1 or p.information_status = 1)
+        </if>
+        <if test="patientSearchKey != null and patientSearchKey != ''">
+            and ((p.name is not null and p.name != '' and (p.name like concat('%', #{patientSearchKey}, '%')
+            or p.nick_name like concat('%', #{patientSearchKey}, '%')
+            or p.phone = #{patientSearchKey}
+            or p.first_name_pinyin like concat('%', #{patientSearchKey}, '%')
+            or p.full_name_pinyin like concat('%', #{patientSearchKey}, '%')))
+            or (dpr.remark_name like concat('%', #{patientSearchKey}, '%'))
+            or ((p.name is null or p.name = '') and ( p.nick_name like concat('%', #{patientSearchKey}, '%') or p.phone = #{patientSearchKey})))
+        </if>
+        <if test="projectId != null and projectId != -1 ">
+            and d.uc_patient_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="projectId != null and projectId == -1 and ucPatientIds.size > 0">
+            and d.uc_patient_id not in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        order by d.create_at desc
+    </select>
+
+    <select id="getPatientPersonDoctorByUcDoctorIdAndRegisterTimeV2" resultType="com.naiterui.ehp.bp.domain.PatientPersonDoctor">
+        select
+        ppd.patient_id as ucPatientId,
+        ppd.create_at
+        from patient_personal_doctor ppd
+        join patient p on ppd.patient_id = p.id
+        where ppd.relation_flag = 0 and ppd.doctor_id = #{doctorId} and ppd.create_at between #{startDate} and #{endDate}
+        <if test="onlySearchCompleteInfo">
+            and (p.status = 1 or p.information_status = 1)
+        </if>
+        <if test="projectId != null and projectId != -1 ">
+            and ppd.uc_patient_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="projectId != null and projectId == -1 ">
+            and ppd.uc_patient_id not in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        order by ppd.create_at desc
+    </select>
+
+    <select id="findProjectIdByPatientAndDoctor" resultType="java.lang.Long">
+        select distinct apa.project_id
+        from patient_personal_doctor d
+                 join patient p on d.patient_id = p.id
+                 join activity_project_patient as apa on apa.uc_user_id = d.uc_patient_id
+        where d.relation_flag = 0 and d.uc_doctor_id = #{doctorId} and apa.user_type = 1
+    </select>
+
+    <select id="findPatientJoinProjectInfo" resultType="com.drstrong.health.user.dto.response.activity.ActivityManageInfoResponse">
+        select distinct apm.id           as projectId,
+                        apm.project_code as projectCode,
+                        apm.project_name as projectName
+        from activity_project_patient apd FORCE INDEX (idx_uc_user_id)
+        join activity_project_manage apm on apm.id = apd.project_id
+        where apd.uc_user_id in (select uc_patient_id from patient_personal_doctor where uc_doctor_id = #{ucDoctorId} and relation_flag = 0)
+          and apd.user_type = 1 and apd.del_flag = 0
+    </select>
+
+    <select id="findDoctorJoinProjectInfo" resultType="com.drstrong.health.user.dto.response.activity.ActivityManageInfoResponse">
+        select distinct apm.id           as projectId,
+                        apm.project_code as projectCode,
+                        apm.project_name as projectName
+        from activity_project_patient as apd
+        join activity_project_manage apm on apm.id = apd.project_id
+        where apd.user_type = 2 and apd.uc_user_id = #{ucDoctorId} and apd.del_flag = 0
+    </select>
+
+    <select id="findPatientIdByProjectId" resultType="java.lang.Long">
+        select distinct apd.uc_user_id
+        from activity_project_patient as apd
+        join patient p on apd.uc_user_id = p.uc_user_id
+        join activity_project_manage apm on apm.id = apd.project_id
+        join patient_personal_doctor as ppd on apd.uc_user_id = ppd.uc_patient_id
+        where apd.user_type = 1 and ppd.relation_flag = 0
+        <if test="projectId != null and projectId != -1">
+            and apd.project_id = #{projectId}
+        </if>
+        <if test="projectId != null and projectId == -1 and projectIds.size > 0">
+            and apd.project_id in
+            <foreach collection="projectIds" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        and ppd.uc_doctor_id = #{ucDoctorId}
+        and apd.del_flag = 0
+        and apm.project_code = 'ACT_ZYNX'
+        union
+        select distinct apd.uc_patient_id
+        from activity_project_patient_group as apd
+        join patient p on apd.uc_patient_id = p.uc_user_id
+        join patient_personal_doctor as ppd on apd.uc_patient_id = ppd.uc_patient_id
+        where ppd.relation_flag = 0
+        <if test="projectId != null and projectId != -1">
+            and apd.project_id = #{projectId}
+        </if>
+        <if test="projectId != null and projectId == -1 and projectIds.size > 0">
+            and apd.project_id in
+            <foreach collection="projectIds" item="code" open="(" separator="," close=")">
+                #{code}
+            </foreach>
+        </if>
+        and apd.uc_doctor_id = #{ucDoctorId}
+        and apd.delete_flag = 0
+    </select>
+
+    <!-- 根据医生ID查询机构ID -->
+    <select id="selectAgencyIdByDoctorId" resultType="com.naiterui.ehp.bs.doctor.reponse.cooperation.hospital.DoctorInfoVO">
+        select agency_id as agencyId,
+               created_at as recordTime
+        from dr_record_relation
+        where doctor_id = #{doctorId}
+    </select>
+    <select id="selectByUcId" resultType="com.naiterui.ehp.bp.domain.Doctor">
+        select *
+        from doctor
+        where uc_user_id = #{ucDoctorId}
+    </select>
+
+</mapper>

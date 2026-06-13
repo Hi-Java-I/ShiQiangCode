@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.uaa.mapper.UcUserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.uaa.domain.UcUser">
+        <id column="id" property="id"/>
+        <result column="nickname" property="nickname"/>
+        <result column="real_name" property="realName"/>
+        <result column="age" property="age"/>
+        <result column="id_card" property="idCard"/>
+        <result column="gender" property="gender"/>
+        <result column="email" property="email"/>
+        <result column="mobile" property="mobile"/>
+        <result column="union_id" property="unionId"/>
+        <result column="apple_id" property="appleId"/>
+        <result column="pwd" property="pwd"/>
+        <result column="salt" property="salt"/>
+        <result column="head_url" property="headUrl"/>
+        <result column="account_status" property="accountStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="encrypt_mobile" property="encryptMobile" />
+        <result column="encrypt_id_card" property="encryptIdCard" />
+        <collection property="ucRoleList"
+                    ofType="com.drstrong.health.uaa.domain.UcRole"
+                    javaType="java.util.List"
+                    select="com.drstrong.health.uaa.mapper.UcRoleMapper.selectByUserId"
+                    column="id">
+        </collection>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, nickname, real_name, age, id_card, gender, email, mobile, union_id, apple_id, pwd, salt, head_url, account_status, created_at, created_by, changed_at, changed_by, del_flag, encrypt_mobile, encrypt_id_card
+    </sql>
+    <delete id="deleteById">
+        delete from uc_user where id = ${id};
+    </delete>
+
+    <select id="selectByMobile" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from
+        uc_user
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and
+        encrypt_mobile = #{mobile}
+    </select>
+
+    <select id="selectByMobileAndUnionId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from
+        uc_user
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and encrypt_mobile = #{mobile}
+        and union_id = #{unionId}
+    </select>
+    <select id="selectByUnionId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from
+        uc_user
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and union_id = #{unionId}
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from
+        uc_user
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and
+        id = #{id}
+    </select>
+
+</mapper>

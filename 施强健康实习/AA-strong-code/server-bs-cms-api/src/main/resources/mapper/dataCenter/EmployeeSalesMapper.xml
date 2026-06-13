@@ -1,0 +1,974 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.EmployeeSalesMapper">
+    
+    <select id="selectRepreDoctorRelation" parameterType="java.lang.Long" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.RepreDoctorPO">
+              SELECT
+	              bui.department_id,budt.dept_name departmentName,bui.id repreId,bui.user_name repreName,dh.id unitId,dh.name unitName,d.id doctorId,d.name doctorName,dh.city_id 
+              FROM
+				  bs_user_info bui 
+					LEFT JOIN bs_user_dept budt ON bui.department_id = budt.id
+					LEFT JOIN bs_user_doctor bud ON bui.id = bud.business_id
+					JOIN doctor d ON d.id = bud.doctor_id
+					LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+					WHERE
+                        <if test="deptId gt 0">
+                          bui.department_id = #{deptId}
+                            AND
+                        </if>
+                      bud.ud_status = 0
+                      AND bui.account_status = 0
+    </select>
+    
+    <select id="selectRepreDoctorRelationNew" parameterType="java.lang.Long" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.RepreDoctorPO">
+              SELECT
+	              bui.department_id,bui.id repreId,bui.erp_id erpId,bui.user_name repreName,dh.id unitId,dh.name unitName,d.id doctorId,d.name doctorName,dh.city_id 
+              FROM
+				  bs_user_info bui
+					JOIN bs_user_doctor bud ON bui.id = bud.business_id
+					JOIN doctor d ON d.id = bud.doctor_id
+					LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+					WHERE
+                      bud.ud_status = 0
+                      AND bui.account_status = 0
+                      <if test="deptId != null">
+                          AND bui.department_id = #{deptId}
+                      </if>
+                      <if test="erpId != null">
+                          AND bui.erp_id = #{erpId}
+                      </if>
+    </select>
+    
+    <select id="selectRepreDoctorRelationNewDeptIdList" parameterType="java.lang.Long" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.RepreDoctorPO">
+              SELECT
+	              bui.department_id,bui.id repreId,bui.erp_id erpId,bui.user_name repreName,dh.id unitId,dh.name unitName,d.id doctorId,d.name doctorName,dh.city_id 
+              FROM
+				  bs_user_info bui
+					JOIN bs_user_doctor bud ON bui.id = bud.business_id
+					JOIN doctor d ON d.id = bud.doctor_id
+                    LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+					WHERE
+                      bud.ud_status = 0
+                      AND bui.account_status = 0
+                      <if test="ids != null and ids.size() >0">
+                          AND bui.department_id in
+                        <foreach item="id" collection="ids" open="(" separator="," close=")">
+                            #{id}
+                        </foreach>
+                      </if>
+                    <if test="erpId != null">
+                        AND bui.erp_id = #{erpId}
+                    </if>
+    </select>
+    
+    <select id="selectEmployeeSalesPage" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.EmployeeSalesPO">
+            SELECT
+            eoi.doctor_id,eoi.sku_id,MAX(eoi.sku_name) skuName,ROUND(SUM( eoi.quantity* eoi.sale_price ) / 100,2) sales
+            FROM
+            e_order_item eoi
+            JOIN e_order eo ON eoi.order_id = eo.id
+            JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+            WHERE eoi.doctor_id IN
+            <foreach item="id" collection="ids" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+           AND eo.pay_status = 1
+            <if test="dateGte != '' and dateLte != ''">
+                AND spi.pay_time >= #{dateGte}
+                AND spi.pay_time <![CDATA[<]]> #{dateLte}
+            </if>
+        GROUP by eoi.doctor_id,eoi.sku_id
+    </select>
+    
+    <select id="selectSalesHome" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.SalesHomeDTO">
+        SELECT
+           bui.department_id id,
+            IFNULL( ROUND(SUM( edcc.chinese_sales )/ 100,2), 0 ) chinese_sales,
+            IFNULL( ROUND(SUM( edcc.western_sales )/ 100,2), 0 ) western_sales,
+            IFNULL( ROUND(SUM( edcc.all_sales )/ 100,2), 0 ) all_sales,
+            IFNULL(a.recomDoctorNum, 0 ) recomDoctorNum,
+            IFNULL( SUM( edcc.bug_recom_num ), 0 ) bug_recom_num 
+        FROM
+        (
+        SELECT DISTINCT department_id FROM bs_user_info  WHERE department_id IS NOT NULL AND account_status = 0
+        ) bui
+        LEFT JOIN
+        (
+            SELECT bui.department_id,count(DISTINCT dmr.doctor_id) recomDoctorNum
+                FROM dr_medication_recom  dmr
+                JOIN bs_user_doctor bud ON dmr.doctor_id = bud.doctor_id AND bud.ud_status = 0
+                JOIN bs_user_info bui ON bui.id = bud.business_id
+                WHERE dmr.status in (1,3)
+            <if test="dateGte != '' and dateLte != ''">
+                AND dmr.created_at >= #{dateGte} 
+                AND dmr.created_at <![CDATA[<]]> #{dateLte}
+            </if>
+           GROUP BY bui.department_id 
+        ) a  ON bui.department_id = a.department_id
+        LEFT JOIN employee_data_center_collect edcc ON bui.department_id = edcc.department_id AND del_flag = 0
+        <if test="dateGte != '' and dateLte != ''">
+           AND edcc.collect_date >= #{dateGte} 
+            AND edcc.collect_date  <![CDATA[<]]> #{dateLte}
+        </if>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        GROUP BY
+        bui.department_id
+    </select>
+    
+    <select id="selectNotChangeBussinessSalesExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.SalesExcelExport">
+        <![CDATA[
+        SELECT doctor_id,IF(aName LIKE '%区%',aName,bName) deptName,repId,user_name,docName,hname,patientNum,interviewNum,recomNum, buyRecomNum,
+        (sales +csales) sales,interviewSales,IF((sales + csales) IS NULL,'否',payStr) payStr,pay_time,carNumber,carName,cerNumber,phone  FROM(
+        SELECT
+        DISTINCT
+        d.id doctor_id,
+        bui.department_id,
+        bui.erp_id repId,
+        bui.user_name,
+        d.NAME docName,
+        dh.NAME hname,
+        IF( a.patientNum IS NULL, 0, a.patientNum ) patientNum,
+        IF( b.interviewNum IS NULL, 0, b.interviewNum ) interviewNum,
+        IF( c.recomNum IS NULL, 0, c.recomNum ) recomNum,
+        IF( e.buyRecomNum IS NULL, 0, e.buyRecomNum ) buyRecomNum,
+        IFNULL(g.sales,0) sales,
+        IFNULL(g2.csales,0) csales,
+        f.interviewSales,
+        h.payStr,
+        h.pay_time,
+        bc.bank_card_num carNumber,
+        bc.bank_name carName,
+        dlc.number cerNumber,
+        IF(dt.name LIKE '%区%',dt.name,dt1.name) aName,
+        dt2.name bName,
+        d.encrypt_mobile as phone
+        FROM
+        doctor d
+        JOIN record_user_info rui ON d.id = rui.user_id
+        LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+        LEFT JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+        AND bud.ud_status = 0
+        LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+        AND bui.account_status = 0
+        LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+        LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+        LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+        LEFT JOIN bank_card bc ON bc.user_id = d.id AND bc.is_default = 0 AND bc.user_type = 1
+        LEFT JOIN dr_licence dlc ON dlc.doctor_id = d.id AND dlc.type = 4
+        LEFT JOIN (
+        SELECT
+        eoi.doctor_id,
+        ROUND(SUM(eoi.quantity * eoi.sale_price) / 100, 2) sales
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        JOIN e_order_item eoi ON eoi.order_id = eo.id
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+        GROUP BY eoi.doctor_id
+        )g ON g.doctor_id=d.id
+
+        LEFT JOIN (
+        SELECT
+        eo.doctor_id doctor_id,
+        ROUND(SUM(eo.total_amount) / 100, 2) csales
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eo.recom_type = 2
+        GROUP BY eo.doctor_id
+        )g2 ON g2.doctor_id=d.id
+        LEFT JOIN (
+        SELECT
+        doctor_id,
+        IF( (pay_time = #{thisMonth}) and (agency_id=#{type}) , "是", "否" ) payStr,
+        pay_time
+        FROM
+        (
+        SELECT doctor_id,DATE_FORMAT( MIN( tt.pay_time ), '%Y-%m' ) pay_time,agency_id FROM (
+        SELECT
+        IFNULL(t.doctor_id,o.doctor_id) doctor_id,
+        spi.pay_time pay_time,
+        o.agency_id
+        FROM
+        e_order o
+        LEFT JOIN  e_order_item t ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        o.pay_status = 1
+        ) tt
+        GROUP BY
+        tt.doctor_id
+        ) tos
+        ) h ON d.id = h.doctor_id
+
+        LEFT JOIN (
+        SELECT
+        t.id,
+        count(DISTINCT p.patient_id ) patientNum
+        FROM
+        doctor t
+        JOIN patient_personal_doctor p ON t.id = p.doctor_id AND relation_flag = 0
+        JOIN patient pt ON pt.id=p.patient_id
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND t.record_status = 2
+        AND pt.agency_id= #{type}
+        AND DATE_FORMAT( p.create_at, '%Y-%m' ) = #{thisMonth}
+        GROUP BY
+        t.id
+        ) a ON d.id = a.id
+        LEFT JOIN (
+        SELECT
+        cs.doctor_id,
+        count( cs.id ) interviewNum
+        FROM
+        consult_session cs
+        JOIN patient pt ON pt.id=cs.patient_id
+        WHERE
+        DATE_FORMAT( cs.start_time, '%Y-%m' ) = #{thisMonth}
+        and pt.agency_id= #{type}
+        GROUP BY
+        cs.doctor_id
+        ) b ON d.id = b.doctor_id
+        LEFT JOIN (
+        SELECT
+        t.id,
+        count(DISTINCT m.id) recomNum
+        FROM
+        doctor t
+        JOIN dr_medication_recom m ON t.id = m.doctor_id
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND m.agency_id= #{type}
+        AND t.record_status = 2
+        AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND l.STATUS = 1
+        GROUP BY
+        t.id
+        ) c ON d.id = c.id
+        LEFT JOIN (
+        SELECT
+        dr.doctor_id id,
+        count( DISTINCT id ) buyRecomNum
+        FROM
+        dr_medication_recom dr
+        WHERE
+        dr.STATUS = 1
+        AND DATE_FORMAT( dr.created_at, '%Y-%m' ) = #{thisMonth}
+        AND dr.agency_id = #{type}
+        GROUP BY
+        dr.doctor_id
+        ) e ON d.id = e.id
+        LEFT JOIN (
+        SELECT
+        cs.doctor_id,
+        ROUND( SUM( dmco.price ) / 100, 2 ) interviewSales
+        FROM
+        consult_session cs
+        JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+        JOIN patient pt ON pt.id=cs.patient_id
+        WHERE
+        dmco.pay_status = 2
+        AND DATE_FORMAT( dmco.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND pt.agency_id = #{type}
+        GROUP BY
+        cs.doctor_id
+        ) f ON d.id = f.doctor_id
+        WHERE
+        d.type = 0
+        AND d.STATUS = 1
+        AND d.record_status = 2
+        AND DATE_FORMAT( d.created_at, '%Y-%m' ) < #{nextMonth}
+        AND d.id NOT IN (SELECT s.doctor_id FROM
+        (SELECT doctor_id,name,count(business_id) su FROM bs_user_doctor b join doctor d ON b.doctor_id= d.id WHERE b.created_at < #{nextMonthFirstDay} AND ((b.changed_at >= #{thisMonthFirstDay} AND (b.changed_at < #{nextMonthFirstDay} OR b.created_at < #{nextMonthFirstDay})) OR b.changed_at IS NULL) GROUP BY doctor_id) s WHERE s.su>1)
+        GROUP BY d.id
+        ) ac
+        WHERE (department_id NOT IN (14,44,59,132) OR department_id IS NULL)
+        ORDER BY department_id desc
+        ]]>
+    </select>
+    
+    <select id="selectChangeBussinessSalesExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.SalesExcelExport">
+        <![CDATA[
+        SELECT doctor_id,IF(aName LIKE '%区%',aName,bName) deptName,repId,user_name,docName,hname,patientNum,interviewNum,recomNum, buyRecomNum,
+        (sales +csales) sales,interviewSales,IF((sales + csales) IS NULL,'否',payStr) payStr,pay_time,carNumber,carName,cerNumber,phone  FROM(
+        SELECT
+        DISTINCT
+        d.id doctor_id,
+        bui.department_id,
+        bui.erp_id repId,
+        bui.user_name,
+        d.NAME docName,
+        dh.NAME hname,
+        IF( a.patientNum IS NULL, 0, a.patientNum ) patientNum,
+        IF( b.interviewNum IS NULL, 0, b.interviewNum ) interviewNum,
+        IF( c.recomNum IS NULL, 0, c.recomNum ) recomNum,
+        IF( e.buyRecomNum IS NULL, 0, e.buyRecomNum ) buyRecomNum,
+        IFNULL(g.sales,0) sales,
+        IFNULL(g2.csales,0) csales,
+        f.interviewSales,
+        h.payStr,
+        h.pay_time,
+        bc.bank_card_num carNumber,
+        bc.bank_name carName,
+        dlc.number cerNumber,
+        IF(dt.name LIKE '%区%',dt.name,dt1.name) aName,
+        dt2.name bName,
+        d.encrypt_mobile as phone
+        FROM
+        doctor d
+        JOIN record_user_info rui ON d.id = rui.user_id
+        LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+        LEFT JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+        AND bud.ud_status = 0
+        LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+        AND bui.account_status = 0
+        LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+        LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+        LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+        LEFT JOIN bank_card bc ON bc.user_id = d.id AND bc.is_default = 0 AND bc.user_type = 1
+        LEFT JOIN dr_licence dlc ON dlc.doctor_id = d.id AND dlc.type = 4
+        LEFT JOIN (
+        SELECT
+        eoi.doctor_id,
+        ROUND(SUM(eoi.quantity * eoi.sale_price) / 100, 2) sales
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        JOIN e_order_item eoi ON eoi.order_id = eo.id
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+        GROUP BY eoi.doctor_id
+        )g ON g.doctor_id=d.id
+
+        LEFT JOIN (
+        SELECT
+        eo.doctor_id doctor_id,
+        ROUND(SUM(eo.total_amount) / 100, 2) csales
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eo.recom_type = 2
+        GROUP BY eo.doctor_id
+        )g2 ON g2.doctor_id=d.id
+        LEFT JOIN (
+        SELECT
+        doctor_id,
+        IF( (pay_time = #{thisMonth}) and (agency_id=#{type}) , "是", "否" ) payStr,
+        pay_time
+        FROM
+        (
+        SELECT doctor_id,DATE_FORMAT( MIN( tt.pay_time ), '%Y-%m' ) pay_time,agency_id FROM (
+        SELECT
+        IFNULL(t.doctor_id,o.doctor_id) doctor_id,
+        spi.pay_time pay_time,
+        o.agency_id
+        FROM
+        e_order o
+        LEFT JOIN  e_order_item t ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        o.pay_status = 1
+        ) tt
+        GROUP BY
+        tt.doctor_id
+        ) tos
+        ) h ON d.id = h.doctor_id
+
+        LEFT JOIN (
+        SELECT
+        t.id,
+        count(DISTINCT p.patient_id ) patientNum
+        FROM
+        doctor t
+        JOIN patient_personal_doctor p ON t.id = p.doctor_id AND relation_flag = 0
+        JOIN patient pt ON pt.id=p.patient_id
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND t.record_status = 2
+        AND pt.agency_id= #{type}
+        AND DATE_FORMAT( p.create_at, '%Y-%m' ) = #{thisMonth}
+        GROUP BY
+        t.id
+        ) a ON d.id = a.id
+        LEFT JOIN (
+        SELECT
+        cs.doctor_id,
+        count( cs.id ) interviewNum
+        FROM
+        consult_session cs
+        JOIN patient pt ON pt.id=cs.patient_id
+        WHERE
+        DATE_FORMAT( cs.start_time, '%Y-%m' ) = #{thisMonth}
+        and pt.agency_id= #{type}
+        GROUP BY
+        cs.doctor_id
+        ) b ON d.id = b.doctor_id
+        LEFT JOIN (
+        SELECT
+        t.id,
+        count(DISTINCT m.id) recomNum
+        FROM
+        doctor t
+        JOIN dr_medication_recom m ON t.id = m.doctor_id
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND m.agency_id= #{type}
+        AND t.record_status = 2
+        AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND l.STATUS = 1
+        GROUP BY
+        t.id
+        ) c ON d.id = c.id
+        LEFT JOIN (
+        SELECT
+        dr.doctor_id id,
+        count( DISTINCT id ) buyRecomNum
+        FROM
+        dr_medication_recom dr
+        WHERE
+        dr.STATUS = 1
+        AND DATE_FORMAT( dr.created_at, '%Y-%m' ) = #{thisMonth}
+        AND dr.agency_id = #{type}
+        GROUP BY
+        dr.doctor_id
+        ) e ON d.id = e.id
+        LEFT JOIN (
+        SELECT
+        cs.doctor_id,
+        ROUND( SUM( dmco.price ) / 100, 2 ) interviewSales
+        FROM
+        consult_session cs
+        JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+        JOIN patient pt ON pt.id=cs.patient_id
+        WHERE
+        dmco.pay_status = 2
+        AND DATE_FORMAT( dmco.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND pt.agency_id = #{type}
+        GROUP BY
+        cs.doctor_id
+        ) f ON d.id = f.doctor_id
+        WHERE
+        d.type = 0
+        AND d.STATUS = 1
+        AND d.record_status = 2
+        AND DATE_FORMAT( d.created_at, '%Y-%m' ) < #{nextMonth}
+        AND d.id IN (SELECT s.doctor_id FROM
+        (SELECT doctor_id,name,count(business_id) su FROM bs_user_doctor b join doctor d ON b.doctor_id= d.id WHERE b.created_at < #{nextMonthFirstDay} AND ((b.changed_at >= #{thisMonthFirstDay} AND (b.changed_at < #{nextMonthFirstDay} OR b.created_at < #{nextMonthFirstDay})) OR b.changed_at IS NULL) GROUP BY doctor_id) s WHERE s.su>1)
+        GROUP BY d.id
+        ) ac
+        WHERE (department_id NOT IN (14,44,59,132) OR department_id IS NULL)
+        ORDER BY department_id desc
+        ]]>
+    </select>
+    
+    <select id="selectChangeBussinessTiledSalesExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.SalesExcelExport">
+        <![CDATA[
+        SELECT doctor_id,deptName,repId,user_name,created_at,docName,hname,patientNum,interviewNum,recomNum, buyRecomNum,
+        (sales +csales) sales,interviewSales,IF((sales + csales) IS NULL,'否',payStr) payStr,pay_time,carNumber,carName,cerNumber,phone  FROM(
+        SELECT
+        DISTINCT
+        aa.doctor_id,
+        aa.department_id,
+        aa.erp_id repId,
+        aa.user_name,
+        aa.docName,
+        aa.hname,
+        IF(c4.patientNum IS NULL, 0, c4.patientNum) patientNum,
+        IF(d2.interviewNum IS NULL, 0, d2.interviewNum) interviewNum,
+        IF(e2.recomNum IS NULL, 0, e2.recomNum ) recomNum,
+        IF(f2.buyRecomNum IS NULL, 0,f2.buyRecomNum ) buyRecomNum,
+        IFNULL(a2.sales,0) sales,
+        IFNULL(b2.csales,0) csales,
+        g2.interviewSales,
+        b3.payStr,
+        b3.pay_time,
+        aa.carNumber,
+        aa.carName,
+        aa.cerNumber,
+        aa.phone,
+        aa.business_id,
+        IF(aName LIKE '%区%',aName,bName) deptName,
+        aa.created_at
+        FROM
+        (
+        SELECT DISTINCT bui.department_id,bui.erp_id,bui.user_name,bui.id business_id,bud.created_at,d.id doctor_id,d.name docName,dh.name hname,	bc.bank_name carName,dlc.number cerNumber,d.encrypt_mobile as phone,bc.bank_card_num carNumber,d.type, d.STATUS,d.record_status,d.created_at dcreate,dt1.name aName,dt2.name bName
+        FROM
+        doctor d
+        JOIN bs_user_doctor bud ON bud.doctor_id = d.id
+        JOIN record_user_info rui ON d.id = rui.user_id
+        LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+        LEFT JOIN bank_card bc ON bc.user_id = d.id AND bc.is_default = 0 AND bc.user_type = 1
+        LEFT JOIN dr_licence dlc ON dlc.doctor_id = d.id AND dlc.type = 4
+        JOIN bs_user_info bui ON bui.id = bud.business_id
+        LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+        LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+        LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+        WHERE
+        d.type = 0
+        AND d.STATUS = 1
+        AND d.record_status = 2
+        AND DATE_FORMAT( d.created_at, '%Y-%m' ) < #{nextMonth}
+        AND bud.created_at < #{nextMonthFirstDay}
+        AND (bud.changed_at IS NULL OR bud.changed_at >= #{thisMonthFirstDay})
+        ) aa
+        LEFT JOIN (
+        SELECT doctor_id,ROUND(SUM(quantity * sale_price) / 100, 2) sales,business_id,created_at
+        FROM
+        (
+        SELECT
+        eoi.doctor_id,
+        eoi.quantity,
+        eoi.sale_price,
+        b.business_id,
+        spi.pay_time mdate,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        JOIN e_order_item eoi ON eoi.order_id = eo.id
+        JOIN bs_user_doctor b ON eoi.doctor_id = b.doctor_id 	AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+        )a1 WHERE a1.mdate >=a1.created_at AND a1.mdate <= a1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) a2 ON a2.doctor_id = aa.doctor_id AND a2.business_id= aa.business_id AND a2.created_at=aa.created_at
+        LEFT JOIN (
+        SELECT doctor_id,ROUND(SUM(total_amount) / 100, 2) csales,business_id,created_at
+        FROM
+        (
+        SELECT
+        eo.doctor_id doctor_id,
+        eo.total_amount,
+        b.business_id,
+        spi.pay_time mdate,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        JOIN bs_user_doctor b ON eo.doctor_id = b.doctor_id 	AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND (eo.returned = 0 OR eo.returned IS NULL)
+        AND eo.agency_id = #{type}
+        AND eo.recom_type = 2
+        ) b1 WHERE b1.mdate >=b1.created_at AND b1.mdate <= b1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        )b2 ON aa.doctor_id = b2.doctor_id AND aa.business_id= b2.business_id AND aa.created_at=b2.created_at
+        LEFT JOIN (
+        SELECT
+        doctor_id,
+        business_id,
+        created_at,
+        IF( (pay_time = #{thisMonth}) and (agency_id= #{type}) , "是", "否" ) payStr,
+        pay_time
+        FROM
+        (
+        SELECT c1.doctor_id,DATE_FORMAT( MIN( mdate ), '%Y-%m') pay_time,c1.agency_id,c1.business_id,created_at FROM (
+        SELECT c.doctor_id,c.mdate,c.agency_id,b.business_id,b.created_at,IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at FROM
+        (SELECT
+        IFNULL(t.doctor_id,o.doctor_id) doctor_id,
+        spi.pay_time mdate,
+        o.agency_id
+        FROM
+        e_order o
+        LEFT JOIN  e_order_item t ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        o.pay_status = 1) c
+        JOIN bs_user_doctor b ON c.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        ) c1  WHERE c1.mdate >=c1.created_at AND c1.mdate <= c1.changed_at
+        GROUP BY
+        c1.doctor_id,c1.business_id,c1.created_at
+        ) tos
+        ) b3 ON aa.doctor_id = b3.doctor_id AND aa.business_id= b3.business_id AND aa.created_at=b3.created_at
+
+        LEFT JOIN (
+
+        SELECT doctor_id,count(DISTINCT id ) patientNum,business_id,created_at FROM (
+        SELECT
+        t.id doctor_id,
+        pt.id,
+        p.create_at mdate,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+        b.business_id
+        FROM
+        doctor t
+        JOIN patient_personal_doctor p ON t.id = p.doctor_id AND relation_flag = 0
+        JOIN patient pt ON pt.id=p.patient_id
+        JOIN bs_user_doctor b ON t.id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND t.record_status = 2
+        AND pt.agency_id= #{type}
+        AND DATE_FORMAT( p.create_at, '%Y-%m' ) = #{thisMonth}
+        ) c3 WHERE c3.mdate >=c3.created_at AND c3.mdate <= c3.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) c4 ON aa.doctor_id = c4.doctor_id AND aa.business_id= c4.business_id AND aa.created_at=c4.created_at
+        LEFT JOIN (
+        SELECT doctor_id,business_id,created_at,count(id ) interviewNum  FROM (
+        SELECT
+        cs.doctor_id,
+        cs.start_time mdate,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+        b.business_id,
+        cs.id
+        FROM
+        consult_session cs
+        JOIN patient pt ON pt.id=cs.patient_id
+        JOIN bs_user_doctor b ON cs.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        DATE_FORMAT( cs.start_time, '%Y-%m' ) = #{thisMonth}
+        and pt.agency_id= #{type}
+        ) d1 WHERE d1.mdate >=d1.created_at AND d1.mdate <= d1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) d2 ON aa.doctor_id = d2.doctor_id AND aa.business_id= d2.business_id AND aa.created_at=d2.created_at
+
+        LEFT JOIN (
+        SELECT doctor_id,created_at,business_id,count(DISTINCT id) recomNum FROM
+        (
+        SELECT
+        t.id doctor_id,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+        b.business_id,
+        m.id,
+        l.changed_at mdate
+        FROM
+        doctor t
+        JOIN dr_medication_recom m ON t.id = m.doctor_id
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        JOIN bs_user_doctor b ON t.id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        t.type = 0
+        AND t.STATUS = 1
+        AND m.agency_id= #{type}
+        AND t.record_status = 2
+        AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND l.STATUS = 1
+        )e1 WHERE e1.mdate >=e1.created_at AND e1.mdate <= e1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) e2 ON aa.doctor_id = e2.doctor_id AND aa.business_id= e2.business_id AND aa.created_at=e2.created_at
+        LEFT JOIN (
+        SELECT doctor_id,count(DISTINCT buyRecomNum) buyRecomNum,created_at,business_id FROM
+        (
+        SELECT
+        dr.doctor_id,
+        dr.id buyRecomNum,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+        b.business_id,
+        dr.created_at mdate
+        FROM
+        dr_medication_recom dr
+        JOIN bs_user_doctor b ON dr.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        dr.STATUS = 1
+        AND DATE_FORMAT( dr.created_at, '%Y-%m' ) = #{thisMonth}
+        AND dr.agency_id = #{type}
+        ) f1 WHERE f1.mdate >=f1.created_at AND f1.mdate <= f1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) f2 ON aa.doctor_id = f2.doctor_id AND aa.business_id= f2.business_id AND aa.created_at=f2.created_at
+        LEFT JOIN (
+        SELECT doctor_id,business_id,created_at,ROUND( SUM( price ) / 100, 2 ) interviewSales  FROM (
+        SELECT
+        cs.doctor_id,
+        b.created_at,
+        IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+        b.business_id,
+        dmco.changed_at mdate,
+        dmco.price
+        FROM
+        consult_session cs
+        JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+        JOIN patient pt ON pt.id=cs.patient_id
+        JOIN bs_user_doctor b ON cs.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+        WHERE
+        dmco.pay_status = 2
+        AND DATE_FORMAT( dmco.changed_at, '%Y-%m' ) = #{thisMonth}
+        AND pt.agency_id = #{type}
+        ) g1 WHERE g1.mdate >=g1.created_at AND g1.mdate <= g1.changed_at
+        GROUP BY doctor_id,business_id,created_at
+        ) g2 ON aa.doctor_id = g2.doctor_id AND aa.business_id= g2.business_id AND aa.created_at=g2.created_at
+        WHERE
+        aa.type = 0
+        AND aa.STATUS = 1
+        AND aa.record_status = 2
+        AND DATE_FORMAT( aa.dcreate, '%Y-%m' ) < #{nextMonth}
+        AND aa.doctor_id IN (SELECT s.doctor_id FROM
+        (SELECT doctor_id,name,count(business_id) su FROM bs_user_doctor b join doctor d ON b.doctor_id= d.id WHERE b.created_at < #{nextMonthFirstDay} AND ((b.changed_at >= #{thisMonthFirstDay} AND (b.changed_at < #{nextMonthFirstDay} OR b.created_at < #{nextMonthFirstDay})) OR b.changed_at IS NULL) GROUP BY doctor_id) s WHERE s.su>1)
+        ) ac
+        WHERE (department_id NOT IN (14,44,59,132) OR department_id IS NULL)
+        ORDER BY ac.doctor_id,ac.created_at
+        ]]>
+    </select>
+    
+    <select id="selectManpowerSalesExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.ManpowerSalesExport">
+    	<![CDATA[
+    	SELECT a.erp_id,a.office,IF(a.aName LIKE '%区%',a.aName,a.bName) deptName,a.user_name,ROUND(SUM(IFNULL(a.sales,0)) / 100, 2) sales,
+		IFNULL(a0.preRegisterNum,0) preRegisterNum, IFNULL(a1.authedDoctorNum,0) authedDoctorNum, IFNULL(a2.patientNum,0) patientNum, IFNULL(a3.interviewNum,0) interviewNum, 
+		IFNULL(a4.buyedRecomNum,0) buyedRecomNum, IFNULL(a5.patientDoctorNum,0) patientDoctorNum
+		FROM
+		  (SELECT bui.id business_id,bui.erp_id,bui.department_id,dt.name office,IF(dt.name LIKE '%区%',dt.name,dt1.name) aName,
+		        dt2.name bName,bui.user_name, sales FROM 
+		  (SELECT business_id, IFNULL( SUM(price), 0) sales FROM
+		          (SELECT b.business_id, eoi.quantity * sale_price price, spi.pay_time mdate,
+		                  b.created_at, IFNULL( b.changed_at, #{nextMonthFirstDay}) changed_at
+		           FROM e_order eo
+		           JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',LEFT(eo.order_sn,CHAR_LENGTH(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+		           JOIN e_order_item eoi ON eoi.order_id = eo.id
+		           JOIN bs_user_doctor b ON eoi.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		           WHERE DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+		           AND eo.pay_status = 1 AND eo.cancel_reason = 0 AND (eo.returned = 0 OR eo.returned IS NULL)
+		           AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+		           ) t1
+		           WHERE t1.mdate >= t1.created_at AND t1.mdate <= t1.changed_at
+		           GROUP BY business_id
+		        UNION ALL
+		        SELECT business_id, IFNULL( SUM(total_amount), 0) sales FROM
+		           (SELECT b.business_id, eo.total_amount,spi.pay_time mdate,
+		                   b.created_at,IFNULL( b.changed_at, #{nextMonthFirstDay} ) changed_at
+		            FROM e_order eo
+		            JOIN service_pay_info spi ON eo.order_sn = spi.order_sn
+		            JOIN bs_user_doctor b ON eo.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		            WHERE DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+		            AND eo.pay_status = 1 AND eo.cancel_reason = 0 AND (eo.returned = 0 OR eo.returned IS NULL)
+		            AND eo.recom_type = 2
+		            ) t2
+		            WHERE t2.mdate >= t2.created_at AND t2.mdate <= t2.changed_at
+		            GROUP BY business_id
+		  ) t1t2 
+		  LEFT JOIN
+		  bs_user_info bui ON t1t2.business_id = bui.id
+		  LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+		  LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+		  LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+		  ) a
+		  LEFT JOIN
+		  (SELECT t0.business_id, COUNT(DISTINCT t0.doctor_id) preRegisterNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+			    d.id doctor_id, dl.created_at mdate
+		        FROM doctor d
+		        JOIN dr_login dl ON d.user_id = dl.id 
+		        JOIN bs_user_doctor b ON d.id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE dl.type = 0
+		        AND DATE_FORMAT(dl.created_at, '%Y-%m') = #{thisMonth}
+		     ) t0 
+		   WHERE t0.mdate >=t0.created_at AND t0.mdate <= t0.changed_at
+		   GROUP BY t0.business_id
+		   ) a0 ON a.business_id = a0.business_id
+		   LEFT JOIN
+		  (SELECT t1.business_id, COUNT(DISTINCT t1.doctor_id) authedDoctorNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+			    d.id doctor_id
+		        FROM doctor d
+		        JOIN bs_user_doctor b ON d.id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE b.ud_status=0 and d.status = 1 AND d.record_status = 2
+		     ) t1 
+		   GROUP BY t1.business_id
+		   ) a1 ON a.business_id = a1.business_id
+		   LEFT JOIN
+		  (SELECT t2.business_id, COUNT(DISTINCT t2.patient_id) patientNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+			    ppd.patient_id, ppd.create_at mdate
+		        FROM patient_personal_doctor ppd
+		        JOIN bs_user_doctor b ON ppd.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE ppd.relation_flag = 0
+		        AND DATE_FORMAT(ppd.create_at, '%Y-%m') = #{thisMonth}
+		     ) t2 
+		   WHERE t2.mdate >=t2.created_at AND t2.mdate <= t2.changed_at
+		   GROUP BY t2.business_id
+		   ) a2 ON a.business_id = a2.business_id
+		   LEFT JOIN 
+		  (SELECT t3.business_id, COUNT(DISTINCT t3.session_id) interviewNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+		        cs.id session_id, cs.start_time mdate
+		        FROM consult_session cs
+		        JOIN bs_user_doctor b ON cs.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE DATE_FORMAT(cs.start_time, '%Y-%m' ) = #{thisMonth}
+		     ) t3 
+		   WHERE t3.mdate >= t3.created_at AND t3.mdate <= t3.changed_at
+		   GROUP BY t3.business_id
+		   ) a3 ON a.business_id = a3.business_id
+		   LEFT JOIN
+		   (SELECT t4.business_id, COUNT(DISTINCT t4.recom_id) buyedRecomNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+		        dmr.id recom_id, dmr.created_at mdate
+		        FROM dr_medication_recom dmr
+		        JOIN bs_user_doctor b ON dmr.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE dmr.status IN (1,3) AND DATE_FORMAT(dmr.created_at, '%Y-%m' ) = #{thisMonth}
+		     ) t4 
+		   WHERE t4.mdate >= t4.created_at AND t4.mdate <= t4.changed_at
+		   GROUP BY t4.business_id
+		   ) a4 ON a.business_id = a4.business_id
+		   LEFT JOIN
+		  (SELECT t5.business_id, COUNT(DISTINCT t5.patient_doctor_key) patientDoctorNum FROM 
+		    (SELECT b.business_id, b.created_at, IFNULL(b.changed_at,#{nextMonthFirstDay}) changed_at,
+			    CONCAT('', ppd.doctor_id,ppd.patient_id) patient_doctor_key, IF(ppd.operate_date IS NULL, ppd.create_at, ppd.operate_date) mdate
+		        FROM patient_personal_doctor ppd
+		        JOIN bs_user_doctor b ON ppd.doctor_id = b.doctor_id AND b.created_at < #{nextMonthFirstDay}
+		        WHERE ppd.relation_flag = 0
+		        AND DATE_FORMAT(IF(ppd.operate_date IS NULL, ppd.create_at, ppd.operate_date), '%Y-%m') = #{thisMonth}
+		     ) t5
+		   WHERE t5.mdate >=t5.created_at AND t5.mdate <= t5.changed_at
+		   GROUP BY t5.business_id
+		   ) a5 ON a.business_id = a5.business_id
+		WHERE (a.department_id NOT IN (14,44,59,132) OR a.department_id IS NULL)
+		GROUP BY a.erp_id
+		ORDER BY department_id
+    	]]>
+    </select>
+    
+    <select id="selectERPSalesExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.ERPSalesExport">
+        <![CDATA[
+        SELECT
+            erp_id,doctor_id,ROUND(SUM(sales) / 100, 2) sales
+        FROM
+            (
+                SELECT
+                    bui.erp_id,a.doctor_id,sales
+                FROM
+                    (
+                        SELECT
+                            DISTINCT
+                            doctor_id,
+                            business_id,
+                            IFNULL( SUM(price), 0 ) sales
+                        FROM
+                            (
+                                SELECT
+                                    b.doctor_id, 
+                                    eoi.quantity * sale_price price,
+                                    b.business_id,
+                                    spi.pay_time mdate,
+                                    b.created_at,
+                                    IFNULL( b.changed_at, #{nextMonthFirstDay} ) changed_at
+                                FROM
+                                    e_order eo
+                                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                                    JOIN e_order_item eoi ON eoi.order_id = eo.id
+                                    JOIN bs_user_doctor b ON eoi.doctor_id = b.doctor_id
+                                                             AND b.created_at < #{nextMonthFirstDay}
+                                WHERE
+                                    DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+                                    AND eo.pay_status = 1
+                                    AND eo.cancel_reason = 0
+                                    AND (eo.returned = 0 OR eo.returned IS NULL)
+                                    AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+                            ) a1
+                        WHERE
+                            a1.mdate >= a1.created_at
+                            AND a1.mdate <= a1.changed_at
+                        GROUP BY doctor_id,business_id
+                        UNION ALL
+                        SELECT
+                            doctor_id,
+                            business_id,
+                            IFNULL( SUM(total_amount), 0 ) sales
+                        FROM
+                            (
+                                SELECT
+                                    eo.doctor_id doctor_id,
+                                    eo.total_amount,
+                                    b.business_id,
+                                    spi.pay_time mdate,
+                                    b.created_at,
+                                    IFNULL( b.changed_at, #{nextMonthFirstDay} ) changed_at
+                                FROM
+                                    e_order eo
+                                    JOIN service_pay_info spi ON eo.order_sn = spi.order_sn
+                                    JOIN bs_user_doctor b ON eo.doctor_id = b.doctor_id
+                                                             AND b.created_at < #{nextMonthFirstDay}
+                                WHERE
+                                    DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{thisMonth}
+                                    AND eo.pay_status = 1
+                                    AND eo.cancel_reason = 0
+                                    AND (eo.returned = 0 OR eo.returned IS NULL)
+                                    AND eo.recom_type = 2
+                            ) b1
+                        WHERE
+                            b1.mdate >= b1.created_at
+                            AND b1.mdate <= b1.changed_at
+                        GROUP BY doctor_id,business_id
+                    ) a
+                    LEFT JOIN
+                    bs_user_info bui ON a.business_id = bui.id
+                WHERE (bui.department_id NOT IN (14,44,59,132) OR bui.department_id IS NULL)
+            )	a
+        GROUP BY a.doctor_id,a.erp_id
+        ]]>    
+    </select>
+
+
+    <select id="selectDoctorBankCardExport" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.DoctorBankCardExcelExport">
+        SELECT
+         b.id,
+         b.user_id AS doctorId,
+         d.NAME AS doctorName,
+         d.phone AS phone,
+         dh.name AS hospital,
+         b.NAME AS realName,
+         b.idCard AS realIdCard,
+         dl.number AS doctorIdCard,
+         b.bank_name AS bank,
+         b.bank_card_num AS bankCardNum ,
+         b.created_at AS createdAt
+        FROM
+         bank_card b,
+         doctor d ,
+         dr_licence dl,
+         dr_hospital dh
+        WHERE
+         b.user_id = d.id
+         AND d.id=dl.doctor_id
+         AND dl.type=4
+         AND d.hospital_id=dh.id
+         AND  b.user_type=1
+        GROUP BY
+         b.bank_card_num,b.user_id
+        order by d.id
+    </select>
+</mapper>

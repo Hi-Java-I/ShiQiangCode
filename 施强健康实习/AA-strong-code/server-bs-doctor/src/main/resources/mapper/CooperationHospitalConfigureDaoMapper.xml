@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.doctor.dao.cooperation.hospital.CooperationHospitalConfigureDao">
+
+    <select id="getCooperationInfoByDoctorId" resultType="com.naiterui.ehp.bs.doctor.dto.CooperationInfoDTO">
+        SELECT
+            chc.configure_type as configureType,
+            CASE
+                WHEN chc.configure_type = 0 THEN chc.hospital_id
+                WHEN chc.configure_type = 1 THEN chc.department_id
+                END AS cooperationId,
+            CASE
+                WHEN chc.configure_type = 0 THEN JSON_UNQUOTE(JSON_EXTRACT(chc.configure_str, '$.hospitalName'))
+                WHEN chc.configure_type = 1 THEN JSON_UNQUOTE(JSON_EXTRACT(chc.configure_str, '$.name'))
+                END AS cooperationName,
+            chd.doctor_id_str as doctorIdStr
+        FROM
+            cooperation_hospital_doctor_info chd
+                JOIN
+            cooperation_hospital_configure chc
+            ON
+                chd.hospital_id = chc.hospital_id
+        WHERE
+            chd.del_flag = 0
+          AND chc.del_flag = 0
+          AND JSON_CONTAINS(chd.doctor_id_str, JSON_OBJECT('doctorId', #{doctorId}), '$')
+    </select>
+
+    <select id="getCooperationHospitalDoctorInfoInfoByDoctorId"
+            resultType="com.naiterui.ehp.bs.doctor.domain.cooperation.hospital.CooperationHospitalDoctorInfoDO">
+        SELECT
+        *
+        FROM
+        cooperation_hospital_doctor_info chd
+        WHERE
+        chd.del_flag = 0
+        AND JSON_CONTAINS(chd.doctor_id_str, JSON_OBJECT('doctorId', #{doctorId}), '$')
+        ORDER BY id desc
+        LIMIT 1
+    </select>
+</mapper>

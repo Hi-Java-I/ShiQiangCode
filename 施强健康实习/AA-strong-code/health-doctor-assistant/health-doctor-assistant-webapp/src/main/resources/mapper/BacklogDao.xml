@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.BacklogDao">
+
+    <select id="doctorBacklogList" resultType="com.drstrong.health.assistant.model.response.BacklogVO">
+        SELECT
+            id backlogId,
+            uc_owner_id,
+            business_type,
+            backlog_title,
+            backlog_sub_title,
+            backlog_url,
+            backlog_content,
+            business_id,
+            remark,
+            expired_time,
+            complete_time,
+            remind_time,
+            created_at,
+            ( CASE WHEN expired_time > now( ) THEN 0 ELSE 1 END ) AS expiredFlag
+        FROM
+            backlog
+        WHERE
+            backlog_status = 0
+            AND backlog_owner_type = 0
+            AND delete_flag = 0
+            AND uc_owner_id = #{backlogRequest.ucDoctorId}
+        <if test="backlogRequest.businessType != null and backlogRequest.businessType != '' or backlogRequest.businessType == '0'.toString()">
+            and business_type = #{backlogRequest.businessType}
+        </if>
+        ORDER BY expiredFlag desc, expired_time asc
+    </select>
+
+
+    <select id="doctorBacklogListByType" resultType="com.drstrong.health.assistant.model.response.BacklogVO">
+        SELECT
+        id backlogId,
+        uc_owner_id,
+        business_type,
+        backlog_title,
+        backlog_sub_title,
+        backlog_content,
+        backlog_url,
+        business_id,
+        backlog_to_identity,
+        backlog_to_user_id,
+        remark,
+        expired_time,
+        complete_time,
+        remind_time,
+        created_at,
+        ( CASE WHEN expired_time > now( ) THEN 0 ELSE 1 END ) AS expiredFlag
+        FROM
+        backlog
+        WHERE
+        backlog_status = 0
+        AND backlog_owner_type = 0
+        AND delete_flag = 0
+        AND uc_owner_id = #{backlogRequest.ucDoctorId}
+        <choose>
+            <!-- 当 projectType 为 1 时，business_type 限定为 10 或 11 -->
+            <when test="backlogRequest.projectType != null and backlogRequest.projectType == 1">
+                AND business_type IN (10, 11)
+            </when>
+            <!-- 否则保留原逻辑：排除 6 并根据条件动态添加 IN 子句 -->
+            <otherwise>
+                AND business_type != 6
+                <if test="backlogRequest.businessType != null and backlogRequest.businessType != '' or backlogRequest.businessType == '0'.toString()">
+                    AND business_type IN
+                    <foreach collection="typeList" item="type" open="(" separator="," close=")">
+                        #{type}
+                    </foreach>
+                </if>
+            </otherwise>
+        </choose>
+        ORDER BY expiredFlag desc, expired_time asc
+    </select>
+
+    <select id="queryBacklogList" resultType="com.drstrong.health.assistant.model.response.BacklogVO">
+        <include refid="queryBacklogList"></include>
+    </select>
+
+    <select id="pageQueryBacklog" resultType="com.drstrong.health.assistant.model.response.BacklogVO">
+        <include refid="queryBacklogList"></include>
+    </select>
+
+    <select id="pageQueryBacklogV2" resultType="com.drstrong.health.assistant.model.response.BacklogVO">
+        select
+        id as backlogId,
+        uc_owner_id,
+        business_type,
+        backlog_title,
+        backlog_sub_title,
+        backlog_url,
+        business_status,
+        backlog_status,
+        backlog_content,
+        business_id,
+        backlog_to_identity,
+        backlog_to_user_id,
+        remark,
+        expired_time,
+        complete_time,
+        remind_time,
+        created_at,
+        changed_at,
+        ( CASE WHEN expired_time > now( ) THEN 0 ELSE 1 END ) AS expiredFlag
+        from backlog
+        where delete_flag = 0 and
+        uc_owner_id = #{queryDoctorBacklogReq.doctorUcId}
+        <if test="queryDoctorBacklogReq.backlogStatus != null ">
+            and backlog_status = #{queryDoctorBacklogReq.backlogStatus}
+        </if>
+        <if test="queryDoctorBacklogReq.backlogStatusList != null and queryDoctorBacklogReq.backlogStatusList.size() > 0">
+            and backlog_status in
+            <foreach collection="queryDoctorBacklogReq.backlogStatusList" item="status" open="(" separator=","
+                     close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.ucPatientIds != null and queryDoctorBacklogReq.ucPatientIds.size() > 0">
+            and backlog_to_user_id in
+            <foreach collection="queryDoctorBacklogReq.ucPatientIds" item="ucid" open="(" separator="," close=")">
+                #{ucid}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.bussinessIdList != null and queryDoctorBacklogReq.bussinessIdList.size() > 0">
+            and business_id in
+            <foreach collection="queryDoctorBacklogReq.bussinessIdList" item="bussinessId" open="(" separator="," close=")">
+                #{bussinessId}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.backlogBusinessTypeList != null and queryDoctorBacklogReq.backlogBusinessTypeList.size() > 0">
+            and business_type in
+            <foreach collection="queryDoctorBacklogReq.backlogBusinessTypeList" item="type" open="(" separator=","
+                     close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.searchStartTime != null and queryDoctorBacklogReq.searchEndTime != null">
+            and created_at between #{queryDoctorBacklogReq.searchStartTime} and #{queryDoctorBacklogReq.searchEndTime}
+        </if>
+        <if test="queryDoctorBacklogReq.searchStartTime != null and (queryDoctorBacklogReq.searchEndTime == null or queryDoctorBacklogReq.searchEndTime == '')">
+            and created_at >= #{queryDoctorBacklogReq.searchStartTime}
+        </if>
+        <if test="queryDoctorBacklogReq.searchEndTime != null and (queryDoctorBacklogReq.searchStartTime == null or queryDoctorBacklogReq.searchStartTime == '')">
+            and created_at &lt;= #{queryDoctorBacklogReq.searchEndTime}
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 0">
+            ORDER BY created_at desc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 1">
+            ORDER BY created_at asc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 2">
+            ORDER BY expired_time desc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 3">
+            ORDER BY expired_time asc
+        </if>
+    </select>
+
+    <sql id="queryBacklogList">
+        select
+        id as backlogId,
+        uc_owner_id,
+        business_type,
+        backlog_title,
+        backlog_sub_title,
+        backlog_url,
+        business_status,
+        backlog_status,
+        backlog_content,
+        business_id,
+        backlog_to_identity,
+        backlog_to_user_id,
+        remark,
+        expired_time,
+        complete_time,
+        remind_time,
+        created_at,
+        changed_at,
+        ( CASE WHEN expired_time > now( ) THEN 0 ELSE 1 END ) AS expiredFlag
+        from backlog
+        where delete_flag = 0 and
+        uc_owner_id = #{queryDoctorBacklogReq.doctorUcId}
+        <if test="queryDoctorBacklogReq.backlogStatus != null ">
+            and backlog_status = #{queryDoctorBacklogReq.backlogStatus}
+        </if>
+        <if test="queryDoctorBacklogReq.backlogStatusList != null and queryDoctorBacklogReq.backlogStatusList.size() > 0">
+            and backlog_status in
+            <foreach collection="queryDoctorBacklogReq.backlogStatusList" item="status" open="(" separator=","
+                     close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.ucPatientIds != null and queryDoctorBacklogReq.ucPatientIds.size() > 0">
+            and backlog_to_user_id in
+            <foreach collection="queryDoctorBacklogReq.ucPatientIds" item="ucid" open="(" separator="," close=")">
+                #{ucid}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.bussinessIdList != null and queryDoctorBacklogReq.bussinessIdList.size() > 0">
+            and business_id in
+            <foreach collection="queryDoctorBacklogReq.bussinessIdList" item="bussinessId" open="(" separator="," close=")">
+                #{bussinessId}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.backlogBusinessTypeList != null and queryDoctorBacklogReq.backlogBusinessTypeList.size() > 0">
+            and business_type in
+            <foreach collection="queryDoctorBacklogReq.backlogBusinessTypeList" item="type" open="(" separator=","
+                     close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="queryDoctorBacklogReq.searchStartTime != null and queryDoctorBacklogReq.searchEndTime != null">
+            <if test="queryDoctorBacklogReq.backlogStatus == 0 ">
+                and #{queryDoctorBacklogReq.searchEndTime} >= created_at
+            </if>
+            <if test="queryDoctorBacklogReq.backlogStatus == 1">
+                and complete_time between #{queryDoctorBacklogReq.searchStartTime} and
+                #{queryDoctorBacklogReq.searchEndTime}
+            </if>
+            <if test="queryDoctorBacklogReq.backlogStatus == 2">
+                and expired_time between #{queryDoctorBacklogReq.searchStartTime} and
+                #{queryDoctorBacklogReq.searchEndTime}
+            </if>
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 0">
+            ORDER BY created_at desc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 1">
+            ORDER BY created_at asc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 2">
+            ORDER BY expired_time desc
+        </if>
+        <if test="queryDoctorBacklogReq.sortType == 3">
+            ORDER BY expired_time asc
+        </if>
+    </sql>
+
+</mapper>

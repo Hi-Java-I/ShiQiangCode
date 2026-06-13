@@ -1,0 +1,22 @@
+app:
+  id: health-data-sync
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    # 供应链四期后，线上也需要使用 db2
+    namespaces: common,mq,db2,cache,application
+    eagerLoad:
+      enabled: false
+spring:
+  application:
+    name: health-data-sync
+  main:
+    allow-bean-definition-overriding: true
+#mybatis-plus:
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#
+#logging:
+#  level:
+#    com.baomidou.example.mapper: debug

@@ -1,0 +1,29 @@
+#server:
+#  port: 10120
+#
+#spring:
+#  profiles:
+#    active: dev
+#    include: apollo
+#  application:
+#    name: health-consumer
+#
+##因为Feign调用默认的超时时间为一分钟，一分钟接口不能返回就会抛出异常
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+spring:
+  main:
+    allow-bean-definition-overriding: true
+app:
+  id: health-im-consumer
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.health-im-consumer-common,hhjk.rocketmq,hhjk.redis,hhjk.arthas
+    eagerLoad:
+      enabled: false

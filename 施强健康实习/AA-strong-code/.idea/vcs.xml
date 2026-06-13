@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/drstrong-health-packages" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/drstrong-health-platform" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/drstrong-health-services" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-ai-assistant" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-data-sync" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-doctor-assistant" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-event-center" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-mall-order" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-message" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/health-third-party" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/letao-work-order" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/server-bs-cms-api" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/server-bs-doctor" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/server-bs-emr" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/server-bs-patient" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/server-bs-recommend" vcs="Git" />
+  </component>
+</project>

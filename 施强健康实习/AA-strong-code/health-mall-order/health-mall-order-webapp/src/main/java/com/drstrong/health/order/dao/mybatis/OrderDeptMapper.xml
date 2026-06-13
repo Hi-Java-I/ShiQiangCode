@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderDeptMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.dao.mysql.OrderDeptDO">
+        <id column="id" property="id"/>
+        <result column="order_sn" property="orderSn"/>
+        <result column="business_id" property="businessId"/>
+        <result column="business_name" property="businessName"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="leader_id" property="leaderId"/>
+        <result column="leader_name" property="leaderName"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_by" property="version"/>
+        <result column="bd_depart" property="bdDepart"/>
+        <result column="job_type" property="jobType"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="order_id" property="orderId"/>
+        <result column="content" property="content"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id,order_sn,business_id,business_name,doctor_id,doctor_name,dept_id,dept_name,created_at,created_by,leader_id,leader_name,changed_at,changed_by,changed_by,bd_depart,job_type,del_flag,order_id,content
+    </sql>
+
+    <update id="deleteByIds">
+        UPDATE oms_order_dept
+        SET changed_at = now(),
+        del_flag = 1,
+        changed_by = #{changedBy}
+        WHERE del_flag = 0
+        AND id IN
+        <foreach collection="ids" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="deleteByOrderSns">
+        UPDATE oms_order_dept
+        SET changed_at = now(),
+        del_flag = 1,
+        changed_by = #{changedBy}
+        WHERE del_flag = 0 AND doctor_type = #{doctorType}
+        AND order_sn IN
+        <foreach collection="orderSns" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+    <select id="findByOrderSn" resultType="com.drstrong.health.order.model.response.dept.OrderDeptResponse">
+        SELECT
+        d.order_sn,
+        d.doctor_id,
+        d.doctor_name,
+        d.business_id,
+        d.business_name,
+        d.dept_id,
+        d.dept_name,
+        d.doctor_type,
+        d.content,
+        d.order_id
+        FROM oms_order_dept d
+        WHERE doctor_type =0
+        AND order_sn IN
+        <foreach collection="orderSns" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        order by LENGTH(content) desc
+    </select>
+
+</mapper>

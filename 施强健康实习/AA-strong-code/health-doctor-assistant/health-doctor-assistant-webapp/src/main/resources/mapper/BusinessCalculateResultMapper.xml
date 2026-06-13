@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.BusinessCalculateResultMapper">
+
+    <select id="pageServiceList"
+            resultType="com.drstrong.health.assistant.model.response.BusinessCalculateResultVo">
+        SELECT
+        a.*,
+        b.business_type as workOrderBusinessType,
+        b.created_on as workOrderCreatedOn,
+        b.complete_time as workOrderCompleteTime
+        from (select * from ${query.digDataCalculateResultDatabase}.business_calculate_result final
+        where 1=1
+        AND business_type = 'workOrder'
+        AND del_flag = 0
+        AND user_depart = 0
+        <if test="query.calculateType != null and query.calculateType != ''">
+            AND calculate_type = #{query.calculateType}
+        </if>
+        <if test="query.daUcUserId != null and query.daUcUserId != ''">
+            AND user_id = toString(#{query.daUcUserId})
+        </if>
+        <if test="query.businessIds != null and query.businessIds.size != 0">
+            AND business_id in
+            <foreach collection="query.businessIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.businessId != null and query.businessId != ''">
+            AND business_id = #{query.businessId}
+        </if>
+        <if test="query.userDepts != null and query.userDepts.size() > 0">
+            AND (toInt32(arrayJoin(splitByChar(',', if(user_depts='','-2',user_depts)))) in
+            <foreach open="(" close=")" collection="query.userDepts" separator="," item="item" index="index">
+                #{item}
+            </foreach>)
+        </if>
+        ) a
+        join (select id,business_type,created_on,complete_time from ${query.digDataWorkOrderDatabase}.workorder_info final
+        where 1=1
+        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">
+            AND business_type = #{query.workOrderBusinessType}
+        </if>
+        <if test="query.calculateType != null and query.calculateType != ''">
+            <if test="query.calculateType == 'satisfactionEvaluationNum' or query.calculateType == 'dissatisfactionEvaluationNum'
+                    or query.calculateType == 'completeWorkOrderNum'">
+                <if test="query.startDate != null">
+                    AND toDate(complete_time) >= toDate(#{query.startDate})
+                </if>
+                <if test="query.endDate != null">
+                    AND toDate(complete_time) &lt;= toDate(#{query.endDate})
+                </if>
+            </if>
+            <if test="query.calculateType == 'rollBackMoreThanThreeWorkOrdersNum'">
+                <if test="query.startDate != null">
+                    AND toDate(created_on) >= toDate(#{query.startDate})
+                </if>
+                <if test="query.endDate != null">
+                    AND toDate(created_on) &lt;= toDate(#{query.endDate})
+                </if>
+            </if>
+        </if>
+        ) b on
+        a.business_id=toString(b.id)
+        WHERE 1=1
+        <if test="query.calculateType != null and query.calculateType != ''">
+            <if test="query.calculateType == 'rollBackMoreThanThreeWorkOrdersNum'">
+                <!-- 每个工单都会有回滚超三次的指标，所以需要将0的数据过滤 -->
+                and CAST(calculate_result AS DECIMAL(10, 4)) <![CDATA[ > ]]> CAST(0 AS DECIMAL(10, 4))
+            </if>
+        </if>
+        order by a.id desc
+    </select>
+
+<!--    <select id="pageBenefitAmount"-->
+<!--            resultType="com.drstrong.health.assistant.model.response.BusinessCalculateResultVo">-->
+<!--        SELECT DISTINCT a.id,-->
+<!--        a.calculate_result as calculateResult,-->
+<!--        a.business_id as businessId,-->
+<!--        a.user_id as userId,-->
+<!--        a.calculate_type as calculateType,-->
+<!--        b.business_type as workOrderBusinessType,-->
+<!--        a.calculate_type_code as calculateTypeCode,-->
+<!--        b.created_on as workOrderCreatedOn,-->
+<!--        b.complete_time as workOrderCompleteTime-->
+<!--        FROM (SELECT id,calculate_result,-->
+<!--        business_id,-->
+<!--        user_id,-->
+<!--        calculate_type,-->
+<!--        calculate_type_code,-->
+<!--        correlation_id-->
+<!--        FROM ${query.digDataCalculateResultDatabase}.business_calculate_result-->
+<!--        WHERE del_flag = 0-->
+<!--        AND calculate_type IN ('performanceAmount', 'refundPerformanceAmount')-->
+<!--        <if test="query.daUcUserId != null and query.daUcUserId != ''">-->
+<!--            AND user_id = toString(#{query.daUcUserId})-->
+<!--        </if>-->
+<!--        <if test="query.businessId != null and query.businessId != ''">-->
+<!--            AND a.business_id = #{query.businessId}-->
+<!--        </if>-->
+<!--        AND user_depart = 0) a-->
+<!--        JOIN (SELECT id,-->
+<!--        business_type,-->
+<!--        created_on,-->
+<!--        complete_time,-->
+<!--        extra_info_prescriptionId-->
+<!--        FROM ${query.digDataWorkOrderDatabase}.workorder_info-->
+<!--        WHERE extra_info_prescriptionId IS NOT NULL-->
+<!--        <if test="query.startDate != null">-->
+<!--            AND toDate(complete_time) <![CDATA[ >= ]]> toDate(#{query.startDate})-->
+<!--        </if>-->
+<!--        <if test="query.endDate != null">-->
+<!--            AND toDate(complete_time) <![CDATA[ <= ]]> toDate(#{query.endDate})-->
+<!--        </if>-->
+<!--        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">-->
+<!--            AND business_type = #{query.workOrderBusinessType}-->
+<!--        </if>-->
+<!--        ) b ON-->
+<!--        a.business_id = toString(b.id)-->
+<!--        where 1=1-->
+<!--        and (a.correlation_id in (-->
+<!--        SELECT order_sn FROM ${query.bigDataMallOrderDatabase}.oms_order WHERE 1=1-->
+<!--        <if test="query.startDate != null">-->
+<!--            AND toDate(created_at) <![CDATA[ >= ]]> toDate(#{query.startDate})-->
+<!--        </if>-->
+<!--        <if test="query.endDate != null">-->
+<!--            AND toDate(created_at) <![CDATA[ <= ]]> toDate(#{query.endDate})-->
+<!--        </if>)-->
+<!--        &lt;!&ndash; 包含退款订单 &ndash;&gt;-->
+<!--        OR a.correlation_id in (SELECT d.order_sn FROM (-->
+<!--        SELECT order_sn,created_at-->
+<!--        FROM-->
+<!--        ${query.bigDataMallOrderDatabase}.oms_order-->
+<!--        WHERE 1=1-->
+<!--        <if test="query.startDate != null">-->
+<!--            AND toDate(created_at) <![CDATA[ >= ]]> toDate(#{query.startDate})-->
+<!--        </if>-->
+<!--        <if test="query.endDate != null">-->
+<!--            AND toDate(created_at) <![CDATA[ <= ]]> toDate(#{query.endDate})-->
+<!--        </if>) d-->
+<!--        JOIN (-->
+<!--        SELECT order_sn,refund_at-->
+<!--        FROM-->
+<!--        ${query.bigDataMallPostsaleDatabase}.mall_postsale_order-->
+<!--        WHERE 1=1-->
+<!--        <if test="query.startDate != null">-->
+<!--            AND toDate(refund_at) <![CDATA[ >= ]]> toDate(#{query.startDate})-->
+<!--        </if>-->
+<!--        <if test="query.endDate != null">-->
+<!--            AND toDate(refund_at) <![CDATA[ <= ]]> toDate(#{query.endDate})-->
+<!--        </if>) e ON-->
+<!--        d.order_sn = e.order_sn-->
+<!--        WHERE-->
+<!--        (toStartOfMonth(e.refund_at) = toStartOfMonth(d.created_at) or d.created_at <![CDATA[ < ]]> toStartOfMonth(e.refund_at))-->
+<!--        ))-->
+<!--        order by a.id desc-->
+<!--    </select>-->
+
+
+    <select id="pageBenefitAmount"
+            resultType="com.drstrong.health.assistant.model.response.BusinessCalculateResultVo">
+        select * from (
+        <!-- 当月收益 -->
+        SELECT
+        DISTINCT
+        a.calculate_result AS calculateResult,
+        a.business_id AS businessId,
+        a.calculate_type_code AS calculateTypeCode,
+        a.calculate_type AS calculateType,
+        a.user_id as userId,
+        a.correlation_id as correlationId,
+        b.business_type AS workOrderBusinessType,
+        b.created_on AS workOrderCreatedOn,
+        b.complete_time AS workOrderCompleteTime,
+        a.id
+        FROM
+        (
+        SELECT
+        DISTINCT id,
+        business_type,
+        created_on,
+        complete_time,
+        extra_info_prescriptionId
+        FROM
+        ${query.digDataWorkOrderDatabase}.workorder_info
+        WHERE 1=1
+        <if test="query.startDate != null">
+            AND toDate(complete_time) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(complete_time) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>
+        <if test="query.businessId != null and query.businessId != ''">
+            AND toString(id) = #{query.businessId}
+        </if>
+        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">
+            AND business_type = #{query.workOrderBusinessType}
+        </if>) b
+        JOIN (
+        SELECT
+        calculate_type,
+        calculate_result,
+        business_id,
+        calculate_type_code,
+        calculate_type,
+        user_id,
+        correlation_id,
+        id
+        FROM
+        ${query.digDataCalculateResultDatabase}.business_calculate_result
+        WHERE
+        del_flag = 0
+        <if test="query.daUcUserId != null and query.daUcUserId != ''">
+            AND user_id = toString(#{query.daUcUserId})
+        </if>
+        <if test="query.userDepts != null and query.userDepts.size() > 0">
+            AND (toInt32(arrayJoin(splitByChar(',', if(user_depts='','-2',user_depts)))) in
+            <foreach open="(" close=")" collection="query.userDepts" separator="," item="item" index="index">
+                #{item}
+            </foreach>)
+        </if>
+        AND calculate_type IN ('performanceAmount', 'refundPerformanceAmount')
+        AND user_depart = 0
+        AND business_id IN (
+        SELECT
+        DISTINCT toString(id)
+        FROM
+        ${query.digDataWorkOrderDatabase}.workorder_info
+        WHERE 1=1
+        <if test="query.startDate != null">
+            AND toDate(complete_time) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(complete_time) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>
+        <if test="query.businessId != null and query.businessId != ''">
+            AND toString(id) = #{query.businessId}
+        </if>
+        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">
+            AND business_type = #{query.workOrderBusinessType}
+        </if>)) a ON
+        toString(b.id) = a.business_id
+        LEFT JOIN (
+        SELECT
+        DISTINCT order_sn,
+        refund_at
+        FROM
+        ${query.bigDataMallPostsaleDatabase}.mall_postsale_order
+        WHERE
+        order_sn IN (
+        SELECT
+        DISTINCT correlation_id
+        FROM
+        ${query.digDataCalculateResultDatabase}.business_calculate_result
+        WHERE
+        del_flag = 0
+        AND calculate_type IN ('refundPerformanceAmount')
+        AND user_depart = 0
+        AND business_id IN (
+        SELECT
+        DISTINCT toString(id)
+        FROM
+        ${query.digDataWorkOrderDatabase}.workorder_info
+        WHERE 1=1
+        <if test="query.startDate != null">
+            AND toDate(complete_time) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(complete_time) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>
+        <if test="query.businessId != null and query.businessId != ''">
+            AND toString(id) = #{query.businessId}
+        </if>
+        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">
+            AND business_type = #{query.workOrderBusinessType}
+        </if>))) c ON
+        a.correlation_id = c.order_sn
+        where 1=1
+        and if(c.refund_at is not null and a.calculate_type = 'refundPerformanceAmount',toStartOfMonth(c.refund_at) <![CDATA[ <= ]]>
+        toStartOfMonth(a.complete_time),1=1)
+        UNION ALL
+        <!-- 历史月售后 -->
+        SELECT
+        DISTINCT
+        b.calculate_result AS calculateResult,
+        b.business_id AS businessId,
+        b.calculate_type_code AS calculateTypeCode,
+        b.calculate_type AS calculateType,
+        b.user_id as userId,
+        b.correlation_id as correlationId,
+        c.business_type AS workOrderBusinessType,
+        c.created_on AS workOrderCreatedOn,
+        c.complete_time AS workOrderCompleteTime,
+        b.id
+        FROM
+        (
+        SELECT
+        DISTINCT order_sn,
+        refund_at
+        FROM
+        ${query.bigDataMallPostsaleDatabase}.mall_postsale_order
+        WHERE
+        postsale_status NOT IN(0, 1)
+        <if test="query.startDate != null">
+            AND toDate(refund_at) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(refund_at) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>) a
+        JOIN (
+        SELECT
+        calculate_type,
+        calculate_result,
+        business_id,
+        calculate_type_code,
+        calculate_type,
+        user_id,
+        correlation_id,
+        id
+        FROM
+        ${query.digDataCalculateResultDatabase}.business_calculate_result
+        WHERE
+        del_flag = 0
+        <if test="query.daUcUserId != null and query.daUcUserId != ''">
+            AND user_id = toString(#{query.daUcUserId})
+        </if>
+        <if test="query.userDepts != null and query.userDepts.size() > 0">
+            AND (toInt32(arrayJoin(splitByChar(',', if(user_depts='','-2',user_depts)))) in
+            <foreach open="(" close=")" collection="query.userDepts" separator="," item="item" index="index">
+                #{item}
+            </foreach>)
+        </if>
+        AND calculate_type IN ('refundPerformanceAmount')
+        AND user_depart = 0
+        AND correlation_id IN (
+        SELECT
+        DISTINCT order_sn
+        FROM
+        ${query.bigDataMallPostsaleDatabase}.mall_postsale_order
+        WHERE
+        postsale_status NOT IN(0, 1)
+        <if test="query.startDate != null">
+            AND toDate(refund_at) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(refund_at) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>)) b ON
+        a.order_sn = b.correlation_id
+        JOIN (
+        SELECT
+        DISTINCT id,
+        business_type,
+        created_on,
+        (IF (toDate(complete_time) = '1970-01-01', toDate('2106-01-01 00:00:00'), complete_time)) complete_time,
+        extra_info_prescriptionId
+        FROM
+        ${query.digDataWorkOrderDatabase}.workorder_info
+        WHERE
+        toString(id) IN (
+        SELECT
+        DISTINCT business_id
+        FROM
+        ${query.digDataCalculateResultDatabase}.business_calculate_result
+        WHERE
+        del_flag = 0
+        AND calculate_type IN ('refundPerformanceAmount')
+        AND user_depart = 0
+        AND correlation_id IN (
+        SELECT
+        DISTINCT order_sn
+        FROM
+        ${query.bigDataMallPostsaleDatabase}.mall_postsale_order
+        WHERE
+        postsale_status NOT IN(0, 1)
+        <if test="query.startDate != null">
+            AND toDate(refund_at) <![CDATA[ >= ]]> toDate(#{query.startDate})
+        </if>
+        <if test="query.endDate != null">
+            AND toDate(refund_at) <![CDATA[ <= ]]> toDate(#{query.endDate})
+        </if>))
+        <if test="query.businessId != null and query.businessId != ''">
+            AND toString(id) = #{query.businessId}
+        </if>
+        <if test="query.workOrderBusinessType != null and query.workOrderBusinessType != ''">
+            AND business_type = #{query.workOrderBusinessType}
+        </if>
+        ) c ON
+        b.business_id = toString(c.id)
+        where 1=1
+        and toStartOfMonth(a.refund_at) > toStartOfMonth(c.complete_time)) order by workOrderCompleteTime desc
+    </select>
+
+
+</mapper>

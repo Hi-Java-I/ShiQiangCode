@@ -1,0 +1,1177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.DoctorOperationSalesMapper">
+    <select id="getBussinessDoctorRelation" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.BussinessDoctorExcelVO">
+        SELECT
+            d.id doctorId,user_name businessName,dept_name egion,bui.department_id
+        FROM
+            doctor d
+            JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+            JOIN bs_user_info bui ON bud.business_id = bui.id
+            LEFT JOIN bs_user_dept but ON bui.department_id = but.id  
+            WHERE bud.ud_status = 0
+            AND bui.account_status = 0
+            ORDER BY bui.department_id
+    </select>
+    
+    <select id="getRecordDoctorList" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.DoctorInfoExcelVO">
+         SELECT 
+            a.doctorId,	
+            a.doctorName,	
+            a.hospitalName,
+            REPLACE(a.cityName,"中国,","") cityName
+            FROM (
+             SELECT		
+                d.id doctorId,	
+                d.NAME doctorName,	
+                dh.NAME hospitalName,	
+                IF(cc.type =0 or cc.type = 1,cc.name,CONCAT(cc.parent_name,",",cc.name)) cityName
+             FROM		
+                doctor d	
+                JOIN record_user_info rui ON d.id = rui.user_id 
+                LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id	
+                LEFT JOIN cms_city cc ON dh.city_id = cc.id 
+                WHERE d.type=0 AND d.status = 1 AND d.record_status = 2
+            ) a	
+    
+    </select>
+    <select id="getRegularDaySalesVO" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDaySalesVO">
+          SELECT #{today} dateStr,a.doctorId,b.sku_id,b.sku_name,
+           case when isnull(c.todaySales) then 0 else c.todaySales end AS todaySales,
+           case when isnull(d.yesterdaySales) then 0 else d.yesterdaySales end AS yesterdaySales,
+           case when isnull(e.weekToDateSales) then 0 else e.weekToDateSales end AS weekToDateSales,
+           case when isnull(f.lastWeekSales) then 0 else f.lastWeekSales end AS lastWeekSales,
+           case when isnull(g.monthToDateSales) then 0 else g.monthToDateSales end AS monthToDateSales,
+           case when isnull(h.lastMonthSales) then 0 else h.lastMonthSales end AS lastMonthSales,
+           case when isnull(i.yearToDateSales) then 0 else i.yearToDateSales end AS yearToDateSales,
+           case when isnull(b.totalSales) then 0 else b.totalSales	end AS totalSales
+                FROM		
+                    (		
+                    SELECT		
+                        id doctorId	
+                    FROM		
+                        doctor	
+                        WHERE type=0 AND status = 1 AND record_status = 2	
+                        ) a	
+                            
+                LEFT JOIN (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        max(eoi.sku_name) sku_name,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) totalSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 
+                    WHERE		
+                        eo.pay_status = 1  	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) b ON a.doctorId = b.doctor_id	
+                            
+                LEFT JOIN	
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) todaySales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{today} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) c ON a.doctorId = c.doctor_id AND b.sku_id = c.sku_id	
+                            
+                LEFT JOIN
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) yesterdaySales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{yesterday} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) d ON a.doctorId = d.doctor_id AND b.sku_id = d.sku_id	
+                            
+                LEFT JOIN	
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) weekToDateSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) BETWEEN #{weekToDate} AND #{today} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) e ON a.doctorId = e.doctor_id AND b.sku_id = e.sku_id	
+                            
+                LEFT JOIN
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) lastWeekSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) BETWEEN #{lastWeekStart} AND #{lastWeekEnd} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) f ON a.doctorId = f.doctor_id AND b.sku_id = f.sku_id	
+                        
+                LEFT JOIN
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) monthToDateSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{monthToDate} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) g ON a.doctorId = g.doctor_id AND b.sku_id = g.sku_id	
+                        
+                LEFT JOIN
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) lastMonthSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn	
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{lastMonth} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) h ON a.doctorId = h.doctor_id AND b.sku_id = h.sku_id	
+                        
+                LEFT JOIN
+                        (	
+                    SELECT		
+                        eoi.doctor_id,	
+                        eoi.sku_id,	
+                        ROUND(SUM( eoi.quantity * eoi.sale_price ) / 100,2) yearToDateSales 	
+                    FROM		
+                        e_order_item eoi	
+                        JOIN e_order eo ON eoi.order_id = eo.id 	
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE		
+                        eo.pay_status = 1  	
+                        AND DATE_FORMAT( spi.pay_time, '%Y' ) = #{yearToDate} 	
+                        GROUP BY eoi.doctor_id,eoi.sku_id	
+                        ) i ON a.doctorId = i.doctor_id AND b.sku_id = i.sku_id	
+
+    </select>
+
+    <select id="getRegularMonthSalesVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularMonthSalesVO">
+            SELECT
+                #{month} dateStr, a.doctorId,b.sku_id,b.skuName,b.monthSales 
+            FROM
+                    (
+                 SELECT		
+                        id doctorId	
+                    FROM		
+                        doctor	
+                        WHERE type=0 AND status = 1 AND record_status = 2	
+                    ) a
+                LEFT JOIN (
+            SELECT
+                 eoi.doctor_id,eoi.sku_id,MAX( eoi.sku_name ) skuName,ROUND(SUM( eoi.quantity* eoi.sale_price ) / 100,2) monthSales 
+            FROM
+                 e_order_item eoi
+                 JOIN e_order eo ON eoi.order_id = eo.id 
+                 JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+            WHERE
+                 eo.pay_status = 1 
+                 AND DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month} 
+            GROUP BY
+                eoi.doctor_id,eoi.sku_id 
+                ) b ON a.doctorId = b.doctor_id
+    </select>
+
+    <select id="getRegularDailyDayDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyDayDataVO">
+        SELECT
+          #{day} dateStr,
+          d.id doctorId,
+		  case when isnull(k1.num) then 0 else k1.num end AS  dayPersonalPatientNum, 
+          case when isnull(k2.num) then 0 else k2.num end AS  recomNum,
+          case when isnull(k3.num) then 0 else k3.num end AS  buyRecomNum,
+          concat(IF(k2.num > 0 AND k3.num IS NULL,0,ROUND( k3.num / k2.num, 2 ) * 100),'%') 'buyConversionRate',
+		  case when isnull(k4.num) then 0 else k4.num end AS  personalPatientNum
+        FROM
+        (		
+             SELECT		
+              id 	
+             FROM		
+              doctor	
+             WHERE type=0 AND status = 1 AND record_status = 2		
+			 ) d
+        LEFT JOIN (
+            SELECT
+              t.id id,
+              count( p.patient_id ) num
+            FROM
+              doctor t
+            JOIN patient_personal_doctor p ON t.id = p.doctor_id
+              WHERE
+              t.type=0 AND t.status = 1 AND t.record_status = 2
+              AND DATE_FORMAT( p.create_at, '%Y-%m-%d' ) = #{day}
+              AND p.relation_flag = 0
+              GROUP BY
+              t.id
+            ) k1 ON k1.id = d.id
+        LEFT JOIN (
+            SELECT
+              t.id id,
+              count( * ) num
+            FROM
+             doctor t
+            JOIN dr_medication_recom m ON t.id = m.doctor_id
+            JOIN recom_audit_log l ON l.recom_id = m.id
+              WHERE
+              t.type=0 AND t.status = 1 AND t.record_status = 2
+              AND DATE_FORMAT( l.changed_at, '%Y-%m-%d' ) = #{day}
+              AND l.STATUS = 1
+              GROUP BY
+              t.id
+            ) k2 ON k2.id = d.id
+        LEFT JOIN (
+              SELECT
+                  t.id id,
+                  count( * ) num
+              FROM
+                  doctor t
+                  JOIN dr_medication_recom m ON t.id = m.doctor_id
+                  JOIN recom_audit_log l ON l.recom_id = m.id
+              WHERE
+                  t.type=0 AND t.status = 1 AND t.record_status = 2
+                  AND DATE_FORMAT( l.changed_at, '%Y-%m-%d' ) = #{day}
+                  AND l.STATUS = 1
+                  AND m.status = 1
+              GROUP BY
+                  t.id
+            ) k3 ON k3.id = d.id
+        LEFT JOIN (
+            SELECT
+              t.id id,
+              count( p.patient_id ) num
+            FROM
+             doctor t
+            JOIN patient_personal_doctor p ON t.id = p.doctor_id
+              WHERE
+              1 = 1
+              AND p.relation_flag = 0
+              GROUP BY
+              t.id
+            ) k4 ON k4.id = d.id
+    </select>
+
+    <select id="getRegularDayOperationDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyDayDataVO">
+          SELECT    
+            dr.id doctor_id,
+			dr.status certStatus, 
+	        a.interviewNum,  
+            case when isnull(e.interviewSales) then 0 else e.interviewSales end AS interviewSales
+            FROM	
+                doctor dr 
+                LEFT JOIN 
+						
+            (SELECT	
+                cs.doctor_id,count(cs.id) interviewNum
+            FROM	
+            consult_session cs
+            WHERE 
+             DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) = #{day} 
+            GROUP BY cs.doctor_id) a	ON a.doctor_id = dr.id 
+                
+         LEFT JOIN
+            (SELECT	
+                cs.doctor_id,ROUND( SUM(dmco.price ) / 100, 2 ) interviewSales
+                FROM	
+                consult_session cs 
+                JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+                WHERE 
+                 dmco.pay_status = 2
+                AND
+                  DATE_FORMAT(dmco.changed_at, '%Y-%m-%d' ) = #{day}  
+                GROUP BY cs.doctor_id) e ON e.doctor_id = dr.id
+			  WHERE	
+			  dr.type=0 AND dr.status = 1 AND dr.record_status = 2 
+    </select>
+
+    <select id="getDoctorDayConver"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyDayDataVO">
+        SELECT d.id doctor_id,
+            case when isnull(a.totalMedicationSales) then 0 else a.totalMedicationSales end AS totalMedicationSales, 
+            case when isnull(a.buyUnitPrice) then 0 else a.buyUnitPrice end AS buyUnitPrice, 
+            case when isnull(c.totalMedicationUnitPrice) then 0 else c.totalMedicationUnitPrice end AS totalMedicationUnitPrice, 
+            case when isnull(c.medicationUnitPrice) then 0 else c.medicationUnitPrice end AS medicationUnitPrice,
+            DATE_FORMAT( e.changed_at, '%Y-%m-%d') AS recordedTime,
+            DATE_FORMAT( b.pay_time, '%Y-%m-%d %H:%i:%s')  AS firstOrderTime
+		FROM 
+		doctor d
+		LEFT JOIN
+		(
+            SELECT
+                w.doctor_id,
+                ROUND( sum( w.price ) / 100, 2 ) totalMedicationSales,
+                ROUND( ( sum( w.price ) / 100 / COUNT( w.id ) ), 2 ) buyUnitPrice
+            FROM
+                (
+                    SELECT DISTINCT
+                        t.doctor_id,
+                        spi.price,
+                        o.id
+                    FROM
+                        e_order_item t
+                        JOIN e_order o ON t.order_id = o.id
+                        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                    WHERE
+                        DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+
+                        AND o.pay_status = 1 UNION ALL
+                    SELECT DISTINCT
+                        o.doctor_id,
+                        spi.price,
+                        o.id
+                    FROM
+                        e_order o
+                        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                    WHERE
+                        DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+
+                        AND o.pay_status = 1
+                        AND o.recom_type = 2
+                ) w
+            GROUP BY
+                w.doctor_id
+        ) a ON a.doctor_id = d.id
+        LEFT JOIN
+        ( 
+            SELECT
+                    t.doctor_id,
+                    MIN(spi.pay_time) pay_time		
+                FROM
+                e_order_item t
+                JOIN e_order o ON t.order_id=o.id
+                JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                WHERE
+                 o.pay_status = 1
+                 GROUP BY t.doctor_id
+              ) b ON b.doctor_id = d.id
+				
+		LEFT JOIN 
+		(SELECT
+             doctor_id,
+             ROUND(sum(sale) / 100, 2 ) totalMedicationUnitPrice,
+             ROUND(sum(sale) / 100 / COUNT( DISTINCT(id)),2) medicationUnitPrice
+         FROM(
+                 SELECT
+                     dmr.doctor_id,
+                     dmrd.quantity * dmrd.sale_price sale,
+                     dmr.id
+                 FROM
+                     dr_medication_recom dmr
+                     JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+                     JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                 WHERE
+                     dmrd.prescription_type = 0 and
+                     DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) =  #{day}
+                     AND ral.STATUS = 1 AND dmr.recom_type =1
+                 UNION ALL
+                 SELECT
+                     dmr.doctor_id,
+                     dmr.prescription_amount sale,
+                     dmr.id
+                 FROM
+                     dr_medication_recom dmr
+                     JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                 WHERE
+                     DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) =  #{day}
+                     AND ral.STATUS = 1 AND dmr.recom_type =2
+             ) c0
+         GROUP BY doctor_id) c ON c.doctor_id = d.id
+				
+		LEFT JOIN
+				(SELECT user_id,changed_at FROM 
+				record_user_info 
+			  WHERE status IN (2,6))	e ON e.user_id = d.id
+		WHERE d.type=0 AND d.status = 1 AND d.record_status = 2
+    </select>
+
+    <select id="getDoctorDayNotBuy"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyDayDataVO">
+        SELECT 
+            e.doctor_id,
+            notBuyMedicationSales notBuyMedicationSales,
+            ROUND(notBuyMedicationSales/ notOrderIdNum,2) notBuyUnitPrice
+        FROM 
+		(
+		SELECT 
+		d.id doctor_id,
+		IF(b.notOrderIdPrice IS NULL,0,b.notOrderIdPrice) notBuyMedicationSales,
+		IF(b.notOrderIdNum IS NULL,0,b.notOrderIdNum) notOrderIdNum
+		FROM 
+		doctor d		
+		LEFT JOIN
+			( SELECT
+                  doctor_id,
+                  ROUND( sum( sale ) / 100, 2 ) notOrderIdPrice,
+                  count( DISTINCT (id) ) notOrderIdNum
+              FROM
+                  (
+                  SELECT
+                      dmr.doctor_id,
+                      dmrd.quantity * dmrd.sale_price sale,
+                      dmr.id
+                  FROM
+                      dr_medication_recom dmr
+                      JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+                      JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                  WHERE
+                      dmrd.prescription_type = 0 and
+                      DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{day}
+                      AND ral.STATUS = 1
+                      AND dmr.status IN (0,2,4)
+                  UNION ALL
+                  SELECT
+                      dmr.doctor_id,
+                      dmr.prescription_amount sale,
+                      dmr.id
+                  FROM
+                      dr_medication_recom dmr
+                      JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                  WHERE
+                      DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{day}
+                      AND ral.STATUS = 1
+                      AND dmr.status IN (0,2,4)
+                  ) b0
+              GROUP BY doctor_id
+					) b ON b.doctor_id = d.id
+		WHERE d.type=0 AND d.status = 1 AND d.record_status = 2) e
+    </select>
+
+    <select id="getRegularDailyMonthDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyMonthDataVO">
+      SELECT #{month} dateStr,
+            d.id doctorId,
+            CASE WHEN isnull( k1.num ) THEN 0 ELSE k1.num END AS monthPersonalPatientNum,
+            CASE WHEN isnull(k4.num) THEN 0 ELSE k4.num END AS  personalPatientNum,
+            CASE WHEN isnull( k2.num ) THEN 0 ELSE k2.num END AS recomNum,
+            CASE WHEN isnull( k3.num ) THEN 0 ELSE k3.num END AS buyRecomNum,
+            concat(IF(k2.num > 0 AND k3.num IS NULL,0,ROUND( k3.num / k2.num, 2 ) * 100 ),'%' ) 'buyConversionRate' 
+        FROM
+            ( SELECT id FROM doctor WHERE type = 0 AND STATUS = 1 AND record_status = 2 ) d
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( p.patient_id ) num 
+            FROM
+                doctor t
+                JOIN patient_personal_doctor p ON t.id = p.doctor_id 
+            WHERE
+                t.type = 0 
+                AND t.STATUS = 1 
+                AND t.record_status = 2
+                AND p.relation_flag = 0
+                AND DATE_FORMAT( p.create_at, '%Y-%m' ) = #{month}
+                
+            GROUP BY
+                t.id 
+            ) k1 ON k1.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( * ) num 
+            FROM
+                doctor t
+                JOIN dr_medication_recom m ON t.id = m.doctor_id
+                JOIN recom_audit_log l ON l.recom_id = m.id 
+            WHERE
+                t.type = 0 
+                AND t.STATUS = 1 
+                AND t.record_status = 2 
+                AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{month}
+                AND l.STATUS = 1 
+            GROUP BY
+                t.id 
+            ) k2 ON k2.id = d.id
+            LEFT JOIN (
+              SELECT
+                  t.id id,
+                  count( * ) num
+              FROM
+                  doctor t
+                  JOIN dr_medication_recom m ON t.id = m.doctor_id
+                  JOIN recom_audit_log l ON l.recom_id = m.id
+              WHERE
+                  t.type=0 AND t.status = 1 AND t.record_status = 2
+                  AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{month}
+                  AND l.STATUS = 1
+                  AND m.status = 1
+              GROUP BY
+                  t.id
+            ) k3 ON k3.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( p.patient_id ) num
+              FROM
+                doctor t
+                JOIN patient_personal_doctor p ON t.id = p.doctor_id
+                WHERE p.relation_flag = 0
+                GROUP BY
+                t.id
+            ) k4 ON k4.id = d.id
+        
+    </select>
+
+    <select id="getRegularMonthOperationDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularDailyMonthDataVO">
+        SELECT a.doctor_id,a.interviewNum,
+            case when isnull(d.monthSales) then 0 else d.monthSales end AS monthSales,
+            case when isnull(e.interviewSales) then 0 else e.interviewSales end AS interviewSales
+            FROM	
+                
+            (SELECT	
+                d.id doctor_id,count(cs.id) interviewNum
+            FROM	
+            doctor d	
+              LEFT JOIN	
+            consult_session cs ON d.id = cs.doctor_id	
+            WHERE d.type=0 AND d.status = 1 AND d.record_status = 2
+            AND DATE_FORMAT( cs.start_time, '%Y-%m' ) = #{month} 
+            GROUP BY d.id) a	
+                
+         LEFT JOIN	
+            (SELECT
+                 w.doctor_id,
+                 ROUND( sum( w.price ) / 100, 2 ) monthSales
+             FROM
+                 (
+                     SELECT DISTINCT
+                         t.doctor_id,
+                         spi.price,
+                         o.id
+                     FROM
+                         e_order_item t
+                         JOIN e_order o ON t.order_id = o.id
+                         JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                     WHERE
+                         DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+
+                         AND o.pay_status = 1 UNION ALL
+                     SELECT DISTINCT
+                         o.doctor_id,
+                         spi.price,
+                         o.id
+                     FROM
+                         e_order o
+                         JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                     WHERE
+                         DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+
+                         AND o.pay_status = 1
+                         AND o.recom_type = 2
+                 ) w
+             GROUP BY w.doctor_id) d ON a.doctor_id = d.doctor_id
+         LEFT JOIN
+            (SELECT	
+                cs.doctor_id,ROUND( SUM(dmco.price ) / 100, 2 ) interviewSales
+                FROM	
+                consult_session cs 
+                JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+                WHERE 
+                 dmco.pay_status = 2
+                AND
+                  DATE_FORMAT(dmco.changed_at, '%Y-%m' ) = #{month} 
+                GROUP BY cs.doctor_id) e ON a.doctor_id = e.doctor_id
+    </select>
+
+    <select id="getRegularSkuDayDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularSkuDayDataVO">
+        SELECT
+        #{day} dateStr,
+        s.NAME skuName,
+        case when isnull(k3.sales) then 0 else k3.sales end AS sales, 
+        case when isnull(k3.amount) then 0 else k3.amount end AS amount, 
+        case when isnull(k2.num) then 0 else k2.num end AS recomNum,
+        case when isnull(k3.num) then 0 else k3.num end AS buyRecomNum 
+        FROM
+        p_sku s
+        LEFT JOIN (
+            SELECT
+            de.sku_id,
+            count( DISTINCT de.recommend_id ) num
+            FROM
+            doctor t
+            JOIN dr_medication_recom m ON t.id = m.doctor_id
+            JOIN recom_audit_log l ON l.recom_id = m.id
+            JOIN dr_medication_recom_detail de ON de.recommend_id = m.id
+            WHERE
+             t.type=0 AND t.status = 1 AND t.record_status = 2 and de.prescription_type = 0
+            AND DATE_FORMAT( l.changed_at, '%Y-%m-%d' ) = #{day}
+            AND l.STATUS = 1
+            GROUP BY
+            de.sku_id
+        ) k2 ON k2.sku_id = s.id
+        LEFT JOIN (
+        SELECT
+        t.sku_id,
+        sum( t.quantity ) sales,
+        ROUND(
+        sum( t.quantity * t.sale_price ) / 100,
+        2
+        ) amount,
+        count( DISTINCT t.recom_id ) num
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        1 = 1
+        AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+        AND o.pay_status = 1
+        GROUP BY
+        t.sku_id
+        ) k3 ON k3.sku_id = s.id
+    </select>
+
+    <select id="getRegularSkuMonthDataVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.report.vo.regular.RegularSkuMonthDataVO">
+        SELECT
+        #{month} dateStr,
+        s.NAME skuName,
+        case when isnull(k3.sales) then 0 else k3.sales end AS sales, 
+        case when isnull(k3.amount) then 0 else k3.amount end AS amount, 
+        case when isnull(k2.num) then 0 else k2.num end AS recomNum,
+        case when isnull(k3.num) then 0 else k3.num end AS buyRecomNum 
+        FROM
+        p_sku s
+        LEFT JOIN (
+        SELECT
+        de.sku_id,
+        count( DISTINCT de.recommend_id ) num
+        FROM
+        doctor t
+        JOIN dr_medication_recom m ON t.id = m.doctor_id
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        JOIN dr_medication_recom_detail de ON de.recommend_id = m.id
+        WHERE
+         t.type=0 AND t.status = 1 AND t.record_status = 2 and de.prescription_type = 0
+        AND DATE_FORMAT( l.changed_at, '%Y-%m' ) = #{month}
+        AND l.STATUS = 1
+        GROUP BY
+        de.sku_id
+        ) k2 ON k2.sku_id = s.id
+        LEFT JOIN (
+        SELECT
+        t.sku_id,
+        sum( t.quantity ) sales,
+        ROUND(
+        sum( t.quantity * t.sale_price ) / 100,
+        2
+        ) amount,
+        count( DISTINCT t.recom_id ) num
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        1 = 1
+        AND DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+        AND o.pay_status = 1
+        GROUP BY
+        t.sku_id
+        ) k3 ON k3.sku_id = s.id
+    </select>
+
+    <select id="selectCollectData" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.collect.CollectVO">
+        SELECT
+            SUM( a.doctorNum ) doctorNum,
+            SUM( a.allRecomNum ) allRecomNum,
+            SUM( a.buyRecomNum ) buyRecomNum,
+            SUM( a.buyRecomSale ) buyRecomSale,
+            SUM( a.monthSale ) monthSale,
+            SUM( a.historySale ) historySale
+        FROM
+            (
+                SELECT
+                    count( DISTINCT t.id ) doctorNum,
+                    count( DISTINCT m.id ) allRecomNum,
+                    0 buyRecomNum,
+                    0 buyRecomSale,
+                    0 monthSale,
+                    0 historySale
+                FROM
+                    doctor t
+                    JOIN record_user_info bui ON t.id = bui.user_id
+                    JOIN dr_medication_recom m ON t.id = m.doctor_id
+                    JOIN recom_audit_log l ON l.recom_id = m.id
+                WHERE
+                    t.type = 0
+                    AND t.STATUS = 1
+                    AND t.record_status = 2
+                    AND DATE_FORMAT( l.changed_at, '%Y-%m-%d' ) = #{day}
+                    AND l.STATUS = 1 
+                UNION ALL
+                SELECT
+                    0 doctorNum,
+                    0 allRecomNum,
+                    count( DISTINCT t.recom_id ) buyRecomNum,
+                    0 buyRecomSale,
+                    0 monthSale,
+                    0 historySale
+                FROM
+                    e_order_item t
+                    JOIN e_order o ON t.order_id = o.id
+                WHERE
+                    DATE_FORMAT( t.created_at, '%Y-%m-%d' ) = #{day}
+                    AND o.pay_status = 1 
+                UNION ALL
+                SELECT
+                    0 doctorNum,
+                    0 allRecomNum,
+                    0 buyRecomNum,
+                    ROUND( SUM( spi.price ) / 100, 2 ) buyRecomSale,
+                    0 monthSale,
+                    0 historySale
+                FROM
+                    e_order eo
+                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                WHERE
+                    eo.pay_status = 1
+                    AND DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day} 
+                UNION ALL
+                SELECT
+                    0 doctorNum,
+                    0 allRecomNum,
+                    0 buyRecomNum,
+                    0 buyRecomSale,
+                    ROUND( SUM( spi.price ) / 100, 2 ) monthSale,
+                    0 historySale
+                FROM
+                    e_order eo
+                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                WHERE
+                    eo.pay_status = 1
+                    AND DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month} 
+                UNION ALL
+                SELECT
+                    0 doctorNum,
+                    0 allRecomNum,
+                    0 buyRecomNum,
+                    0 buyRecomSale,
+                    0 monthSale,
+                    ROUND( SUM( spi.price ) / 100, 2 ) historySale
+                FROM
+                    e_order eo
+                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                WHERE
+                    eo.pay_status = 1
+            ) a
+    </select>
+    
+    <select id="exportDoctorInfoData" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.RecordDoctorInfoVO">
+        SELECT IF(cdt2.name LIKE '%区%',cdt2.name,cdt3.name) areaDeptName,cdt.name workDeptName,dt.id,dt.name docName,dt.phone,dh.name hosName,
+               IF(cc.type =0 or cc.type = 1,cc.name,CONCAT(REPLACE(cc.parent_name,"中国,","") ,",",cc.name)) cityName,
+            dl.number,
+               case dt.title_id
+               when 0 then '医师'
+               when 1 then '副主任医师'
+               when 2 then '主任医师'
+               when 3 then '主治医师'
+               when 4 then '住院医师'
+               else '其他' end
+                   title_name,
+               dd.name depName,
+            bui.user_name,
+               DATE_FORMAT(dt.created_at, '%Y-%m-%d') createdAt,
+               IF(dt.prac_type=2,'是','否') pracType,
+               cDate,
+               xDate,
+               DATE_FORMAT(rui.changed_at, '%Y-%m-%d') changed_at,
+            ddt2.name
+        FROM
+            doctor dt
+            LEFT JOIN dr_hospital dh ON dt.hospital_id = dh.id
+            LEFT JOIN cms_city cc ON dh.city_id = cc.id
+            LEFT JOIN dr_licence dl ON dl.doctor_id = dt.id AND dl.type =4
+            LEFT JOIN bs_user_doctor bud ON bud.doctor_id = dt.id AND bud.ud_status =0
+            LEFT JOIN bs_user_info bui ON bui.id = bud.business_id AND bui.account_status = 0
+            LEFT JOIN cms.dept cdt ON cdt.id = bui.department_id
+            LEFT JOIN cms.dept cdt2 ON cdt.parent_id = cdt2.id
+            LEFT JOIN cms.dept cdt3 ON cdt2.parent_id = cdt3.id
+            LEFT JOIN dr_department dd ON dd.id = dt.department_id
+            LEFT JOIN record_user_info rui ON rui.user_id = dt.id
+            LEFT JOIN dr_department ddt1 ON dt.department_id = ddt1.id
+            LEFT JOIN dr_department ddt2 ON ddt1.parent_id = ddt2.id
+            LEFT JOIN (
+                          SELECT
+                          t.doctor_id,
+                          DATE_FORMAT(MIN(spi.pay_time), '%Y-%m-%d') cDate
+                               FROM
+                                   e_order_item t
+                                   JOIN e_order o ON t.order_id = o.id
+                                   JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+                                WHERE
+                                o.pay_status = 1
+                          GROUP BY t.doctor_id
+                      ) a ON a.doctor_id=dt.id
+            LEFT JOIN (
+                          SELECT
+                              o.doctor_id,
+                              DATE_FORMAT( MIN( spi.pay_time ), '%Y-%m-%d' ) xDate
+                          FROM
+                              e_order o
+                              JOIN service_pay_info spi ON IF( o.order_sn LIKE '%-%', LEFT ( o.order_sn, char_length( o.order_sn ) - 3 ), o.order_sn ) = spi.order_sn
+                          WHERE
+                              o.pay_status = 1 AND o.recom_type =2
+                          GROUP BY
+                              o.doctor_id
+                      ) b ON b.doctor_id=dt.id
+        WHERE dt.type=0 AND dt.status = 1 AND dt.record_status = 2
+        ORDER BY dt.id desc
+    </select>
+    
+    <select id="exportPropagandaCenterData" resultType="com.naiterui.ehp.bs.cms.modules.report.po.PropagandaCentePO">
+        SELECT * FROM
+        (
+        SELECT
+        IF
+        ( aName LIKE '%区%', aName, bName ) deptName,
+        SUM( b.num ) num1,
+        SUM( c.num ) num2,
+        SUM( d.num ) num3,
+        SUM( e.num ) num4,
+        SUM( f.num ) num5,
+        SUM( g.num ) num6,
+        SUM( h.num ) num7,
+        SUM( i.num ) num8,
+        SUM( j.num ) num9,
+        ( SUM( l.num2 ) + SUM( h.num ) ) num10,
+        ( SUM( i.num ) + SUM( l.num1 ) ) num11
+        FROM
+        (
+        SELECT DISTINCT
+        IF
+        ( dt.NAME LIKE '%区%', dt.NAME, dt1.NAME ) aName,
+        dt2.NAME bName,
+        doctor_id
+        FROM
+        bs_user_info bui
+        JOIN bs_user_doctor bud ON bui.id = bud.business_id
+        LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+        LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+        LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+        WHERE
+        bud.ud_status = 0
+        ) a
+        LEFT JOIN (
+        SELECT
+        doctor_id,
+        count( patient_id ) num
+        FROM
+        patient_personal_doctor ppd
+        WHERE
+        ppd.create_at >= #{lastWeekMonday}
+        AND ppd.create_at <![CDATA[<]]> #{lastWeekSunday}
+        GROUP BY
+        doctor_id
+        ) b ON a.doctor_id = b.doctor_id
+        LEFT JOIN (
+        SELECT
+        a.doctor_id,
+        count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) ) num
+        FROM
+        ( SELECT doctor_id, patient_id FROM consult_session WHERE start_time >= #{lastWeekMonday} AND start_time <![CDATA[<]]> #{lastWeekSunday} ) a
+        LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM consult_session WHERE start_time <![CDATA[<]]> #{lastWeekMonday} ) b ON a.doctor_id = b.doctor_id
+        AND a.patient_id = b.patient_id
+        GROUP BY
+        doctor_id
+        ) c ON a.doctor_id = c.doctor_id
+        LEFT JOIN (
+        SELECT
+        a.doctor_id,
+        (
+        count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) )
+        ) num
+        FROM
+        ( SELECT doctor_id, patient_id FROM dr_medication_recom WHERE STATUS = 1 AND created_at >= #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} ) a
+        LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM dr_medication_recom WHERE STATUS = 1 AND created_at <![CDATA[<]]> #{lastWeekMonday} ) b ON a.doctor_id = b.doctor_id
+        AND a.patient_id = b.patient_id
+        GROUP BY
+        doctor_id
+        ) d ON a.doctor_id = d.doctor_id
+        LEFT JOIN (
+        SELECT
+        count( d.id ) num,
+        d.id doctor_id
+        FROM
+        doctor d
+        JOIN record_user_info rui ON d.id = rui.user_id
+        WHERE
+        d.`status` = 1
+        AND (
+        ( d.changed_at > #{lastWeekMonday} AND d.changed_at <![CDATA[<]]> #{lastWeekSunday} )
+        OR ( rui.`status` = 6 AND rui.changed_at > #{lastWeekMonday} AND rui.changed_at <![CDATA[<]]> #{lastWeekSunday} )
+        )
+        GROUP BY
+        d.id
+        ) e ON a.doctor_id = e.doctor_id
+        LEFT JOIN ( SELECT count( DISTINCT doctor_id ) num, doctor_id FROM dr_medication_recom WHERE created_at > #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) f ON a.doctor_id = f.doctor_id
+        LEFT JOIN ( SELECT count( id ) num, doctor_id FROM dr_medication_recom WHERE recom_type = 2 AND created_at > #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) g ON a.doctor_id = g.doctor_id
+        LEFT JOIN (
+        SELECT
+        count( eo.id ) num,
+        doctor_id
+        FROM
+        e_order eo
+        WHERE
+        eo.recom_type = 2
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND ( eo.returned = 0 OR eo.returned IS NULL )
+        AND created_at > #{lastWeekMonday}
+        AND created_at <![CDATA[<]]> #{lastWeekSunday}
+        GROUP BY
+        doctor_id
+        ) h ON a.doctor_id = h.doctor_id
+        LEFT JOIN (
+        SELECT
+        ROUND( SUM( eo.total_amount ) / 100, 2 ) num,
+        doctor_id
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON
+        IF
+        ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+        WHERE
+        spi.pay_time > #{lastWeekMonday}
+        AND spi.pay_time <![CDATA[<]]> #{lastWeekSunday}
+        AND eo.recom_type = 2
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND ( eo.returned = 0 OR eo.returned IS NULL )
+        GROUP BY
+        doctor_id
+        ) i ON a.doctor_id = i.doctor_id
+        LEFT JOIN ( SELECT count( id ) num, doctor_id FROM dr_medication_recom WHERE created_at > #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) j ON a.doctor_id = j.doctor_id
+        LEFT JOIN (
+        SELECT
+        eoi.doctor_id,
+        ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) num1,
+        count( DISTINCT eoi.recom_id ) num2
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON
+        IF
+        ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+        JOIN e_order_item eoi ON eoi.order_id = eo.id
+        WHERE
+        spi.pay_time > #{lastWeekMonday}
+        AND spi.pay_time <![CDATA[<]]> #{lastWeekSunday}
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        AND ( eo.returned = 0 OR eo.returned IS NULL )
+        GROUP BY
+        eoi.doctor_id
+        ) l ON a.doctor_id = l.doctor_id
+        GROUP BY
+        deptName
+        ) a
+        WHERE deptName LIKE '宣传推广%'
+        ORDER BY FIELD(deptName,
+        '宣传推广一大区',
+        '宣传推广二大区',
+        '宣传推广三大区',
+        '宣传推广五大区',
+        '宣传推广六大区',
+        '宣传推广七大区',
+        '宣传推广八大区')
+    </select>
+    
+    <select id="exportPropagandaCenterSummaryData" resultType="com.naiterui.ehp.bs.cms.modules.report.po.PropagandaCentePO">
+        SELECT 
+            "宣广中心（总）" AS deptName,
+            sum(num1) num1,
+            sum(num2) num2,
+            sum(num3) num3,
+            sum(num4) num4,
+            sum(num5) num5,
+            sum(num6) num6,
+            sum(num7) num7,
+            sum(num8) num8,
+            sum(num9) num9,
+            sum(num10) num10,
+            sum(num11) num11
+            FROM 
+            (
+                SELECT
+                    IF
+                    ( aName LIKE '%区%', aName, bName ) deptName,
+                    SUM( b.num ) num1,
+                    SUM( c.num ) num2,
+                    SUM( d.num ) num3,
+                    SUM( e.num ) num4,
+                    SUM( f.num ) num5,
+                    SUM( g.num ) num6,
+                    SUM( h.num ) num7,
+                    SUM( i.num ) num8,
+                    SUM( j.num ) num9,
+                    ( SUM( l.num2 ) + SUM( h.num ) ) num10,
+                    ( SUM( i.num ) + SUM( l.num1 ) ) num11
+                FROM
+                    (
+                        SELECT DISTINCT
+                            IF
+                            ( dt.NAME LIKE '%区%', dt.NAME, dt1.NAME ) aName,
+                            dt2.NAME bName,
+                            doctor_id
+                        FROM
+                            bs_user_info bui
+                            JOIN bs_user_doctor bud ON bui.id = bud.business_id
+                            LEFT JOIN cms.dept dt ON dt.id = bui.department_id
+                            LEFT JOIN cms.dept dt1 ON dt1.id = dt.parent_id
+                            LEFT JOIN cms.dept dt2 ON dt2.id = dt1.parent_id
+                        WHERE
+                            bud.ud_status = 0
+                    ) a
+                    LEFT JOIN (
+                                  SELECT
+                                      doctor_id,
+                                      count( patient_id ) num
+                                  FROM
+                                      patient_personal_doctor ppd
+                                  WHERE
+                                      ppd.create_at >= #{lastWeekMonday}
+                                      AND ppd.create_at <![CDATA[<]]> #{lastWeekSunday}
+                                  GROUP BY
+                                      doctor_id
+                              ) b ON a.doctor_id = b.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      a.doctor_id,
+                                      count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) ) num
+                                  FROM
+                                      ( SELECT doctor_id, patient_id FROM consult_session WHERE start_time >= #{lastWeekMonday} AND start_time <![CDATA[<]]> #{lastWeekSunday} ) a
+                                      LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM consult_session WHERE start_time <![CDATA[<]]> #{lastWeekMonday} ) b ON a.doctor_id = b.doctor_id
+                                                                                                                                                                     AND a.patient_id = b.patient_id
+                                  GROUP BY
+                                      doctor_id
+                              ) c ON a.doctor_id = c.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      a.doctor_id,
+                                      (
+                                          count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) )
+                                      ) num
+                                  FROM
+                                      ( SELECT doctor_id, patient_id FROM dr_medication_recom WHERE STATUS = 1 AND created_at >= #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} ) a
+                                      LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM dr_medication_recom WHERE STATUS = 1 AND created_at <![CDATA[<]]> #{lastWeekMonday} ) b ON a.doctor_id = b.doctor_id
+                                                                                                                                                                                        AND a.patient_id = b.patient_id
+                                  GROUP BY
+                                      doctor_id
+                              ) d ON a.doctor_id = d.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      count( d.id ) num,
+                                      d.id doctor_id
+                                  FROM
+                                      doctor d
+                                      JOIN record_user_info rui ON d.id = rui.user_id
+                                  WHERE
+                                      d.`status` = 1
+                                      AND (
+                                          ( d.changed_at >= #{lastWeekMonday} AND d.changed_at <![CDATA[<]]> #{lastWeekSunday} )
+                                          OR ( rui.`status` = 6 AND rui.changed_at >= #{lastWeekMonday} AND rui.changed_at <![CDATA[<]]> #{lastWeekSunday} )
+                                      )
+                                  GROUP BY
+                                      d.id
+                              ) e ON a.doctor_id = e.doctor_id
+                    LEFT JOIN ( SELECT count( DISTINCT doctor_id ) num, doctor_id FROM dr_medication_recom WHERE created_at >= #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) f ON a.doctor_id = f.doctor_id
+                    LEFT JOIN ( SELECT count( id ) num, doctor_id FROM dr_medication_recom WHERE recom_type = 2 AND created_at >= #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) g ON a.doctor_id = g.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      count( eo.id ) num,
+                                      doctor_id
+                                  FROM
+                                      e_order eo
+                                  WHERE
+                                      eo.recom_type = 2
+                                      AND eo.pay_status = 1
+                                      AND eo.cancel_reason = 0
+                                      AND ( eo.returned = 0 OR eo.returned IS NULL )
+                                      AND created_at >= #{lastWeekMonday}
+                                      AND created_at <![CDATA[<]]> #{lastWeekSunday}
+                                  GROUP BY
+                                      doctor_id
+                              ) h ON a.doctor_id = h.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      ROUND( SUM( eo.total_amount ) / 100, 2 ) num,
+                                      doctor_id
+                                  FROM
+                                      e_order eo
+                                      JOIN service_pay_info spi ON
+                                                                    IF
+                                                                    ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+                                  WHERE
+                                      spi.pay_time >= #{lastWeekMonday}
+                                      AND spi.pay_time <![CDATA[<]]> #{lastWeekSunday}
+                                      AND eo.recom_type = 2
+                                      AND eo.pay_status = 1
+                                      AND eo.cancel_reason = 0
+                                      AND ( eo.returned = 0 OR eo.returned IS NULL )
+                                  GROUP BY
+                                      doctor_id
+                              ) i ON a.doctor_id = i.doctor_id
+                    LEFT JOIN ( SELECT count( id ) num, doctor_id FROM dr_medication_recom WHERE created_at >= #{lastWeekMonday} AND created_at <![CDATA[<]]> #{lastWeekSunday} GROUP BY doctor_id ) j ON a.doctor_id = j.doctor_id
+                    LEFT JOIN (
+                                  SELECT
+                                      eoi.doctor_id,
+                                      ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) num1,
+                                      count( DISTINCT eoi.recom_id ) num2
+                                  FROM
+                                      e_order eo
+                                      JOIN service_pay_info spi ON
+                                                                    IF
+                                                                    ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+                                      JOIN e_order_item eoi ON eoi.order_id = eo.id
+                                  WHERE
+                                      spi.pay_time >= #{lastWeekMonday}
+                                      AND spi.pay_time <![CDATA[<]]> #{lastWeekSunday}
+                                      AND eo.pay_status = 1
+                                      AND eo.cancel_reason = 0
+                                      AND ( eo.returned = 0 OR eo.returned IS NULL )
+                                  GROUP BY
+                                      eoi.doctor_id
+                              ) l ON a.doctor_id = l.doctor_id
+                GROUP BY
+                    deptName
+            ) a
+        WHERE deptName LIKE '宣传推广%'
+    </select>
+</mapper>

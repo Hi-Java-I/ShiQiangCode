@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.MedicationRecomDetailMapper">
+
+    <select id="getDrug" resultType="String">
+        select common_name from dr_medication_recom_detail
+        where recommend_id = #{recomId} and prescription_type = 0
+    </select>
+
+    <select id="listSkuName" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecomDetail">
+        select recommend_id,name from dr_medication_recom_detail
+        where prescription_type = 0 and recommend_id in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+    </select>
+
+    <select id="getCount" resultType="int">
+        select count(1) from dr_medication_recom_detail
+        where recommend_id = #{recomId} and prescription_type = 0
+    </select>
+
+    <select id="getMedicationRecomDetailVOs" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomDetailVO">
+        select id, recommend_id, name, sku_id, quantity, sale_price from dr_medication_recom_detail
+        where  recommend_id = #{recomId} and prescription_type = 0
+    </select>
+
+
+    <select id="getMedicationRecomDetailVOsByRecomIds" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomDetailVO">
+        select id, recommend_id, sku_id,name, quantity,usages,recom_name,drug_cycle,drug_cycle_unit, sale_price from dr_medication_recom_detail
+        where prescription_type = 0 and recommend_id in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+    </select>
+
+
+    <select id="getMallRecomDetailVOsByRecomIds" resultType="com.naiterui.ehp.bs.recommend.vo.mall.MallPrescriptionDetailVO">
+        SELECT
+        recommend_id AS prescriptionId,
+        sku_id,
+        sku_id AS medicineId,
+        NAME,
+        quantity,
+        sale_price,
+        d.agency_id,
+        d.recom_type
+        FROM
+        dr_medication_recom_detail dd
+        LEFT JOIN dr_medication_recom d ON d.id = dd.recommend_id
+        WHERE
+        prescription_type = 0
+        AND recommend_id IN
+        <foreach collection="prescriptionIds" open="(" separator="," close=")" item="prescriptionId">
+            #{prescriptionId}
+        </foreach>
+    </select>
+
+
+    <select id="geRecomDetailByOrderItems" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomDetailVO">
+        select id, recommend_id, pid, name, usages, dosage_cycle, dosage_cycle_unit, dosage_count, each_dosage_count, each_dose_unit, usage_method, usage_time, drug_cycle, drug_cycle_unit,quantity, sale_price, sku_id
+        from dr_medication_recom_detail
+        where prescription_type = 0 and
+        <foreach collection="orderItems" open="(" separator="or" close=")" item="orderItem">
+            (pid = #{orderItem.skuId} and recommend_id=#{orderItem.recomId})
+        </foreach>
+    </select>
+
+    <select id="geRecomDetailByProductIdAndRecomId" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomDetailVO">
+        select id, recommend_id, pid, name, usages, dosage_cycle, dosage_cycle_unit, dosage_count, each_dosage_count, each_dose_unit, usage_method, usage_time, drug_cycle, drug_cycle_unit,quantity, sale_price
+        from dr_medication_recom_detail
+        where pid = #{productId}
+        and recommend_id = #{recommendId}
+        and prescription_type = 0
+    </select>
+
+
+    <select id="selectNoPayRecomDeail" resultType="long">
+        SELECT
+        recommend_id
+        FROM
+        dr_medication_recom_detail as drd
+        JOIN dr_medication_recom as dr
+        on drd.recommend_id = dr.id
+        WHERE
+        dr.status= 0
+        AND dr.expire_at > now()
+        AND dr.invalid = 0
+        AND drd.sku_id = #{skuId}
+        AND drd.prescription_type = 0
+    </select>
+    <select id="getDetail" resultType="com.naiterui.ehp.bs.recommend.vo.postsale.MedicationDetailVO">
+        select a.id,
+               a.serial_number,
+               a.doctor_id,
+               a.doctor_name,
+               d.encrypt_mobile doctor_phone,
+               a.patient_id,
+               a.patient_name,
+               p.encrypt_mobile patient_phone,
+               r.diagnosis,
+               ifnull(r.recom_type,1) recom_type,
+               r.medicine_detail,
+               r.usage_dosage,
+               r.advice,
+               r.taboo,
+               ROUND(r.prescription_amount / 100, 2)  amount ,
+               ri.patient_age,
+               r.posts_num,
+               ri.patient_gender,
+               ri.patient_age_unit,
+               r.invalid,
+               r.id recomId,
+               r.prescription_source prescriptionSource,
+               r.is_modify isModify,
+               r.prescription_id prescriptionId,
+               r.origin_recom originRecom,
+               r.status
+        from recom_audit_log a
+                 left  join doctor d on a.doctor_id = d.id
+                 left  join patient p on a.patient_id = p.id
+                 join dr_medication_recom r on a.recom_id = r.id
+                 join dr_medication_recom_info ri on a.recom_id = ri.recommend_id
+        where a.recom_id = #{recomId};
+    </select>
+
+    <update id="updatePriceRecomDeail">
+        UPDATE
+        dr_medication_recom_detail
+        SET
+          sale_price  = #{price}
+        WHERE
+         prescription_type = 0 and
+          recommend_id  in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+    </update>
+
+    <update id="recoverRecomStatus">
+        UPDATE dr_medication_recom
+        SET STATUS = 0
+        WHERE id IN (
+            SELECT id
+            FROM (
+                SELECT id
+                FROM dr_medication_recom dr
+                WHERE `status` = 2
+                  AND recom_type = 1
+                  AND expire_at > now()
+                  -- AND NOT EXISTS ( SELECT 1 FROM e_order_item WHERE recom_id = dr.id )
+        AND id not in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+            ) t
+        )
+    </update>
+
+    <select id="getRecomId" resultType="long">
+        SELECT id
+        FROM dr_medication_recom dr
+        WHERE `status` = 2
+          AND recom_type = 1
+          AND expire_at > now()
+    </select>
+
+    <update id="updatePriceRecomDeailBySkuId">
+        UPDATE
+        dr_medication_recom_detail
+        SET
+        sale_price  = #{price}
+        WHERE
+        prescription_type = 0 and
+        recommend_id  in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+        and sku_id = #{skuId}
+    </update>
+
+    <select id="selectLatestRecomByDoctorAndPatient" resultType="com.drstrong.health.common.response.patient.LastPatientInfoVo">
+        SELECT
+            patient_name as recommendPatientName,
+            patient_age as recommendPatientAge,
+            patient_gender as recommendPatientGender,
+            created_at as recommendCreateTime
+        FROM dr_medication_recom_info
+        WHERE uc_doctor_id = #{ucDoctorId}
+          AND uc_patient_id = #{ucPatientId}
+        ORDER BY id DESC LIMIT 1
+    </select>
+</mapper>

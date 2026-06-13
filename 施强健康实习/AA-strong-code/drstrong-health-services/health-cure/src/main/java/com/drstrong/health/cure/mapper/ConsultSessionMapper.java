@@ -1,0 +1,17 @@
+package com.drstrong.health.cure.mapper;
+
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.drstrong.health.cure.entity.ConsultSession;
+
+/**
+ * <p>
+ * 会话信息表 Mapper 接口
+ * </p>
+ *
+ * @author xushaohua
+ * @since 2021-10-10
+ */
+public interface ConsultSessionMapper extends BaseMapper<ConsultSession> {
+
+}

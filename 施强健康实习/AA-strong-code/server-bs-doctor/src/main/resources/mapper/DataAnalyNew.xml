@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.dao.cooperation.hospital.DataAnalyNewMapper">
+
+    <sql id="BaseColumn">
+      id, team_name, head_image, member_count, hospital_id, hospital_name, department_id, department_name, team_notice, created_at, created_by, changed_at, changed_by, is_deleted, version
+    </sql>
+    <select id="getDoctorDataByTime"
+            resultType="com.naiterui.ehp.bs.doctor.reponse.bigData.DoctorTeamDataResponse">
+        select *
+        from ads_huihui_cooperative_hospital_screen_stat
+        where stat_type = 1 and doctor_id = #{doctorId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+    </select>
+    <select id="getCumulativeDataByDoctorIds"
+            resultType="com.naiterui.ehp.bs.doctor.reponse.bigData.CumulativeDataResponse">
+        select
+        sum(satisfaction_score) satisfactionScore,
+        sum(satisfaction_cnt) satisfactionCnt,
+        sum(flag_cnt) flagCnt
+        from ads_huihui_cooperative_hospital_screen_stat
+        where stat_type = 4 and stat_date = #{date}
+        and doctor_id in
+        <foreach collection="doctorIds" open="(" close=")" separator="," item="doctorId">
+            #{doctorId}
+        </foreach>
+    </select>
+    <select id="getDoctorDataAndTypeByTimeForCooperative"
+            resultType="com.naiterui.ehp.bs.doctor.dto.DoctorDataDTO">
+        select
+        #{teamId} as teamId,
+        doctor_id as doctorId,
+        stat_date as date,
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@INTERVIEW.getValue() ">
+            ifnull(sum(interview_cnt),0) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@OFFLINE_INTERVIEW.getValue() ">
+            sum(offline_interview_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@SERVICE_PATIENT.getValue() ">
+            sum(service_patient_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@NEW_PATIENT.getValue() ">
+            sum(patient_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@CASE_RECORD_PATIENT.getValue() ">
+            sum(case_record_patient_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@SCALE.getValue() ">
+            sum(scale_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@RECOM.getValue() ">
+            sum(recom_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@RECOM_BUY.getValue() ">
+            sum(recom_buy_cnt) as num
+        </if>
+        <if test="dataType == @com.drstrong.health.common.enums.DataTypeEnum@SERVICE_BUY.getValue() ">
+            sum(service_buy_cnt) as num
+        </if>
+        from ads_huihui_cooperative_hospital_screen_stat
+        where stat_type = 1 and doctor_id = #{doctorId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by stat_date
+    </select>
+
+
+    <select id="getDoctorDataAndTypeByTimeForSales" resultType="com.naiterui.ehp.bs.doctor.dto.DoctorDataDTO">
+        select
+        team_id as teamId,
+        doctor_id as doctorId,
+        stat_date as date,
+        sum(Round(total_sales/100,2)) as num
+        from ads_huihui_doctor_team_sales_day_stat
+        where stat_type = 1 and doctor_id = #{doctorId} and team_id = #{teamId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by stat_date
+    </select>
+
+    <select id="getDoctorDataAndTypeByTimeForService" resultType="com.naiterui.ehp.bs.doctor.dto.DoctorDataDTO">
+        select
+        #{teamId} as teamId,
+        old_doctor_id as doctorId,
+        stat_date as date,
+        sum(service_cnt) as num
+        from ads_huihui_service_doctor_patient_bd_day_stat
+        where user_type = 2 and old_doctor_id = #{doctorId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by stat_date
+    </select>
+    <!-- 供应链四期后，ads_huihui_doctor_team_sku_day_stat 表中没有了 sku_id，该方法废弃 -->
+    <select id="getDrugDataByTeamIdAndTime" resultType="com.drstrong.health.common.vo.team.DrugListResponse">
+        select
+        sku_id,
+        sku_name,
+        sum(sku_cnt) as num
+        from ads_huihui_doctor_team_sku_day_stat
+        where stat_type = 1 and team_id = #{teamId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by sku_id
+        order by sum( sku_cnt ) desc
+    </select>
+    <!-- 供应链四期后，ads_huihui_doctor_team_sku_day_stat 表中没有了 sku_id，该方法废弃 -->
+    <select id="getDoctorDrug" resultType="com.naiterui.ehp.bs.doctor.reponse.bigData.DrugDoctorList">
+        select
+        sku_id,
+        sku_name,
+        doctor_name,
+        sum(sku_cnt) as num
+        from ads_huihui_doctor_team_sku_day_stat
+        where stat_type = 1 and team_id = #{teamId} and sku_id = #{skuId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by doctor_id
+        order by sum( sku_cnt ) desc
+    </select>
+
+    <!-- 供应链四期后，ads_huihui_doctor_team_sku_day_stat 表中没有了 sku_id，该方法废弃 -->
+    <select id="getDoctorDrugDate" resultType="com.naiterui.ehp.bs.doctor.dto.DoctorDataDTO">
+        select
+        #{teamId} as teamId,
+        doctor_id as doctorId,
+        stat_date as date,
+        sum(sku_cnt) as num
+        from ads_huihui_doctor_team_sku_day_stat
+        where stat_type = 1 and team_id = #{teamId} and sku_id = #{skuId}
+        and stat_date in
+        <foreach collection="timeList" open="(" close=")" separator="," item="time">
+            #{time}
+        </foreach>
+        group by stat_date
+    </select>
+
+</mapper>

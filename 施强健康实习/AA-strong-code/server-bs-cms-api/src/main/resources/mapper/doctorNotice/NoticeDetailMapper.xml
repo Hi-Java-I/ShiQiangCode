@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorNotice.mapper.NoticeDetailMapper">
+
+    <insert id="insertNoticeDetail" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice_detail (
+            notice_detail_title,
+            notice_detail_content,
+            notice_detail_send_time,
+            notice_detail_source,
+            notice_detail_client_type,
+            notice_type_id,
+            business_id,
+            created_by
+        )
+        VALUES (
+            #{noticeDetailTitle},
+            #{noticeDetailContent},
+            #{noticeDetailSendTime},
+            #{noticeDetailSource},
+            #{noticeDetailClientType},
+            #{noticeTypeId},
+            #{businessId},
+            #{noticeUserId}
+        );
+    </insert>
+
+    <select id="queryHaveCreateNoticeUcUserId" resultType="java.lang.Long">
+        select created_by
+        from notice_detail
+        where notice_type_id = 9
+        and DATE(created_at) = CURDATE()
+        and created_by in
+        <foreach collection="ucUserIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and delete_flag = 0
+    </select>
+
+</mapper>

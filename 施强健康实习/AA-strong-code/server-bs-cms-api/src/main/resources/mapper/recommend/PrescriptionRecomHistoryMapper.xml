@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.PrescriptionRecomHistoryMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomHistory">
+          <id column="id" property="id" />
+          <result column="prescription_recom_id" property="prescriptionRecomId" />
+          <result column="name" property="name" />
+          <result column="recom_type" property="recomType" />
+          <result column="agency_id" property="agencyId" />
+          <result column="usage_dosage" property="usageDosage" />
+          <result column="prescription_taboo" property="prescriptionTaboo" />
+          <result column="recom_reason" property="recomReason" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+          <result column="version" property="version" />
+          <result column="invalid" property="invalid" />
+          <result column="effective" property="effective" />
+          <result column="prescription_source" property="prescriptionSource" />
+          <result column="doctor_id" property="doctorId" />
+          <result column="source_remark" property="sourceRemark" />
+          <result column="frequency" property="frequency" />
+          <result column="history_version" property="historyVersion" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, prescription_recom_id, name, recom_type, agency_id, usage_dosage, prescription_taboo, recom_reason, created_at, created_by, changed_at, changed_by, version, invalid, effective, prescription_source, doctor_id, source_remark, frequency, history_version
+    </sql>
+
+    <select id="getByRecomId" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomHistory">
+        SELECT * FROM prescription_recom_history WHERE prescription_recom_id = #{recomId} ORDER BY history_version DESC LIMIT 1
+    </select>
+
+    <select id="selectPrescriptionRecomHistoryList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomHistory">
+        select
+            a.*
+        from prescription_recom_history a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="selectAllWesternMedicineByIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Medicine">
+        select
+        a.id medicineId,
+        a.number medicineCode,
+        a.name medicineName,
+        a.status,
+        u.*
+        from p_sku a left join p_medicine_default_usage u on a.id = u.sku_id
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

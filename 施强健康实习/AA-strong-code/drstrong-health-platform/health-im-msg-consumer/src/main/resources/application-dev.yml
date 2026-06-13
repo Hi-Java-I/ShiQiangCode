@@ -1,0 +1,38 @@
+#spring:
+#  main:
+#    allow-bean-definition-overriding: true
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 192.168.20.169:8848
+#  data:
+#    mongodb:
+#      uri: mongodb://strongEhp:WgqciKVG@192.168.21.192:27000/ehpIm?authSource=admin&authMechanism=SCRAM-SHA-1
+#  redis:
+#    url: redis://:KJO!laNrYw0AjHYF@192.168.20.169:6379
+#    host: 192.168.20.169
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#    timeout: 6000ms  # 连接超时时长（毫秒）
+#    jedis:
+#      pool:
+#        max-active: 10
+#        max-wait: -1
+#        max-idle: 10
+#        min-idle: 2
+#
+#rocketmq:
+#  nameServer: 192.168.20.169:9876
+#  producer:
+#    group: imCallBack
+#
+#health:
+#  im-consumer:
+#    rocketmq:
+#      topic:
+#        im-file-topic: imFileTopic
+#        im-after-send-topic: imAfterSendTopic
+#        im-wechat-topic: imWechatTopic
+#      consumer-group:
+#        im-consumer-file: imConsumerFile
+#        im-consumer-after-send: imConsumerAfterSend

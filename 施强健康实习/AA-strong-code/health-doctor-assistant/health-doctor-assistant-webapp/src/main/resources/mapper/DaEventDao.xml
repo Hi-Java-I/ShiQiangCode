@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.assistant.dao.DaEventDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.drstrong.health.assistant.entity.DaEventEntity" id="daEventMap">
+        <result property="id" column="id"/>
+        <result property="eventId" column="event_id"/>
+        <result property="stage" column="stage"/>
+        <result property="eventContent" column="event_content"/>
+        <result property="eventType" column="event_type"/>
+        <result property="eventTypeContent" column="event_type_content"/>
+        <result property="eventRule" column="event_rule"/>
+        <result property="expireCondition" column="expire_condition"/>
+        <result property="toBeRemindedType" column="to_be_reminded_type"/>
+        <result property="useStatus" column="use_status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="changedAt" column="changed_at"/>
+        <result property="changedBy" column="changed_by"/>
+    </resultMap>
+
+
+</mapper>

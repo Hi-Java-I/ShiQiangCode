@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.bigData.mapper.AdsHuihuiServiceDoctorPatientBdDayStatMapper">
+
+    <select id="getDoctorAssistantServiceCnt" resultType="java.lang.Integer">
+        SELECT IFNULL(sum(service_cnt), 0)
+        FROM ads_huihui_service_doctor_patient_bd_day_stat
+        WHERE doctor_id = #{ucDoctorId}
+          AND stat_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="getDoctorAssistantServicePeopleCnt" resultType="java.lang.Integer">
+        SELECT count(DISTINCT patient_id)
+        FROM ads_huihui_service_doctor_patient_bd_day_stat
+        WHERE doctor_id = #{ucDoctorId}
+          AND stat_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="getDoctorMonthSaleScore" resultType="java.math.BigDecimal">
+        SELECT IFNULL(CAST(sum(sp_sales + main_hl_sales + cn_sales) AS SIGNED), 0)
+        FROM ads_cms_sales_stat_new
+        WHERE category = 4
+          and stat_type = 3
+          and h_id = #{doctorId}
+          AND stat_date BETWEEN #{startDate} AND #{endDate}
+    </select>
+    <select id="getCurrentDateTotalServiceTimesByUcDoctorIdAndUcPatientId" resultType="java.lang.Integer">
+        SELECT
+            (ifnull(sum(service_cnt), 0)) as service_total_cnt
+        FROM
+            ads_huihui_service_doctor_patient_bd_day_stat
+        where doctor_id = #{ucDoctorId}
+          and patient_id = #{ucPatientId}
+    </select>
+
+
+</mapper>

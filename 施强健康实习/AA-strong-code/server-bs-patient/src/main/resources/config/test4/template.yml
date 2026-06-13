@@ -1,0 +1,183 @@
+template:
+  template[0]:
+    label: DRUG_REMIND
+    templateId: n8jfdaXuYnVb6I6RZ2dT9Dj7QYb0NBuIQDpVZoLTGrc
+    content[0]:
+      key: first
+      value: 您的服药时间到了，今天需要服用以下药品：
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DRUG_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 请遵医嘱
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看用药明细，调整提醒设置。
+      color: '#173177'
+  template[1]:
+    label: ALARM_CLOCK
+    templateId: wXsVAFgyVdqNB-urN-Fv7b8frlUEfSN6mKMVHgDBV4E
+    content[0]:
+      key: first
+      value: <DOCTOR_NAME>医生给您开具的药品已签收，我们根据医嘱处方为您生成了用药计划，会按时提醒您吃药
+      color:  '#173177'
+    content[1]:
+      key: keyword1
+      value: 请根据医嘱按时按量用药
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 尽量在第一天开始用药时开启计划
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击开启用药提醒，从现在开始为健康打卡！
+      color: '#173177'
+  template[2]:
+    label: REVISIT
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 当前用药周期即将结束
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 请根据自身健康状况合理安排复诊
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看相关处方
+      color: '#173177'
+  template[3]:
+    label: UNPAID
+    templateId: iWJiYhX75cK-WQZ4YyisaB-KkQLsjBF9-dg46tt09L8
+    content[0]:
+      key: first
+      value: 您好！医生开启了付费咨询，请支付咨询费后开始咨询医生吧~
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>医生
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 图文付费咨询
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <CONSULT_PRICE>元
+      color: '#173177'
+    content[4]:
+      key: remark
+      value: 立即升级服务，不用去医院排队挂号，足不出户即可发送图文、语音向医生咨询
+      color: '#173177'
+  template[4]:
+    label: OUTLINE
+    templateId: I5XtFLCtG0G-1mQhJLZx_VmEHUqwgJgafl2DCJUGHmY
+    content[0]:
+      key: first
+      value: <CONSULT_MSG>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <HOSPITAL_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <PATIENT_NAME>
+      color: '#173177'
+    content[4]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[5]:
+    label: MEDICALRECORD
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 您好！
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_FULL_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <CONTENT>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[6]:
+    label: REQUIRE_REPLY
+    templateId: CffYHh0CEhO4gNlyoWE5uZd7ASX5vP0zkbKD_7CO3sY
+    content[0]:
+      key: first
+      value: <DOCTOR_NAME>医生已经回复了您的求药申请
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <PROCESS_STATUS>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <PROCESS_TIME>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: <PROCESS_REMARK>
+      color: '#173177'
+  template[7]:
+    label: RECOM_INVALID
+    templateId: deocXkNHGhDBTY3vXGRObIKI4uIl9IykIvmjnw-nuc0
+    content[0]:
+      key: first
+      value: 医生已经将处方作废
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <SERIAL_NUMBER>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: ￥<PRICE>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: <DOCTOR_NAME>医生为您开具的处方已被医生作废，<REMARK>。如果有需要请重新联系医生开具处方。
+      color: '#173177'
+  template[8]:
+    label: RESERVE_3H_DOCTOR_ADVICE_REMIND
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorAdviceContent>
+      color: '#173177'
+  template[9]:
+    label: REMINDER_TEMPLATE
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <remindContent>
+      color: '#173177'

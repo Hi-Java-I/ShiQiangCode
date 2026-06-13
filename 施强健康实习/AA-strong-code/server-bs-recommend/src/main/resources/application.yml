@@ -1,0 +1,56 @@
+#spring:
+#  application:
+#    name: health-recommend
+#  profiles:
+#    active: test
+#  data:
+#    jpa:
+#      repositories:
+#        #这里使用原生hibernate ，所以先不启用jpa
+#        enabled: false
+#naiterui:
+#  hibernate:
+#    packages-to-scan:
+#      - com.naiterui.ehp.bs.recommend.bean
+#    tx-pointcut-express: execution(* com.naiterui.ehp.bs.recommend.service..*.*(..))
+#logging:
+#  pattern:
+#    dateformat: HH:mm:ss.SSS
+#
+#
+## Mybatis配置
+#mybatis-plus:
+#  mapper-locations: classpath:mapper/**/*.xml
+#  #实体扫描，多个package用逗号或者分号分隔
+#  typeAliasesPackage: com.naiterui.ehp.bs.cms.modules.*.entity
+#  global-config:
+#    db-config:
+#      #逻辑删除配置
+#      logic-delete-value: 1
+#      logic-not-delete-value: 0
+#      id-type: auto
+#      field-strategy: not_null
+#      #驼峰下划线转换
+#      table-underline: true
+#    banner: false
+#  configuration:
+#    map-underscore-to-camel-case: true
+#    cache-enabled: false
+#    call-setters-on-nulls: true
+app:
+  id: bs-recommend
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.common-bs-recommend,hhjk.bs-recommend-mq,hhjk.bs-recommend-mongo,hhjk.rocketmq,hhjk.redis_container,hhjk.bs-recommend-nacos,hhjk.bs-recommend-mysql,hhjk.arthas,hhjk.change-agency,hhjk.clickhouse
+    eagerLoad:
+      enabled: false
+healthlog:
+  enable: false
+#
+#spring:
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.1.105:3306,192.168.1.105:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: strongEhp
+#    password: WgqciKVG#

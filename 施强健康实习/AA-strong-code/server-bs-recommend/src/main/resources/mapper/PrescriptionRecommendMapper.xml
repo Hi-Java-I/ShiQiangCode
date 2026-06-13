@@ -1,0 +1,1122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PrescriptionRecommendMapper">
+    <update id="addFrequency">
+        update prescription_recom set frequency = frequency + 1 where id = #{id} and del_flag = 0
+    </update>
+
+    <update id="addFrequencyByPrescriptionSn">
+        update prescription_recom set frequency = frequency + 1 where prescription_sn = #{prescriptionSn} and del_flag = 0
+    </update>
+
+    <select id="getPrescriptionRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select t1.prescription_recom_id id,t1.matchNum,t2.totalNum,abs(t2.totalNum-matchNum) num from
+        (select prescription_recom_id,count(1) matchNum from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        <if test="agencyIdList != null">
+            and agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        and invalid = 0 and recom_type = #{recomType}
+        group by prescription_recom_id
+        ) t1 join
+        (select prescription_recom_id,count(1) totalNum from prescription_recom_diagnosis where
+        delete_flag = 0 and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyIdList != null">
+            and agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        group by prescription_recom_id
+        ) t2 on t1.prescription_recom_id = t2.prescription_recom_id
+        order by matchNum desc,num
+        limit #{pageStart},#{pageSize}
+    </select>
+
+    <select id="getPrescriptionRecomIdNoPageList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select t1.prescription_recom_id id,t1.matchNum,t2.totalNum,abs(t2.totalNum-matchNum) num from
+        (select prescription_recom_id,count(1) matchNum from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        <if test="agencyIdList != null">
+            and agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        and invalid = 0 and recom_type = #{recomType}
+        group by prescription_recom_id
+        ) t1 join
+        (select prescription_recom_id,count(1) totalNum from prescription_recom_diagnosis where
+        delete_flag = 0 and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyIdList != null">
+            and agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        group by prescription_recom_id
+        ) t2 on t1.prescription_recom_id = t2.prescription_recom_id
+        order by matchNum desc,num
+    </select>
+
+    <select id="getChinesePrescriptionRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.ChinesePrescriptionVO">
+        select t1.prescription_recom_id id,t1.matchNum,t2.totalNum from
+        (select prescription_recom_id,count(1) matchNum from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyId != null">
+        and agency_id = #{agencyId}
+        </if>
+        group by prescription_recom_id
+        ) t1 join
+        (select prescription_recom_id,count(1) totalNum from prescription_recom_diagnosis where
+        delete_flag = 0 and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyId != null">
+            and agency_id = #{agencyId}
+        </if>
+        group by prescription_recom_id
+        ) t2 on t1.prescription_recom_id = t2.prescription_recom_id
+        where matchNum = #{size} and totalNum = #{size}
+        limit #{pageStart},#{pageSize}
+    </select>
+
+    <select id="getAllChinesePrescriptionRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.ChinesePrescriptionVO">
+        select t1.prescription_recom_id id,t1.matchNum,t2.totalNum from
+        (select prescription_recom_id,count(1) matchNum from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyId != null">
+            and agency_id = #{agencyId}
+        </if>
+        group by prescription_recom_id
+        ) t1 join
+        (select prescription_recom_id,count(1) totalNum from prescription_recom_diagnosis where
+        delete_flag = 0 and invalid = 0 and recom_type = #{recomType}
+        <if test="agencyId != null">
+            and agency_id = #{agencyId}
+        </if>
+        group by prescription_recom_id
+        ) t2 on t1.prescription_recom_id = t2.prescription_recom_id
+        limit #{pageStart},#{pageSize}
+    </select>
+
+
+    <select id="getChinesePrescriptionRecomIdCount"
+            resultType="int">
+        select count(1) from
+        (select prescription_recom_id,count(1) matchNum from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and invalid = 0 and recom_type = #{recomType}
+        group by prescription_recom_id
+        ) t1 join
+        (select prescription_recom_id,count(1) totalNum from prescription_recom_diagnosis where
+        delete_flag = 0 and invalid = 0 and recom_type = #{recomType}
+        group by prescription_recom_id
+        ) t2 on t1.prescription_recom_id = t2.prescription_recom_id
+        where matchNum = #{size} and totalNum = #{size}
+    </select>
+    <select id="getPrescriptionRecomIdCount"
+            resultType="int">
+        select count(1) from (
+        select prescription_recom_id from prescription_recom_diagnosis where delete_flag = 0 and diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and agency_id in
+        <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+            #{agencyId}
+        </foreach>
+        and invalid = 0 and recom_type = #{recomType}
+        group by prescription_recom_id
+        ) t
+    </select>
+    <select id="getPrescriptionRecomListByIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.dto.PrescriptionRecomDTO">
+        SELECT
+        pr.id,
+        pr.`name`,
+        ( CASE pr.prescription_source WHEN 1 THEN "平台" WHEN 2 THEN "医生" END ) AS source,
+        pr.frequency,
+        pr.base_frequency_num,
+        pr.suggest_weight as suggestWeight,
+        pr.source_remark,
+        pr.prescription_sn prescriptionSn,
+        d.`name` AS doctorName,
+        h.`name` AS hospitalName,
+        ( CASE d.title_id WHEN 0 THEN "医师" WHEN 1 THEN "副主任医师" WHEN 2 THEN "主任医师" WHEN 3 THEN "主治医师" WHEN 4 THEN "主院医师" END ) AS title
+        FROM
+        prescription_recom AS pr
+        LEFT JOIN doctor AS d ON d.id = pr.doctor_id
+        LEFT JOIN dr_hospital AS h ON d.hospital_id = h.id
+        where pr.id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and invalid = 0
+        and pr.del_flag = 0
+        order by frequency desc
+    </select>
+    <select id="getPrescriptionRecomListByIdListAndDoctorId" resultType="com.naiterui.ehp.bs.recommend.vo.dto.PrescriptionRecomDTO">
+        SELECT
+        pr.id,
+        pr.`name`,
+        ( CASE pr.prescription_source WHEN 1 THEN "平台" WHEN 2 THEN "医生" END ) AS source,
+        pr.frequency,
+        pr.base_frequency_num,
+        pr.suggest_weight as suggestWeight,
+        pr.source_remark,
+        pr.prescription_sn prescriptionSn,
+        d.`name` AS doctorName,
+        h.`name` AS hospitalName,
+        ( CASE d.title_id WHEN 0 THEN "医师" WHEN 1 THEN "副主任医师" WHEN 2 THEN "主任医师" WHEN 3 THEN "主治医师" WHEN 4 THEN "主院医师" END ) AS title
+        FROM
+        prescription_recom AS pr
+        LEFT JOIN doctor AS d ON d.id = #{doctorId}
+        LEFT JOIN dr_hospital AS h ON d.hospital_id = h.id
+        where pr.id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and invalid = 0
+        and pr.del_flag = 0
+        order by frequency desc
+    </select>
+    <select id="getPrescriptionRecomById" resultType="com.naiterui.ehp.bs.recommend.vo.dto.PrescriptionRecomDTO">
+        SELECT
+            pr.id,
+            pr.name,
+            pr.frequency,
+            pr.prescription_sn prescriptionSn,
+            pr.prescription_taboo prescriptionTaboo,
+            pr.recom_reason recomReason,
+            pr.usage_dosage usageDosage,
+            pr.base_frequency_num baseFrequencyNum,
+            pr.imageUrl,
+            pr.invalid,
+            pr.prescription_source prescriptionSource,
+            pr.doctor_use_num as doctorUseNum,
+            pr.suggest_weight as suggestWeight,
+            pr.suggestion_cycle_begin as suggestionCycleBegin,
+            pr.suggestion_cycle_end as suggestionCycleEnd,
+            pr.treatment_course as treatmentCourse,
+            pr.single_treatment_days as singleTreatmentDays,
+            pr.recommend_reference as recommendReferenceJson,
+            pr.source_remark sourceRemark,
+            d.`name` AS doctorName,
+            h.`name` AS hospitalName,
+            ( CASE d.title_id WHEN 0 THEN "医师" WHEN 1 THEN "副主任医师" WHEN 2 THEN "主任医师" WHEN 3 THEN "主治医师" WHEN 4 THEN "主院医师" END ) AS title
+        FROM prescription_recom pr
+        LEFT JOIN doctor AS d ON d.id = pr.doctor_id
+        LEFT JOIN dr_hospital AS h ON d.hospital_id = h.id
+        WHERE pr.id = #{id} AND pr.recom_type = #{recomType} and pr.del_flag = 0
+    </select>
+    <select id="getDiagnosesByRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDiagnosis">
+        select prescription_recom_id, diagnosis_id, diagnosis_name,recom_type from prescription_recom_diagnosis
+        where prescription_recom_id in
+        <foreach collection="recomIdList" item="recomId" open="(" separator="," close=")">
+            #{recomId}
+        </foreach>
+        and invalid = 0
+        and delete_flag = 0
+    </select>
+    <select id="getDiagnosesByRecomId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDiagnosis">
+        select diagnosis_id, diagnosis_name,recom_type from prescription_recom_diagnosis
+        where prescription_recom_id = #{recomId} and invalid = 0 and delete_flag = 0
+    </select>
+    <select id="getDetailsByRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDetail">
+        select prescription_recom_id, medicine_id, medicine_num, medicine_grams from prescription_recom_detail
+        where prescription_recom_id in
+        <foreach collection="recomIdList" item="recomId" open="(" separator="," close=")">
+            #{recomId}
+        </foreach>
+        and invalid = 0
+        and delete_flag = 0
+    </select>
+
+
+    <select id="getDetailsByRecomSnList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDetail">
+        select prescription_recom_id, medicine_id, medicine_num, medicine_grams,pr.prescription_sn as prescriptionSn
+        from prescription_recom_detail prd
+                 left join prescription_recom  pr on prd.prescription_recom_id = pr.id
+        where pr.prescription_sn in
+        <foreach collection="recomSnList" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+        and prd.invalid = 0
+        and prd.delete_flag = 0
+        and pr.del_flag = 0
+    </select>
+
+    <select id="getAllDetailsByRecomIdList" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDetail">
+        select id, recom_type, agency_id, invalid, effective, prescription_recom_id, medicine_id from prescription_recom_detail
+        where delete_flag = 0 and prescription_recom_id in
+        <foreach collection="recomIdList" item="recomId" open="(" separator="," close=")">
+            #{recomId}
+        </foreach>
+    </select>
+    <select id="getDetailsByRecomId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecomDetail">
+        select id, medicine_id, medicine_num,medicine_cycle,medicine_cycle_unit,medicine_grams,medicine_name from prescription_recom_detail
+        where delete_flag = 0 and prescription_recom_id = #{recomId} and invalid = 0
+    </select>
+    <select id="getHistoryRecomByDoctorIdAndPatientId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select r.id,r.created_at,r.recom_name,r.origin_recom from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status = 1 and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.patient_id = #{patientId}
+        order by r.changed_at desc limit #{pageStart},#{pageSize};
+    </select>
+
+    <select id="getHistoryRecomByDoctorIdAndUcPatientId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select r.id,r.created_at,r.recom_name from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status IN (0, 1, 2) and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.uc_patient_id = #{ucPatientId}
+        order by r.changed_at desc limit #{pageStart},#{pageSize};
+    </select>
+
+
+
+    <select id="getHistoryRecomByDoctorIdAndUcPatientIdAndAgencyId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select r.id,r.created_at,r.recom_name from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status IN (0, 1, 2) and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.uc_patient_id = #{ucPatientId} and r.agency_id=#{agencyId}
+        order by r.changed_at desc limit #{pageStart},#{pageSize};
+    </select>
+
+
+
+    <select id="getHistoryRecomByDoctorIdAndPatientIdAndId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select r.* from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status = 1 and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.patient_id = #{patientId}
+        and r.id = #{id}
+    </select>
+
+    <select id="getHistoryRecomByDoctorIdAndUcPatientIdAndId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+    select r.* from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+    where r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.uc_patient_id = #{ucPatientId}
+    and r.id = #{id}
+   </select>
+
+    <select id="getHistoryRecomCountByDoctorIdAndPatientId"
+            resultType="int">
+        select count(1) from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status = 1 and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.patient_id = #{patientId}
+    </select>
+
+    <select id="getHistoryRecomCountByDoctorIdAndUcPatientId"
+            resultType="int">
+        select count(1) from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where a.status IN (0, 1, 2) and r.recom_type = #{recomType} and r.doctor_id = #{doctorId} and r.uc_patient_id = #{ucPatientId}
+    </select>
+
+    <select id="getCommonPrescriptionIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.CommonPrescriptionVO">
+        select t2.id,t2.name,t2.frequency,t1.matchNum,abs(t2.totalNum-matchNum) num from
+        (select p.id id,p.name name,p.frequency,count(1) matchNum from dr_common_prescription p join dr_common_prescription_diagnosis d on p.id = d.prescription_id where d.diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and p.doctor_id = #{doctorId}
+        <if test="commonKeyWord != '' and commonKeyWord !=null">
+            and (
+            p.name like CONCAT('%',#{commonKeyWord},'%') or
+            p.group_name like CONCAT('%',#{commonKeyWord},'%') or
+            p.diagnosis like CONCAT('%',#{commonKeyWord},'%')
+            )
+        </if>
+        group by p.id
+        ) t1
+        right join
+        (
+        select p.id id,p.name name,p.frequency,count(1) totalNum from dr_common_prescription p join dr_common_prescription_diagnosis d on p.id = d.prescription_id
+        where p.doctor_id = #{doctorId}
+        <if test="commonKeyWord != '' and commonKeyWord !=null">
+            and (
+            p.name like CONCAT('%',#{commonKeyWord},'%') or
+            p.group_name like CONCAT('%',#{commonKeyWord},'%') or
+            p.diagnosis like CONCAT('%',#{commonKeyWord},'%')
+            )
+        </if>
+        group by p.id
+        ) t2 on t1.id = t2.id
+        order by matchNum desc,num limit #{pageStart},#{pageSize}
+    </select>
+    <select id="getChineseCommonPrescriptionIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.ChinesePrescriptionVO">
+        select t2.id,t2.name,t2.medicine_detail totalAmount,t2.frequency,t1.matchNum,abs(t2.totalNum-matchNum) num from
+        (select p.id id,p.name name,p.frequency,count(1) matchNum from chinese_custom_prescription p join chinese_custom_prescription_diagnosis d on p.id = d.prescription_id where d.diagnosis_id in
+        <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and p.doctor_id = #{doctorId} and p.invalid = 0 and d.invalid = 0
+        <if test="commonKeyWord != '' and commonKeyWord !=null">
+            and (
+            p.name like CONCAT('%',#{commonKeyWord},'%') or
+            p.group_name like CONCAT('%',#{commonKeyWord},'%') or
+            p.diagnosis_keyword like CONCAT('%',#{commonKeyWord},'%')
+            )
+        </if>
+        group by p.id
+        ) t1
+        right join
+        (
+        select p.id id,p.name name,p.medicine_detail,p.frequency,count(d.id) totalNum from chinese_custom_prescription p left join chinese_custom_prescription_diagnosis d on p.id = d.prescription_id
+        where p.doctor_id = #{doctorId} and p.invalid = 0
+        <if test="commonKeyWord != '' and commonKeyWord !=null">
+            and (
+            p.name like CONCAT('%',#{commonKeyWord},'%') or
+            p.group_name like CONCAT('%',#{commonKeyWord},'%') or
+            p.diagnosis_keyword like CONCAT('%',#{commonKeyWord},'%')
+            )
+        </if>
+        group by p.id
+        ) t2 on t1.id = t2.id
+        order by matchNum desc,num limit #{pageStart},#{pageSize}
+    </select>
+    <select id="getChineseCommonPrescriptionIdListWithoutDiagnosisIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.ChinesePrescriptionVO">
+        select id,name,medicine_detail totalAmount,frequency from chinese_custom_prescription
+        where doctor_id = #{doctorId} and invalid = 0
+        <if test="commonKeyWord != '' and commonKeyWord !=null">
+            and (
+                name like CONCAT('%',#{commonKeyWord},'%') or
+                group_name like CONCAT('%',#{commonKeyWord},'%') or
+                diagnosis_keyword like CONCAT('%',#{commonKeyWord},'%')
+            )
+        </if>
+        limit #{pageStart},#{pageSize}
+    </select>
+    <select id="getCommonPrescriptionByDoctorId"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.CommonPrescriptionVO">
+        select
+           id,
+           name,
+           frequency
+        from dr_common_prescription
+        where doctor_id = #{doctorId}
+            <if test="commonKeyWord != '' and commonKeyWord !=null">
+                and (
+                name like CONCAT('%',#{commonKeyWord},'%') or
+                group_name like CONCAT('%',#{commonKeyWord},'%') or
+                diagnosis like CONCAT('%',#{commonKeyWord},'%')
+                )
+            </if>
+         limit #{pageStart},#{pageSize}
+    </select>
+    <select id="getCommonPrescriptionByDoctorIdAndId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescription">
+        select id,name,remark from dr_common_prescription where doctor_id = #{doctorId} and id = #{id}
+    </select>
+    <select id="getCommonPrescriptionIdCount"
+            resultType="int">
+        select count(1) from dr_common_prescription where doctor_id = #{doctorId}
+    </select>
+    <select id="getChineseCommonPrescriptionIdCount"
+            resultType="int">
+        select count(1) from chinese_custom_prescription where doctor_id = #{doctorId} and invalid = 0
+    </select>
+    <select id="getCommonPrescriptionDiagnosesByIdList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescriptionDiagnosis">
+        select prescription_id,diagnosis_id,diagnosis_name from dr_common_prescription_diagnosis where prescription_id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getChineseCustomPrescriptionDiagnosesByIdList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.ChineseCustomPrescriptionDiagnosis">
+        select prescription_id,diagnosis_id,diagnosis_name from chinese_custom_prescription_diagnosis where prescription_id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getCommonPrescriptionDetailsByIdList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescriptionDetail">
+        select prescription_id,sku_id,name,quantity from dr_common_prescription_detail where prescription_id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getAllEffectiveSkuIdsByAgencyId" resultType="java.lang.Long">
+        SELECT DISTINCT
+            medicine_id
+        FROM
+            prescription_recom_detail
+        WHERE
+            recom_type = 1
+            AND effective = 1
+            AND invalid = 0
+            AND delete_flag = 0
+            AND (agency_id = 0 or agency_id = #{agencyId})
+    </select>
+    <select id="getAllSkuAmount" resultType="com.naiterui.ehp.bs.recommend.vo.recom.SkuAmountVO">
+        select
+          md.sku_id skuId,
+          count(1) amount
+        from
+          dr_medication_recom_detail md
+          left join dr_medication_recom mr on md.recommend_id = mr.id
+        where
+          mr.force_recom != 0
+          and md.prescription_type = 0
+          and mr.recom_type = 1
+          and md.sku_id in
+            <foreach collection="skuIds" item="skuId" open="(" separator="," close=")">
+                #{skuId}
+            </foreach>
+        group by
+          md.sku_id
+    </select>
+
+    <select id="getPresRecomInfoById" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecom">
+        select * from prescription_recom where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="getSuggestWesternPrescriptionRecom" resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select
+            pr.id as id,
+            pr.doctor_use_num as doctorUseNum,
+            pr.suggest_weight as suggestWeight,
+            pr.suggestion_cycle_begin as suggestionCycleBegin,
+            pr.suggestion_cycle_end as suggestionCycleEnd,
+            pr.treatment_course as treatmentCourse,
+            pr.recommend_reference as recommendReference,
+            pr.prescription_sn as prescriptionSn
+        from prescription_recom pr
+        join prescription_recom_diagnosis prd on pr.id = prd.prescription_recom_id
+        where pr.del_flag = 0 and prd.delete_flag = 0 and prd.invalid = 0
+          <if test="effective != null">
+              and pr.effective
+          </if>
+        <if test="diagnosisIdList != null">
+            and prd.diagnosis_id in
+            <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="agencyIdList != null">
+            and prd.agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        order by pr.suggest_weight desc, pr.id desc
+    </select>
+
+    <resultMap id="recommendedListMap" type="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="frequency" column="frequency"/>
+        <result property="prescriptionSource" column="prescriptionSource"/>
+        <result property="singleTreatmentDays" column="singleTreatmentDays"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+    </resultMap>
+
+    <select id="recommendedList" resultMap="recommendedListMap">
+        select
+        distinct pr.id as id,
+        pr.name as name,
+        pr.prescription_sn as prescriptionSn,
+        pr.doctor_use_num as doctorUseNum,
+        pr.suggest_weight as suggestWeight,
+        pr.frequency + pr.base_frequency_num as frequency,
+        pr.prescription_source as prescriptionSource,
+        pr.single_treatment_days as singleTreatmentDays,
+        pr.doctor_id as sourceUcId,
+        pr.self_recommend_doctor_info as selfRecommendDoctorInfo
+        from prescription_recom pr
+        join prescription_recom_diagnosis prd on pr.id = prd.prescription_recom_id
+        where prd.invalid = 0 and prd.delete_flag = 0
+        and pr.recom_type = 1 and pr.effective = 1 and pr.del_flag = 0  and pr.invalid = 0
+        <if test="request.doctorId != null and request.prescriptionSnList == null">
+            and ((pr.prescription_source = 1 ) or (pr.prescription_source = 2 and pr.doctor_id = #{request.doctorId}))
+        </if>
+        <if test="request.diagnosisIdList != null">
+            and prd.diagnosis_id in
+            <foreach collection="request.diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="request.prescriptionSnList != null and request.prescriptionSnList.size > 0 ">
+            AND pr.prescription_sn IN
+            <foreach collection="request.prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                #{prescriptionSn}
+            </foreach>
+        </if>
+        <if test="request.agencyId != null">
+            and pr.agency_id = #{request.agencyId}
+        </if>
+        <if test="request.combinationPrescriptionNameKey != null and request.combinationPrescriptionNameKey != ''">
+            and pr.name LIKE CONCAT('%', #{request.combinationPrescriptionNameKey}, '%')
+        </if>
+    </select>
+
+    <select id="getSuggestWesternPrescriptionRecomV2" resultMap="getSuggestWesternPrescriptionRecomV2Map">
+        select
+        distinct pr.id as id,
+        pr.doctor_use_num as doctorUseNum,
+        pr.suggest_weight as suggestWeight,
+        pr.suggestion_cycle_begin as suggestionCycleBegin,
+        pr.suggestion_cycle_end as suggestionCycleEnd,
+        pr.treatment_course as treatmentCourse,
+        pr.single_treatment_days as singleTreatmentDays,
+        pr.recommend_reference as recommendReference,
+        pr.prescription_sn as prescriptionSn,
+        pr.first_use_time as firstUseTime,
+        4 as prescriptionBusinessType,
+        pr.self_recommend_doctor_info as selfRecommendDoctorUcId
+        from prescription_recom pr
+        join prescription_recom_diagnosis prd on pr.id = prd.prescription_recom_id
+        where
+        pr.del_flag = 0 and prd.delete_flag = 0
+        and prd.invalid = 0
+        and pr.del_flag = 0
+        and prd.delete_flag =0
+        and pr.recom_type = 1
+        <if test="effective != null">
+            and pr.effective = #{effective}
+        </if>
+        <if test="diagnosisIdList != null">
+            and prd.diagnosis_id in
+            <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="agencyIdList != null">
+            and prd.agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        order by
+        <if test="diagnosisIdList != null">
+            FIELD(prd.diagnosis_id,
+            <foreach collection="diagnosisIdList" item="diagnosisId" open="" separator="," close="),">
+                #{diagnosisId}
+            </foreach>
+        </if>
+            pr.suggest_weight desc, pr.id desc
+    </select>
+
+    <select id="getSuggestPrescriptionRecom"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select
+        distinct pr.id as id,
+        pr.doctor_use_num as doctorUseNum,
+        pr.suggest_weight as suggestWeight,
+        pr.suggestion_cycle_begin as suggestionCycleBegin,
+        pr.suggestion_cycle_end as suggestionCycleEnd,
+        pr.treatment_course as treatmentCourse,
+        pr.recommend_reference as recommendReference,
+        pr.medicine_type_info as medicineTypeInfoStr,
+        pr.prescription_sn as prescriptionSn
+        from prescription_recom pr
+        join prescription_recom_diagnosis prd on pr.id = prd.prescription_recom_id
+        where
+        pr.del_flag = 0 and prd.delete_flag = 0
+        and prd.invalid = 0
+        AND pr.invalid = 0
+        <if test="diagnosisIdList != null and diagnosisIdList.size > 0">
+            and prd.diagnosis_id in
+            <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="agencyIdList != null">
+            and prd.agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        order by pr.suggest_weight desc
+    </select>
+
+    <select id="getHistoryRecomBySerialNumber" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select r.* from dr_medication_recom r join recom_audit_log a on a.recom_id = r.id
+        where r.serial_number = #{serialNumber}
+    </select>
+
+    <select id="getPrescriptionRecomByPrescriptionSn"
+            resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecom">
+        select
+            pr.*
+        from prescription_recom pr where del_flag = 0 and prescription_sn = #{prescriptionSn} limit 1;
+    </select>
+
+    <select id="selectByImportPrescriptionRequest"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select pir.id              as id,
+               pir.medicine_type_info as medicineTypeInfoStr,
+               pir.prescription_sn as prescriptionSn,
+               pir.created_at      as createdAt,
+               pir.name            as `name`,
+               pir.frequency + pir.base_frequency_num as `frequency`,
+               pir.prescription_source as prescriptionSource
+        from prescription_recom pir where pir.del_flag = 0
+    </select>
+    <select id="selectListIdList" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionRecom">
+        select * from prescription_recom
+        where id in
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and del_flag = 0
+    </select>
+
+    <select id="selectListByPrescriptionSns" resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomEntity">
+        select * from prescription_recom where prescription_sn in
+        <foreach collection="prescriptionSns" item="prescriptionSn" open="(" separator="," close=")">
+            #{prescriptionSn}
+        </foreach>
+    </select>
+
+    <select id="selectChineseDiagnosesByIds" resultType="com.naiterui.ehp.bs.recommend.dto.prescription.DiagnosisSimpleInfo">
+        select
+        a.id as diagnosisId,
+        a.gb21_name as diagnosisName
+        from chinese_diagnosis a
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectWesternDiagnosesByIds" resultType="com.naiterui.ehp.bs.recommend.dto.prescription.DiagnosisSimpleInfo">
+        select
+        a.id as diagnosisId,
+        a.name as diagnosisName
+        from dr_standard_diagnosis a
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+<!--    <select id="getPrescriptionRecomListByDTO" resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomEntity" parameterType = "com.naiterui.ehp.bs.recommend.dto.prescription.DrPrescriptionRecommendListDTO">-->
+<!--        SELECT pr.*-->
+<!--        FROM prescription_recom pr-->
+<!--        LEFT JOIN prescription_recom_diagnosis pd ON pr.id = pd.prescription_recom_id-->
+<!--        WHERE pr.del_flag = 0 and pd.delete_flag = 0-->
+<!--        <if test="dto.doctorId != null and dto.ucDoctorId != null">-->
+<!--            AND (-->
+<!--            pr.doctor_id = #{dto.doctorId}-->
+<!--            OR (-->
+<!--            JSON_VALID(pr.self_recommend_doctor_info)-->
+<!--            AND JSON_CONTAINS(pr.self_recommend_doctor_info, CAST(#{dto.ucDoctorId} AS JSON))-->
+<!--            )-->
+<!--            )-->
+<!--        </if>-->
+<!--        <if test="dto.agencyId != null">-->
+<!--            AND pr.agency_id = #{dto.agencyId}-->
+<!--        </if>-->
+<!--        <if test="dto.auditStatus != null">-->
+<!--            AND pr.audit_status = #{dto.auditStatus}-->
+<!--        </if>-->
+<!--        <if test="dto.searchField != null and dto.searchField != ''">-->
+<!--            AND (-->
+<!--            pr.name LIKE CONCAT('%', #{dto.searchField}, '%')-->
+<!--            OR pd.diagnosis_name LIKE CONCAT('%', #{dto.searchField}, '%')-->
+<!--            )-->
+<!--        </if>-->
+<!--        GROUP BY pr.id-->
+<!--        ORDER BY pr.changed_at DESC-->
+<!--    </select>-->
+<!--    -->
+    <select id="getPrescriptionRecomListByDTO" resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomEntity" parameterType="com.naiterui.ehp.bs.recommend.dto.prescription.DrPrescriptionRecommendListDTO">
+        SELECT pr.*
+        FROM prescription_recom pr
+        WHERE pr.del_flag = 0
+        AND pr.prescription_source = 2
+        <if test="dto.doctorId != null and dto.ucDoctorId != null">
+            AND (
+            pr.doctor_id = #{dto.doctorId}
+            OR (
+            JSON_VALID(pr.self_recommend_doctor_info)
+            AND JSON_CONTAINS(pr.self_recommend_doctor_info, CAST(#{dto.ucDoctorId} AS JSON))
+            )
+            )
+        </if>
+        <if test="dto.agencyId != null">
+            AND pr.agency_id = #{dto.agencyId}
+        </if>
+        <if test="dto.auditStatus != null">
+            AND pr.audit_status = #{dto.auditStatus}
+        </if>
+        <if test="dto.searchField != null and dto.searchField != ''">
+            AND pr.id IN (
+            SELECT prd.prescription_recom_id
+            FROM prescription_recom_diagnosis prd
+            WHERE prd.delete_flag = 0
+            AND (
+            prd.diagnosis_name LIKE CONCAT('%', #{dto.searchField}, '%')
+            OR pr.name LIKE CONCAT('%', #{dto.searchField}, '%')
+            )
+            )
+        </if>
+        GROUP BY pr.id
+        ORDER BY pr.suggest_weight DESC,pr.changed_at DESC
+    </select>
+
+    <select id="platformPrescriptionRecomList"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomEntity"
+            parameterType="com.naiterui.ehp.bs.recommend.dto.prescription.DrPrescriptionRecommendListDTO">
+        SELECT pr.*
+        FROM prescription_recom pr
+        LEFT JOIN prescription_recom_diagnosis prd ON pr.id = prd.prescription_recom_id
+        WHERE prd.invalid = 0
+        AND prd.delete_flag = 0
+        AND pr.recom_type = 1
+        AND pr.effective = 1
+        AND pr.del_flag = 0
+        AND pr.invalid = 0
+        AND (
+        (pr.prescription_source = 1)
+        OR (
+        pr.prescription_source = 2
+        <if test="dto.doctorId != null">
+            AND pr.doctor_id = #{dto.doctorId})
+        </if>
+        )
+        <if test="dto.agencyId != null">
+            AND pr.agency_id = #{dto.agencyId}
+        </if>
+        <if test="dto.searchField != null and dto.searchField != ''">
+            AND (
+            pr.name LIKE CONCAT('%', #{dto.searchField}, '%')
+            OR prd.diagnosis_name LIKE CONCAT('%', #{dto.searchField}, '%')
+            )
+        </if>
+        <if test="dto.categoryId != null">
+            AND #{dto.categoryId} MEMBER OF (pr.front_category_info)
+        </if>
+        group by pr.id
+        order by pr.suggest_weight DESC,pr.last_use_time DESC
+    </select>
+
+    <select id="getPrescriptionRecomListByDTOV2"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomEntity"
+            parameterType="com.drstrong.health.common.dto.prescription.DrPrescriptionRecommendListDTO">
+        SELECT pr.*
+        FROM prescription_recom pr
+        LEFT JOIN prescription_recom_diagnosis prd ON pr.id = prd.prescription_recom_id
+        LEFT JOIN prescription_recom_detail prde ON prde.prescription_recom_id = pr.id
+        WHERE prd.invalid = 0
+        AND prd.delete_flag = 0
+        AND pr.recom_type = 1
+        AND pr.effective = 1
+        AND pr.del_flag = 0
+        AND pr.invalid = 0
+        AND (pr.prescription_source = 1 or (pr.prescription_source = 2 and pr.doctor_id = #{drPrescriptionRecommendListDTO.doctorId}))
+        <if test="drPrescriptionRecommendListDTO.agencyId != null">
+            AND pr.agency_id = #{drPrescriptionRecommendListDTO.agencyId}
+        </if>
+        <if test="drPrescriptionRecommendListDTO.searchField != null and drPrescriptionRecommendListDTO.searchField != ''">
+            AND (
+            pr.name LIKE CONCAT('%', #{drPrescriptionRecommendListDTO.searchField}, '%')
+            OR prd.diagnosis_name LIKE CONCAT('%', #{drPrescriptionRecommendListDTO.searchField}, '%')
+            OR prde.medicine_name LIKE CONCAT('%', #{drPrescriptionRecommendListDTO.searchField}, '%')
+            )
+        </if>
+        <if test="drPrescriptionRecommendListDTO.categoryId != null">
+            AND #{drPrescriptionRecommendListDTO.categoryId} MEMBER OF (pr.front_category_info)
+        </if>
+        GROUP BY pr.id
+        ORDER BY pr.prescription_source DESC , pr.suggest_weight DESC , pr.changed_at DESC
+    </select>
+
+    <select id="getSuggestWesternPrescriptionRecomV3" resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        select
+        pr.id as id,
+        GROUP_CONCAT(prd.diagnosis_id) AS diagnosisIds,
+        pr.doctor_use_num as doctorUseNum,
+        pr.prescription_source prescriptionSource,
+        pr.suggest_weight as suggestWeight,
+        pr.frequency + pr.base_frequency_num frequency,
+        pr.suggestion_cycle_begin as suggestionCycleBegin,
+        pr.suggestion_cycle_end as suggestionCycleEnd,
+        pr.treatment_course as treatmentCourse,
+        pr.single_treatment_days as singleTreatmentDays,
+        pr.recommend_reference as recommendReference,
+        pr.prescription_sn as prescriptionSn,
+        pr.first_use_time as firstUseTime,
+        pr.last_use_time as lastUseTime,
+        4 as prescriptionBusinessType,
+        pr.self_recommend_doctor_info as selfRecommendDoctorInfo
+        from prescription_recom pr
+        join prescription_recom_diagnosis prd on pr.id = prd.prescription_recom_id
+        where
+        pr.del_flag = 0 and prd.delete_flag = 0
+        and prd.invalid = 0
+        and pr.invalid = 0
+        and pr.del_flag = 0
+        and prd.delete_flag =0
+        and pr.recom_type = 1
+        and pr.effective = 1
+        and pr.audit_status = 1
+        and (pr.prescription_source = 1
+            or (pr.prescription_source = 2
+                AND (pr.doctor_id = #{doctorId}
+                    OR (
+                        JSON_VALID(pr.self_recommend_doctor_info)
+                        AND JSON_CONTAINS(pr.self_recommend_doctor_info, CAST(#{ucDoctorId} AS JSON))
+                        )
+                    )
+                )
+            )
+        <if test="diagnosisIdList != null">
+            and prd.diagnosis_id in
+            <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="agencyIdList != null">
+            and prd.agency_id in
+            <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        group by pr.id
+    </select>
+
+    <select id="getPrescriptionRecommendedByPrescriptionSns" resultMap="getPrescriptionRecommendedMap">
+        select
+            distinct
+            pr.id id,
+            pr.name prescriptionName,
+            pr.prescription_sn prescriptionSn,
+            pr.used used,
+            pr.effective effective,
+            pr.invalid invalid,
+            pr.agency_id agencyId,
+            pr.suggest_weight suggestWeight,
+            rd.medicine_name skuName,
+            rd.medicine_code skuCode,
+            rd.medicine_id skuId,
+            rd.medicine_num quantity
+        from prescription_recom pr
+        left join prescription_recom_detail rd on rd.prescription_recom_id = pr.id and rd.delete_flag = 0
+        <where>
+            pr.prescription_sn in
+            <foreach collection="prescriptionSns" item="sn" open="(" separator="," close=")">
+                #{sn}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getAllMatchPrescriptionRecommendBySku" resultMap="getPrescriptionRecommendedMap">
+        SELECT
+            pr.NAME as prescriptionName,
+            pr.prescription_sn as prescriptionSn,
+            pr.agency_id as agencyId,
+            rd.medicine_name skuName,
+            rd.medicine_code skuCode,
+            rd.medicine_id skuId,
+            rd.medicine_num quantity
+        FROM
+            prescription_recom pr
+        LEFT JOIN prescription_recom_detail rd ON pr.id = rd.prescription_recom_id AND rd.delete_flag = 0
+        WHERE pr.del_flag = 0 AND pr.effective = 1 AND
+        <foreach collection="skus" item="sku" separator=" AND ">
+            EXISTS (
+            SELECT 1
+                FROM prescription_recom_detail rd
+            WHERE
+                rd.prescription_recom_id = pr.id AND rd.delete_flag = 0 AND
+            ((rd.medicine_code = #{sku.skuCode} OR rd.medicine_code = #{sku.oldSkuCode}) AND rd.medicine_num = #{sku.skuNum})
+            )
+        </foreach>
+        AND NOT EXISTS (
+        SELECT 1
+        FROM prescription_recom_detail rd
+            WHERE rd.prescription_recom_id = pr.id AND rd.delete_flag = 0 AND rd.medicine_code NOT IN (
+                <foreach collection="skus" item="sku" separator=",">
+                    #{sku.skuCode}, #{sku.oldSkuCode}
+                </foreach>
+            )
+        )
+    </select>
+
+    <select id="getMatchPrescriptionRecommendByDrugType" resultMap="getPrescriptionRecommendedMap">
+        SELECT
+            pr.NAME as prescriptionName,
+            pr.prescription_sn as prescriptionSn,
+            pr.agency_id as agencyId,
+            pr.prescription_source as prescriptionSource,
+            pr.doctor_id as doctorId,
+            rd.medicine_name skuName,
+            rd.medicine_code skuCode,
+            rd.medicine_id skuId,
+            rd.medicine_num quantity
+        FROM
+            prescription_recom pr
+        LEFT JOIN
+            prescription_recom_detail rd ON pr.id = rd.prescription_recom_id AND rd.delete_flag = 0
+        WHERE
+            pr.del_flag = 0 AND pr.effective = 1 AND pr.invalid = 0 AND
+        <foreach collection="skus" item="sku" separator=" AND ">
+            EXISTS (
+            SELECT 1
+            FROM prescription_recom_detail rd
+            WHERE
+            rd.prescription_recom_id = pr.id AND rd.delete_flag = 0 AND
+            (rd.medicine_code = #{sku.skuCode} OR rd.medicine_code = #{sku.oldSkuCode})
+            )
+        </foreach>
+        AND NOT EXISTS (
+        SELECT 1
+        FROM prescription_recom_detail rd
+        WHERE rd.prescription_recom_id = pr.id AND rd.delete_flag = 0 AND
+        rd.medicine_code NOT IN (
+        <foreach collection="skus" item="sku" separator=",">
+            #{sku.skuCode}, #{sku.oldSkuCode}
+        </foreach>
+        )
+        )
+    </select>
+    <select id="prescriptionRecommendSkuCodeInfoList" resultType="com.drstrong.health.finance.model.response.policy.PlatformPolicyListResponse">
+        SELECT
+        pr.prescription_sn as skuCode,
+        pr.name as skuName,
+        pr.policy_type as skuType,
+
+        CASE
+        WHEN pr.audit_status = 1 AND pr.invalid = 0 AND pr.effective = 1 THEN 1
+        ELSE 2
+        END as skuStatusCode,
+
+        CASE
+        WHEN pr.audit_status = 1 AND pr.invalid = 0 AND pr.effective = 1 THEN '已上架'
+        ELSE '已下架'
+        END AS skuStatusValue
+
+        FROM prescription_recom pr
+        where
+        pr.del_flag = 0
+        /*and pr.invalid = 0 and pr.effective = 1 and pr.audit_status = 1*/
+        <if test="request.skuSearchKey != null and request.skuSearchKey !=''">
+            and (pr.name LIKE CONCAT('%', #{request.skuSearchKey}, '%') or pr.prescription_sn LIKE CONCAT('%', #{request.skuSearchKey}, '%') )
+        </if>
+        <if test="request.skuTypeCode != null">
+            and pr.policy_type = #{request.skuTypeCode}
+        </if>
+        <if test="request.agencyId != null">
+            and pr.agency_id = #{request.agencyId}
+        </if>
+        <if test="request.skuStatusCode != null">
+            and CASE
+            WHEN pr.audit_status = 1 AND pr.invalid = 0 AND pr.effective = 1 THEN 1
+            ELSE 2
+            END = #{request.skuStatusCode}
+        </if>
+        <if test="request.skuCodeList != null and request.skuCodeList.size() != 0">
+            and pr.prescription_sn in
+            <foreach collection="request.skuCodeList" item="sn" open="(" separator="," close=")">
+                #{sn}
+            </foreach>
+        </if>
+    </select>
+    <select id="getBaseInfoBySkuCodeList" resultType="com.drstrong.health.finance.model.response.policy.PlatformPolicyListResponse">
+        SELECT
+        pr.prescription_sn as skuCode,
+        pr.name as skuName,
+        pr.policy_type as skuType,
+
+        CASE
+        WHEN pr.audit_status = 1 AND pr.invalid = 0 AND pr.effective = 1 THEN 1
+        ELSE 2
+        END as skuStatusCode,
+
+        CASE
+        WHEN pr.audit_status = 1 AND pr.invalid = 0 AND pr.effective = 1 THEN '已上架'
+        ELSE '已下架'
+        END AS skuStatusValue
+
+        FROM prescription_recom pr
+        where
+        pr.prescription_sn in
+        <foreach collection="skuCodeList" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+    </select>
+
+    <resultMap id="getPrescriptionRecommendedMap" type="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        <result property="id" column="id"/>
+        <result property="name" column="prescriptionName"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="used" column="used"/>
+        <result property="effective" column="effective"/>
+        <result property="invalid" column="invalid"/>
+        <result property="agencyId" column="agencyId"/>
+        <result property="prescriptionSource" column="prescriptionSource"/>
+        <result property="doctorId" column="doctorId"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <collection property="skus" javaType="java.util.List" ofType="com.naiterui.ehp.bs.recommend.vo.recom.Sku">
+            <result property="name" column="skuName"/>
+            <result property="skuCode" column="skuCode"/>
+            <result property="skuId" column="skuId"/>
+            <result property="quantity" column="quantity"/>
+        </collection>
+    </resultMap>
+
+
+    <resultMap id="getSuggestWesternPrescriptionRecomV2Map" type="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="suggestionCycleBegin" column="suggestionCycleBegin"/>
+        <result property="suggestionCycleEnd" column="suggestionCycleEnd"/>
+        <result property="treatmentCourse" column="treatmentCourse"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="firstUseTime" column="firstUseTime"/>
+        <result property="singleTreatmentDays" column="singleTreatmentDays"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="selfRecommendDoctorUcId" column="selfRecommendDoctorUcId" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <update id="batchUpdateCategoryById">
+        UPDATE
+        prescription_recom
+        SET
+        front_category_info =
+        <choose>
+            <!-- 如果 categoryIds 不为空，则将其转换为 JSON 数组 -->
+            <when test="categoryIds != null and categoryIds.size() > 0">
+                JSON_ARRAY(
+                <foreach collection="categoryIds" item="id" separator=",">
+                    #{id}
+                </foreach>
+                )
+            </when>
+            <!-- 如果为空，则将 front_category_info 设为 '[]' -->
+            <otherwise>
+                '[]'
+            </otherwise>
+        </choose>
+        WHERE id = #{id}
+    </update>
+
+
+
+</mapper>

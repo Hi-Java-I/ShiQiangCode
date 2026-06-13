@@ -1,0 +1,801 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.assistant.dao.DaWorkOrderDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.drstrong.health.assistant.entity.DaWorkOrderEntity" id="daWorkOrderMap">
+        <result property="id" column="id"/>
+        <result property="ucAssistantId" column="uc_assistant_id"/>
+        <result property="ucDoctorId" column="uc_doctor_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="ucPatientId" column="uc_patient_id"/>
+        <result property="patientId" column="patient_id"/>
+        <result property="eventId" column="event_id"/>
+        <result property="businessId" column="business_id"/>
+        <result property="businessExtend" column="business_extend"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="manageAllotTime" column="manage_allot_time"/>
+        <result property="manageStartTime" column="manage_start_time"/>
+        <result property="manageEndTime" column="manage_end_time"/>
+        <result property="doctorPatientGroupId" column="doctor_patient_group_id"/>
+        <result property="assistantPatientGroupId" column="assistant_patient_group_id"/>
+        <result property="transferFlag" column="transfer_flag"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="changedAt" column="changed_at"/>
+        <result property="changedBy" column="changed_by"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, uc_assistant_id, uc_doctor_id, doctor_id, uc_patient_id, patient_id, event_id, business_id, business_extend, order_status, manage_start_time, manage_end_time, doctor_patient_group_id, assistant_patient_group_id, transfer_flag, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="queryWorkOrderList" resultType="com.drstrong.health.assistant.model.dto.WorkOrderDetailDTO" parameterType="com.drstrong.health.assistant.model.dto.WorkOrderDTO">
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        wo.uc_doctor_id AS ucDoctorId,
+        d.name AS ucDoctorName,
+        d.name AS ucDoctorNickname,
+        wo.uc_patient_id AS ucPatientId,
+        p.NAME AS ucPatientName,
+        p.nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        wo.manage_allot_time,
+        wo.manage_end_time,
+        wo.manage_start_time,
+        wo.manage_expire_time,
+        wo.created_at,
+        wo.order_status,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        dwot.id transferId,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM
+        da_work_order wo
+        LEFT JOIN doctor d ON d.uc_user_id = wo.uc_doctor_id and d.uc_user_id != 0
+        LEFT JOIN patient p ON p.id = wo.patient_id
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        LEFT JOIN (
+        select MAX(id) as id,work_order_id
+        from da_work_order_transfer
+        where transfer_allot_id = #{workOrderDTO.ucAssistantId}
+        group by work_order_id) dwot ON dwot.work_order_id = wo.id
+        WHERE
+        1 = 1
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.ucAssistantId != null and workOrderDTO.ucAssistantId != ''">
+            and wo.uc_assistant_id = #{workOrderDTO.ucAssistantId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and d.name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            p.name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.uc_user_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and wo.manage_allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and wo.manage_allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and wo.manage_start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and wo.manage_start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and wo.manage_end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and wo.manage_end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.transferFlag != null and workOrderDTO.transferFlag != ''">
+            and wo.transfer_flag = #{workOrderDTO.transferFlag}
+        </if>
+        <if test="workOrderDTO.orderStatus != null and workOrderDTO.orderStatus != ''">
+            and wo.order_status = #{workOrderDTO.orderStatus}
+        </if>
+        <if test="workOrderDTO.orderStatus == null and workOrderDTO.orderStatus == ''">
+            and wo.order_status in (2,3,4,5)
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.desc'">
+            order by wo.priority, wo.manage_allot_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.asc'">
+            order by wo.manage_allot_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.asc'">
+            order by wo.manage_start_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.desc'">
+            order by wo.priority, wo.manage_start_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'createdAt.desc'">
+            order by wo.created_at desc
+        </if>
+    </select>
+
+    <select id="countWorkOrderList" resultType="int" parameterType="com.drstrong.health.assistant.model.dto.WorkOrderDTO">
+        select
+        count(1)
+        from da_work_order wo
+        left join da_event e
+        on wo.event_id = e.event_id
+        where 1=1
+        <if test="workOrderDTO.ucAssistantId != null and workOrderDTO.ucAssistantId != ''">
+            and wo.uc_assistant_id = #{workOrderDTO.ucAssistantId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and wo.doctor_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            wo.patient_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.patient_nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.uc_patient_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.orderStatus != null and workOrderDTO.orderStatus != ''">
+            and wo.order_status = #{workOrderDTO.orderStatus}
+        </if>
+    </select>
+
+    <select id="queryToBeAllocatedList" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select
+        <include refid="Base_Column_List"/>
+        from da_work_order
+        where order_status = 1
+        order by created_at asc
+        <if test="limit != null and limit != ''">
+            limit #{limit}
+        </if>
+    </select>
+
+
+
+    <select id="queryDoctorPatientGroupIdByUcAssistantId" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select
+        distinct uc_assistant_id, doctor_patient_group_id
+        from da_work_order
+        where order_status in (2,3)
+        and uc_assistant_id in
+        <foreach collection="ucAssistantIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryAssistantPatientGroupIdByUcAssistantId" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select
+        distinct uc_assistant_id, assistant_patient_group_id
+        from da_work_order
+        where order_status in (2,3)
+        and uc_assistant_id in
+        <foreach collection="ucAssistantIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countByUcAssistantId" resultType="com.drstrong.health.assistant.model.dto.WorkOrderNumDTO">
+        select
+            uc_assistant_id, count(1) as num
+        from da_work_order
+        where order_status in (2,3) and uc_assistant_id>0
+        group by uc_assistant_id
+    </select>
+
+    <select id="findStatusByPatient"  resultType="integer">
+        select  count(1) from  da_work_order  where order_status in (1,2,3) and patient_id =  #{patientId}
+    </select>
+
+    <select id="findStatusByPatientAndDoctor"  resultType="integer">
+        select count(1) from da_work_order where order_status in (1,2,3) and patient_id = #{patientId} and uc_doctor_id = #{ucDoctorId}
+    </select>
+
+    <update id="updatePendingList"  parameterType="java.util.List">
+        <foreach collection="pendingList" item="item" index="index" open="" close="" separator=";">
+            UPDATE da_work_order
+            <set>
+                uc_assistant_id = #{item.ucAssistantId},
+                order_status = #{item.orderStatus},
+                manage_allot_time = #{item.manageAllotTime},
+                <if test="item.changedBy != null and item.changedBy != ''">
+                changed_by = #{item.changedBy},
+                </if>
+            </set>
+            where id = #{item.id}
+        </foreach>
+    </update>
+
+    <select id="queryRelationOrder" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM da_work_order
+        WHERE order_status IN (2, 3)
+        AND uc_assistant_id = #{workOrderDTO.ucAssistantId}
+        AND doctor_patient_group_id = (
+        SELECT doctor_patient_group_id
+        FROM da_work_order
+        WHERE id = #{workOrderDTO.workOrderId})
+        <![CDATA[ AND id <> #{workOrderDTO.workOrderId} ]]>
+        <![CDATA[ AND doctor_patient_group_id <> 0 ]]>
+    </select>
+
+    <select id="queryWaitHandleWorkOrderCount" resultType="java.lang.Long">
+        SELECT id
+        FROM da_work_order
+        WHERE order_status = 2
+        AND uc_assistant_id = #{ucAssistantId}
+    </select>
+
+    <update id="updateWorkOrderStatusToSystemTransfer">
+        UPDATE da_work_order
+        SET order_status = 1,
+        uc_assistant_id = 0
+        WHERE order_status = 2
+        AND uc_assistant_id = #{ucAssistantId}
+    </update>
+
+    <select id="queryWorkOrderInfoList" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM da_work_order
+        WHERE uc_assistant_id = #{ucAssistantId}
+        AND id IN
+        <foreach collection="workOrderIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryAllWorkOrderList" resultType="com.drstrong.health.assistant.model.dto.WorkOrderDetailDTO">
+        select * from (
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        u.id AS ucDoctorId,
+        u.real_name AS ucDoctorName,
+        u.nickname as ucDoctorNickname,
+        wo.uc_patient_id AS ucPatientId,
+        p.NAME AS ucPatientName,
+        p.nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        wo.manage_allot_time,
+        wo.manage_end_time,
+        wo.manage_start_time,
+        wo.manage_expire_time,
+        wo.created_at as createdAt,
+        wo.order_status,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        dwot.id transferId,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM
+        da_work_order wo
+        LEFT JOIN uc_user u ON u.id = wo.uc_doctor_id
+        LEFT JOIN patient p ON p.id = wo.patient_id
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        LEFT JOIN (
+        select MAX(id) as id,work_order_id
+        from da_work_order_transfer
+        where transfer_allot_id = #{workOrderDTO.ucAssistantId}
+        group by work_order_id) dwot ON dwot.work_order_id = wo.id
+        WHERE
+        1 = 1
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.ucAssistantId != null and workOrderDTO.ucAssistantId != ''">
+            and wo.uc_assistant_id = #{workOrderDTO.ucAssistantId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and u.real_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            p.name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.uc_user_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and wo.manage_allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and wo.manage_allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and wo.manage_start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and wo.manage_start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and wo.manage_end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and wo.manage_end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.transferFlag != null and workOrderDTO.transferFlag != ''">
+            and wo.transfer_flag = #{workOrderDTO.transferFlag}
+        </if>
+        <if test="workOrderDTO.orderStatus != null and workOrderDTO.orderStatus != ''">
+            and wo.order_status = #{workOrderDTO.orderStatus}
+        </if>
+        <if test="workOrderDTO.orderStatus == null and workOrderDTO.orderStatus == ''">
+            and wo.order_status in (2,3,4,5)
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        UNION ALL
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        u.id AS ucDoctorId,
+        u.real_name AS ucDoctorName,
+        u.nickname as ucDoctorNickname,
+        wo.uc_patient_id AS ucPatientId,
+        p.NAME AS ucPatientName,
+        p.nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        dw.allot_time as manageAllotTime,
+        dw.end_time as manageEndTime,
+        dw.start_time as manageStartTime,
+        wo.manage_expire_time,
+        wo.created_at as createdAt,
+        6 as orderStatus,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        dw.transfer_id transferId,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM
+        da_work_order wo
+        LEFT JOIN uc_user u ON u.id = wo.uc_doctor_id
+        LEFT JOIN patient p ON p.id = wo.patient_id
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        RIGHT JOIN da_work_order_deal_history dw ON dw.work_order_id = wo.id AND dw.deal_assistant_id = #{workOrderDTO.ucAssistantId}
+        WHERE
+        1 = 1
+        and wo.id in
+        <foreach collection="workOrderDTO.transferWorkOrderIdList" item="workOrderId" open="(" separator="," close=")">
+            #{workOrderId}
+        </foreach>
+        and dw.id in
+        <foreach collection="workOrderDTO.transferDealIdList" item="dealId" open="(" separator="," close=")">
+            #{dealId}
+        </foreach>
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and u.real_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            p.name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.uc_user_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and dw.allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and dw.allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and dw.start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and dw.start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and dw.end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and dw.end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        ) m
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.desc'">
+            order by m.manageAllotTime desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.asc'">
+            order by m.manageAllotTime asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.asc'">
+            order by m.manageStartTime asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.desc'">
+            order by m.manageStartTime desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'createdAt.desc'">
+            order by m.createdAt desc
+        </if>
+    </select>
+
+    <select id="queryTransferWorkOrderList" resultType="com.drstrong.health.assistant.model.dto.WorkOrderDetailDTO">
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        u.id AS ucDoctorId,
+        u.real_name AS ucDoctorName,
+        u.nickname as ucDoctorNickname,
+        p.uc_user_id AS ucPatientId,
+        p.NAME AS ucPatientName,
+        p.nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        dw.allot_time as manageAllotTime,
+        dw.end_time as manageEndTime,
+        dw.start_time as manageStartTime,
+        wo.manage_expire_time,
+        wo.created_at,
+        6 as orderStatus,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        dw.transfer_id transferId,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM
+        da_work_order wo
+        LEFT JOIN uc_user u ON u.id = wo.uc_doctor_id
+        LEFT JOIN patient p ON p.id = wo.patient_id
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        LEFT JOIN da_work_order_deal_history dw ON dw.work_order_id = wo.id AND dw.deal_assistant_id = #{workOrderDTO.ucAssistantId}
+        WHERE
+        1 = 1
+        and wo.id in
+        <foreach collection="workOrderDTO.transferWorkOrderIdList" item="workOrderId" open="(" separator="," close=")">
+            #{workOrderId}
+        </foreach>
+        and dw.id in
+        <foreach collection="workOrderDTO.transferDealIdList" item="dealId" open="(" separator="," close=")">
+            #{dealId}
+        </foreach>
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and u.real_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            p.name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or p.uc_user_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and dw.allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and dw.allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and dw.start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and dw.start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and dw.end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and dw.end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.desc'">
+            order by wo.manage_allot_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.asc'">
+            order by wo.manage_allot_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.asc'">
+            order by wo.manage_start_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.desc'">
+            order by wo.manage_start_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'createdAt.desc'">
+            order by wo.created_at desc
+        </if>
+    </select>
+
+    <select id="queryAllGroupIdByUcAssistantId" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select doctor_patient_group_id,
+               assistant_patient_group_id
+        from da_work_order
+        where order_status = #{orderStatus}
+        and uc_assistant_id = #{ucAssistantId}
+    </select>
+
+    <select id="findById" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select
+        <include refid="Base_Column_List"/>
+        from da_work_order
+        where id = #{workOrderId} limit 1
+    </select>
+
+    <select id="queryWorkOrderListNew" resultType="com.drstrong.health.assistant.model.dto.WorkOrderDetailDTO" parameterType="com.drstrong.health.assistant.model.dto.WorkOrderDTO">
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        wo.uc_doctor_id AS ucDoctorId,
+        wo.doctor_name AS ucDoctorName,
+        wo.doctor_name AS ucDoctorNickname,
+        wo.uc_patient_id AS ucPatientId,
+        wo.patient_name AS ucPatientName,
+        wo.patient_nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        wo.manage_allot_time,
+        wo.manage_end_time,
+        wo.manage_start_time,
+        wo.manage_expire_time,
+        wo.created_at,
+        wo.order_status,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM da_work_order wo
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        WHERE
+        1 = 1
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.ucAssistantId != null and workOrderDTO.ucAssistantId != ''">
+            and wo.uc_assistant_id = #{workOrderDTO.ucAssistantId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and wo.doctor_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            wo.patient_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.patient_nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.uc_patient_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotStartTime != null">
+            <![CDATA[ and wo.manage_allot_time >= #{workOrderDTO.manageAllotStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageAllotEndTime != null">
+            <![CDATA[ and wo.manage_allot_time <= #{workOrderDTO.manageAllotEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartStartTime != null">
+            <![CDATA[ and wo.manage_start_time >= #{workOrderDTO.manageStartStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageStartEndTime != null">
+            <![CDATA[ and wo.manage_start_time <= #{workOrderDTO.manageStartEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndStartTime != null">
+            <![CDATA[ and wo.manage_end_time >= #{workOrderDTO.manageEndStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageEndEndTime != null">
+            <![CDATA[ and wo.manage_end_time <= #{workOrderDTO.manageEndEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.transferFlag != null and workOrderDTO.transferFlag != ''">
+            and wo.transfer_flag = #{workOrderDTO.transferFlag}
+        </if>
+        <if test="workOrderDTO.orderStatus != null and workOrderDTO.orderStatus != ''">
+            and wo.order_status = #{workOrderDTO.orderStatus}
+        </if>
+        <if test="workOrderDTO.orderStatus == null and workOrderDTO.orderStatus == ''">
+            and wo.order_status in (2,3,4,5)
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.desc'">
+            order by wo.priority, wo.manage_allot_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.asc'">
+            order by wo.manage_allot_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.asc'">
+            order by wo.manage_start_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.desc'">
+            order by wo.priority, wo.manage_start_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'createdAt.desc'">
+            order by wo.created_at desc
+        </if>
+    </select>
+
+    <select id="queryTransferWorkOrderListNew" resultType="com.drstrong.health.assistant.model.dto.WorkOrderDetailDTO">
+        SELECT
+        wo.id AS workOrderId,
+        e.to_be_reminded_type,
+        wo.uc_doctor_id AS ucDoctorId,
+        wo.doctor_name AS ucDoctorName,
+        wo.doctor_name AS ucDoctorNickname,
+        wo.uc_patient_id AS ucPatientId,
+        wo.patient_name AS ucPatientName,
+        wo.patient_nick_name AS patientNickName,
+        e.event_content,
+        e.stage_content,
+        e.event_type_content,
+        wo.manage_allot_time,
+        wo.manage_start_time,
+        wo.manage_end_time,
+        wo.manage_expire_time,
+        wo.created_at,
+        wo.doctor_patient_group_id,
+        wo.assistant_patient_group_id,
+        wo.transfer_flag,
+        wo.business_id,
+        wo.event_id,
+        wo.priority
+        FROM
+        da_work_order wo
+        LEFT JOIN da_event e ON wo.event_id = e.event_id
+        WHERE
+        1 = 1
+        and wo.id in
+        <foreach collection="workOrderDTO.transferDealIdList" item="workOrderId" open="(" separator="," close=")">
+            #{workOrderId}
+        </foreach>
+        <if test="workOrderDTO.workOrderId != null and workOrderDTO.workOrderId != ''">
+            and wo.id = #{workOrderDTO.workOrderId}
+        </if>
+        <if test="workOrderDTO.searchName != null">
+            and (
+            (
+            e.to_be_reminded_type = 1
+            and wo.doctor_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            or
+            (
+            e.to_be_reminded_type = 0
+            and (
+            wo.patient_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.patient_nick_name like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            or wo.uc_patient_id like CONCAT('%',#{workOrderDTO.searchName},'%') escape '/'
+            )
+            )
+            )
+        </if>
+        <if test="workOrderDTO.manageCreateStartTime != null">
+            <![CDATA[ and wo.created_at >= #{workOrderDTO.manageCreateStartTime} ]]>
+        </if>
+        <if test="workOrderDTO.manageCreateEndTime != null">
+            <![CDATA[ and wo.created_at <= #{workOrderDTO.manageCreateEndTime} ]]>
+        </if>
+        <if test="workOrderDTO.eventType != null and workOrderDTO.eventType != ''">
+            and e.event_type = #{workOrderDTO.eventType}
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.desc'">
+            order by wo.manage_allot_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageAllotTime.asc'">
+            order by wo.manage_allot_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.asc'">
+            order by wo.manage_start_time asc
+        </if>
+        <if test="workOrderDTO.orderBy == 'manageStartTime.desc'">
+            order by wo.manage_start_time desc
+        </if>
+        <if test="workOrderDTO.orderBy == 'createdAt.desc'">
+            order by wo.created_at desc
+        </if>
+    </select>
+    <select id="getWorkOrder" resultType="com.drstrong.health.assistant.entity.DaWorkOrderEntity">
+        select * from da_work_order where event_id ='CreatePrivateChatTimeOut' and uc_assistant_id =  #{request.ucAssistantId}
+                                     and assistant_patient_group_id = #{request.assistantPatientGroupId} and  order_status in (1,2,3)
+
+    </select>
+
+</mapper>

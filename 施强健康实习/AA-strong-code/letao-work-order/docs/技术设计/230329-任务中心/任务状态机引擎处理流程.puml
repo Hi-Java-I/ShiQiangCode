@@ -1,0 +1,54 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+participant Client
+participant TaskFsmEngine
+participant StateProcessRegistry
+participant StateProcessor
+participant PluginExecutor
+participant PluginHandlerRegistry
+participant MQ
+
+note over StateProcessRegistry : 系统启动：扫描TaskProcessor注解初始化状态处理器
+/ note over PluginHandlerRegistry : 系统启动：扫描ProcessorPlugin注解初始化插件
+
+Client -> Client: 创建一个TaskStateEvent实例
+Client -> TaskFsmEngine: 调用sendEvent方法
+TaskFsmEngine -> TaskFsmEngine: 根据TaskStateEvent构建上下文对象StateContext
+TaskFsmEngine -> StateProcessRegistry: 根据StateContext选择状态处理器Processor
+StateProcessRegistry -> StateProcessRegistry: 根据state、event、bizCode、sceneId选择出对应状态处理器集合
+TaskFsmEngine <-- StateProcessRegistry: 返回状态处理器
+TaskFsmEngine -> TaskFsmEngine: 调用processor的filter方法进行过滤
+TaskFsmEngine -> TaskFsmEngine: 如果有零个或者多个processor则抛错
+TaskFsmEngine -> StateProcessor: 执行Processor的action(StateContext)方法
+
+group 10 校验处理
+autonumber 10.1
+StateProcessor -> StateProcessor: 串行执行参数校验器paramChecker
+StateProcessor -> StateProcessor: 执行数据初始化准备prepare
+StateProcessor -> StateProcessor: 串行执行同步校验器syncChecker
+StateProcessor -> StateProcessor: 并行执行异步校验器asyncChecker
+end
+
+autonumber 11
+StateProcessor -> StateProcessor: 获取目标状态getNextState
+StateProcessor -> StateProcessor: 执行业务处理action
+
+group 13 插件逻辑（扩展业务）
+autonumber 13.1
+StateProcessor -> PluginExecutor: 执行插件逻辑
+PluginExecutor -> PluginHandlerRegistry: 根据上下文获取插件
+PluginHandlerRegistry -> PluginHandlerRegistry: 获取插件处理器集合
+PluginExecutor <-- PluginHandlerRegistry:
+PluginExecutor -> PluginExecutor: 并行执行插件逻辑
+StateProcessor <-- PluginExecutor:
+end
+
+autonumber 14
+StateProcessor -> StateProcessor: 持久化操作save
+StateProcessor -> StateProcessor: 后续处理操作after
+StateProcessor -> MQ: 状态变更消息
+TaskFsmEngine <-- StateProcessor: 返回执行结果
+@enduml

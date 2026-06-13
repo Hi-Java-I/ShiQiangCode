@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.evaluation.mapper.PennantRewardRecordMapper">
+
+    <select id="listPennantRewardRecordWithoutPage"
+            resultType="com.drstrong.health.evaluation.remote.domain.vo.PennantRewardRecordListVO">
+        select
+             id pennantRewardRecordId,
+             reward_name,
+             doctor_name,
+             doctor_id,
+             agency_id,
+             pennant_amount,
+             pay_time,
+             order_no,
+             trade_no
+        from pennant_reward_record
+        <where>
+            reward_pennant_status = 1
+            <if test="queryDTO.pennantRewardRecordId != null">
+                and id = #{queryDTO.pennantRewardRecordId}
+            </if>
+            <if test="queryDTO.rewardName != null and queryDTO.rewardName != ''">
+                and reward_name LIKE CONCAT('%',#{queryDTO.rewardName}, '%')
+            </if>
+            <if test="queryDTO.ucPatientId != null">
+                and uc_patient_id = #{queryDTO.ucPatientId}
+            </if>
+            <if test="queryDTO.doctorName != null and queryDTO.doctorName != ''">
+                and doctor_name LIKE CONCAT('%',#{queryDTO.doctorName}, '%')
+            </if>
+            <if test="queryDTO.doctorId != null">
+                and doctor_id = #{queryDTO.doctorId}
+            </if>
+            <if test="queryDTO.agencyId != null and queryDTO.agencyId != ''">
+                and agency_id = #{queryDTO.agencyId}
+            </if>
+            <if test="queryDTO.tradeNo != null and queryDTO.tradeNo != ''">
+                and trade_no = #{queryDTO.tradeNo}
+            </if>
+            <if test="queryDTO.orderNo != null and queryDTO.orderNo != ''">
+                and order_no = #{queryDTO.orderNo}
+            </if>
+            <if test="queryDTO.payTimeBegin != null and queryDTO.payTimeBegin != ''">
+                and pay_time <![CDATA[ >= ]]> #{queryDTO.payTimeBegin}
+            </if>
+            <if test="queryDTO.payTimeEnd != null and queryDTO.payTimeEnd != ''">
+                and pay_time <![CDATA[ <= ]]> #{queryDTO.payTimeEnd}
+            </if>
+        </where>
+        ORDER BY id desc limit 200000
+    </select>
+</mapper>

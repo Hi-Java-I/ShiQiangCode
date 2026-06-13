@@ -1,0 +1,487 @@
+<?xml version="1.0"?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.cnstrong.huihui</groupId>
+        <artifactId>huihui-parent</artifactId>
+        <version>2022.06-SNAPSHOT</version>
+    </parent>
+
+
+    <groupId>com.naiterui.ehp</groupId>
+    <artifactId>bs-doctor</artifactId>
+
+    <properties>
+        <findbugs.goal>package</findbugs.goal>
+        <checkstyle.goal>package</checkstyle.goal>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+            <version>2.0.6.RELEASE</version>
+        </dependency>
+        <dependency>
+            <groupId>com.lmax</groupId>
+            <artifactId>disruptor</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>easyexcel</artifactId>
+            <version>3.3.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml-schemas</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+
+        <!--获取乐桃登录的用户信息接口-->
+        <dependency>
+            <groupId>cn.strong.letao</groupId>
+            <artifactId>letao-permission-center-remote-api</artifactId>
+            <version>3.0-SNAPSHOT</version>
+        </dependency>
+
+        <!--获取乐桃用户对应的用户名称接口-->
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>strong-account-remote-api</artifactId>
+            <version>2.0-feign-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cglib</groupId>
+            <artifactId>cglib</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.naiterui.ehp</groupId>
+            <artifactId>bp-constants</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.naiterui.ehp</groupId>
+            <artifactId>bp-domain</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.baomidou</groupId>
+                    <artifactId>mybatis-plus-annotation</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.naiterui.ehp</groupId>
+                    <artifactId>bp-constants</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.naiterui.ehp</groupId>
+            <artifactId>bp-bo</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.naiterui.ehp</groupId>
+            <artifactId>bp-constants</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.naiterui.ehp</groupId>
+            <artifactId>bp-utils</artifactId>
+        </dependency>
+        <!--rocketMq-->
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mq-helper</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-spring-boot-starter</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-client</artifactId>
+        </dependency>
+        <!-- <dependency>
+             <groupId>org.springframework.boot</groupId>
+             <artifactId>spring-boot-starter</artifactId>
+         </dependency>-->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.im4java</groupId>
+            <artifactId>im4java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jdom</groupId>
+            <artifactId>jdom2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-fileupload</groupId>
+            <artifactId>commons-fileupload</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.ctrip.framework.apollo</groupId>
+            <artifactId>apollo-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.spring4all</groupId>
+            <artifactId>swagger-spring-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.springfox</groupId>
+                    <artifactId>springfox-swagger-ui</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health.im</groupId>
+            <artifactId>health-im-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-followup-remote-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-finance-remote-api</artifactId>
+            <version>${huihui.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-finance-model</artifactId>
+            <version>${huihui.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mybatis-plus-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-boot-starter</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.mybatis</groupId>
+                    <artifactId>mybatis</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.mybatis</groupId>
+            <artifactId>mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-extension</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-common</artifactId>
+        </dependency>
+
+        <!--nacos依赖-->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>strong-gray-openfeign-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-message-remote-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-user-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-uaa-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-evaluation-remote-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-doctor-assistant-remote-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 合作医院的远程接口 -->
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-cooperation-hospital-remote-api</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>health-common</artifactId>
+                    <groupId>com.drstrong.health</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>health-cooperation-hospital-model</artifactId>
+                    <groupId>com.drstrong.health</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <artifactId>health-cooperation-hospital-model</artifactId>
+            <groupId>com.drstrong.health</groupId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-ribbon</artifactId>
+        </dependency>
+        <!--        <dependency>-->
+        <!--            <groupId>strong-crm-remote-model</groupId>-->
+        <!--            <artifactId>sdk</artifactId>-->
+        <!--            <version>2.5</version>-->
+        <!--            <scope>system</scope>-->
+        <!--            <systemPath>${project.basedir}/src/main/resources/lib/strong-crm-remote-model-1.0-SNAPSHOT.jar</systemPath>-->
+        <!--        </dependency>-->
+
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>strong-crm-remote-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!--文件上传客户端工具-->
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>strong-storage-spring-boot-starter</artifactId>
+        </dependency>
+        <!--服务指标采集-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>dynamic-arthas-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.taobao.arthas</groupId>
+            <artifactId>arthas-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mall-order-model</artifactId>
+            <version>${huihui.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.taobao.arthas</groupId>
+            <artifactId>arthas-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!--arthas 控制台-->
+        <!--        <dependency>-->
+        <!--            <groupId>cn.strong</groupId>-->
+        <!--            <artifactId>dynamic-arthas-spring-boot-starter</artifactId>-->
+        <!--            <version>2021.06-SNAPSHOT</version>-->
+        <!--        </dependency>-->
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-third-party-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-third-party-remote-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-redis-spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-log-remote-api</artifactId>
+        </dependency>
+        <!-- 茴茴商城-商品模块 -->
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mall-product-model</artifactId>
+            <version>${huihui.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mall-product-remote-api</artifactId>
+            <version>${huihui.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.drstrong.health</groupId>
+                    <artifactId>health-mall-product-model</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mall-order-remote-api</artifactId>
+            <version>${huihui.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.drstrong.health</groupId>
+                    <artifactId>health-mall-product-model</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>html2pdf</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+        <!-- https://mvnrepository.com/artifact/com.itextpdf/forms -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>forms</artifactId>
+            <version>7.1.13</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>doctor-center-api</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>strong-common</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>transmittable-thread-local</artifactId>
+            <version>2.14.5</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-third-party-remote-api</artifactId>
+        </dependency>
+
+
+
+
+    </dependencies>
+
+    <build>
+        <!-- 指定 jar 包名称，和项目 gitlab 仓库名称一致 -->
+        <finalName>server-bs-doctor</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>2.4.2</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!--开启分层编译支持-->
+                    <layers>
+                        <enabled>true</enabled>
+                        <configuration>${project.basedir}/.layers.xml</configuration>
+                    </layers>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

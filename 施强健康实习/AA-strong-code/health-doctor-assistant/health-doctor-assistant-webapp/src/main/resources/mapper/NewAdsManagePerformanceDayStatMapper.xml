@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.NewAdsManagePerformanceDayStatDao">
+
+    <select id="listPerformanceStatistics"
+            resultType="com.drstrong.health.assistant.entity.NewAdsManagePerformanceDayStatEntity">
+        SELECT
+            s.user_id as userId,
+            s.erp_id as erpId,
+            argMax(job_name, stat_date) as jobName,
+            argMax(user_name, stat_date) as userName,
+            SUM(s.working_hours) AS workingHours,
+            SUM(s.complete_work_order_cnt) AS completeWorkOrderCnt,
+            SUM(s.satisfied_cnt) AS satisfiedCnt,
+            SUM(s.dissatisfied_cnt) AS dissatisfiedCnt,
+            SUM(s.rollback_over_three_cnt) AS rollbackOverThreeCnt,
+            SUM(s.benefit_sales) AS benefitSales,
+            SUM(s.refund_sales) AS refundSales,
+            SUM(s.excellent_case_cnt) AS excellentCaseCnt,
+            (SUM(s.benefit_sales) - SUM(s.refund_sales)) as benifits
+        FROM
+            (select
+                DISTINCT
+                user_id,
+                erp_id,
+                job_name,
+                user_name,
+                working_hours,
+                complete_work_order_cnt,
+                satisfied_cnt,
+                dissatisfied_cnt,
+                rollback_over_three_cnt,
+                benefit_sales,
+                refund_sales,
+                excellent_case_cnt,
+                stat_date
+            from
+                new_ads_huihui_manage_performance_day_stat final
+            WHERE stat_type = 1
+                <if test="request.startDate != null">
+                    AND toDate(stat_date) >= toDate(#{request.startDate})
+                </if>
+                <if test="request.endDate != null">
+                    AND toDate(stat_date) &lt;= toDate(#{request.endDate})
+                </if>
+                <!-- 数据权限,需要匹配多部门字符串 -->
+                and (user_id = #{request.uc_user_id}
+                <!-- 数据权限,需要匹配多部门字符串 -->
+                <if test="request.department_id != null and request.department_id.size() > 0">
+                    or (toInt32(arrayJoin(splitByChar(',', if(department_ids='', '-1', department_ids)))) in
+                    <foreach item="item" collection="request.department_id" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>)
+                </if>)
+                <if test="request.erp_id != null and request.erp_id != ''">
+                    and erp_id = #{request.erp_id}
+                </if>
+                <if test="request.user_name != null and request.user_name != ''">
+                    and user_name = #{request.user_name}
+                </if>
+            ) s
+        GROUP BY
+            s.user_id, s.erp_id
+        <if test="request.orderField != null and request.orderField != '' and request.orderType != null and request.orderType != ''">
+            ORDER BY ${request.orderField} ${request.orderType}
+        </if>
+    </select>
+
+
+    <select id="performanceStatisticsAmount" resultType="com.drstrong.health.assistant.entity.NewAdsManagePerformanceDayStatEntity">
+        SELECT
+            SUM(s.complete_work_order_cnt) AS completeWorkOrderCnt,
+            SUM(s.excellent_case_cnt) AS excellentCaseCnt,
+            SUM(s.benefit_sales) AS benefitSales,
+            SUM(s.refund_sales) AS refundSales,
+            (SUM(s.benefit_sales) - SUM(s.refund_sales)) as benifits
+        FROM
+            (
+                SELECT DISTINCT
+                    user_id,
+                    erp_id,
+                    job_name,
+                    user_name,
+                    working_hours,
+                    complete_work_order_cnt,
+                    satisfied_cnt,
+                    dissatisfied_cnt,
+                    rollback_over_three_cnt,
+                    benefit_sales,
+                    refund_sales,
+                    excellent_case_cnt,
+                    stat_date
+                FROM
+                    new_ads_huihui_manage_performance_day_stat FINAL
+                WHERE
+                    stat_type = 1
+                  AND stat_date <![CDATA[ >= ]]> #{startTime}
+                  AND stat_date <![CDATA[ <= ]]> now()
+            ) s
+    </select>
+
+</mapper>

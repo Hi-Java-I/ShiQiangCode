@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PrescriptionEffectivenessMapper">
+
+
+    <resultMap id="PrescriptionEffectivenessDTOtMap" type="com.drstrong.health.common.dto.recommend.PrescriptionEffectivenessDTO">
+        <id property="id" column="id" />
+        <result property="prescriptionId" column="prescription_id" />
+        <result property="followUpPlanId" column="followUpPlanId" />
+        <result property="serialNumber" column="serial_number" />
+        <result property="prescriptionType" column="prescription_type" />
+        <result property="determineBySerialNumber" column="determine_by_serial_number" />
+        <result property="prescriptionRecomId" column="prescription_recom_id" />
+        <result property="prescriptionRecomModified" column="prescription_recom_modified" />
+        <result property="medicationScheduleId" column="medication_schedule_id" />
+        <result property="ucPatientId" column="uc_patient_id" />
+        <result property="ucDoctorId" column="uc_doctor_id" />
+        <result property="medicationCycle" column="medication_cycle" />
+        <result property="manualResult" column="manual_result" />
+        <result property="systemResult" column="system_result" />
+        <result property="finalResult" column="final_result" />
+        <result property="manualId" column="manual_id" />
+        <result property="manualType" column="manual_type" />
+        <result property="modifierId" column="modifier_id" />
+        <result property="modifierType" column="modifier_type" />
+        <result property="originalSource" column="original_source" />
+        <result property="recomCreatedAt" column="recom_created_at" />
+        <result property="createdAt" column="created_at" />
+    </resultMap>
+
+
+    <select id="selectPrescriptionEffectivenessDTOByFollowUpPlanIdList"
+            resultMap="PrescriptionEffectivenessDTOtMap"
+            resultType="com.drstrong.health.common.dto.recommend.PrescriptionEffectivenessDTO">
+        SELECT
+        pr.id,
+        pr.prescription_id,
+        fup.id as followUpPlanId,
+        pr.serial_number,
+        pr.prescription_type,
+        pr.determine_by_serial_number,
+        pr.prescription_recom_id,
+        pr.prescription_recom_modified,
+        pr.medication_schedule_id,
+        pr.uc_patient_id,
+        pr.uc_doctor_id,
+        pr.medication_cycle,
+        pr.manual_result,
+        pr.system_result,
+        pr.final_result,
+        pr.modifier_id,
+        pr.modifier_type,
+        pr.original_source,
+        pr.recom_created_at,
+        pr.version,
+        pr.created_at,
+        pr.created_by,
+        pr.changed_at,
+        pr.changed_by,
+        pr.delete_flag,
+        fup.serial_number
+        FROM prescription_effectiveness pr
+        JOIN follow_up_plan fup ON pr.serial_number = fup.serial_number
+        WHERE
+        fup.delete_flag = 0
+        AND pr.delete_flag = 0
+        AND fup.id IN
+        <foreach collection="followUpPlanIdList" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByIdRangePage" parameterType="map" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionEffectiveness">
+        SELECT *
+        FROM prescription_effectiveness
+        WHERE id BETWEEN #{startId} AND #{endId}
+          AND delete_flag = 0
+        ORDER BY id ASC
+            LIMIT #{offset}, #{batchSize}
+    </select>
+
+    <select id="selectByCreateTimeRangePage" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionEffectiveness">
+        SELECT *
+        FROM prescription_effectiveness
+        WHERE created_at BETWEEN #{startTime} AND #{endTime}
+          AND delete_flag = 0
+        ORDER BY created_at
+            LIMIT #{offset}, #{batchSize}
+    </select>
+
+
+    <select id="dealHistoryV2CountRangePage" resultType="com.naiterui.ehp.bs.recommend.bean.PrescriptionEffectiveness">
+        SELECT p.*
+        FROM prescription_effectiveness p
+                 LEFT JOIN prescription_effectiveness_extra e
+                           ON p.serial_number = e.serial_number
+                 left join prescription_instance_relation i on i.instance_sn = p.serial_number
+        WHERE e.serial_number IS NULL and i.id is not null and i.del_flag = 0 and p.delete_flag = 0 order by p.id
+        LIMIT #{batchSize}
+    </select>
+</mapper>

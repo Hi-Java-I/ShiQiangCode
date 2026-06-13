@@ -1,0 +1,46 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+title 行事历状态图
+
+hide empty description
+[*] --> toBeConfirm : 行事历创建时
+
+state "待发布" as toBeConfirm {
+    state "待审核" as approving {
+
+    }
+    state "审批通过" as approveConfirm {
+
+    }
+    state "审批拒绝" as approveDeny {
+
+    }
+
+    [*] -> approving : 创建审批任务
+    approving --> approveConfirm : 审批通过
+    approving --> approveDeny : 审批拒绝
+}
+
+state "已发布" as pending {
+
+
+}
+state "已完成" as finished {
+
+}
+state "已撤回" as revoke {
+
+}
+
+toBeConfirm --> pending : 创建人发布行事历
+pending --> revoke : 创建人撤回行事历
+
+revoke --> toBeConfirm : 创建人重新编辑行事历
+
+pending --> finished : 创建人修改为“已完成”
+
+
+
+
+@enduml

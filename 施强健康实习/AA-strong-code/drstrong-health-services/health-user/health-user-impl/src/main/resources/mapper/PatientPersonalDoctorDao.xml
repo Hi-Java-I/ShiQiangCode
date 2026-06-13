@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.PatientPersonalDoctorDao">
+
+
+    <select id="selectDoctorAndPatientRelationSource" resultType="com.drstrong.health.user.dto.UcBindDoctorInfoDTO">
+        SELECT
+            ppd.doctor_id
+            ppd.uc_patient_id,
+            ppd.uc_doctor_id,
+            ppd.create_at as bindTime
+            uubr.source as bindSource
+        FROM
+            patient_personal_doctor ppd
+                LEFT JOIN uc_user_bind_record uubr ON ppd.uc_patient_id = uubr.bind_user
+        WHERE
+            ppd.uc_patient_id = #{ucPatientId}
+            and ppd.relation_flag =
+        ORDER BY
+            ppd.create_at DESC
+    </select>
+
+    <select id="getPatientBindDoctorCount" resultType="java.lang.Integer">
+        select count(1)
+        from patient_personal_doctor
+        where uc_patient_id = #{ucPatientId}
+          and relation_flag = 0
+    </select>
+
+    <select id="selectPatientBindingUnConsult" resultType="com.drstrong.health.user.entity.PatientPersonalDoctor">
+        select
+        b.uc_patient_id,b.uc_doctor_id,b.create_at
+        from
+        patient_personal_doctor b
+        left join cure_consult c
+        on b.uc_patient_id = c.patient_id
+        and b.uc_doctor_id = c.doctor_id
+        <where>
+            b.relation_flag = 0
+            <if test="startDate != null and endDate != null">
+                and b.create_at BETWEEN #{startDate} and #{endDate}
+            </if>
+        </where>
+        and c.patient_id is null
+    </select>
+
+    <select id="selectPatientBindingByUcPatientIds" resultType="com.drstrong.health.user.entity.PatientPersonalDoctor">
+        select
+        b.uc_patient_id,b.uc_doctor_id,b.create_at,b.doctor_id
+        from
+        patient_personal_doctor b
+        where
+        b.relation_flag = 0 and b.uc_patient_id in
+        <foreach collection="ucPatientIds" item="ucPatientId" open="(" separator="," close=")">
+            #{ucPatientId}
+        </foreach>
+    </select>
+</mapper>

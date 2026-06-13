@@ -1,0 +1,101 @@
+Build health-file Init:
+  stage: build init
+  variables:
+    APP_NAME: "health-file"
+    TARGET_PATH: '${APP_NAME}/target/*.jar'
+    NACOS_SERVICE_NAME: 'health-file'
+  extends: .init
+
+Maven health-file build:
+  stage: maven package
+  tags:
+    - k8s  
+  extends: .maven-build
+  only:
+    changes:
+      - "health-file/**/*"
+      - ".cicd/health-file.yml"
+  needs: ["Build health-file Init"]
+  script:
+    - mvn -DskipTests clean install -U -Pproduct $MAVEN_OPTS -f ${APP_NAME}/pom.xml
+
+
+Image health-file build:
+  stage: build docker image
+  extends: .docker
+  only:
+    changes:
+      - "health-file/**/*"
+      - ".cicd/health-file.yml"
+  needs: ["Maven health-file build"]
+
+dev health-file:
+  stage: deploy to dev
+  variables:
+    K8S_CLUSTER: '$CCE1_DEV'
+    v: 'dev'
+    ENV_NAME: 'testing-${v}'
+    CD_GIT_BRANCH: 'dev-${v}'
+    K8S_NS: '${BUSINESS_NAME}-testing-4'
+    APP_CONFIG: '${JVM_OPTS_TESTING1}'
+    ARGO_PROJ: '${BUSINESS_NAME}-dev'
+    CD_GIT_PATH: 'testing-cce1'
+    DNS: '$DNS_TESTING4'
+
+    # nacos
+    NACOS_IP: '$NACOS_IP_TESTING4'
+    NACOS_NS: '$NACOS_NS_TESTING4'
+  extends: .deploy
+  needs: ["Image health-file build"]
+  only:
+    refs:
+      - testing-dev-cicd
+    changes:
+      - "health-file/**/*"
+      - ".cicd/health-file.yml"
+
+testing health-file:
+  stage: deploy to testing
+  variables:
+    K8S_CLUSTER: '$CCE1_DEV'
+    ENV_NAME: 'testing-${v}'
+    CD_GIT_BRANCH: 'testing-${v}'
+    K8S_NS: '${BUSINESS_NAME}-testing-4'
+    APP_CONFIG: '${JVM_OPTS_TESTING4}'
+    ARGO_PROJ: '${BUSINESS_NAME}-dev'
+    CD_GIT_PATH: 'testing-cce1'
+    DNS: '$DNS_TESTING4'
+    # nacos
+    NACOS_IP: '$NACOS_IP_TESTING4'
+    NACOS_NS: '$NACOS_NS_TESTING4'
+  extends: .deploy
+  needs: ["Image health-file build"]
+  only:
+    refs:
+      - /^testing-cicd-.*/
+      - release
+    changes:
+      - "health-file/**/*"
+      - ".cicd/health-file.yml"
+
+
+prod health-file:
+  stage: deploy to prod
+  variables:
+    K8S_CLUSTER: '$CCE2'
+    ENV_NAME: 'prod-${v}'
+    CD_GIT_BRANCH: 'prod-${v}'
+    K8S_NS: '${BUSINESS_NAME}-prod'
+    APP_CONFIG: '${JVM_OPTS_PROD}'
+    ARGO_PROJ: '${BUSINESS_NAME}-prod'
+    CD_GIT_PATH: 'prod'
+    DNS: '$DNS_PROD'
+    # nacos
+    NACOS_IP: '$NACOS_IP_PROD'
+    NACOS_NS: '$NACOS_NS_PROD_V2'
+  extends: .deploy
+  needs: ["Image health-file build"]
+  only:
+    - /^release-cicd-.*/
+    - /^hotfix-.*/
+    - release

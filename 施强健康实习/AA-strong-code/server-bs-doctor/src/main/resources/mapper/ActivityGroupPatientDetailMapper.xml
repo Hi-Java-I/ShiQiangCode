@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.ActivityGroupPatientDetailMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.activity.ActivityGroupPatientDetail">
+        <id column="id" property="id" />
+        <result column="activity_template_id" property="activityTemplateId" />
+        <result column="serial_number" property="serialNumber" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="push_flag" property="pushFlag" />
+        <result column="effective" property="effective" />
+        <result column="case_status" property="caseStatus" />
+        <result column="group_status" property="groupStatus" />
+        <result column="join_group_at" property="joinGroupAt" />
+        <result column="quit_group_at" property="quitGroupAt" />
+        <result column="remind_type" property="remindType" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, activity_template_id, serial_number, doctor_id, patient_id, uc_doctor_id, uc_patient_id, push_flag, effective, case_status, group_status, join_group_at, quit_group_at, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="getPatientCountInGroupByDoctorIdAndPatientIdList" resultType="com.naiterui.ehp.bs.doctor.dto.activity.ActivityGroupCountDTO">
+        SELECT agpd.activity_template_id activityId,
+               count(DISTINCT agpd.patient_id) patientCount
+        FROM activity_group_patient_detail agpd
+        JOIN activity_template act
+            ON agpd.activity_template_id = act.id
+            AND act.template_status = 0
+            AND act.begin_time <![CDATA[ < ]]> #{nowDate}
+            AND act.end_time > #{nowDate}
+        WHERE group_status = 0
+          AND doctor_id = #{doctorId}
+        <if test="patientIdList != null and patientIdList.size() > 0">
+            AND patient_id IN
+            <foreach collection="patientIdList" item="patientId" separator="," open="(" close=")">
+                #{patientId}
+            </foreach>
+        </if>
+        GROUP BY activity_template_id
+    </select>
+
+    <select id="getPatientGroupListByDoctorId" resultType="com.naiterui.ehp.bs.doctor.dto.activity.ActivityPatientGroupDTO">
+        SELECT agpd.activity_template_id AS activityId,
+            agpd.patient_id AS patientId,
+            agpd.join_group_at AS joinGroupAt
+        FROM activity_group_patient_detail agpd
+        JOIN activity_template act
+        ON agpd.activity_template_id = act.id
+        AND act.template_status = 0
+        AND act.begin_time <![CDATA[ < ]]> #{nowDate}
+        AND act.end_time > #{nowDate}
+        WHERE group_status = 0
+          AND doctor_id = #{doctorId}
+    </select>
+
+    <select id="getPatientHistoryGroupListByDoctorId" resultType="com.naiterui.ehp.bs.doctor.dto.activity.ActivityPatientGroupDTO">
+        SELECT agpd.patient_id AS patientId,
+               agpd.case_status AS caseStatus,
+               agpd.effective AS effective,
+               agpd.group_status AS groupStatus,
+               agpd.join_group_at AS joinGroupAt,
+               agpd.quit_group_at AS quitGroupAt
+        FROM activity_group_patient_detail agpd
+        WHERE doctor_id = #{doctorId}
+        AND activity_template_id = #{activityTemplateId}
+        ORDER BY id ASC
+    </select>
+
+    <select id="getPatientGroupInfoByDoctorIdAndPatientIdList" resultType="com.naiterui.ehp.bs.doctor.dto.activity.ActivityPatientGroupDTO">
+        SELECT agpd.activity_template_id AS activityId,
+        agpd.patient_id AS patientId,
+        agpd.case_status AS caseStatus,
+        agpd.effective AS effective,
+        agpd.join_group_at AS joinGroupAt
+        FROM activity_group_patient_detail agpd
+        JOIN activity_template act
+        ON agpd.activity_template_id = act.id
+        AND act.template_status = 0
+        AND act.begin_time <![CDATA[ < ]]> #{nowDate}
+        AND act.end_time > #{nowDate}
+        WHERE group_status = 0
+        AND doctor_id = #{doctorId}
+        <if test="patientIdList != null and patientIdList.size() > 0">
+            AND patient_id IN
+            <foreach collection="patientIdList" item="patientId" separator="," open="(" close=")">
+                #{patientId}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.BankCardMapper">
+    <select id="getByDoctorId" resultType="com.naiterui.ehp.bs.cms.modules.user.entity.BankCard">
+        select *
+        from bank_card
+        where user_type = 1 and user_id = #{userId}
+    </select>
+    <select id="getBankcardList"
+            resultType="com.naiterui.ehp.bs.cms.modules.bankCard.dto.BankCardDTO">
+        SELECT
+            bc.id AS bankCardId,
+            bc.user_id AS doctorId,
+            d.NAME AS doctorName,
+            dh.NAME AS hospitalName,
+            bc.card_type AS cardType,
+            bc.bank_name AS bankName,
+            bc.NAME AS NAME,
+            bc.bank_card_num AS bankNum,
+            bc.created_at AS createdAt,
+            bc.changed_at AS changedAt,
+            bui.erp_id AS erpId,
+            bui.user_name AS bdName
+        FROM
+            bank_card bc
+            LEFT JOIN doctor d ON bc.user_id = d.id
+            LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+            LEFT JOIN bs_user_doctor bud ON bud.doctor_id = d.id and bud.ud_status = 0
+            LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+        <where>
+            bc.user_type != 0
+            <if test="bankCardRequest.doctorId!=null" >
+                and bc.user_id = #{bankCardRequest.doctorId}
+            </if>
+            <if test="bankCardRequest.doctorName!=null" >
+                and d.name like CONCAT('%',#{bankCardRequest.doctorName},'%')
+            </if>
+            <if test="bankCardRequest.cardType!=null" >
+                and bc.card_type = #{bankCardRequest.cardType}
+            </if>
+            <if test="bankCardRequest.name!=null" >
+                and bc.NAME like CONCAT('%',#{bankCardRequest.name},'%')
+            </if>
+            <if test="bankCardRequest.bankId!=null" >
+                and bc.bank_id = #{bankCardRequest.bankId}
+            </if>
+            <if test="bankCardRequest.bankNum!=null" >
+                and bc.bank_card_num = #{bankCardRequest.bankNum}
+            </if>
+            <if test="bankCardRequest.createdAtFrom!=null and  bankCardRequest.createdAtTo!=null" >
+                and bc.created_at between #{bankCardRequest.createdAtFrom} and #{bankCardRequest.createdAtTo}
+            </if>
+        </where>
+        ORDER BY
+        bc.created_at DESC
+        limit #{bankCardRequest.pageNo},#{bankCardRequest.pageSize}
+    </select>
+
+    <select id="getBankcardExportList" resultType="com.naiterui.ehp.bs.cms.modules.bankCard.dto.BankCardDTO">
+        SELECT
+            bc.id AS bankCardId,
+            bc.user_id AS doctorId,
+            d.uc_user_id AS doctorUcUserId,
+            d.NAME AS doctorName,
+            dh.NAME AS hospitalName,
+            bc.card_type AS cardType,
+            bc.bank_name AS bankName,
+            bc.branch AS branch,
+            bc.NAME AS NAME,
+            bc.idcard AS idCard,
+            bc.bank_card_num AS bankNum,
+            bc.created_at AS createdAt,
+            bc.changed_at AS changedAt,
+            bui.erp_id AS erpId,
+            bui.user_name AS bdName,
+            ts.agency_id AS agencyId,
+            ts.audit_status AS auditStatus,
+            ts.tax_status AS taxStatus
+        FROM
+            bank_card bc
+            LEFT JOIN doctor d ON bc.user_id = d.id
+            LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+            LEFT JOIN bs_user_doctor bud ON bud.doctor_id = d.id AND bud.ud_status = 0
+            LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+            LEFT JOIN dr_record_relation drr ON drr.doctor_id = d.id
+            LEFT JOIN tax_status ts ON ts.uc_user_id = d.uc_user_id
+        <where>
+            bc.user_type != 0 and d.status = 1 and d.record_status = 2
+            <if test="bankCardRequest.doctorId!=null" >
+                and d.id = #{bankCardRequest.doctorId}
+            </if>
+            <if test="bankCardRequest.doctorName!=null" >
+                and d.name like CONCAT('%',#{bankCardRequest.doctorName},'%')
+            </if>
+            <if test="bankCardRequest.cardType!=null" >
+                and bc.card_type = #{bankCardRequest.cardType}
+            </if>
+            <if test="bankCardRequest.name!=null" >
+                and bc.NAME like CONCAT('%',#{bankCardRequest.name},'%')
+            </if>
+            <if test="bankCardRequest.bankId!=null" >
+                and bc.bank_id = #{bankCardRequest.bankId}
+            </if>
+            <if test="bankCardRequest.bankNum!=null" >
+                and bc.bank_card_num = #{bankCardRequest.bankNum}
+            </if>
+        </where>
+        ORDER BY
+        bc.created_at DESC
+    </select>
+
+    <select id="getBankcardCount" resultType="java.lang.Long">
+        SELECT
+            count(*)
+        FROM
+            bank_card bc
+            LEFT JOIN doctor d ON bc.user_id = d.id
+            LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+            LEFT JOIN bs_user_doctor bud ON bud.doctor_id = d.id and bud.ud_status = 0
+            LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+        WHERE
+            bc.user_type != 0
+            <if test="bankCardRequest.doctorId!=null" >
+                and d.id = #{bankCardRequest.doctorId}
+            </if>
+            <if test="bankCardRequest.doctorName!=null" >
+                and d.name like CONCAT('%',#{bankCardRequest.doctorName},'%')
+            </if>
+            <if test="bankCardRequest.cardType!=null" >
+                and bc.card_type = #{bankCardRequest.cardType}
+            </if>
+            <if test="bankCardRequest.name!=null" >
+                and bc.NAME like CONCAT('%',#{bankCardRequest.name},'%')
+            </if>
+            <if test="bankCardRequest.bankId!=null" >
+                and bc.bank_id = #{bankCardRequest.bankId}
+            </if>
+            <if test="bankCardRequest.bankNum!=null" >
+                and bc.bank_card_num = #{bankCardRequest.bankNum}
+            </if>
+    </select>
+
+
+
+    <select id="getBankcardById"
+            resultType="com.naiterui.ehp.bs.cms.modules.bankCard.dto.BankCardDTO">
+        SELECT
+        bc.id AS bankCardId,
+        bc.user_id AS doctorId,
+        d.uc_user_id AS doctorUcUserId,
+        d.NAME AS doctorName,
+        dh.NAME AS hospitalName,
+        bc.card_type AS cardType,
+        bc.bank_name AS bankName,
+        bc.NAME AS NAME,
+        bc.bank_card_num AS bankNum,
+        bc.created_at AS createdAt,
+        bc.changed_at AS changedAt,
+        bui.erp_id AS erpId,
+        bui.user_name AS bdName,
+        bc.idcard AS idCard,
+        bc.branch AS branch,
+        drr.agency_id AS agencyId
+        FROM
+        bank_card bc
+        LEFT JOIN doctor d ON bc.user_id = d.id
+        LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+        LEFT JOIN bs_user_doctor bud ON bud.doctor_id = d.id and bud.ud_status = 0
+        LEFT JOIN bs_user_info bui ON bui.id = bud.business_id
+        LEFT JOIN dr_record_relation drr ON d.id = drr.doctor_id
+        WHERE bc.id = #{bankCardId}
+    </select>
+
+    <select id="getBankCardInfoByDoctorIds" resultType="com.naiterui.ehp.bs.cms.modules.user.entity.BankCard">
+        select
+        *
+        from bank_card
+        where user_type = 1
+        and user_id in
+        <foreach collection="doctorIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+</mapper>

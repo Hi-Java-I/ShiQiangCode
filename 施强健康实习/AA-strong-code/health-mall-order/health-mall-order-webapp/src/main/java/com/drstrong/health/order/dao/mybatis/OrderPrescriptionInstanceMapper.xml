@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderPrescriptionInstanceMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderPrescriptionInstanceDO">
+        <id column="id" property="id"/>
+        <result column="order_parent_sn" property="orderParentSn"/>
+        <result column="instance_sn" property="instanceSn"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Manage_Query_By_Param">
+        select oopi.order_parent_sn as parentOrderSn,
+        oopi.instance_sn as instanceSn,
+        oopi.created_at as orderCreatedTime,
+        oo.payment_time as orderPayTime,
+        oop.hospital_id as agencyId,
+        oop.doctor_id as doctorId
+        from oms_order_prescription_instance as oopi
+        left join oms_order as oo on oo.order_sn = oopi.order_parent_sn
+        left join oms_order_prescription as oop on oo.order_sn = oop.order_parent_sn
+        left join oms_order_receiver as oor on oor.order_sn = oop.order_parent_sn
+        where oo.del_flag = 0 and oopi.del_flag = 0 and oo.pay_status > 0
+        <if test="queryParam.parentOrderSn != null">
+            and oopi.order_parent_sn = #{queryParam.parentOrderSn}
+        </if>
+        <if test="queryParam.agencyId != null">
+            and oop.hospital_id = #{queryParam.agencyId}
+        </if>
+        <if test="queryParam.createStartTime != null and queryParam.createEndTime != null">
+            and oo.created_at between #{queryParam.createStartTime} and #{queryParam.createEndTime}
+        </if>
+        <if test="queryParam.payStartTime != null and queryParam.payEndTime != null">
+            and oo.payment_time between #{queryParam.payStartTime} and #{queryParam.payEndTime}
+        </if>
+        <if test="queryParam.instanceSnList != null and queryParam.instanceSnList.size() > 0">
+            and oopi.instance_sn in
+            <foreach collection="queryParam.instanceSnList" item="sn" open="(" close=")" separator=",">
+                #{sn}
+            </foreach>
+        </if>
+        <if test="queryParam.patientUcIdList != null and queryParam.patientUcIdList.size() > 0">
+            and oo.user_id in
+            <foreach collection="queryParam.patientUcIdList" item="userUcId" open="(" close=")" separator=",">
+                #{userUcId}
+            </foreach>
+        </if>
+        <if test="queryParam.receiverPhone != null">
+            and oor.phone = #{queryParam.receiverPhone}
+        </if>
+        <if test="queryParam.payTransactionId != null">
+            and oo.pay_transaction_id = #{queryParam.payTransactionId}
+        </if>
+        GROUP BY oopi.order_parent_sn,oopi.instance_sn
+        order by oop.created_at desc,oo.payment_time desc
+    </sql>
+
+    <select id="pageQueryTreatmentPlan" resultType="com.drstrong.health.order.model.vo.TreatmentPlanPurchaseDetailVO">
+        <include refid="Manage_Query_By_Param"/>
+    </select>
+
+    <select id="queryTreatmentPlanList" resultType="com.drstrong.health.order.model.vo.TreatmentPlanPurchaseDetailVO">
+        <include refid="Manage_Query_By_Param"/>
+    </select>
+
+</mapper>

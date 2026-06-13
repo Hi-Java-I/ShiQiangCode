@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.RemarkInfoDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.RemarkInfoEntity">
+        <id column="id" property="id" />
+        <result column="remark_id" property="remarkId" />
+        <result column="remark_person_type" property="remarkPersonType" />
+        <result column="be_remark_id" property="beRemarkId" />
+        <result column="be_remark_uc_user_id" property="beRemarkUcUserId" />
+        <result column="be_remark_content" property="beRemarkContent" />
+        <result column="be_remark_type" property="beRemarkType" />
+        <result column="be_remark_person_type" property="beRemarkPersonType" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, remark_id, remark_person_type, be_remark_id, be_remark_uc_user_id, be_remark_content, be_remark_type, be_remark_person_type, del_flag, created_at, created_by, changed_at, changed_by
+    </sql>
+
+</mapper>

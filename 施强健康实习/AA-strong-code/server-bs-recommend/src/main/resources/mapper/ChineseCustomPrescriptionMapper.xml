@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ChineseCustomPrescriptionMapper">
+
+    <select id="getChineseCustomPrescriptionPage" resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.CmsCommonPrescriptionVO">
+        SELECT
+            ccp.id,
+            ccp.name,
+            ccp.diagonse,
+            ccp.doctor_id,
+            d.name,
+            ccp.frequency
+        FROM chinese_custom_prescription ccp
+        LEFT JOIN doctor d ON ccp.doctor_id = d.id
+        <where>
+            ccp.invalid = 0
+             <if test="prescriptionId != null and prescriptionId != ''">
+                 AND ccp.id = #{prescriptionId}
+             </if>
+             <if test="doctorId != null and doctorId != ''">
+                 AND ccp.doctor_id = #{doctorId}
+             </if>
+             <if test="diagnosis != null and diagnosis != ''">
+                 AND ccp.diagnosis like CONCAT('%',#{diagnosis},'%')
+             </if>
+        </where>
+        ORDER BY ccp.frequency DESC
+    </select>
+
+    <select id="queryChineseCustomPrescription"
+            resultType="com.naiterui.ehp.bs.recommend.bean.ChineseCustomPrescription">
+        SELECT
+        DISTINCT ccp.*
+        FROM chinese_custom_prescription ccp
+        LEFT JOIN chinese_custom_prescription_diagnosis ccpd ON ccpd.prescription_id = ccp.id
+        WHERE ccp.doctor_id= #{doctorId}
+        <if test="keyword != null and keyword != ''">
+            AND (ccp.name like CONCAT('%',#{keyword},'%')
+            OR ccpd.diagnosis_name like CONCAT('%',#{keyword},'%'))
+        </if>
+    </select>
+
+</mapper>

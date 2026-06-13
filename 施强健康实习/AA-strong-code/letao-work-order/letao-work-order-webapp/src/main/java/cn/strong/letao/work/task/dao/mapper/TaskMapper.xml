@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.TaskMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List_Task">
+        t.id as taskId, t.title, t.business_type, t.type, t.priority, t.state, t.parent_id, t.parent_path, t.remark, t.belong_user_id, t.start_time, t.timeout_time, t.complete_time, t.extra_info, t.created_on, t.created_by, t.modified_on, t.modified_by, t.sub_state_secondState
+    </sql>
+
+    <select id="queryTaskAndParticipant" resultType="cn.strong.letao.work.order.model.dto.TaskAndParticipantDTO">
+        select <include refid="Base_Column_List_Task"/>,
+        tp.participant_id, tp.participant_type
+        from (select * from task_info where id = #{taskId}) wi
+        left join task_participant tp
+        on wi.id = tp.task_id;
+    </select>
+
+    <select id="queryTaskAndParticipantList" resultType="cn.strong.letao.work.order.model.dto.TaskAndParticipantDTO">
+        SELECT
+        <include refid="Base_Column_List_Task"/>,
+        tp.participant_id as chargeUserId
+        FROM task_info t
+        LEFT JOIN task_participant tp on t.id = tp.task_id and tp.participant_type = 1 and tp.is_deleted = 0
+        WHERE t.is_deleted = 0
+        <trim prefix="AND (" suffix=")" prefixOverrides="AND">
+            <if test="taskAuthInfo.orgRootId != null">
+                AND t.tenant_id = #{taskAuthInfo.orgRootId}
+            </if>
+            <if test="taskAuthInfo.systemId != null">
+                AND t.system_id = #{taskAuthInfo.systemId}
+            </if>
+            <if test="req.parentId != null">
+                AND t.parent_id = #{req.parentId}
+            </if>
+            <!-- 排班用（临时方案） -->
+            <if test="req.parentId == null and req.isTask != null and req.isTask ">
+                AND t.parent_id > -1
+            </if>
+            <if test="req.type != null">
+                AND t.type = #{req.type}
+            </if>
+            <if test="req.priorities != null and req.priorities.size > 0 ">
+                AND t.priority in
+                <foreach collection="req.priorities" item ="priority" open="(" close=")" separator=",">
+                    #{priority}
+                </foreach>
+            </if>
+            <if test="req.belongUserIds != null and req.belongUserIds.size > 0 ">
+                AND t.belong_user_id in
+                <foreach collection="req.belongUserIds" item ="belongUserId" open="(" close=")" separator=",">
+                    #{belongUserId}
+                </foreach>
+            </if>
+            <if test="req.createUserIds != null and req.createUserIds.size > 0 ">
+                AND t.created_by in
+                <foreach collection="req.createUserIds" item ="createUserId" open="(" close=")" separator=",">
+                    #{createUserId}
+                </foreach>
+            </if>
+
+            <choose>
+                <when test="req.states != null and req.states.size > 0 ">
+                    <if test="req.subStateSecondState != null">
+                        AND ( t.state in
+                        <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                            #{state}
+                        </foreach>
+                        OR ( t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500) ) )
+                    </if>
+
+                    <if test="req.subStateSecondState == null">
+                        <choose>
+                            <when test="req.unFinalStates != null and req.unFinalStates.size > 0 ">
+                                AND ( t.state in
+                                <foreach collection="req.unFinalStates" item ="unFinalState" open="(" close=")" separator=",">
+                                    #{unFinalState}
+                                </foreach>
+                                AND ( t.sub_state_secondState is null or t.sub_state_secondState &lt;&gt; 6 )
+                                <if test="req.finalStates != null and req.finalStates.size > 0 ">
+                                    OR t.state in
+                                    <foreach collection="req.finalStates" item ="finalState" open="(" close=")" separator=",">
+                                        #{finalState}
+                                    </foreach>
+                                </if>
+                                )
+                            </when>
+                            <otherwise>
+                                AND t.state in
+                                <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                                    #{state}
+                                </foreach>
+                            </otherwise>
+                        </choose>
+                    </if>
+                </when>
+                <otherwise>
+                    <if test="req.subStateSecondState != null">
+                        AND t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500)
+                    </if>
+                </otherwise>
+            </choose>
+
+            <if test="(req.states == null or req.states.size == 0 )and req.inverseStates != null and req.inverseStates.size > 0 ">
+                AND t.state not in
+                <foreach collection="req.inverseStates" item ="inverseState" open="(" close=")" separator=",">
+                    #{inverseState}
+                </foreach>
+            </if>
+
+            <if test="req.chargeUserIds != null and req.chargeUserIds.size > 0 ">
+                AND tp.participant_id in
+                <foreach collection="req.chargeUserIds" item ="chargeUserId" open="(" close=")" separator=",">
+                    #{chargeUserId}
+                </foreach>
+            </if>
+            <if test="req.startTime != null">
+                AND DATE_FORMAT(t.start_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{req.startTime},'%Y-%m-%d')
+            </if>
+            <if test="req.endTime != null">
+                AND DATE_FORMAT(t.timeout_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{req.endTime},'%Y-%m-%d')
+            </if>
+            <if test="req.title != null and req.title != ''">
+                AND t.title like concat('%', #{req.title}, '%')
+            </if>
+        </trim>
+        <choose>
+            <when test="req.modifiedOnSort != null and req.modifiedOnSort != ''">
+                ORDER BY t.modified_on ${req.modifiedOnSort}
+            </when>
+            <otherwise>
+                ORDER BY t.id ${req.idSort}
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getParentIdsByBelongUserIdOrChargeUserId" resultType="java.lang.Long">
+        SELECT distinct t.parent_id
+        FROM task_info t
+        LEFT JOIN task_participant tp on t.id = tp.task_id and tp.participant_type = 1 and tp.is_deleted = 0
+        WHERE t.is_deleted = 0 and t.parent_id > 0
+        and ( t.belong_user_id = #{userId} or tp.participant_id = #{userId} )
+    </select>
+
+    <select id="queryParticipateParentList" resultType="cn.strong.letao.work.order.model.dto.TaskAndParticipantDTO">
+        SELECT
+        <include refid="Base_Column_List_Task"/>,
+        tp.participant_id as chargeUserId
+        FROM task_info t
+        LEFT JOIN task_participant tp on t.id = tp.task_id and tp.participant_type = 1 and tp.is_deleted = 0
+        WHERE t.is_deleted = 0
+        <trim prefix="AND (" suffix=")" prefixOverrides="AND">
+            <if test="taskAuthInfo.orgRootId != null">
+                AND t.tenant_id = #{taskAuthInfo.orgRootId}
+            </if>
+            <if test="taskAuthInfo.systemId != null">
+                AND t.system_id = #{taskAuthInfo.systemId}
+            </if>
+            <if test="req.parentId != null">
+                AND t.parent_id = #{req.parentId}
+            </if>
+            <if test="req.type != null">
+                AND t.type = #{req.type}
+            </if>
+
+            AND ( tp.participant_id = #{taskAuthInfo.operatorId}
+            <if test="ids != null and ids.size > 0 ">
+                OR t.id in
+                <foreach collection="ids" item ="id" open="(" close=")" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+            )
+
+            <if test="req.belongUserIds != null and req.belongUserIds.size > 0 ">
+                AND t.belong_user_id in
+                <foreach collection="req.belongUserIds" item ="belongUserId" open="(" close=")" separator=",">
+                    #{belongUserId}
+                </foreach>
+            </if>
+            <if test="req.createUserIds != null and req.createUserIds.size > 0 ">
+                AND t.created_by in
+                <foreach collection="req.createUserIds" item ="createUserId" open="(" close=")" separator=",">
+                    #{createUserId}
+                </foreach>
+            </if>
+
+            <choose>
+                <when test="req.states != null and req.states.size > 0 ">
+                    <if test="req.subStateSecondState != null">
+                        AND ( t.state in
+                        <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                            #{state}
+                        </foreach>
+                        OR ( t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500) ) )
+                    </if>
+
+                    <if test="req.subStateSecondState == null">
+                        <choose>
+                            <when test="req.unFinalStates != null and req.unFinalStates.size > 0 ">
+                                AND ( t.state in
+                                <foreach collection="req.unFinalStates" item ="unFinalState" open="(" close=")" separator=",">
+                                    #{unFinalState}
+                                </foreach>
+                                AND ( t.sub_state_secondState is null or t.sub_state_secondState &lt;&gt; 6 )
+                                <if test="req.finalStates != null and req.finalStates.size > 0 ">
+                                    OR t.state in
+                                    <foreach collection="req.finalStates" item ="finalState" open="(" close=")" separator=",">
+                                        #{finalState}
+                                    </foreach>
+                                </if>
+                                )
+                            </when>
+                            <otherwise>
+                                AND t.state in
+                                <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                                    #{state}
+                                </foreach>
+                            </otherwise>
+                        </choose>
+                    </if>
+                </when>
+                <otherwise>
+                    <if test="req.subStateSecondState != null">
+                        AND t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500)
+                    </if>
+                </otherwise>
+            </choose>
+
+            <if test="req.chargeUserIds != null and req.chargeUserIds.size > 0 ">
+                AND tp.participant_id in
+                <foreach collection="req.chargeUserIds" item ="chargeUserId" open="(" close=")" separator=",">
+                    #{chargeUserId}
+                </foreach>
+            </if>
+            <if test="req.startTime != null">
+                AND DATE_FORMAT(t.start_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{req.startTime},'%Y-%m-%d')
+            </if>
+            <if test="req.endTime != null">
+                AND DATE_FORMAT(t.timeout_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{req.endTime},'%Y-%m-%d')
+            </if>
+            <if test="req.title != null and req.title != ''">
+                AND t.title like concat('%', #{req.title}, '%')
+            </if>
+        </trim>
+        <choose>
+            <when test="req.modifiedOnSort != null and req.modifiedOnSort != ''">
+                ORDER BY t.modified_on ${req.modifiedOnSort}
+            </when>
+            <otherwise>
+                ORDER BY t.id ${req.idSort}
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="queryTaskListByCreatedByOrIds" resultType="cn.strong.letao.work.order.model.response.task.SelectTaskResp">
+        SELECT
+        <include refid="Base_Column_List_Task"/>
+        FROM task_info t
+        WHERE t.id in (
+        SELECT t.id
+        FROM task_info t
+        WHERE t.is_deleted = 0
+        <trim prefix="AND (" suffix=")" prefixOverrides="AND">
+            <if test="taskAuthInfo.orgRootId != null">
+                AND t.tenant_id = #{taskAuthInfo.orgRootId}
+            </if>
+            <if test="taskAuthInfo.systemId != null">
+                AND t.system_id = #{taskAuthInfo.systemId}
+            </if>
+
+            <if test="req.type != null">
+                AND t.type = #{req.type}
+            </if>
+
+            <if test="req.createdBys != null and req.createdBys.size > 0 ">
+                AND t.created_by in
+                <foreach collection="req.createdBys" item ="createdBy" open="(" close=")" separator=",">
+                    #{createdBy}
+                </foreach>
+            </if>
+
+            AND ( t.created_by = #{taskAuthInfo.operatorId}
+            <if test="ids != null and ids.size > 0 ">
+                OR t.id in
+                <foreach collection="ids" item ="id" open="(" close=")" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+            )
+
+            <choose>
+                <when test="req.states != null and req.states.size > 0 ">
+                    <if test="req.subStateSecondState != null">
+                        AND ( t.state in
+                        <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                            #{state}
+                        </foreach>
+                        OR ( t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500) ) )
+                    </if>
+
+                    <if test="req.subStateSecondState == null">
+                        <choose>
+                            <when test="req.unFinalStates != null and req.unFinalStates.size > 0 ">
+                                AND ( t.state in
+                                <foreach collection="req.unFinalStates" item ="unFinalState" open="(" close=")" separator=",">
+                                    #{unFinalState}
+                                </foreach>
+                                AND ( t.sub_state_secondState is null or t.sub_state_secondState &lt;&gt; 6 )
+                                <if test="req.finalStates != null and req.finalStates.size > 0 ">
+                                    OR t.state in
+                                    <foreach collection="req.finalStates" item ="finalState" open="(" close=")" separator=",">
+                                        #{finalState}
+                                    </foreach>
+                                </if>
+                                )
+                            </when>
+                            <otherwise>
+                                AND t.state in
+                                <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                                    #{state}
+                                </foreach>
+                            </otherwise>
+                        </choose>
+                    </if>
+                </when>
+                <otherwise>
+                    <if test="req.subStateSecondState != null">
+                        AND t.sub_state_secondState = #{req.subStateSecondState} and t.state not in (200, 500)
+                    </if>
+                </otherwise>
+            </choose>
+
+            <if test="req.startTime != null">
+                AND DATE_FORMAT(t.start_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{req.startTime},'%Y-%m-%d')
+            </if>
+            <if test="req.endTime != null">
+                AND DATE_FORMAT(t.timeout_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{req.endTime},'%Y-%m-%d')
+            </if>
+            <if test="req.title != null and req.title != ''">
+                AND t.title like concat('%', #{req.title}, '%')
+            </if>
+        </trim>
+        )
+
+        <choose>
+            <when test="req.modifiedOnSort != null and req.modifiedOnSort != ''">
+                ORDER BY t.modified_on ${req.modifiedOnSort}
+            </when>
+            <otherwise>
+                ORDER BY t.id ${req.idSort}
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getTaskTypeIdsByBelongUserIdAndTaskTypeIds" resultType="java.lang.Long">
+        SELECT task_type_id
+        FROM task_info
+        WHERE belong_user_id = #{belongUserId}
+        AND is_deleted = 0
+        <if test="taskTypeIds != null and taskTypeIds.size > 0 ">
+            AND task_type_id in
+            <foreach collection="taskTypeIds" item ="taskTypeId" open="(" close=")" separator=",">
+                #{taskTypeId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getTaskTypeIdsByBelongUserIdAndStates" resultType="java.lang.Long">
+        SELECT task_type_id
+          FROM task_info
+         WHERE belong_user_id = #{belongUserId}
+           AND is_deleted = 0
+        <if test="states != null and states.size > 0 ">
+            AND state in
+            <foreach collection="states" item ="state" open="(" close=")" separator=",">
+                #{state}
+            </foreach>
+        </if>
+        <if test="systemId != null">
+            AND system_id = #{systemId}
+        </if>
+          AND task_type_id &gt; 0
+    </select>
+
+</mapper>

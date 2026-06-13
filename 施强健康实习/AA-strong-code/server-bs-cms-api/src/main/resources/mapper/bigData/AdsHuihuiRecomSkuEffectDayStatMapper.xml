@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.bigData.mapper.AdsHuihuiRecomSkuEffectDayStatMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.bigData.entity.AdsHuihuiRecomSkuEffectDayStat">
+        <id column="id" property="id"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="diagnosis_id" property="diagnosisId"/>
+        <result column="diagnosis_name" property="diagnosisName"/>
+        <result column="cure_cnt" property="cureCnt"/>
+        <result column="effective_cnt" property="effectiveCnt"/>
+        <result column="invalid_cnt" property="invalidCnt"/>
+        <result column="judge_cnt" property="judgeCnt"/>
+        <result column="valid_rate" property="validRate"/>
+        <result column="cure_rate" property="cureRate"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_at" property="changedAt"/>
+    </resultMap>
+
+    <!-- Define the resultMap for RecomSkuEffectDayStatResponse -->
+    <resultMap id="recomSkuEffectDayStatResultMap"
+               type="com.naiterui.ehp.bs.cms.modules.bigData.response.RecomSkuEffectDayStatResponse">
+        <id property="id" column="id"/>
+        <result property="diagnosisName" column="diagnosis_name"/>
+        <result property="skuId" column="sku_id"/>
+        <result property="skuCode" column="sku_code"/>
+        <result property="skuName" column="sku_name"/>
+        <result property="judgeCnt" column="judge_cnt"/>
+        <result property="validRateStr" column="valid_rate_str"/>
+        <result property="cureRateStr" column="cure_rate_str"/>
+        <result property="diagnosisId" column="diagnosis_id"/>
+        <result property="cureCnt" column="cure_cnt"/>
+        <result property="effectiveCnt" column="effective_cnt"/>
+        <result property="invalidCnt" column="invalid_cnt"/>
+        <result property="validRate" column="valid_rate"/>
+        <result property="cureRate" column="cure_rate"/>
+        <result property="validRateStr" column="validRateStr"/>
+        <result property="cureRateStr" column="cureRateStr"/>
+    </resultMap>
+
+    <sql id="baseRecomSkuEffectDayStatResponsetByDataAnalyseEffectivenessRequest">
+        SELECT
+        id,
+        diagnosis_name,
+        sku_code,
+        sku_name,
+        judge_cnt,
+        diagnosis_id,
+        cure_cnt,
+        effective_cnt,
+        invalid_cnt,
+        ROUND(valid_rate,2) as valid_rate,
+        ROUND(cure_rate,2)  as cure_rate,
+        CONCAT(ROUND(valid_rate,2), '%') AS validRateStr,
+        CONCAT(ROUND(cure_cnt,2), '%') AS cureRateStr
+        FROM ads_huihui_recom_sku_effect_day_stat
+        <where>
+            <if test="request.diagnosisName != null and request.diagnosisName !='' ">
+                AND diagnosis_name LIKE CONCAT('%', #{request.diagnosisName},'%')
+            </if>
+            <if test="request.skuCode != null and request.skuCode !='' ">
+                AND sku_code = #{request.skuCode}
+            </if>
+            <if test="request.skuName != null  and request.skuName !='' ">
+                AND sku_name LIKE CONCAT('%', #{request.skuName},'%')
+            </if>
+            <if test="request.skuName != null  and request.skuName !='' ">
+                AND sku_name = #{request.skuName}
+            </if>
+            <if test="request.diagnosisIdList != null and request.diagnosisIdList.size()>0 ">
+                AND diagnosis_id IN
+                <foreach item="id" collection="request.diagnosisIdList" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectRecomSkuEffectDayStatResponsetByDataAnalyseEffectivenessRequest"
+            resultMap="recomSkuEffectDayStatResultMap"
+            resultType="com.naiterui.ehp.bs.cms.modules.bigData.response.RecomSkuEffectDayStatResponse">
+        <include refid="baseRecomSkuEffectDayStatResponsetByDataAnalyseEffectivenessRequest"/>
+    </select>
+
+    <select id="pageRecomSkuEffectDayStatResponsetByDataAnalyseEffectivenessRequest"
+            resultMap="recomSkuEffectDayStatResultMap"
+            resultType="com.naiterui.ehp.bs.cms.modules.bigData.response.RecomSkuEffectDayStatResponse">
+        <include refid="baseRecomSkuEffectDayStatResponsetByDataAnalyseEffectivenessRequest"/>
+    </select>
+
+</mapper>

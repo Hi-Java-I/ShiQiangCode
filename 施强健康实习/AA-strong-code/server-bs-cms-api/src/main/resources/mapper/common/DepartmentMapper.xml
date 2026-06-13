@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.common.mapper.DepartmentMapper">
+    <select id="findAll" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.Department">
+        select *
+        from dr_department
+        WHERE available = 1
+    </select>
+    
+    <select id="findByIds" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.DepartmentVO">
+        select id, name, parent_id
+        from dr_department WHERE available = 1 
+        <if test="departmentIds !=null and departmentIds.size != 0">
+            AND id IN
+            <foreach collection="departmentIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        ORDER BY id
+    </select>
+
+    <select id="findIdsByParentId" resultType="long">
+        select id
+        from dr_department
+        where available = 1
+        AND parent_id = #{parentId}
+    </select>
+
+</mapper>

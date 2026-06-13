@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.mall.product.StoreSkuInfoMapper">
+
+    <select id="getNeedFixMedicineCodeList" resultType="java.lang.String">
+        select medicine_code
+        from pms_western_medicine
+        where JSON_CONTAINS(
+        medicine_classification_info,
+        JSON_OBJECT('materialsClassificationId', 466)
+        )
+        and backstage_category_id not in
+        <foreach collection="backstageCategoryIdList" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and del_flag = 0
+    </select>
+
+    <select id="getLabelcategoryInfo"
+            resultType="com.drstrong.health.datasync.constants.domain.model.LabelcategoryInfo">
+        select pli.id           as labelId,
+               pli.store_id     as storeId,
+               pli.label_name   as labelName,
+               pli.icon         as icon,
+               pli.system_flag  as systemFlag,
+               (
+                   CASE
+                       WHEN pli.system_flag = 1 THEN '系统默认值'
+                       WHEN pli.system_flag = 2 THEN '自定义'
+                       END
+                   )            as systemFlagValue,
+               pp.id            as categoryId,
+               pp.category_name as categoryName
+        from pms_label_info as pli
+                 join pms_product_backstage_category as pp on pp.id = pli.backstage_category_id
+        where pli.del_flag = 0
+          and pp.del_flag = 0
+    </select>
+
+</mapper>

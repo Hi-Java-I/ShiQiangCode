@@ -1,0 +1,958 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="897px" preserveAspectRatio="none" style="width:1585px;height:897px;background:#FFFFFF;" version="1.1" viewBox="0 0 1585 897" width="1585px" zoomAndPan="magnify"><defs/><g><rect height="26.4883" style="stroke:#00000000;stroke-width:1.0;fill:none;" width="136" x="717.75" y="5"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="126" x="722.75" y="23.5352">乐桃工作台系统依赖</text><!--MD5=[8d5aebd0f474a64034e97c7a51be1082]
+cluster leke--><g id="cluster_leke"><rect height="178" rx="2.5" ry="2.5" style="stroke:#444444;stroke-width:1.0;fill:none;stroke-dasharray:7.0,7.0;" width="331" x="1248.5" y="706.4883"/><text fill="#444444" font-family="sans-serif" font-size="6" font-style="italic" lengthAdjust="spacing" textLength="34" x="1397" y="714.2891">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="48" x="1390" y="733.957">乐课网</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="53" x="1387.5" y="748.9336">[System]</text></g><!--MD5=[9fe443861835c98cf9233ae8eab7276b]
+cluster letao--><g id="cluster_letao"><rect height="847" rx="2.5" ry="2.5" style="stroke:#444444;stroke-width:1.0;fill:none;stroke-dasharray:7.0,7.0;" width="1076" x="148.5" y="44.4883"/><text fill="#444444" font-family="sans-serif" font-size="6" font-style="italic" lengthAdjust="spacing" textLength="34" x="669.5" y="52.2891">«boundary»</text><text fill="#444444" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="654.5" y="71.957">乐桃平台</text><text fill="#444444" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="53" x="660" y="86.9336">[System]</text></g><!--MD5=[f7e76bd95abb2cdd2e0a4ea18d28c41f]
+entity notice--><g id="elem_notice"><rect fill="#999999" height="100.9766" rx="2.5" ry="2.5" style="stroke:#8A8A8A;stroke-width:0.5;" width="132" x="1264.5" y="767.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="105" x="1278" y="789.0898">«external_system»</text><image height="48" width="48" x="1306.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACjUlEQVR4Xu2XIZPCMBBG+f//oKoOh8OhcDgcDoXD4XC9N/nmdkLoJdskDMwcT5Wl1zw2m93eavgwVmng3XyFSvwDoXEc1+t1GnXTXwiOx2MactNfiAxdLpc06qa/0G63O5/PadRNf6Hr9Xo4HNKom85C+/1+miZ2Lf3CTU8hNgublvQMHYWUm5ZyFn2ETqdTYsOuoUjOortctAqxMFWMjZ0sIvQhgnXtsUmIJW+3GzZkSBFScr/f7WMF9UJkQjbWl7l4Z1FTMXHd6Ii1tERRKUR6poAViipps9k83riYJiG2zCLy22630V01VAoBNtSvfeQ63sFq6oVUNLZlqmig/TzeuIx6ITgHdM0mKklx2ipoEhrCWbO64aK9klqFhpAnG+/qBXU9WnQQGkJudIHcbJseA2l0jmVCGpn04tl+oymWRoMuf0WjIn9FLa8QZ4rHcdRnVUSy2Pj07wd/jlYcecYlZGOLE8SmHAJ6uwDl7Bhgv/BWMp6HmlpDPkkuIcGDlHxbW+gjyyNH/jIVjWWxKSwQMvI/8S/UFIqvbIuF2I7ZyjXIEGsneSJCboo2Q52Qup8q9PIL1+rUwt4YdfTAmdfFQkPIgSpJo8MgQjxp05lTOUuN0EupEeJkxeMiRgU0+5WTGiEroyl0plsgLqCp4SXEK0QpcEbs7JAG8qRCNhU+qm1mWlGRghDJV/P1nNg82s00+kROiEfop3N8Wn402dVsSb+YIyekFqIpNoXGQ6pImAaZzTKbaDbUVPXXABfEVeZjeFlIl3kkJxTDs1RGtqRWBSx1oblmQ83OmvqW7ikeQK+QkJMmA4yPENkE5K3is8nv3PRlQkLlqVWFhoPQhiZJ8lMj9FK+QiU+TugHWkH1FoKk8AoAAAAASUVORK5CYII=" y="791.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="112" x="1274.5" y="855.0898">乐课网消息服务</text></g><!--MD5=[edee336cd26bdd72690fbe68f9513e39]
+entity tutor--><g id="elem_tutor"><rect fill="#999999" height="100.9766" rx="2.5" ry="2.5" style="stroke:#8A8A8A;stroke-width:0.5;" width="132" x="1431.5" y="767.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="105" x="1445" y="789.0898">«external_system»</text><image height="48" width="48" x="1473.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACjUlEQVR4Xu2XIZPCMBBG+f//oKoOh8OhcDgcDoXD4XC9N/nmdkLoJdskDMwcT5Wl1zw2m93eavgwVmng3XyFSvwDoXEc1+t1GnXTXwiOx2MactNfiAxdLpc06qa/0G63O5/PadRNf6Hr9Xo4HNKom85C+/1+miZ2Lf3CTU8hNgublvQMHYWUm5ZyFn2ETqdTYsOuoUjOortctAqxMFWMjZ0sIvQhgnXtsUmIJW+3GzZkSBFScr/f7WMF9UJkQjbWl7l4Z1FTMXHd6Ii1tERRKUR6poAViipps9k83riYJiG2zCLy22630V01VAoBNtSvfeQ63sFq6oVUNLZlqmig/TzeuIx6ITgHdM0mKklx2ipoEhrCWbO64aK9klqFhpAnG+/qBXU9WnQQGkJudIHcbJseA2l0jmVCGpn04tl+oymWRoMuf0WjIn9FLa8QZ4rHcdRnVUSy2Pj07wd/jlYcecYlZGOLE8SmHAJ6uwDl7Bhgv/BWMp6HmlpDPkkuIcGDlHxbW+gjyyNH/jIVjWWxKSwQMvI/8S/UFIqvbIuF2I7ZyjXIEGsneSJCboo2Q52Qup8q9PIL1+rUwt4YdfTAmdfFQkPIgSpJo8MgQjxp05lTOUuN0EupEeJkxeMiRgU0+5WTGiEroyl0plsgLqCp4SXEK0QpcEbs7JAG8qRCNhU+qm1mWlGRghDJV/P1nNg82s00+kROiEfop3N8Wn402dVsSb+YIyekFqIpNoXGQ6pImAaZzTKbaDbUVPXXABfEVeZjeFlIl3kkJxTDs1RGtqRWBSx1oblmQ83OmvqW7ikeQK+QkJMmA4yPENkE5K3is8nv3PRlQkLlqVWFhoPQhiZJ8lMj9FK+QiU+TugHWkH1FoKk8AoAAAAASUVORK5CYII=" y="791.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="112" x="1441.5" y="855.0898">乐课网用户服务</text></g><!--MD5=[7b30460008fc71f9986330c33ee2d290]
+entity gateway--><g id="elem_gateway"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="89" x="680" y="105.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="692" y="127.0898">«container»</text><image height="48" width="48" x="700.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="129.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="32" x="708.5" y="193.0898">网关</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="69" x="690" y="208.0664">[Http Proxy]</text></g><!--MD5=[2a2ef51805cc056a5bb611fce0cb06ce]
+entity workorder--><g id="elem_workorder"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="103" x="165" y="310.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="184" y="332.0898">«container»</text><image height="48" width="48" x="192.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="334.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="184.5" y="398.0898">工单系统</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="83" x="175" y="413.0664">[Rest Services]</text></g><!--MD5=[62712c3e8a606f7e5116ef99ea9b5d12]
+entity message--><g id="elem_message"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="158" x="599.5" y="515.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="646" y="537.0898">«container»</text><image height="48" width="48" x="654.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="539.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="646.5" y="603.0898">消息服务</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="138" x="609.5" y="618.0664">[Rest Services &amp; Dubbo]</text></g><!--MD5=[64e0c233c822822e37b8e534244474c5]
+entity apps--><g id="elem_apps"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="158" x="303.5" y="310.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="350" y="332.0898">«container»</text><image height="48" width="48" x="358.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="334.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="350.5" y="398.0898">应用中心</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="138" x="313.5" y="413.0664">[Rest Services &amp; Dubbo]</text></g><!--MD5=[734ea825ff1e68e5efe5e73f1ecb4f5b]
+entity oauth--><g id="elem_oauth"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="158" x="496.5" y="310.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="543" y="332.0898">«container»</text><image height="48" width="48" x="551.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="334.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="128" x="511.5" y="398.0898">开放接口认证中心</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="138" x="506.5" y="413.0664">[Rest Services &amp; Dubbo]</text></g><!--MD5=[8fc3522a43f8c7199df5e09e5bb0188e]
+entity user--><g id="elem_user"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="158" x="1050.5" y="310.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="1097" y="332.0898">«container»</text><image height="48" width="48" x="1105.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="334.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="1097.5" y="398.0898">用户中心</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="138" x="1060.5" y="413.0664">[Rest Services &amp; Dubbo]</text></g><!--MD5=[5efd806f285230177069469d847ad47a]
+entity account--><g id="elem_account"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="158" x="861.5" y="515.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="908" y="537.0898">«container»</text><image height="48" width="48" x="916.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="539.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="908.5" y="603.0898">账号中心</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="138" x="871.5" y="618.0664">[Rest Services &amp; Dubbo]</text></g><!--MD5=[e29493a8775effcafa538aa0485107d1]
+entity auth--><g id="elem_auth"><rect fill="#438DD5" height="115.1094" rx="2.5" ry="2.5" style="stroke:#3C7FC0;stroke-width:0.5;" width="85" x="778" y="760.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="65" x="788" y="782.0898">«container»</text><image height="48" width="48" x="796.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACsklEQVR4Xu2XT0ocQRTGvVsfYC7gAbyAB8gB4sqVuMvCRZbusgruAm5ciBgICCIIgiEJRASh86M/eBT9OlWvq0oUdPgW3W96pn7z1ftTszV8PH9V2vKhl9U7UElvAGizf7F9+N3Hg+oPhI6+3flgUP2BcOj06o+PB9Uf6MPx9dfLXz4eVH+gy9u/Bye3Ph5UZ6C9LzfjOLJr/q2gegKxWdC02DN0BJI3Leks9QE6Pruf0bBrIOKZfzivViAWJouhscoiQh8iWNcem4BY8ubnIzQ4pAiW/H54stsK1QPhhGisL3PxkklNxqR5oxJraYlSJRD2jNPLEkWZtPPph394lZqA2DKLiG/385V/eJUqgRA05K/dcp3uYLXqgZQ0tmXKaF60H/9wXPVAiBRO249MSm2rUBPQMNWa5Q0X7ZnUCjRMPtl4Vy+o69FSB6Bh8kYXwC22aYiDZ5J1QBqZ9OLFfqMp5uPg8ikaFf4VsaJA1BRfR6kvokizxTbu7wcfB8t/MFUIyMYWFcSm4BDS6QLJM7xB7BfcMsMPNbWGvEkhIIkvkvm2tqRblgcO/zIZDWWxKawAMuV/4v+kplA8sq0GYjsWM9eEQ6w984kI3hRphjogdT9lKLsgca1OrZedGFV6KOjraqBh8kCZpNFhIkJ81qYzVbmoGqBnVQ0QlZWOi1RKoMW3gqoBsjQap85EMulsZMGx4RASBSIVqBGrHWzAJyWyoXCrtplpRUUVgDBfzTdSsXlpN318phwQX6GfTvm0/Gjc1Wzxb3nlgNRCNMXGqfFgFYZpkNkss4lmQ01Zzw5qE4krzXVY8AulygGl4ruURrakVkVQ6kJzzYaa1Zr6lp4pFmAUSBKTJgPaTMcuExEeMO7Z5A9u+jogSempVSUNBxv72s3UpLhqgJ5V70AlvTqgf2H6uTXfTevfAAAAAElFTkSuQmCC" y="784.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="64" x="788.5" y="848.0898">认证中心</text><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="47" x="797" y="863.0664">[Dubbo]</text></g><!--MD5=[ab9ce1fcd0977b486901462622f0229e]
+entity huihui--><g id="elem_huihui"><rect fill="#999999" height="100.9766" rx="2.5" ry="2.5" style="stroke:#8A8A8A;stroke-width:0.5;" width="125" x="7" y="112.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="105" x="17" y="134.0898">«external_system»</text><image height="48" width="48" x="45.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACjUlEQVR4Xu2XIZPCMBBG+f//oKoOh8OhcDgcDoXD4XC9N/nmdkLoJdskDMwcT5Wl1zw2m93eavgwVmng3XyFSvwDoXEc1+t1GnXTXwiOx2MactNfiAxdLpc06qa/0G63O5/PadRNf6Hr9Xo4HNKom85C+/1+miZ2Lf3CTU8hNgublvQMHYWUm5ZyFn2ETqdTYsOuoUjOortctAqxMFWMjZ0sIvQhgnXtsUmIJW+3GzZkSBFScr/f7WMF9UJkQjbWl7l4Z1FTMXHd6Ii1tERRKUR6poAViipps9k83riYJiG2zCLy22630V01VAoBNtSvfeQ63sFq6oVUNLZlqmig/TzeuIx6ITgHdM0mKklx2ipoEhrCWbO64aK9klqFhpAnG+/qBXU9WnQQGkJudIHcbJseA2l0jmVCGpn04tl+oymWRoMuf0WjIn9FLa8QZ4rHcdRnVUSy2Pj07wd/jlYcecYlZGOLE8SmHAJ6uwDl7Bhgv/BWMp6HmlpDPkkuIcGDlHxbW+gjyyNH/jIVjWWxKSwQMvI/8S/UFIqvbIuF2I7ZyjXIEGsneSJCboo2Q52Qup8q9PIL1+rUwt4YdfTAmdfFQkPIgSpJo8MgQjxp05lTOUuN0EupEeJkxeMiRgU0+5WTGiEroyl0plsgLqCp4SXEK0QpcEbs7JAG8qRCNhU+qm1mWlGRghDJV/P1nNg82s00+kROiEfop3N8Wn402dVsSb+YIyekFqIpNoXGQ6pImAaZzTKbaDbUVPXXABfEVeZjeFlIl3kkJxTDs1RGtqRWBSx1oblmQ83OmvqW7ikeQK+QkJMmA4yPENkE5K3is8nv3PRlQkLlqVWFhoPQhiZJ8lMj9FK+QiU+TugHWkH1FoKk8AoAAAAASUVORK5CYII=" y="136.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="96" x="21.5" y="200.0898">茴茴医助平台</text></g><!--MD5=[e466e7f1b20257f8526cf9cd5a626cc0]
+entity erp--><g id="elem_erp"><rect fill="#999999" height="100.9766" rx="2.5" ry="2.5" style="stroke:#8A8A8A;stroke-width:0.5;" width="125" x="1241" y="522.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="105" x="1251" y="544.0898">«external_system»</text><image height="48" width="48" x="1279.5" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAACrUlEQVR4Xs2Yq5LDMAxF9///wGhZWFhYUVlZWVlRWVlZWPaONXWd64ekNJ3uQXko9rUsy4p/wh78RvjpJn74gZNhGG632xLBBW7Zwslbgs7ns0jJuVwu73hro6DD4TDPM2t5glfH45G/seEWNI7j/X5nCTUej8c0Tfy9hkMQJuJ6vXK3Gt7AsgrCFHBXHhBY3GIDXRDcDudzD36MgdUTlC/pvUD8IQq5p4y6IIQLnMyNrcGIEVIYNFw4RnCBWzzsLEABNq3UUBGERvstwm3q8oGB6l2kMf6MBGGU/XDxrmQ1/jByanAlSHVMbmxHTRb59L0EwT1smGFft1X6EZmH+UsQXMeGT1TfDBF+uqYTUj5BCIJkQ5xOJ9pGYIyHbPekFRI+QdUoVjdXGPA37XTvEFSdLPiA7WqQq6q1iuAQVLoHQ2ejNuInNbFZBaGV9DbRb5qAMQUZUgDCH4sOr3Ahk2gVhI/TW8E4WR1kf4VKaVzm0Sqo3JyNpVkV9I0GJQdiKkUEOoWrrILKACIDF2VrgkNQbhdi9iMDF/CupPsp7rsh1hSSLb8mSBKBlCghblY+QaWTycBF2ZrgmLLdg1oiGs3KxofQlhRlFbT7sg/PmkIUpJRmFbTEJghvYkwFGi7gGBkSLkSZ4BBUTvw3t44lLo1kkDBOXL659v8aHIKWmpPCF8uP5R8WaEujKsr5SAmbh33JR4v8fDAvQUFLxKqfWnR8sxRV10rQFIsB/iJj9x9FvKUdcyVI6BS/AgJZlTVpv9Jz4zCkIijEIFV/N5e4t2w7bOicQ9YFCaP2q7+BjccxOf0caKeVLQldUIiJXw2sPtWTlyomQcKw6UDt9qFDz4S6khPeHCG4BQmtbVJoLWkLGwWFdkXRWdIWtgsSxuxg3xsuVd4VJEDHO17J+QMPovEfRPViuAAAAABJRU5ErkJggg==" y="546.6211"/><text fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="bold" lengthAdjust="spacing" textLength="63" x="1272" y="610.0898">ERP系统</text></g><!--MD5=[856460606661a8fbb73e35fc699befb5]
+link gateway to auth--><g id="link_gateway_auth"><path d="M735.57,220.5783 C740.72,247.7283 746.73,280.7383 751.5,310.4883 C776.83,468.6483 800.74,655.5583 812.64,752.0683 " fill="none" id="gateway-to-auth" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="813.65,760.2683,815.6566,751.9633,809.701,752.6916,813.65,760.2683" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="788.5" y="468.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="777.5" y="482.2227">[dubbo]</text></g><!--MD5=[4a55425df6af565f4283cfd6c43fa4ca]
+link gateway to account--><g id="link_gateway_account"><path d="M769.28,181.9883 C801.39,196.6483 844.01,219.9183 873.5,250.4883 C939.53,318.9483 947.96,434.7083 945.81,507.0483 " fill="none" id="gateway-to-account" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="945.52,515.2183,948.8041,507.3307,942.808,507.1161,945.52,515.2183" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="954.5" y="365.5898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="943.5" y="379.7227">[dubbo]</text></g><!--MD5=[4a55425df6af565f4283cfd6c43fa4ca]
+link gateway to account--><g id="link_gateway_account"><path d="M769.03,207.3383 C780.93,220.4483 793.09,235.3883 802.5,250.4883 C846.79,321.5883 839.3,348.5783 872.5,425.4883 C884.23,452.6683 897.85,482.3483 909.81,507.8383 " fill="none" id="gateway-to-account-1" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="913.3,515.2583,912.6162,506.7417,907.1848,509.2913,913.3,515.2583" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="877" y="365.5898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="873.5" y="379.7227">[http]</text></g><!--MD5=[f127de17eda4ae396c7901827f9e5e95]
+link gateway to oauth--><g id="link_gateway_oauth"><path d="M683,220.5383 C664.02,246.3783 641.47,277.1083 621.94,303.7183 " fill="none" id="gateway-to-oauth" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="617.04,310.3883,624.1919,305.7139,619.3549,302.1638,617.04,310.3883" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="670.5" y="263.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="659.5" y="277.2227">[dubbo]</text></g><!--MD5=[f127de17eda4ae396c7901827f9e5e95]
+link gateway to oauth--><g id="link_gateway_oauth"><path d="M679.99,183.9383 C652.59,198.5083 619.08,220.8783 599.5,250.4883 C589.42,265.7283 583.45,284.3383 579.94,302.1783 " fill="none" id="gateway-to-oauth-1" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="578.49,310.3083,582.8445,302.9572,576.9372,301.9066,578.49,310.3083" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="604" y="263.0898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="600.5" y="277.2227">[http]</text></g><!--MD5=[2ddf5b9b168ed401783c71e9bd819658]
+link gateway to user--><g id="link_gateway_user"><path d="M769.06,174.6383 C820.85,188.0583 907.96,213.8683 976.5,250.4883 C1004.88,265.6583 1033.58,285.9183 1058.34,305.2783 " fill="none" id="gateway-to-user" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="1064.87,310.4483,1060.4461,303.1388,1056.7307,307.85,1064.87,310.4483" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="1025" y="263.0898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="1021.5" y="277.2227">[http]</text></g><!--MD5=[d17bbbd0aa93634869bbb300600e1856]
+link gateway to apps--><g id="link_gateway_apps"><path d="M679.73,182.8683 C642.61,199.1383 588.92,224.1183 544.5,250.4883 C516.88,266.8883 488.02,286.6883 462.44,305.2683 " fill="none" id="gateway-to-apps" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="455.66,310.2183,463.8926,307.9326,460.3598,303.083,455.66,310.2183" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="549" y="263.0898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="545.5" y="277.2227">[http]</text></g><!--MD5=[4b4caa0c512821411d7aeaa8c28b4696]
+link gateway to message--><g id="link_gateway_message"><path d="M720.07,220.6183 C718.46,239.6583 716.54,261.0083 714.5,280.4883 C706.33,358.5883 694.96,448.2183 687.2,507.2383 " fill="none" id="gateway-to-message" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="686.13,515.3583,690.161,507.8249,684.2136,507.032,686.13,515.3583" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="715" y="365.5898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="711.5" y="379.7227">[http]</text></g><!--MD5=[b0c085edbdef1a539d6f5b893e364d77]
+link gateway to workorder--><g id="link_gateway_workorder"><path d="M679.99,173.0883 C598.22,191.0283 420.22,235.8383 286.5,310.4883 C282.66,312.6283 278.83,314.9783 275.03,317.4783 " fill="none" id="gateway-to-workorder" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="268.27,322.0983,276.5689,320.0664,273.1865,315.1106,268.27,322.0983" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="417" y="263.0898">代理</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="413.5" y="277.2227">[http]</text></g><!--MD5=[536a0571fe253d05e8e534e503dbe955]
+link workorder to message--><g id="link_workorder_message"><path d="M268.33,413.7683 C274.27,417.9983 280.4,422.0083 286.5,425.4883 C385.24,481.8083 509.7,524.0083 591.57,548.3083 " fill="none" id="workorder-to-message" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="599.35,550.5983,592.5221,545.4622,590.8285,551.2182,599.35,550.5983" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="422.5" y="468.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="411.5" y="482.2227">[dubbo]</text></g><!--MD5=[9c98d0167b3216a9a25db023a79a4745]
+link account to auth--><g id="link_account_auth"><path d="M912.52,630.6583 C894.47,667.2083 870.95,714.8283 852.21,752.7783 " fill="none" id="account-to-auth" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="848.53,760.2283,854.7631,754.3846,849.3837,751.727,848.53,760.2283" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="906.5" y="673.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="895.5" y="687.2227">[dubbo]</text></g><!--MD5=[72f27f29b95d385624474c8bcff4891d]
+link user to account--><g id="link_user_account"><path d="M1076.85,425.5383 C1052.58,451.5983 1023.7,482.6283 998.78,509.3983 " fill="none" id="user-to-account" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="993.19,515.3883,1000.8384,511.5801,996.4485,507.49,993.19,515.3883" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="1057.5" y="468.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="46" x="1046.5" y="482.2227">[dubbo]</text></g><!--MD5=[34331b28f4e38fc856c03c19fb6832ee]
+link huihui to workorder--><g id="link_huihui_workorder"><path d="M105.46,213.6483 C125.14,240.8183 149.72,274.7683 170.75,303.8083 " fill="none" id="huihui-to-workorder" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="175.46,310.3083,173.1982,302.0691,168.3383,305.5879,175.46,310.3083" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="156" y="263.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="152.5" y="277.2227">[http]</text></g><!--MD5=[27a94022d110ad414e0383d84c02d53a]
+link message to notice--><g id="link_message_notice"><path d="M757.55,603.6183 C784.83,613.1083 815.76,623.0683 844.5,630.4883 C1010.63,673.3583 1074.68,614.8783 1224.5,698.4883 C1251.49,713.5483 1275.15,738.1083 1293.23,760.9683 " fill="none" id="message-to-notice" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="1298.17,767.3683,1295.6559,759.2025,1290.9066,762.8691,1298.17,767.3683" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="1211" y="673.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="1207.5" y="687.2227">[http]</text></g><!--MD5=[4fe3848d2ff70b0c5d226d2734a461f3]
+link user to erp--><g id="link_user_erp"><path d="M1177.97,425.5383 C1202.18,453.7883 1231.38,487.8583 1255.53,516.0183 " fill="none" id="user-to-erp" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="1260.92,522.3083,1257.993,514.2813,1253.4367,518.1852,1260.92,522.3083" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="1231" y="468.0898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="1227.5" y="482.2227">[http]</text></g><!--MD5=[32a19bab2eaa8acaf7e440f6095f9cc5]
+link user to tutor--><g id="link_user_tutor"><path d="M1208.78,397.8783 C1264.42,421.7783 1336.93,460.7083 1383.5,515.4883 C1444.15,586.8383 1474.22,693.7383 1487.78,759.2283 " fill="none" id="user-to-tutor" style="stroke:#666666;stroke-width:1.0;"/><polygon fill="#666666" points="1489.43,767.3983,1490.7851,758.9624,1484.9041,760.1515,1489.43,767.3983" style="stroke:#666666;stroke-width:1.0;"/><text fill="#666666" font-family="sans-serif" font-size="12" font-weight="bold" lengthAdjust="spacing" textLength="24" x="1453" y="570.5898">调用</text><text fill="#666666" font-family="sans-serif" font-size="12" font-style="italic" lengthAdjust="spacing" textLength="31" x="1449.5" y="584.7227">[http]</text></g><!--MD5=[386888f088575be320ab0c44f258383d]
+@startuml
+!include https://gitee.com/coder4/C4-PlantUML/raw/master/mirror/C4_Component.puml
+
+!define DEVICONS https://gitee.com/coder4/plantuml-icon-font-sprites/raw/master/mirror/devicons
+!define DEVICONS2 https://gitee.com/coder4/plantuml-icon-font-sprites/raw/master/mirror/devicons2
+!include DEVICONS/java.puml
+!include DEVICONS2/csharp.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/webplatform.puml
+
+
+title 乐桃工作台系统依赖
+
+System_Ext(huihui, "茴茴医助平台", $sprite="java")
+
+System_Ext(erp, "ERP系统", $sprite="csharp")
+
+
+System_Boundary(leke, "乐课网") {
+    System_Ext(notice, "乐课网消息服务", $sprite="java")
+    System_Ext(tutor, "乐课网用户服务", $sprite="java")
+}
+
+System_Boundary(letao, "乐桃平台") {
+    Container(gateway, "网关", "Http Proxy", $sprite="java")
+
+    Container(workorder, "工单系统", "Rest Services", $sprite="java")
+    Container(message, "消息服务", "Rest Services & Dubbo", $sprite="java")
+    Container(apps, "应用中心", "Rest Services & Dubbo", $sprite="java")
+    Container(oauth, "开放接口认证中心", "Rest Services & Dubbo", $sprite="java")
+    Container(user,"用户中心", "Rest Services & Dubbo", $sprite="java")
+    Container(account,"账号中心", "Rest Services & Dubbo", $sprite="java")
+    Container(auth,"认证中心", "Dubbo", $sprite="java")
+
+    Rel(gateway, auth, "调用", "dubbo")
+    Rel(gateway, account, "调用", "dubbo")
+    Rel(gateway, oauth, "调用", "dubbo")
+
+    Rel(gateway, account, "代理", "http")
+    Rel(gateway, user, "代理", "http")
+    Rel(gateway, oauth, "代理", "http")
+    Rel(gateway, apps, "代理", "http")
+    Rel(gateway, message, "代理", "http")
+    Rel(gateway, workorder, "代理", "http")
+    Rel(workorder, message, "调用", "dubbo")
+    Rel(account,auth, "调用", "dubbo")
+    Rel(user, account, "调用", "dubbo")
+}
+
+Rel(huihui,workorder, "调用", "http")
+Rel(message,notice, "调用", "http")
+Rel(user,erp, "调用", "http")
+Rel(user,tutor, "调用", "http")
+
+@enduml
+
+@startuml
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam defaultTextAlignment center
+
+skinparam wrapWidth 200
+skinparam maxMessageSize 150
+
+skinparam LegendBorderColor transparent
+skinparam LegendBackgroundColor transparent
+skinparam LegendFontColor #FFFFFF
+
+skinparam shadowing<<legendArea>> false
+skinparam rectangle<<legendArea>> {
+    backgroundcolor #00000000
+    bordercolor #00000000
+}
+
+skinparam rectangle {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam database {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam queue {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam arrow {
+    Color #666666
+    FontColor #666666
+    FontSize 12
+}
+
+skinparam actor {
+    StereotypeFontSize 12
+    shadowing false
+    style awesome
+}
+
+skinparam person {
+    StereotypeFontSize 12
+    shadowing false
+}
+
+skinparam package {
+    StereotypeFontSize 6
+    StereotypeFontColor transparent
+    FontStyle plain
+    BackgroundColor transparent
+}
+
+skinparam rectangle<<boundary>> {
+    Shadowing false
+    StereotypeFontSize 6
+    StereotypeFontColor transparent
+    FontColor #444444
+    BorderColor #444444
+    BackgroundColor transparent
+    BorderStyle dashed
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+skinparam database<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+skinparam queue<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+skinparam actor<<person>> {
+    StereotypeFontColor #08427B
+    FontColor #08427B
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+skinparam person<<person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #08427B
+    BorderColor #073B6F
+}
+
+
+skinparam rectangle<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+skinparam database<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+skinparam queue<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+skinparam actor<<external_person>> {
+    StereotypeFontColor #686868
+    FontColor #686868
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+skinparam person<<external_person>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #686868
+    BorderColor #8A8A8A
+}
+
+
+skinparam rectangle<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+skinparam database<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+skinparam queue<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+skinparam actor<<system>> {
+    StereotypeFontColor #1168BD
+    FontColor #1168BD
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+skinparam person<<system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #1168BD
+    BorderColor #3C7FC0
+}
+
+
+skinparam rectangle<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+skinparam database<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+skinparam queue<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+skinparam actor<<external_system>> {
+    StereotypeFontColor #999999
+    FontColor #999999
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+skinparam person<<external_system>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #999999
+    BorderColor #8A8A8A
+}
+
+
+
+
+
+sprite $person [48x48/16] {
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+0000000000000000000049BCCA7200000000000000000000
+0000000000000000006EFFFFFFFFB3000000000000000000
+00000000000000001CFFFFFFFFFFFF700000000000000000
+0000000000000001EFFFFFFFFFFFFFF80000000000000000
+000000000000000CFFFFFFFFFFFFFFFF6000000000000000
+000000000000007FFFFFFFFFFFFFFFFFF100000000000000
+00000000000001FFFFFFFFFFFFFFFFFFF900000000000000
+00000000000006FFFFFFFFFFFFFFFFFFFF00000000000000
+0000000000000BFFFFFFFFFFFFFFFFFFFF40000000000000
+0000000000000EFFFFFFFFFFFFFFFFFFFF70000000000000
+0000000000000FFFFFFFFFFFFFFFFFFFFF80000000000000
+0000000000000FFFFFFFFFFFFFFFFFFFFF80000000000000
+0000000000000DFFFFFFFFFFFFFFFFFFFF60000000000000
+0000000000000AFFFFFFFFFFFFFFFFFFFF40000000000000
+00000000000006FFFFFFFFFFFFFFFFFFFE00000000000000
+00000000000000EFFFFFFFFFFFFFFFFFF800000000000000
+000000000000007FFFFFFFFFFFFFFFFFF100000000000000
+000000000000000BFFFFFFFFFFFFFFFF5000000000000000
+0000000000000001DFFFFFFFFFFFFFF70000000000000000
+00000000000000000BFFFFFFFFFFFF500000000000000000
+0000000000000000005DFFFFFFFFA1000000000000000000
+0000000000000000000037ABB96100000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000025788300000000005886410000000000000
+000000000007DFFFFFFD9643347BFFFFFFFB400000000000
+0000000004EFFFFFFFFFFFFFFFFFFFFFFFFFFB1000000000
+000000007FFFFFFFFFFFFFFFFFFFFFFFFFFFFFD200000000
+00000006FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE10000000
+0000003FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB0000000
+000000BFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5000000
+000003FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD000000
+000009FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF200000
+00000DFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF600000
+00000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF800000
+00001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA00000
+00001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB00000
+00001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB00000
+00001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB00000
+00001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA00000
+00000EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF700000
+000006FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE100000
+0000008FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD3000000
+000000014555555555555555555555555555555300000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+}
+
+sprite $person2 [48x48/16] {
+0000000000000000000049BCCA7200000000000000000000
+0000000000000000006EFFFFFFFFB3000000000000000000
+00000000000000001CFFFFFFFFFFFF700000000000000000
+0000000000000001EFFFFFFFFFFFFFF80000000000000000
+000000000000000CFFFFFFFFFFFFFFFF6000000000000000
+000000000000007FFFFFFFFFFFFFFFFFF100000000000000
+00000000000001FFFFFFFFFFFFFFFFFFF900000000000000
+00000000000006FFFFFFFFFFFFFFFFFFFF00000000000000
+0000000000000BFFFFFFFFFFFFFFFFFFFF40000000000000
+0000000000000EFFFFFFFFFFFFFFFFFFFF70000000000000
+0000000000000FFFFFFFFFFFFFFFFFFFFF80000000000000
+0000000000000FFFFFFFFFFFFFFFFFFFFF80000000000000
+0000000000000DFFFFFFFFFFFFFFFFFFFF60000000000000
+0000000000000AFFFFFFFFFFFFFFFFFFFF40000000000000
+00000000000006FFFFFFFFFFFFFFFFFFFE00000000000000
+00000000000000EFFFFFFFFFFFFFFFFFF800000000000000
+000000000000007FFFFFFFFFFFFFFFFFF100000000000000
+000000000000000BFFFFFFFFFFFFFFFF5000000000000000
+0000000000000001DFFFFFFFFFFFFFF70000000000000000
+00000000000000000BFFFFFFFFFFFF500000000000000000
+0000000000000000005DFFFFFFFFA1000000000000000000
+0000000000000000000037ABB96100000000000000000000
+000000000002578888300000000005888864100000000000
+0000000007DFFFFFFFFD9643347BFFFFFFFFFB4000000000
+00000004EFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB10000000
+0000007FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD2000000
+000006FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFE100000
+00003FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB00000
+0000BFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF50000
+0003FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFD0000
+0009FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF2000
+000DFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF6000
+000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8000
+001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB000
+001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB000
+001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB000
+001FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFA000
+000FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF8000
+000DFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF6000
+0009FFFFFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFFFFF2000
+0003FFFFFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFFFFD0000
+0000BFFFFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFFFF50000
+00003FFFFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFFFB00000
+000006FFFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFFE100000
+0000007FFFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFFD2000000
+00000004EFFF8FFFFFFFFFFFFFFFFFFFFFF8FFFB10000000
+0000000007DF8FFFFFFFFFFFFFFFFFFFFFF8FB4000000000
+000000000002578888888888888888888864100000000000
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+skinparam database<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+skinparam queue<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+skinparam actor<<container>> {
+    StereotypeFontColor #438DD5
+    FontColor #438DD5
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+skinparam person<<container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #438DD5
+    BorderColor #3C7FC0
+}
+
+
+skinparam rectangle<<external_container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #B3B3B3
+    BorderColor #A6A6A6
+}
+skinparam database<<external_container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #B3B3B3
+    BorderColor #A6A6A6
+}
+skinparam queue<<external_container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #B3B3B3
+    BorderColor #A6A6A6
+}
+skinparam actor<<external_container>> {
+    StereotypeFontColor #B3B3B3
+    FontColor #B3B3B3
+    BackgroundColor #B3B3B3
+    BorderColor #A6A6A6
+}
+skinparam person<<external_container>> {
+    StereotypeFontColor #FFFFFF
+    FontColor #FFFFFF
+    BackgroundColor #B3B3B3
+    BorderColor #A6A6A6
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+skinparam rectangle<<component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+skinparam database<<component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+skinparam queue<<component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+skinparam actor<<component>> {
+    StereotypeFontColor #85BBF0
+    FontColor #85BBF0
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+skinparam person<<component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #85BBF0
+    BorderColor #78A8D8
+}
+
+
+skinparam rectangle<<external_component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #CCCCCC
+    BorderColor #BFBFBF
+}
+skinparam database<<external_component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #CCCCCC
+    BorderColor #BFBFBF
+}
+skinparam queue<<external_component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #CCCCCC
+    BorderColor #BFBFBF
+}
+skinparam actor<<external_component>> {
+    StereotypeFontColor #CCCCCC
+    FontColor #CCCCCC
+    BackgroundColor #CCCCCC
+    BorderColor #BFBFBF
+}
+skinparam person<<external_component>> {
+    StereotypeFontColor #000000
+    FontColor #000000
+    BackgroundColor #CCCCCC
+    BorderColor #BFBFBF
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+sprite $java [48x48/16] {
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000120000000000000000000
+000000000000000000000000000080000000000000000000
+0000000000000000000000000001B0000000000000000000
+0000000000000000000000000005A0000000000000000000
+000000000000000000000000000C70000000000000000000
+000000000000000000000000006F10000000000000000000
+00000000000000000000000005F700000000000000000000
+0000000000000000000000006FB000000000000000000000
+000000000000000000000009FB0001650000000000000000
+0000000000000000000001CFA0018C200000000000000000
+000000000000000000002DF9005E90000000000000000000
+00000000000000000001DF8008F700000000000000000000
+0000000000000000000BFB005FA000000000000000000000
+0000000000000000001FF200CF3000000000000000000000
+0000000000000000001FD000FF4000000000000000000000
+0000000000000000000DE000EFB000000000000000000000
+00000000000000000005F2008FF600000000000000000000
+00000000000000000000AA001EFE00000000000000000000
+000000000000000000000B4004FF40000000000000000000
+0000000000000000000000A100BF20000000000000000000
+00000000000000000000000400A900000011000000000000
+00000000000000016730000001800000046CB10000000000
+00000000000005BD30000000010000120000DC0000000000
+0000000000001DFEA7765567889BCB7000008F1000000000
+000000000000001468899988753200000000BE0000000000
+000000000000000001000000000000000004F50000000000
+0000000000000000C800000000024200004E500000000000
+0000000000000000CFFDCBBBCEFFFC201881000000000000
+00000000000000000268AAAAA86400003000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000009A10000002410000000000000000000
+00000000000000000CFFFEDDEFFFF6000000000000000000
+00000000000003520049CEEFFCA720000000000000000000
+000000000019B50000000000000000000002400000000000
+0000000002FF820000000000000000000378000000000000
+00000000018DFFDB9766555566789ACCA610160000000000
+00000000000001357899AABAA9875310026AA10000000000
+0000000000000003542211111233579BCB72000000000000
+000000000000000002457778888765310000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+}
+
+
+skinparam folderBackgroundColor<<DEV JAVA>> White
+sprite $csharp [48x48/16] {
+000000000000000000000001100000000000000000000000
+0000000000000000000002BFFB2000000000000000000000
+000000000000000000008FFFFFF910000000000000000000
+0000000000000000005EFFFFFFFFE6000000000000000000
+00000000000000003CFFFFFFFFFFFFD40000000000000000
+000000000000001AFFFFFFFFFFFFFFFFB200000000000000
+00000000000006FFFFFFFFFFFFFFFFFFFF90000000000000
+000000000004DFFFFFFFFFFFFFFFFFFFFFFE600000000000
+0000000002BFFFFFFFFFFFFFFFFFFFFFFFFFFC3000000000
+000000019FFFFFFFFFFEA643346AEFFFFFFFFFFA10000000
+0000006EFFFFFFFFFB400000000004BFFFFFFFFFF8000000
+00003DFFFFFFFFFD4000000000000004DFFFFFFFFFE40000
+0000EFFFFFFFFFB000000000000000000AFFFFFFFFFF1000
+0003FFFFFFFFF9000000000000000000009FFFFFFFFF3000
+0004FFFFFFFFB0000000000220000000000BFFFFFFFF3000
+0004FFFFFFFD000000007CFFFFD700000000EFFFFFFF3000
+0004FFFFFFF40000005EFFFFFFFFE50000006FFFFFFF3000
+0004FFFFFFB0000007FFFFFFFFFFFF700008FFFFFFFF3000
+0004FFFFFF4000005FFFFFFFFFFFFFF506EFFFFFFFFF3000
+0004FFFFFE000000EFFFFFFFFFFFFFFECFFFFA29E26F3000
+0004FFFFFA000007FFFFFFFFFFFFFFFFFFFFF60CA08F3000
+0004FFFFF600000CFFFFFFFFFFFFFFFFFFF86105304E3000
+0004FFFFF400000FFFFFFFFFFFFFFFFFFFF40000000E3000
+0004FFFFF300002FFFFFFFFFFFFFFFFFFFFC904B01BF3000
+0004FFFFF300002FFFFFFFFFFFFFFFFFFFFC706A03BF3000
+0004FFFFF400000FFFFFFFFFFFFFFFFFFFF40000000E3000
+0004FFFFF600000CFFFFFFFFFFFFFFFFFFF81062056E3000
+0004FFFFFA000007FFFFFFFFFFFFFFFFFFFF03F30EFF3000
+0004FFFFFF000000EFFFFFFFFFFFFFFEDFFD27F23FFF3000
+0004FFFFFF4000005FFFFFFFFFFFFFF506EFFFFFFFFF3000
+0004FFFFFFC0000007FFFFFFFFFFFF700019FFFFFFFF3000
+0004FFFFFFF40000005EFFFFFFFFE50000006FFFFFFF3000
+0004FFFFFFFD000000007CFFFFD700000000EFFFFFFF3000
+0004FFFFFFFFB0000000000220000000000BFFFFFFFF3000
+0003FFFFFFFFF9000000000000000000009FFFFFFFFF2000
+0000FFFFFFFFFFB000000000000000000BFFFFFFFFFE0000
+00004EFFFFFFFFFD4000000000000004DFFFFFFFFFD30000
+0000008FFFFFFFFFFC400000000004BFFFFFFFFFE6000000
+00000002AFFFFFFFFFFFA643346AEFFFFFFFFFF910000000
+0000000003DFFFFFFFFFFFFFFFFFFFFFFFFFFC3000000000
+000000000005EFFFFFFFFFFFFFFFFFFFFFFE500000000000
+00000000000018FFFFFFFFFFFFFFFFFFFF80000000000000
+000000000000002BFFFFFFFFFFFFFFFFB200000000000000
+00000000000000004DFFFFFFFFFFFFD40000000000000000
+0000000000000000006FFFFFFFFFE6000000000000000000
+000000000000000000019FFFFFF910000000000000000000
+0000000000000000000003CFFB2000000000000000000000
+000000000000000000000002100000000000000000000000
+}
+
+
+skinparam folderBackgroundColor<<DEV2 CSHARP>> White
+sprite $mysql [48x48/16] {
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+00000006EEB6000000000000000000000000000000000000
+0000000D95AFE61000000000000000000000000000000000
+000000099002AFFC84000000000000000000000000000000
+00000002E2000147CFC40000000000000000000000000000
+000000007C00000003AF9000000000000000000000000000
+000000000E5000000005EC10000000000000000000000000
+0000000005D0000000001CD1000000000000000000000000
+0000000000E40000000000AE200000000000000000000000
+00000000007B00000000000BD10000000000000000000000
+00000000001F100000000000CC0000000000000000000000
+00000000000A9000000000002F9000000000000000000000
+000000000001F2000000000007F300000000000000000000
+00000000000089000000000000DC00000000000000000000
+0000000000007A0000000000004F40000000000000000000
+000000000000960000000000000CC0000000000000000000
+000000000000D300000000000004F4000000000000000000
+000000000000F100000000000000CC000000000000000000
+000000000001F0000000000000004F400000000000000000
+000000000001F002E000000000000CC00000000000000000
+000000000000F209F7000000000003F70000000000000000
+000000000000B50DFF1000000000009F7000000000000000
+0000000000004B2F7D80000000000007EE50000000000000
+0000000000000CFF22E100000000000005DC200000000000
+00000000000001C7004A0000000000000007E50000000000
+0000000000000000000530000000000000002C8000000000
+00000000000000000000000000000000000249F600000000
+0000000000000000000000000000000009FFC95100000000
+0000000000000000000000000000000009F4000000000000
+0000000000000000000000000000000000AF500000000000
+000000000000000000000000000000000006FA0000000000
+0000000000000000000000000000000000003DC000000000
+000000000000000000000000000000000000007B00000000
+000000000000000000000000000000000000000130000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+}
+
+
+skinparam folderBackgroundColor<<DEV MYSQL>> White
+sprite $webplatform [48x48/16] {
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000038871000000000000000000169730000000000
+0000000009FFFFF500000000000000005FFFFF9000000000
+000000007FFFFFFF2000000000000002FFFFFFF700000000
+00000000EFF629FFA00000000000000AFF926FFE00000000
+00000002FFA000EFD00000000000000DFE000AFF20000000
+00000002FFA000FFE00000000000000DFE000AFF20000000
+00000002FFF84BFFE00000000000000EFFB48FFF20000000
+00000002FFFFFFFFE00000000000000EFFFFFFFF20000000
+00000002FFFFFFFFE00000000000000EFFFFFFFF20000000
+00000002FFFFFFFFE00000000000000EFFFFFFFF20000000
+00000002FFFFFFFFE00000000000000EFFFFFFFF20000000
+00000003FFFFFFFFE00000000000000EFFFFFFFF20000000
+00000003FFFFFFFFE00003BEEB30000EFFFFFFFF30000000
+00000003FFFFFFFFE0005FFFFFF5000EFFFFFFFF30000000
+00000003FFFFFFFFE006FFFDEFFF500EFFFFFFFF30000000
+00000003FFFFFFFFE06FFF9009FFF60EFFFFFFFF30000000
+00000003FFFFFFFFE6FFFF3003FFFF6EFFFFFFFF30000000
+00000003FFFFFFFFFFFFFF7008FFFFFFFFFFFFFF30000000
+00000003FFFFFFFFFFFFFFFBBFFFFFFFFFFFFFFF30000000
+00000002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFFFF88FFFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFFF8008FFFFFFFFFFFFFF20000000
+00000002FFFFFFFFFFFFF800008FFFFFFFFFFFFF20000000
+00000002FFFB7DFFFFFF80000008FFFFFFD7BFFF20000000
+00000002FFB001FFFFF8000000008FFFFF100CFF20000000
+00000002FF9000EFFF800000000008FFFE0009FF20000000
+00000000FFF307FFF70000000000007FFF703FFF00000000
+000000009FFFFFFF7000000000000007FFFFFFF900000000
+000000000CFFFFF700000000000000007FFFFFB000000000
+00000000005AB9300000000000000000039BA50000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000
+}
+
+
+skinparam folderBackgroundColor<<DEV WEBPLATFORM>> White
+
+
+title 乐桃工作台系统依赖
+
+rectangle "<$java>\n==茴茴医助平台" <<external_system>> as huihui 
+
+rectangle "<$csharp>\n==ERP系统" <<external_system>> as erp 
+
+
+rectangle "==乐课网\n<size:12>[System]</size>" <<boundary>> as leke  {
+    rectangle "<$java>\n==乐课网消息服务" <<external_system>> as notice 
+    rectangle "<$java>\n==乐课网用户服务" <<external_system>> as tutor 
+}
+
+rectangle "==乐桃平台\n<size:12>[System]</size>" <<boundary>> as letao  {
+    rectangle "<$java>\n==网关\n//<size:12>[Http Proxy]</size>//" <<container>> as gateway 
+
+    rectangle "<$java>\n==工单系统\n//<size:12>[Rest Services]</size>//" <<container>> as workorder 
+    rectangle "<$java>\n==消息服务\n//<size:12>[Rest Services & Dubbo]</size>//" <<container>> as message 
+    rectangle "<$java>\n==应用中心\n//<size:12>[Rest Services & Dubbo]</size>//" <<container>> as apps 
+    rectangle "<$java>\n==开放接口认证中心\n//<size:12>[Rest Services & Dubbo]</size>//" <<container>> as oauth 
+    rectangle "<$java>\n==用户中心\n//<size:12>[Rest Services & Dubbo]</size>//" <<container>> as user 
+    rectangle "<$java>\n==账号中心\n//<size:12>[Rest Services & Dubbo]</size>//" <<container>> as account 
+    rectangle "<$java>\n==认证中心\n//<size:12>[Dubbo]</size>//" <<container>> as auth 
+
+    gateway - ->> auth : **调用**\n//<size:12>[dubbo]</size>//
+    gateway - ->> account : **调用**\n//<size:12>[dubbo]</size>//
+    gateway - ->> oauth : **调用**\n//<size:12>[dubbo]</size>//
+
+    gateway - ->> account : **代理**\n//<size:12>[http]</size>//
+    gateway - ->> user : **代理**\n//<size:12>[http]</size>//
+    gateway - ->> oauth : **代理**\n//<size:12>[http]</size>//
+    gateway - ->> apps : **代理**\n//<size:12>[http]</size>//
+    gateway - ->> message : **代理**\n//<size:12>[http]</size>//
+    gateway - ->> workorder : **代理**\n//<size:12>[http]</size>//
+    workorder - ->> message : **调用**\n//<size:12>[dubbo]</size>//
+    account - ->> auth : **调用**\n//<size:12>[dubbo]</size>//
+    user - ->> account : **调用**\n//<size:12>[dubbo]</size>//
+}
+
+huihui - ->> workorder : **调用**\n//<size:12>[http]</size>//
+message - ->> notice : **调用**\n//<size:12>[http]</size>//
+user - ->> erp : **调用**\n//<size:12>[http]</size>//
+user - ->> tutor : **调用**\n//<size:12>[http]</size>//
+
+@enduml
+
+PlantUML version 1.2022.6(Wed Jun 22 01:34:49 CST 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: zh
+Country: CN
+--></g></svg>

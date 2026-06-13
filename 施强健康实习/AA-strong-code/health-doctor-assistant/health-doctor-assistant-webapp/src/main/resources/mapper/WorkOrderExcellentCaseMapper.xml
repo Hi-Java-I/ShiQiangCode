@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.WorkOrderExcellentCaseMapper">
+
+    <select id="pageExcellentCase"
+            resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+        SELECT
+            id as excellentCaseId,
+            work_order_id as workOrderId,
+            work_order_type as workOrderType,
+            audit_time as uploadAt,
+            created_by as createdBy
+        FROM
+            work_order_excellent_case
+        WHERE audit_status = 2 and del_flag = 0
+        AND excellent_user_id = #{request.daUcUserId}
+        <if test="request.startDate != null">
+            AND audit_time >= #{request.startDate}
+        </if>
+        <if test="request.endDate != null">
+            AND audit_time &lt;= DATE_ADD(#{request.endDate}, INTERVAL 1 DAY)
+        </if>
+        <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+            AND work_order_type = #{request.workOrderBusinessType}
+        </if>
+        <if test="request.businessId != null and request.businessId != ''">
+            AND work_order_id = #{request.businessId}
+        </if>
+        <!-- 数据权限,需要匹配多部门字符串 -->
+        <if test="request.userDepts != null and request.userDepts.size() > 0">
+            and(
+            <foreach collection="request.userDepts" item="id" open="(" separator="OR" close=")">
+                FIND_IN_SET(#{id}, department_ids) > 0
+            </foreach>)
+        </if>
+    </select>
+
+
+</mapper>

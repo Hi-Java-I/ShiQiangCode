@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.app.mapper.BannerMapper">
+
+    <select id="findById" resultType="com.naiterui.ehp.bs.cms.modules.app.vo.BannerInfoVO">
+        SELECT   *  FROM
+            cms_banner_info
+        WHERE id = #{id}
+
+    </select>
+    
+    <update id="updateBanner">
+        UPDATE
+            cms_banner_info
+        SET
+        img_url = #{modifyBanner.imgUrl},
+        target_url =  #{modifyBanner.targetUrl},
+        title =  #{modifyBanner.title},
+        display_order = #{modifyBanner.displayOrder},
+        status =  #{modifyBanner.status},
+        start_time = #{modifyBanner.startTime},
+        end_time = #{modifyBanner.endTime},
+        banner_type = #{modifyBanner.bannerType},
+        changed_at = NOW(),
+        changed_by = #{userName}
+        WHERE
+        id = #{modifyBanner.id}
+    </update>
+    
+    <insert id="insertBanner">
+        INSERT  INTO  cms_banner_info
+        (
+            img_url, target_url,  title, display_order,  status, start_time,  end_time,
+            created_at,  created_by,  changed_at,  changed_by, banner_type
+        )
+        VALUES
+        (
+            #{bannerInfo.imgUrl}, #{bannerInfo.targetUrl}, #{bannerInfo.title}, #{bannerInfo.displayOrder},
+            #{bannerInfo.status}, #{bannerInfo.startTime},   #{bannerInfo.endTime},
+            NOW(),#{userName} ,
+            NOW(),#{userName}, #{bannerInfo.bannerType}
+        )
+    </insert>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.app.vo.BannerInfoVO" >
+        select *
+        from  cms_banner_info
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by   display_order
+    </select>
+
+    <select id="getPageOrderCreatAt" resultType="com.naiterui.ehp.bs.cms.modules.app.vo.BannerInfoVO">
+        select *
+        from  cms_banner_info
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by   created_at desc
+    </select>
+
+    <select id="getList" resultType="com.naiterui.ehp.bp.domain.BannerInfo" >
+        select *
+        from  cms_banner_info
+        order by   display_order
+    </select>
+    <update id="updateFollowUp">
+        UPDATE
+            cms_banner_info
+        SET
+            display_order = display_order + 1
+            WHERE display_order >=  #{orderNum};
+    </update>
+    <select id="getCount"  resultType="integer"    >
+        SELECT count(*) FROM `cms_banner_info` where display_order >= #{orderNum}
+    </select>
+    <select id="getBannerByType" resultType="com.naiterui.ehp.bs.cms.modules.app.vo.BannerInfoVO">
+        SELECT id,start_time,end_time FROM cms_banner_info
+        WHERE status != #{status} AND
+        banner_type = #{type}
+    </select>
+
+</mapper>

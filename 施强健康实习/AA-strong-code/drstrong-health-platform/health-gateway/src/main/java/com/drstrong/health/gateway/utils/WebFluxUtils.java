@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) 2019-2021 Gengwei Zheng(herodotus@aliyun.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Project Name: eurynome-cloud
+ * Module Name: eurynome-cloud-gateway
+ * File Name: WebFluxUtils.java
+ * Author: gengwei.zheng
+ * Date: 2021/05/07 11:28:07
+ */
+
+package com.drstrong.health.gateway.utils;
+
+import com.drstrong.health.common.model.Result;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.util.PathMatcher;
+import org.springframework.web.reactive.resource.ResourceUrlProvider;
+import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+
+public class WebFluxUtils {
+
+    private static final PathMatcher pathMatcher = new AntPathMatcher();
+    private static final ResourceUrlProvider resourceUrlProvider = new ResourceUrlProvider();
+
+    private WebFluxUtils() {
+
+    }
+
+    public static PathMatcher getPathMatcher() {
+        return pathMatcher;
+    }
+
+    public static ResourceUrlProvider getResourceUrlProvider() {
+        return resourceUrlProvider;
+    }
+
+    public static Mono<Boolean> isStaticResources(String uri, ServerWebExchange exchange) {
+        ResourceUrlProvider resourceUrlProvider = getResourceUrlProvider();
+        Mono<String> staticUri = resourceUrlProvider.getForUriString(uri, exchange);
+        return staticUri.hasElement();
+    }
+
+    /**
+     * 判断路径是否与路径模式匹配
+     *
+     * @param patterns 路径模式数组
+     * @param path     url
+     * @return 是否匹配
+     */
+    public static boolean isPathMatch(String[] patterns, String path) {
+        return isPathMatch(Arrays.asList(patterns), path);
+    }
+
+    /**
+     * 判断路径是否与路径模式匹配
+     *
+     * @param patterns 路径模式字符串List
+     * @param path     url
+     * @return 是否匹配
+     */
+    public static boolean isPathMatch(List<String> patterns, String path) {
+        PathMatcher pathMatcher = getPathMatcher();
+        for (String pattern : patterns) {
+            if (pathMatcher.match(pattern, path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static Mono<Void> writeJsonResponse(ServerHttpResponse response, Result<String> result) {
+        response.getHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+
+        ObjectMapper jsonMapper = new ObjectMapper();
+        try {
+            DataBuffer buffer = response.bufferFactory().wrap(jsonMapper.writeValueAsString(result).getBytes(StandardCharsets.UTF_8));
+            return response.writeWith(Flux.just(buffer));
+        } catch (Exception e) {
+            return Mono.empty();
+        }
+    }
+}

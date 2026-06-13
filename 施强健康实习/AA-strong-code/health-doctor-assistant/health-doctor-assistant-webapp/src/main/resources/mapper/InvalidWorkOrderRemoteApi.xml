@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaWorkOrderTransferDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaWorkOrderTransferEntity">
+        <id column="id" property="id" />
+        <result column="work_order_id" property="workOrderId" />
+        <result column="transfer_launch_id" property="transferLaunchId" />
+        <result column="transfer_allot_id" property="transferAllotId" />
+        <result column="transfer_remark" property="transferRemark" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, work_order_id, transfer_launch_id, transfer_allot_id, transfer_remark, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <insert id="insertTransfer" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.drstrong.health.assistant.entity.DaWorkOrderTransferEntity">
+        INSERT INTO da_work_order_transfer(work_order_id,
+                                           transfer_launch_id,
+                                           transfer_allot_id,
+                                           transfer_remark,
+                                           created_by)
+        VALUES (#{entity.workOrderId},
+                #{entity.transferLaunchId},
+                #{entity.transferAllotId},
+                #{entity.transferRemark},
+                #{entity.createdBy})
+    </insert>
+
+    <select id="queryTransferOrderInfo"
+            resultType="com.drstrong.health.assistant.model.response.TransferOrderInfoVO">
+        SELECT
+        <if test="workOrderStatus != null and workOrderStatus != 6">
+            dwot.transfer_launch_id ucUserId,
+        </if>
+        <if test="workOrderStatus != null and workOrderStatus == 6">
+            dwot.transfer_allot_id ucUserId,
+        </if>
+        dwot.transfer_remark transferRemark
+        FROM da_work_order_transfer dwot
+        WHERE dwot.id = #{transferId}
+    </select>
+
+    <select id="queryOrderInfo" resultType="com.drstrong.health.assistant.entity.DaWorkOrderTransferEntity">
+        SELECT
+        work_order_id,
+        transfer_launch_id,
+        transfer_allot_id,
+        created_at
+        FROM da_work_order_transfer
+        WHERE transfer_launch_id = #{ucAssistantId}
+        AND work_order_id IN
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryNewTransferId" resultType="com.drstrong.health.assistant.entity.DaWorkOrderTransferEntity">
+        select
+            MAX(id) as id,
+            work_order_id
+        from da_work_order_transfer
+        where transfer_allot_id = #{ucAssistantId}
+        group by work_order_id
+    </select>
+
+</mapper>

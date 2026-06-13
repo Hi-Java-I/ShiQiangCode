@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.message.tccc.mapper.CallDetailRecordMapper">
+
+    <sql id="filterEndStatusSql">('ok','unconnected','notAnswer','powerOff','busy','userReject','numberNotExist','outOfCredit')</sql>
+    <select id="pageCdr" resultType="com.drstrong.health.message.tccc.response.CdrVO"
+            parameterType="com.drstrong.health.message.tccc.request.CdrQueryRequest">
+        select
+        cdr.id cdrId,
+        cdr.caller_type callerType,
+        cdr.caller_uc_user_id callerUcUserId,
+        cdr.caller_id callerId,
+        cdr.caller_erp_id callerErpId,
+        cdr.caller_name callerName,
+        cdr.callee_uc_user_id calleeUcUserId,
+        cdr.callee_id calleeId,
+        cdr.callee_name calleeName,
+        cdr.uc_doctor_id ucDoctorId,
+        cdr.doctor_id doctorId,
+        cdr.doctor_name doctorName,
+        cdr.tccc_session_id tcccSessionId,
+        cdr.tccc_record_id tcccRecordId,
+        cdr.tccc_direction direction,
+        cdr.tccc_end_status endStatus,
+        cdr.tccc_start_time startTime,
+        cdr.tccc_accept_time acceptTime,
+        cdr.tccc_end_time endTime,
+        cdr.tccc_duration duration,
+        cdra.audio_url audioUrl
+        from call_detail_record cdr
+        left join call_detail_record_audio cdra on cdr.tccc_session_id = cdra.tccc_session_id and cdr.tccc_record_id =
+        cdra.tccc_record_id
+        where cdr.delete_flag = 0
+        and cdr.tccc_direction = 1
+        and cdr.cdr_status = 1
+        and cdr.tccc_end_status in
+        <include refid="filterEndStatusSql"></include>
+        <if test="queryDTO.assistantErpId != null and queryDTO.assistantErpId != ''">
+            and cdr.caller_erp_id = #{queryDTO.assistantErpId}
+        </if>
+        <if test="queryDTO.assistantName != null and queryDTO.assistantName != ''">
+            and cdr.caller_name like CONCAT(#{queryDTO.assistantName}, '%')
+        </if>
+        <if test="queryDTO.patientName != null and queryDTO.patientName != ''">
+            and cdr.callee_name like CONCAT(#{queryDTO.patientName}, '%')
+        </if>
+        <if test="queryDTO.startQueryBeginTime != null and queryDTO.startQueryBeginTime != ''">
+            and cdr.tccc_start_time BETWEEN #{queryDTO.startQueryBeginTime} and #{queryDTO.startQueryEndTime}
+        </if>
+        <if test="queryDTO.endQueryBeginTime != null and queryDTO.endQueryBeginTime != ''">
+            and cdr.tccc_end_time BETWEEN #{queryDTO.endQueryBeginTime} and #{queryDTO.endQueryEndTime}
+        </if>
+        <if test="queryDTO.endStatus != null and queryDTO.endStatus != ''">
+            and cdr.tccc_end_status = #{queryDTO.endStatus}
+        </if>
+        <if test="queryDTO.patientId != null and queryDTO.patientId != ''">
+            and cdr.callee_id = #{queryDTO.patientId}
+        </if>
+        order by cdr.id desc
+    </select>
+    <select id="pageQueryCdr" resultType="com.drstrong.health.message.tccc.response.CdrQueryVO">
+        select
+        cdr.id cdrId,
+        cdr.caller_type callerType,
+        cdr.caller_name callerName,
+        cdr.caller_uc_user_id callerUcUserId,
+        cdr.doctor_name doctorName,
+        cdr.callee_type calleeType,
+        cdr.callee_uc_user_id calleeUcUserId,
+        cdr.callee_name calleeName,
+        cdr.tccc_start_time startTime,
+        cdr.tccc_end_time endTime,
+        cdr.tccc_duration duration,
+        cdr.tccc_direction direction,
+        cdra.audio_url audioUrl,
+        cdr.tccc_end_status endStatus,
+        cdr.business_info businessInfo,
+        cdr.processing_flag processingFlag,
+        cdr.doctor_id doctorId,
+        cdr.service_flag serviceFlag,
+        cdr.service_matters serviceMatters,
+        cdr.matters_remark mattersRemark,
+        cdr.processing_by processingBy,
+        cdr.tccc_caller tcccCaller,
+        cdr.tccc_callee tcccCallee
+        from call_detail_record cdr
+        left join call_detail_record_audio cdra on cdr.tccc_session_id = cdra.tccc_session_id and cdr.tccc_record_id =
+        cdra.tccc_record_id
+        where cdr.delete_flag = 0
+        and cdr.cdr_status = 1
+        <if test="callRecordQueryRequest.cdrId != null ">
+            and cdr.id = #{callRecordQueryRequest.cdrId}
+        </if>
+        <if test="callRecordQueryRequest.cdrIds != null and callRecordQueryRequest.cdrIds.size()>0">
+            and cdr.id in
+                <foreach collection="callRecordQueryRequest.cdrIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+        </if>
+        <if test="ucUserId != null ">
+            and ( cdr.caller_uc_user_id = #{ucUserId} or cdr.callee_uc_user_id = #{ucUserId} )
+        </if>
+        <if test="callRecordQueryRequest.doctorAssistantName != null and callRecordQueryRequest.doctorAssistantName.size != 0">
+            and ( (cdr.caller_name in
+            <foreach collection="callRecordQueryRequest.doctorAssistantName" item="item" open="(" separator=","
+                     close=")">
+                #{item}
+            </foreach>
+            and cdr.caller_type = 4) or
+            (cdr.callee_name in
+            <foreach collection="callRecordQueryRequest.doctorAssistantName" item="item" open="(" separator=","
+                     close=")">
+                #{item}
+            </foreach>
+            and cdr.callee_type = 4))
+        </if>
+        <if test="callRecordQueryRequest.assistantName != null and callRecordQueryRequest.assistantName.size != 0">
+            and ( (cdr.caller_name in
+            <foreach collection="callRecordQueryRequest.assistantName" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+            and cdr.caller_type = 3) or
+            (cdr.callee_name in
+            <foreach collection="callRecordQueryRequest.assistantName" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach> and cdr.callee_type = 3))
+        </if>
+        <if test="callRecordQueryRequest.doctorName != null and callRecordQueryRequest.doctorName != ''">
+            and ( (cdr.caller_name like CONCAT(#{callRecordQueryRequest.doctorName}, '%') and cdr.caller_type = 2) or
+            (cdr.callee_name like CONCAT(#{callRecordQueryRequest.doctorName}, '%') and cdr.callee_type = 2))
+        </if>
+        <if test="callRecordQueryRequest.patientName != null and callRecordQueryRequest.patientName != ''">
+            and ( (cdr.caller_name like CONCAT(#{callRecordQueryRequest.patientName}, '%') and cdr.caller_type = 1) or
+            (cdr.callee_name like CONCAT(#{callRecordQueryRequest.patientName}, '%') and cdr.callee_type = 1))
+        </if>
+        <if test="callRecordQueryRequest.startQueryTime != null and callRecordQueryRequest.endQueryTime != null">
+            and cdr.tccc_start_time BETWEEN #{callRecordQueryRequest.startQueryTime} and
+            #{callRecordQueryRequest.endQueryTime}
+        </if>
+        <if test="callRecordQueryRequest.endStatus != null and callRecordQueryRequest.endStatus != ''">
+            and cdr.tccc_end_status = #{callRecordQueryRequest.endStatus}
+        </if>
+        <if test="callRecordQueryRequest.serviceFlag != null">
+            and cdr.service_flag = #{callRecordQueryRequest.serviceFlag}
+        </if>
+        <if test="callRecordQueryRequest.phone != null and callRecordQueryRequest.phone != ''">
+            and
+            (
+            (cdr.tccc_caller like CONCAT('%', #{callRecordQueryRequest.phone}, '%')
+            and cdr.caller_type = 1)
+            or
+            (cdr.tccc_callee like CONCAT('%', #{callRecordQueryRequest.phone}, '%')
+            and cdr.callee_type = 1)
+            )
+        </if>
+        <if test="callRecordQueryRequest.processingFlag != null">
+            and cdr.processing_flag = #{callRecordQueryRequest.processingFlag}
+        </if>
+        order by cdr.id desc
+    </select>
+    <select id="pageCallerCdr" resultType="com.drstrong.health.message.tccc.response.CdrVO">
+        select
+        id cdrId,
+        callee_uc_user_id calleeUcUserId,
+        callee_id calleeId,
+        callee_name calleeName,
+        uc_doctor_id ucDoctorId,
+        doctor_id doctorId,
+        doctor_name doctorName,
+        tccc_end_status endStatus,
+        tccc_start_time startTime,
+        tccc_accept_time acceptTime,
+        tccc_end_time endTime,
+        tccc_duration duration,
+        tccc_direction direction
+        from call_detail_record
+        where delete_flag = 0
+        and tccc_direction = 1
+        and cdr_status = 1
+        and tccc_end_status in
+        <include refid="filterEndStatusSql"></include>
+        and caller_uc_user_id = #{callerUcUserId} and caller_type = 3
+        order by tccc_start_time desc
+    </select>
+
+    <select id="statisticsCallerTotalCallDuration" resultType="long">
+        select
+        ifnull(sum(tccc_duration),0)
+        from call_detail_record
+        where delete_flag = 0
+        and tccc_direction = 1
+        and cdr_status = 1
+        and tccc_end_status in
+        <include refid="filterEndStatusSql"></include>
+        and caller_uc_user_id = #{callerUcUserId}
+    </select>
+
+    <select id="statisticsCallerTotalCallDurationWithTime" resultType="long">
+        select
+        ifnull(sum(tccc_duration),0)
+        from call_detail_record
+        where delete_flag = 0
+        and tccc_direction = 1
+        and cdr_status = 1
+        and tccc_end_status in
+        <include refid="filterEndStatusSql"></include>
+        and caller_uc_user_id = #{callerUcUserId}
+        and tccc_start_time BETWEEN #{beginTime} and #{endTime}
+    </select>
+    <select id="findListByUcCallerIdAndUcCalleeId"
+            resultType="com.drstrong.health.message.tccc.response.CdrVO">
+        select id                cdrId,
+               callee_uc_user_id calleeUcUserId,
+               caller_uc_user_id callerUcUserId,
+               callee_id         calleeId,
+               callee_name       calleeName,
+               uc_doctor_id      ucDoctorId,
+               doctor_id         doctorId,
+               doctor_name       doctorName,
+               tccc_session_id   tcccSessionId,
+               tccc_record_id    tcccRecordId,
+               tccc_end_status   endStatus,
+               tccc_start_time   startTime,
+               tccc_accept_time  acceptTime,
+               tccc_end_time     endTime,
+               tccc_duration     duration,
+               tccc_direction    direction,
+               tccc_hung_upside tcccHungUpside
+        from call_detail_record
+        where (callee_uc_user_id = #{ucUserFirst} AND caller_uc_user_id = #{ucUserSecond} )
+           or (callee_uc_user_id = #{ucUserSecond} AND caller_uc_user_id = #{ucUserFirst} )
+            and tccc_ring_time >= #{timeFrom} and tccc_ring_time <![CDATA[<=]]> #{timeTO}
+            and tccc_duration >= #{chatTime}
+    </select>
+
+    <select id="findListByUcCallerIdAndUcCalleeIdOneWay"
+            parameterType="com.drstrong.health.message.model.request.TcccTimeRequest"
+            resultType="com.drstrong.health.message.tccc.response.CdrVO">
+        select id                cdrId,
+               caller_type       callerType,
+               caller_uc_user_id callerUcUserId,
+               caller_id         callerId,
+               caller_name       callerName,
+               callee_type       calleeType,
+               callee_uc_user_id calleeUcUserId,
+               callee_id         calleeId,
+               callee_name       calleeName,
+               uc_doctor_id      ucDoctorId,
+               doctor_id         doctorId,
+               doctor_name       doctorName,
+               tccc_session_id   tcccSessionId,
+               tccc_record_id    tcccRecordId,
+               tccc_end_status   endStatus,
+               tccc_start_time   startTime,
+               tccc_accept_time  acceptTime,
+               tccc_end_time     endTime,
+               tccc_duration     duration,
+               tccc_direction    direction,
+               tccc_hung_upside tcccHungUpside,
+               service_flag     serviceFlag
+        from call_detail_record
+        <where>
+            <if test="request.timeFrom != null">
+                AND tccc_ring_time >= #{request.timeFrom}
+            </if>
+            <if test="request.timeTo != null">
+                AND tccc_ring_time <![CDATA[<=]]> #{request.timeTo}
+            </if>
+            <if test="request.chatTime != null">
+                AND tccc_duration >= #{request.chatTime}
+            </if>
+            <if test="request.ucUserSecond != null">
+                AND  callee_uc_user_id = #{request.ucUserSecond}
+            </if>
+            <if test="request.ucUserFirst != null">
+                AND caller_uc_user_id = #{request.ucUserFirst}
+            </if>
+            <if test="request.callerType != null">
+                AND caller_type = #{request.callerType}
+            </if>
+            <if test="request.calleeType != null">
+                AND callee_type = #{request.calleeType}
+            </if>
+        </where>
+    </select>
+
+    <select id="findTcccEndTimeByUcCallerIdAndUcCalleeIdOneWay" resultType="com.drstrong.health.message.tccc.response.CdrVO">
+        select tccc_end_time endTime
+        from call_detail_record
+        where callee_uc_user_id = #{ucUserSecond}
+          and caller_uc_user_id = #{ucUserFirst}
+          and tccc_duration >= #{chatTime}
+          and cdr_status = 1
+          order by id desc limit 1
+    </select>
+    <select id="getLastActiveTime" resultType="com.drstrong.health.message.tccc.entity.CallDetailRecord">
+        select
+            callee_id calleeId,
+            callee_type calleeType,
+            max(created_at) createdAt
+        from call_detail_record
+        where delete_flag = 0
+        and callee_type in (1, -1)
+        and caller_type = 4
+        and business_type = 0
+        and callee_id in
+        <foreach collection="patientIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by callee_id, callee_type
+    </select>
+
+    <select id="selectByUserIdAndType" resultType="com.drstrong.health.message.tccc.entity.CallDetailRecord">
+        select *
+        from call_detail_record
+        where  ( caller_uc_user_id = #{ucUserId} and caller_type = #{type}) or ( callee_uc_user_id = #{ucUserId} and callee_type = #{type})
+        order by tccc_start_time desc
+    </select>
+    <select id="unProcessedCount" resultType="java.lang.Integer">
+        select count(1) from call_detail_record
+        where processing_flag = 0 and delete_flag = 0
+          AND tccc_direction = 0
+          AND ( callee_type = 4 OR caller_type = 4 )
+          AND tccc_end_status IN (
+                                      "ivrGiveUp",
+                                      "ringingGiveUp",
+                                      "noSeatOnline",
+                                      "ivrEnd"
+            )
+    </select>
+    <select id="selectDataList" resultType="com.drstrong.health.message.tccc.response.CdrExportVO">
+        SELECT
+        c.caller_erp_id erpId,
+        c.caller_name name,
+        count(*) callOut,
+        count(c.tccc_end_status = 'ok' or NULL) successConnections,
+        count(DISTINCT callee_id) distinctPatientCount
+        FROM
+        call_detail_record c
+        where c.created_at between #{cdrDataExportRequest.startTime} and #{cdrDataExportRequest.endTime}
+        <if test="cdrDataExportRequest.dptIds != null and cdrDataExportRequest.dptIds.size != 0 ">
+            and c.caller_erp_id in
+            <foreach collection="erpIds" item="erpId" separator="," open="(" close=")">
+                #{erpId}
+            </foreach>
+        </if>
+        <if test="cdrDataExportRequest.accountType != null ">
+            and c.caller_type = #{cdrDataExportRequest.accountType}
+        </if>
+        GROUP BY
+        c.caller_erp_id,
+        c.caller_name,
+        c.caller_type
+    </select>
+    <select id="pageQuery" resultType="com.drstrong.health.message.tccc.response.CdrQueryVO">
+        select
+        cdr.id cdrId,
+        cdr.caller_type callerType,
+        cdr.caller_name callerName,
+        cdr.caller_uc_user_id callerUcUserId,
+        cdr.doctor_name doctorName,
+        cdr.callee_type calleeType,
+        cdr.callee_uc_user_id calleeUcUserId,
+        cdr.callee_name calleeName,
+        cdr.tccc_start_time startTime,
+        cdr.tccc_end_time endTime,
+        cdr.tccc_duration duration,
+        cdr.tccc_direction direction,
+        cdra.audio_url audioUrl,
+        cdr.tccc_end_status endStatus,
+        cdr.business_info businessInfo,
+        cdr.processing_flag processingFlag,
+        cdr.doctor_id doctorId,
+        cdr.service_flag serviceFlag,
+        cdr.service_matters serviceMatters,
+        cdr.processing_by processingBy,
+        cdr.tccc_caller tcccCaller,
+        cdr.tccc_callee tcccCallee
+        from call_detail_record cdr
+        left join call_detail_record_audio cdra on cdr.tccc_session_id = cdra.tccc_session_id and cdr.tccc_record_id =
+        cdra.tccc_record_id
+        where cdr.delete_flag = 0
+        and cdr.cdr_status = 1
+        <if test="callRecordQueryRequest.ucDoctorId !=null">
+          and cdr.uc_doctor_id=#{callRecordQueryRequest.ucDoctorId}
+        </if>
+          <if test="callRecordQueryRequest.ucDoctorId !=null || callRecordQueryRequest.ucPatientId !=null">
+              AND (
+              <if test="callRecordQueryRequest.ucDoctorId !=null">
+                  ((cdr.caller_uc_user_id =#{callRecordQueryRequest.ucDoctorId} and caller_type=2) or (cdr.callee_uc_user_id=#{callRecordQueryRequest.ucDoctorId} and callee_type=2))
+              </if>
+              <if test="callRecordQueryRequest.ucPatientId !=null">
+                  <if test="callRecordQueryRequest.ucDoctorId !=null">
+                      OR
+                  </if>
+                  ((cdr.caller_uc_user_id =#{callRecordQueryRequest.ucPatientId} and caller_type=1) or (cdr.callee_uc_user_id=#{callRecordQueryRequest.ucPatientId} and callee_type=1))
+              </if>
+              <if test="callRecordQueryRequest.ucBdId !=null">
+                  <if test="callRecordQueryRequest.ucDoctorId !=null">
+                      OR ((cdr.caller_uc_user_id =#{callRecordQueryRequest.ucBdId} and caller_type=3) or (cdr.callee_uc_user_id=#{callRecordQueryRequest.ucBdId} and callee_type=3))
+                  </if>
+              </if>
+              <if test="callRecordQueryRequest.ucPatientId !=null">
+                  AND NOT ((cdr.callee_type = 1 AND cdr.callee_uc_user_id != #{callRecordQueryRequest.ucPatientId})
+                               OR (cdr.caller_type = 1 AND cdr.caller_uc_user_id != #{callRecordQueryRequest.ucPatientId}))
+              </if>
+              )
+          </if>
+        <if test="callRecordQueryRequest.workOrderId != null and callRecordQueryRequest.workOrderId != ''">
+            AND (
+            JSON_CONTAINS(COALESCE(NULLIF(cdr.business_info, ''), '[]'),CAST(#{callRecordQueryRequest.workOrderId} AS JSON),'$' )
+            OR cdr.business_info = '[]'
+            OR cdr.business_info = ''
+            )
+        </if>
+<!--        <if test="callRecordQueryRequest.workOrderIds !=null and callRecordQueryRequest.workOrderIds.size>0">-->
+<!--            AND (-->
+<!--        <foreach collection="callRecordQueryRequest.workOrderIds" item="id" separator=" OR ">-->
+<!--            JSON_CONTAINS(COALESCE(-->
+<!--            NULLIF(cdr.business_info, ''), '[]'),-->
+<!--            CAST(#{id} AS JSON),-->
+<!--            '$'-->
+<!--            )-->
+<!--        </foreach>-->
+<!--        )-->
+<!--        </if>-->
+        <if test="callRecordQueryRequest.endStatus != null and callRecordQueryRequest.endStatus != ''">
+            and cdr.tccc_end_status = #{callRecordQueryRequest.endStatus}
+        </if>
+        <if test="callRecordQueryRequest.startQueryTime != null and callRecordQueryRequest.endQueryTime != null">
+            and cdr.created_at BETWEEN #{callRecordQueryRequest.startQueryTime} and
+            #{callRecordQueryRequest.endQueryTime}
+        </if>
+        <if test="callRecordQueryRequest.endStatus != null and callRecordQueryRequest.endStatus != ''">
+            and cdr.tccc_end_status = #{callRecordQueryRequest.endStatus}
+        </if>
+        <if test="callRecordQueryRequest.serviceFlag != null and callRecordQueryRequest.serviceFlag != ''">
+            and cdr.service_flag = #{callRecordQueryRequest.serviceFlag}
+        </if>
+        <if test="callRecordQueryRequest.phone != null and callRecordQueryRequest.phone != ''">
+            and
+            (
+            (cdr.tccc_caller like CONCAT('%', #{callRecordQueryRequest.phone}, '%')
+            and cdr.caller_type = 1)
+            or
+            (cdr.tccc_callee like CONCAT('%', #{callRecordQueryRequest.phone}, '%')
+            and cdr.callee_type = 1)
+            )
+        </if>
+        <if test="callRecordQueryRequest.processingFlag != null">
+            and cdr.processing_flag = #{callRecordQueryRequest.processingFlag}
+        </if>
+        order by cdr.id desc
+    </select>
+    <select id="getCdrList" resultType="com.drstrong.health.message.tccc.entity.CallDetailRecord">
+        select *
+        from call_detail_record
+        where delete_flag = 0 and cdr_status = 1
+        <if test="ucDoctorAssistantId != null ">
+            and (( caller_uc_user_id = #{ucDoctorAssistantId} and caller_type = 4) or ( callee_uc_user_id =
+            #{ucDoctorAssistantId} and callee_type = 4))
+        </if>
+        <if test="ucPatientId != null">
+            and (((caller_uc_user_id = #{ucPatientId} and caller_type = 1) or (callee_uc_user_id = #{ucPatientId} and callee_type = 1))
+        </if>
+        <if test="prePatientId != null">
+            and (((caller_id = #{prePatientId} and caller_type = -1) or (callee_id = #{prePatientId} and callee_type = -1))
+        </if>
+        <if test="ucDoctorId != null ">
+            or ((caller_uc_user_id = #{ucDoctorId} and caller_type = 2) or (callee_uc_user_id = #{ucDoctorId} and
+            callee_type = 2))
+        </if>
+        <if test="ucAssistantId != null ">
+            or ((caller_uc_user_id = #{ucAssistantId} and caller_type = 3) or (callee_uc_user_id = #{ucAssistantId}
+            and callee_type = 3))
+        </if>
+        )
+        order by id desc
+    </select>
+    <select id="batchGetLatestCallerCdr" resultType="com.drstrong.health.message.tccc.response.CdrVO"
+            parameterType="com.drstrong.health.message.model.request.LatestCallersRequest">
+        select id cdrId,
+        callee_uc_user_id calleeUcUserId,
+        caller_uc_user_id callerUcUserId,
+        caller_type callerType,
+        callee_type calleeType,
+        callee_name calleeName,
+        tccc_end_status endStatus,
+        tccc_start_time startTime,
+        tccc_duration     duration,
+        tccc_end_time endTime
+        from call_detail_record
+        where delete_flag = 0
+        and cdr_status = 1
+        and tccc_start_time >= FROM_UNIXTIME(#{latestCallersRequest.baseTime} / 1000)
+        and (caller_type = #{latestCallersRequest.accountType} or callee_type = #{latestCallersRequest.accountType})
+        and (
+        (caller_type = #{latestCallersRequest.accountType} and caller_uc_user_id in
+        <foreach collection="latestCallersRequest.ucUserIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        )
+        or
+        (callee_type = #{latestCallersRequest.accountType} and callee_uc_user_id in
+        <foreach collection="latestCallersRequest.ucUserIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        )
+        )
+    </select>
+    <select id="selectNameByCallerType" resultType="java.lang.String">
+        select caller_name
+        from call_detail_record
+        where delete_flag = 0
+          and caller_type = #{accountType}
+    </select>
+    <select id="selectNameByCalleeType" resultType="java.lang.String">
+        select callee_name
+        from call_detail_record
+        where delete_flag = 0
+          and callee_type = #{accountType}
+    </select>
+
+    <select id="sumTcccDurationByConditions" resultType="java.lang.Long">
+        SELECT SUM(tccc_duration)
+        FROM call_detail_record
+        WHERE caller_type = #{callerType}
+        AND tccc_end_status = #{endStatus}
+        AND created_at >= #{startTime}
+        AND created_at <![CDATA[<=]]> #{endTime}
+    </select>
+
+    <update id="processedById">
+        update call_detail_record set processing_flag = 1,processing_by=#{processingId} where id = #{cdrId}
+    </update>
+    <update id="processedByPhone">
+        update call_detail_record set processing_flag = 1,processing_by=#{processingId} where tccc_caller = #{phone} and processing_flag = 0
+    </update>
+</mapper>

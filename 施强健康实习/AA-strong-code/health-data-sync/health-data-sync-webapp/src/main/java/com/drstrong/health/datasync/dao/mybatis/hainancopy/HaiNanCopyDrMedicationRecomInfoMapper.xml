@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyDrMedicationRecomInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyDrMedicationRecomInfo">
+        <id column="id" property="id" />
+        <result column="recommend_id" property="recommendId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="doctor_name" property="doctorName" />
+        <result column="patient_name" property="patientName" />
+        <result column="patient_age" property="patientAge" />
+        <result column="patient_age_unit" property="patientAgeUnit" />
+        <result column="patient_gender" property="patientGender" />
+        <result column="hospital_name" property="hospitalName" />
+        <result column="department_name" property="departmentName" />
+        <result column="record_hospital_id" property="recordHospitalId" />
+        <result column="doctor_sign_status" property="doctorSignStatus" />
+        <result column="doctor_sign_time" property="doctorSignTime" />
+        <result column="pharmacist_name" property="pharmacistName" />
+        <result column="pharmacist_sign_status" property="pharmacistSignStatus" />
+        <result column="pharmacist_sign_time" property="pharmacistSignTime" />
+        <result column="checking_status" property="checkingStatus" />
+        <result column="checking_desc" property="checkingDesc" />
+        <result column="checking_config" property="checkingConfig" />
+        <result column="checking_delay" property="checkingDelay" />
+        <result column="checking_pin_status" property="checkingPinStatus" />
+        <result column="pharmacist_sign_config" property="pharmacistSignConfig" />
+        <result column="send_type" property="sendType" />
+        <result column="tips" property="tips" />
+        <result column="show_public_fee" property="showPublicFee" />
+        <result column="consult_fee" property="consultFee" />
+        <result column="visit_fee" property="visitFee" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="check_medication_name" property="checkMedicationName" />
+        <result column="check_medication_time" property="checkMedicationTime" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, recommend_id, doctor_id, patient_id, doctor_name, patient_name, patient_age, patient_age_unit, patient_gender, hospital_name, department_name, record_hospital_id, doctor_sign_status, doctor_sign_time, pharmacist_name, pharmacist_sign_status, pharmacist_sign_time, checking_status, checking_desc, checking_config, checking_delay, checking_pin_status, pharmacist_sign_config, send_type, tips, show_public_fee, consult_fee, visit_fee, created_at, created_by, changed_at, changed_by, version, check_medication_name, check_medication_time, uc_doctor_id, uc_patient_id
+    </sql>
+
+</mapper>

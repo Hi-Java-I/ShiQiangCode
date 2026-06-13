@@ -1,0 +1,698 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.OrderMapper">
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO">
+        SELECT
+        t.*,
+        epi.channel_trade_sn channelTradeSn,
+        u.name userName,
+        eu.receiver,
+        epi.pay_time,
+        d.name doctorName,
+        d.id docId,
+        ifnull(t.recom_type,1),
+        IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+        IFNULL(pw.name,pp.name) AS wpName,
+        epo.sales_pay ,
+        IFNULL(sri.changed_at,epo.refund_at) refund_at,
+        (case when t.returned=1 and DATE_FORMAT( t.changed_at, '%Y-%m-%d' ) &lt;= '2021-09-14'  then 'T' else 'F' end) oldData
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu on  eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN (
+        select MAX(recom_id) recom_id,order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id,id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id=b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id=c.id
+        LEFT JOIN doctor d ON d.id=c.doctor_id
+        LEFT JOIN cms_record_agency cr on cr.id = c.agency_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo on epo.order_sn=t.order_sn and epo.sales_status = 2
+        left join service_refund_info sri on sri.order_sn=epo.order_sn and sri.status=2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getPage2" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO2">
+        SELECT
+        t.id,
+        t.order_sn,
+        t.user_id,
+        t.warehouse_id,
+        t.order_status,
+        t.pay_status,
+        t.total_amount,
+        t.real_pay,
+        t.freight,
+        t.coupon_pay,
+        t.send_time,
+        t.created_at,
+        t.recom_type,
+        t.recom_id,
+        t.returned,
+        t.invoice_refund_status,
+        epi.channel_trade_sn channelTradeSn,
+        u.NAME userName,
+        eu.receiver,
+        epi.pay_time,
+        d.NAME doctorName,
+        d.id docId,
+        c.agency_id agencyId,
+        pw.NAME pwName,
+        pp.NAME ppName,
+        epo.sales_pay,
+        sri.changed_at sriChangedAt,
+        epo.refund_at epoRefundAt
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu ON eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON
+        IF
+        ( t.order_sn LIKE '%-%', LEFT ( t.order_sn, char_length( t.order_sn )- 3 ), t.order_sn ) = epi.order_sn
+        LEFT JOIN (
+          SELECT MAX( recom_id ) recom_id, order_id order_id FROM e_order_item GROUP BY order_id
+          UNION ALL
+          SELECT recom_id, id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id = b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id = c.id
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo ON epo.order_sn = t.order_sn AND epo.sales_status = 2
+        LEFT JOIN service_refund_info sri ON sri.order_sn = epo.order_sn AND sri.STATUS = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getOrderList" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO2">
+        SELECT
+        t.id,
+        t.order_sn,
+        t.user_id,
+        t.warehouse_id,
+        t.order_status,
+        t.pay_status,
+        t.total_amount,
+        t.real_pay,
+        t.freight,
+        t.coupon_pay,
+        t.send_time,
+        t.created_at,
+        t.recom_type,
+        t.recom_id,
+        t.returned,
+        t.invoice_status,
+        t.invoice_refund_status,
+        epi.channel_trade_sn channelTradeSn,
+        epi.channel_type,
+        u.NAME userName,
+        eu.receiver,
+        epi.pay_time,
+        d.NAME doctorName,
+        d.id docId,
+        c.agency_id agencyId,
+        pw.NAME pwName,
+        pp.NAME ppName,
+        epo.sales_pay,
+        sri.changed_at sriChangedAt,
+        epo.refund_at epoRefundAt
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu ON eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON
+        IF
+        ( t.order_sn LIKE '%-%', LEFT ( t.order_sn, char_length( t.order_sn )- 3 ), t.order_sn ) = epi.order_sn
+        LEFT JOIN (
+        SELECT MAX( recom_id ) recom_id, order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id, id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id = b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id = c.id
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo ON epo.order_sn = t.order_sn AND epo.sales_status = 2
+        LEFT JOIN service_refund_info sri ON sri.order_sn = epo.order_sn AND sri.STATUS = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.id DESC
+        LIMIT #{start}, #{size};
+    </select>
+
+    <select id="getOrderCount" resultType="java.lang.Long">
+        SELECT count(*)
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu ON eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON
+        IF
+        ( t.order_sn LIKE '%-%', LEFT ( t.order_sn, char_length( t.order_sn )- 3 ), t.order_sn ) = epi.order_sn
+        LEFT JOIN (
+        SELECT MAX( recom_id ) recom_id, order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id, id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id = b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id = c.id
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo ON epo.order_sn = t.order_sn AND epo.sales_status = 2
+        LEFT JOIN service_refund_info sri ON sri.order_sn = epo.order_sn AND sri.STATUS = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getMedicineOrderList" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO2">
+        SELECT distinct
+        t.id,
+        t.order_sn,
+        t.user_id,
+        t.warehouse_id,
+        t.order_status,
+        t.pay_status,
+        t.total_amount,
+        t.real_pay,
+        t.freight,
+        t.coupon_pay,
+        t.send_time,
+        t.created_at,
+        t.recom_type,
+        t.recom_id,
+        t.returned,
+        t.invoice_status,
+        t.invoice_refund_status,
+        epi.channel_trade_sn channelTradeSn,
+        epi.channel_type,
+        u.NAME userName,
+        eu.receiver,
+        epi.pay_time,
+        d.NAME doctorName,
+        d.id docId,
+        c.agency_id agencyId,
+        pw.NAME pwName,
+        pp.NAME ppName,
+        epo.sales_pay,
+        sri.changed_at sriChangedAt,
+        epo.refund_at epoRefundAt
+        FROM
+        e_order_item eoi
+        LEFT JOIN e_order t ON eoi.order_id = t.id
+        LEFT JOIN e_order_user eu ON eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON
+        IF
+        ( t.order_sn LIKE '%-%', LEFT ( t.order_sn, char_length( t.order_sn )- 3 ), t.order_sn ) = epi.order_sn
+        LEFT JOIN (
+        SELECT MAX( recom_id ) recom_id, order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id, id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id = b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id = c.id
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo ON epo.order_sn = t.order_sn AND epo.sales_status = 2
+        LEFT JOIN service_refund_info sri ON sri.order_sn = epo.order_sn AND sri.STATUS = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.id DESC
+        LIMIT #{start}, #{size};
+    </select>
+
+    <select id="getMedicineOrderCount" resultType="java.lang.Long">
+        SELECT count(distinct 1)
+        FROM
+        e_order_item eoi
+        LEFT JOIN e_order t ON eoi.order_id = t.id
+        LEFT JOIN e_order_user eu ON eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON
+        IF
+        ( t.order_sn LIKE '%-%', LEFT ( t.order_sn, char_length( t.order_sn )- 3 ), t.order_sn ) = epi.order_sn
+        LEFT JOIN (
+        SELECT MAX( recom_id ) recom_id, order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id, id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id = b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id = c.id
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo ON epo.order_sn = t.order_sn AND epo.sales_status = 2
+        LEFT JOIN service_refund_info sri ON sri.order_sn = epo.order_sn AND sri.STATUS = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getCommodityPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO">
+        SELECT
+        t.*,
+        epi.channel_trade_sn channelTradeSn,
+        eu.receiver userName,
+        epi.pay_time,
+        d.name doctorName,
+        IFNULL(pw.name,pp.name) AS wpName,
+        epo.sales_pay,
+        IFNULL(sri.changed_at,epo.refund_at) refund_at
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu on  eu.order_id = t.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN doctor d ON d.id=t.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo on epo.order_sn=t.order_sn and epo.sales_status = 2
+        left join service_refund_info sri on sri.order_sn=epo.order_sn and sri.status=2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getCommodityPage2" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO2">
+        SELECT
+        t.*,
+        epi.channel_trade_sn channelTradeSn,
+        eu.receiver userName,
+        epi.pay_time,
+        epi.channel_type,
+        d.name doctorName,
+        pw.name pwName,
+        pp.name ppName,
+        epo.sales_pay,
+        sri.changed_at sriChangedAt,
+        epo.refund_at epoRefundAt
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu on  eu.order_id = t.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN doctor d ON d.id=t.doctor_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo on epo.order_sn=t.order_sn and epo.sales_status = 2
+        left join service_refund_info sri on sri.order_sn=epo.order_sn and sri.status=2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getExcelOrderData" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderExcelVO">
+        SELECT
+        t.id, t.order_sn,t.user_id,t.recom_id,
+        convert(ROUND(t.total_amount / 100,2),decimal(10,2)) total_amount,
+        convert(ROUND(t.freight / 100,2),decimal(10,2)) freight,
+        convert(ROUND(t.coupon_pay / 100,2),decimal(10,2)) coupon_pay,
+        convert(ROUND(t.real_pay / 100,2),decimal(10,2)) real_pay,
+        epi.channel_trade_sn channelTradeSn,
+        t.order_status,
+        t.returned,
+        t.pay_status,
+        t.created_at,
+        t.send_time,
+        u.name userName,
+        eu.receiver,
+        epi.pay_time,
+        epi.channel_type,
+        d.name doctorName,
+        d.id docId,
+        cr.name as agencyName,
+        ifnull(t.recom_type,1) recomType,
+        t.warehouse_id,
+        t.pharmacy_id,
+        t.invoice_status,
+        IFNULL(pw.name,pp.name) AS wpName,
+        convert(ROUND(epo.sales_pay / 100,2),decimal(10,2)) sales_pay ,
+        IFNULL(sri.changed_at,epo.refund_at) refund_at
+        FROM
+        e_order t
+        LEFT JOIN e_order_user eu on  eu.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN (
+        select MAX(recom_id) recom_id,order_id order_id FROM e_order_item GROUP BY order_id
+        UNION ALL
+        SELECT recom_id,id order_id FROM e_order WHERE recom_type = 2
+        ) b ON t.id=b.order_id
+        LEFT JOIN dr_medication_recom c ON b.recom_id=c.id
+        LEFT JOIN doctor d ON d.id=c.doctor_id
+        LEFT JOIN cms_record_agency cr on cr.id = c.agency_id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN e_postsale_order epo on epo.order_sn=t.order_sn and epo.sales_status = 2
+        left join service_refund_info sri on sri.order_sn=epo.order_sn and sri.status=2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.created_at DESC
+    </select>
+    <select id="getExcelCommodityData" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.CommodityExcelVO">
+        SELECT
+        t.order_sn,t.user_id,
+        convert(ROUND(t.total_amount / 100,2),decimal(10,2)) total_amount,
+        convert(ROUND(t.freight / 100,2),decimal(10,2)) freight,
+        convert(ROUND(t.real_pay / 100,2),decimal(10,2)) real_pay,
+        t.order_status,
+        t.pay_status,
+        t.returned,
+        t.created_at,
+        t.send_time,
+        eu.receiver ,
+        epi.pay_time,
+        epi.channel_type,
+        IFNULL(sri.changed_at,ep.refund_at) refund_at ,
+        convert(ROUND(ep.sales_pay / 100,2),decimal(10,2)) sales_pay ,
+        t.invoice_status
+        FROM
+        e_order t
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN e_postsale_order  ep  ON ep.order_sn = t.order_sn and ep.sales_status = 2
+        LEFT JOIN service_refund_info sri ON   sri.order_sn = ep.order_sn and sri.status = 2
+        LEFT JOIN e_order_user eu on  eu.order_id = t.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.created_at DESC
+    </select>
+    <select id="getStatistical" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.StatisticalVO">
+        SELECT
+        eoi.product_id,
+        (select pp.name from p_product pp where pp.id = eoi.product_id) product_name,
+        eoi.sku_id,
+        (select ps.name from p_sku ps where ps.id = eoi.sku_id) sku_name,
+        sum( eoi.quantity ) as count_num
+        FROM
+        e_order_item eoi
+        LEFT JOIN e_order t ON eoi.order_id = t.id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN dr_medication_recom c ON eoi.recom_id=c.id
+        LEFT JOIN doctor d ON d.id=c.doctor_id
+        LEFT JOIN cms_record_agency cr on cr.id = t.agency_id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        GROUP BY
+        eoi.product_id,
+        eoi.sku_id
+    </select>
+    <select id="getByPatientId" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO">
+        SELECT t.*,
+               u.name userName,
+               epi.pay_time
+        FROM e_order t
+                 LEFT JOIN patient u ON t.user_id = u.id
+                 LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        where t.user_id = #{pateintId}
+    </select>
+    <select id="getById" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderVO">
+        SELECT eoi.buyer_name invoice_title,
+               eoi.phone invoice_phone,
+               eoi.invoice_tax_no invoice_tax_no,
+               t.*,
+               spi.pay_time         pay_time,
+               spi.channel_type,
+               spi.channel_trade_sn channel_trade_sn,
+               elo.delivery_id      delivery_id,
+               IFNULL(pw.name,pp.name) AS wpName,
+               elc.name             logistics_company
+        FROM e_order t
+                 LEFT JOIN service_pay_info spi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = spi.order_sn
+                 LEFT JOIN e_logistics_order elo ON t.id = elo.order_id
+            AND elo.type = 0 and elo.del_flag = 0
+                 LEFT JOIN e_logistics_company elc ON elo.e_logistics_company_id = elc.id
+--                  LEFT JOIN e_order_invoice eoi ON t.id = eoi.order_id and eoi.type = 1
+                 LEFT JOIN e_order_invoice eoi ON t.order_sn = eoi.order_sn and eoi.type = 1
+                 LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+                 LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        where t.id = #{orderId}
+
+    </select>
+
+    <select id="getDailyDayDataVO" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.DailyDayDataVO">
+        SELECT
+            d.NAME 'doctorName',
+            k1.num 'dayPersonalPatientNum',
+            k2.num 'recomNum',
+            k3.num 'buyRecomNum',
+            concat(
+                ROUND( k3.num / k2.num, 2 ) * 100,
+                '%'
+            ) 'buyConversionRate',
+        CASE
+                d.STATUS
+                WHEN 0 THEN
+                '待审核'
+                WHEN 1 THEN
+                '审核通过'
+                WHEN 2 THEN
+                '审核不通过'
+                WHEN 3 THEN
+                '再次申请审核'
+                WHEN 4 THEN
+                '资料未提交'
+                WHEN 5 THEN
+                '资料未完善'
+            END 'status',
+        CASE
+                d.record_status
+                WHEN 0 THEN
+                '未申请备案'
+                WHEN 1 THEN
+                '备案审核中'
+                WHEN 2 THEN
+                '备案成功'
+                WHEN 3 THEN
+                '备案失败'
+            END 'recordStatus',
+            k4.num 'personalPatientNum'
+        FROM
+            doctor d
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( p.patient_id ) num
+            FROM
+                doctor t
+                JOIN patient_personal_doctor p ON t.id = p.doctor_id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( p.create_at, '%Y-%m-%d' ) = #{day}
+            GROUP BY
+                t.id
+            ) k1 ON k1.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( * ) num
+            FROM
+                doctor t
+                JOIN dr_medication_recom m ON t.id = m.doctor_id
+                JOIN recom_audit_log l ON l.recom_id = m.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( m.created_at, '%Y-%m-%d' ) = #{day}
+                AND l.STATUS = 1
+            GROUP BY
+                t.id
+            ) k2 ON k2.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.doctor_id id,
+                count( DISTINCT t.recom_id ) num
+            FROM
+                e_order_item t
+                JOIN doctor dr ON dr.id = t.doctor_id
+                JOIN e_order o ON t.order_id=o.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( t.created_at, '%Y-%m-%d' ) = #{day}
+                AND o.pay_status=1
+            GROUP BY
+                dr.id
+            ) k3 ON k3.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( p.patient_id ) num
+            FROM
+                doctor t
+                JOIN patient_personal_doctor p ON t.id = p.doctor_id
+            WHERE
+                1 = 1
+            GROUP BY
+            t.id
+            ) k4 ON k4.id = d.id
+    </select>
+
+    <select id="getDailyMonthDataVO" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.DailyMonthDataVO">
+        SELECT
+            d.NAME 'doctorName',
+            k1.num 'dayPersonalPatientNum',
+            k2.num 'recomNum',
+            k3.num 'buyRecomNum',
+            concat(
+                ROUND( k3.num / k2.num, 2 ) * 100,
+                '%'
+            ) 'buyConversionRate'
+        FROM
+            doctor d
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( p.patient_id ) num
+            FROM
+                doctor t
+                JOIN patient_personal_doctor p ON t.id = p.doctor_id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( p.create_at, '%Y-%m' ) = #{month}
+            GROUP BY
+                t.id
+            ) k1 ON k1.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.id id,
+                count( * ) num
+            FROM
+                doctor t
+                JOIN dr_medication_recom m ON t.id = m.doctor_id
+                JOIN recom_audit_log l ON l.recom_id = m.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( m.created_at, '%Y-%m' ) = #{month}
+                AND l.STATUS = 1
+            GROUP BY
+                t.id
+            ) k2 ON k2.id = d.id
+            LEFT JOIN (
+            SELECT
+                t.doctor_id id,
+                count( DISTINCT t.recom_id ) num
+            FROM
+                e_order_item t
+                JOIN doctor dr ON dr.id = t.doctor_id
+                JOIN e_order o ON t.order_id=o.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( t.created_at, '%Y-%m' ) = #{month}
+                AND o.pay_status=1
+            GROUP BY
+            dr.id
+            ) k3 ON k3.id = d.id
+    </select>
+
+    <select id="getSkuDayDataVO" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.SkuDayDataVO">
+        SELECT
+            s.NAME skuName,
+            k3.sales sales,
+            k3.amount amount,
+            k2.num recomNum,
+            k3.num buyRecomNum
+        FROM
+            p_sku s
+            LEFT JOIN (
+            SELECT
+                de.sku_id,
+                count( DISTINCT de.recommend_id ) num
+            FROM
+                doctor t
+                JOIN dr_medication_recom m ON t.id = m.doctor_id
+                JOIN recom_audit_log l ON l.recom_id = m.id
+                JOIN dr_medication_recom_detail de ON de.recommend_id = m.id
+            WHERE
+                de.prescription_type = 0
+                AND DATE_FORMAT( m.created_at, '%Y-%m-%d' ) = #{day}
+                AND l.STATUS = 1
+            GROUP BY
+                de.sku_id
+            ) k2 ON k2.sku_id = s.id
+            LEFT JOIN (
+            SELECT
+                t.sku_id,
+                sum( t.quantity ) sales,
+                ROUND(
+                    sum( t.quantity * t.sale_price ) / 100,
+                    2
+                ) amount,
+                count( DISTINCT t.recom_id ) num
+            FROM
+                e_order_item t
+                JOIN e_order o ON t.order_id = o.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( t.created_at, '%Y-%m-%d' ) = #{day}
+                AND o.pay_status = 1
+            GROUP BY
+            t.sku_id
+            ) k3 ON k3.sku_id = s.id
+    </select>
+
+    <select id="getSkuMonthDataVO" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.SkuMonthDataVO">
+        SELECT
+            s.NAME skuName,
+            k3.sales sales,
+            k3.amount amount,
+            k2.num recomNum,
+            k3.num buyRecomNum
+        FROM
+            p_sku s
+            LEFT JOIN (
+            SELECT
+                de.sku_id,
+                count( DISTINCT de.recommend_id ) num
+            FROM
+                doctor t
+                JOIN dr_medication_recom m ON t.id = m.doctor_id
+                JOIN recom_audit_log l ON l.recom_id = m.id
+                JOIN dr_medication_recom_detail de ON de.recommend_id = m.id
+            WHERE
+                de.prescription_type = 0
+                AND DATE_FORMAT( m.created_at, '%Y-%m' ) = #{month}
+                AND l.STATUS = 1
+            GROUP BY
+                de.sku_id
+            ) k2 ON k2.sku_id = s.id
+            LEFT JOIN (
+            SELECT
+                t.sku_id,
+                sum( t.quantity ) sales,
+                ROUND(
+                    sum( t.quantity * t.sale_price ) / 100,
+                    2
+                ) amount,
+                count( DISTINCT t.recom_id ) num
+            FROM
+                e_order_item t
+                JOIN e_order o ON t.order_id = o.id
+            WHERE
+                1 = 1
+                AND DATE_FORMAT( t.created_at, '%Y-%m' ) = #{month}
+                AND o.pay_status = 1
+            GROUP BY
+            t.sku_id
+            ) k3 ON k3.sku_id = s.id
+    </select>
+    <select id="getOrderByRecom" resultType="Long">
+        SELECT distinct t1.order_id  FROM `e_order_item` t1 LEFT join e_order t2 on t1.order_id = t2.id where t1.recom_id = #{recomId} and t2.recom_type = 3
+    </select>
+    <select id="getRecomIdAndSerial" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.PrescriptionVO">
+        SELECT
+	        oi.recom_id,
+	        mr.serial_number AS prescriptionSerialNumber
+        FROM
+	        e_order_item AS oi
+	    LEFT JOIN dr_medication_recom AS mr ON oi.recom_id = mr.id
+        WHERE
+	        oi.order_id = #{orderId}
+    </select>
+
+</mapper>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PatientMedicationScheduleMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.medicationPlan.PatientMedicationSchedule">
+        <id column="id" property="id" />
+        <result column="prescription_id" property="prescriptionId" />
+        <result column="serial_number" property="serialNumber" />
+        <result column="prescription_type" property="prescriptionType" />
+        <result column="patient_id" property="patientId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="effective_flag" property="effectiveFlag" />
+        <result column="expired_flag" property="expiredFlag" />
+        <result column="begin_time" property="beginTime" />
+        <result column="end_time" property="endTime" />
+        <result column="recom_created_at" property="recomCreatedAt" />
+        <result column="plan_end_date" property="planEndDate" />
+        <result column="medication_cycle" property="medicationCycle" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="delete_flag" property="deleteFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_id, serial_number, prescription_type, patient_id, uc_patient_id, doctor_id, uc_doctor_id, effective_flag, expired_flag, begin_time, end_time, recom_created_at, plan_end_date, medication_cycle, created_at, created_by, changed_at, changed_by, delete_flag
+    </sql>
+
+    <select id="getFollowUpRemindSchedule"
+            resultType="com.naiterui.ehp.bp.domain.medicationPlan.PatientMedicationSchedule">
+        select
+        <include refid="Base_Column_List"/>
+        from patient_medication_schedule pms
+        where effective_flag = 0
+        and delete_flag = 0
+        and DATE(plan_end_date) = current_date
+    </select>
+
+    <select id="getFutureNotJudgeSchedule"
+            resultType="com.naiterui.ehp.bp.domain.medicationPlan.PatientMedicationSchedule">
+        select
+            s.id, s.prescription_id, s.serial_number, s.prescription_type, s.patient_id, s.uc_patient_id, s.doctor_id, s.uc_doctor_id, s.effective_flag, s.expired_flag, s.begin_time, s.end_time, s.recom_created_at, s.plan_end_date, s.medication_cycle, s.created_at, s.created_by, s.changed_at, s.changed_by, s.delete_flag
+        from
+            patient_medication_schedule s
+        left join
+            prescription_effectiveness e on s.id = e.medication_schedule_id and e.delete_flag = 0
+        where
+            s.effective_flag = 0
+            and s.prescription_type in (1, 2)
+            and s.delete_flag = 0
+            and DATE(s.end_time) = DATE_SUB(current_date, INTERVAL #{lastDay} DAY)
+            and e.id is null
+    </select>
+
+</mapper>

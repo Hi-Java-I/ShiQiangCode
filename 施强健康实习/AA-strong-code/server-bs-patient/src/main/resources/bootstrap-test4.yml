@@ -1,0 +1,11 @@
+spring:
+  profiles:
+    active: test4
+  cloud:
+    nacos:
+     config:
+       server-addr: 10.247.119.121:8848
+       file-extension: properties
+
+logging:
+  config: classpath:log4j2-test4.xml

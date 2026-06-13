@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.AppTerminalConfigDao">
+
+
+    <update id="updateTerminalConfig">
+        update app_terminal_config
+        set app_base_code = #{newAppCode},
+            app_sort=#{appSort}
+        where app_base_code = #{oldAppCode}
+    </update>
+    <select id="getAppList" resultType="com.drstrong.health.user.dto.AppInformationDTO">
+        select apc.id  as id,
+               abi.app_code  as appCode,
+               abi.app_name  as appName,
+               abi.app_icon  as appIcon,
+               apc.app_sort  as appSort,
+               abi.app_level as appLevel,
+               abi.app_Type  as appType
+        from app_terminal_config apc
+                 left join app_base_information abi on apc.app_base_code = abi.app_code
+        where abi.app_enabled_status = 1
+          and abi.del_flag = 0
+          and apc.del_flag = 0
+          and abi.app_terminal_code = #{appTerminalCode}
+        <if test="version != null and version != ''">
+            and abi.min_version <![CDATA[ <= ]]> #{version}
+        </if>
+    </select>
+
+    <select id="getAppListByAppCode" resultType="com.drstrong.health.user.dto.AppInformationDTO">
+        select apc.id  as id,
+        abi.app_code  as appCode,
+        abi.app_name  as appName,
+        abi.app_icon  as appIcon,
+        apc.app_sort  as appSort,
+        abi.app_level as appLevel,
+        abi.app_Type  as appType
+        from app_terminal_config apc
+        left join app_base_information abi on apc.app_base_code = abi.app_code
+        where abi.app_enabled_status = 1
+        and abi.del_flag = 0
+        and apc.del_flag = 0
+        and abi.app_code in
+        <foreach collection="appCodeList" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+</mapper>

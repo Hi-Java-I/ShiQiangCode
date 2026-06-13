@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.uaa.mapper.UcPostInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.uaa.domain.UcPostInfo">
+        <id column="id" property="id" />
+        <result column="post_id" property="postId" />
+        <result column="post_name" property="postName" />
+        <result column="company_id" property="companyId" />
+        <result column="company_name" property="companyName" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, post_id, post_name, company_id, company_name, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+
+    <select id="selectByCompanyIdAndPostId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from
+        uc_post_info
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and
+        company_id = #{companyId}
+        and
+        post_id = #{postId}
+    </select>
+    <select id="selectRoleId" resultType="java.lang.Long">
+        SELECT
+            urp.role_id
+        FROM
+            uc_post_info upi
+                JOIN uc_role_post urp ON upi.id = urp.post_id
+        where upi.company_id =#{companyId} and upi.post_id = #{jobId}
+
+    </select>
+
+</mapper>

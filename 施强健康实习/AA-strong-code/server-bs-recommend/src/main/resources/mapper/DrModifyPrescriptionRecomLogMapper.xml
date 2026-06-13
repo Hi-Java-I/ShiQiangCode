@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrModifyPrescriptionRecomLogMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.DrModifyPrescriptionRecomLog">
+          <id column="id" property="id" />
+          <result column="recom_id" property="recomId" />
+          <result column="prescription_recom_id" property="prescriptionRecomId" />
+          <result column="addDrugs" property="addDrugs" />
+          <result column="deleteDrugs" property="deleteDrugs" />
+          <result column="updateDrugs" property="updateDrugs" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, recom_id, prescription_recom_id, addDrugs, deleteDrugs, updateDrugs
+    </sql>
+</mapper>

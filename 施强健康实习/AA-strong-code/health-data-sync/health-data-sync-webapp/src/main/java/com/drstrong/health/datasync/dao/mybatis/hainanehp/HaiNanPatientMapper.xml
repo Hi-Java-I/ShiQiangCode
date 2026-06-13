@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainanehp.HaiNanPatientMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainanehp.entity.HaiNanPatient">
+        <id column="id" property="id" />
+        <result column="party_user_id" property="partyUserId" />
+        <result column="open_id" property="openId" />
+        <result column="union_id" property="unionId" />
+        <result column="app_open_id" property="appOpenId" />
+        <result column="qlk_id" property="qlkId" />
+        <result column="name" property="name" />
+        <result column="status" property="status" />
+        <result column="gender" property="gender" />
+        <result column="age" property="age" />
+        <result column="city_id" property="cityId" />
+        <result column="phone" property="phone" />
+        <result column="token" property="token" />
+        <result column="height" property="height" />
+        <result column="weight" property="weight" />
+        <result column="created_at" property="createdAt" />
+        <result column="head_url" property="headUrl" />
+        <result column="account_status" property="accountStatus" />
+        <result column="nick_name" property="nickName" />
+        <result column="marital_status" property="maritalStatus" />
+        <result column="recom_doctor" property="recomDoctor" />
+        <result column="old_id" property="oldId" />
+        <result column="label_type" property="labelType" />
+        <result column="regist_source" property="registSource" />
+        <result column="cancel" property="cancel" />
+        <result column="cancel_at" property="cancelAt" />
+        <result column="type" property="type" />
+        <result column="first_case_tag" property="firstCaseTag" />
+        <result column="device_sn" property="deviceSn" />
+        <result column="model" property="model" />
+        <result column="ip" property="ip" />
+        <result column="login_addr" property="loginAddr" />
+        <result column="id_card" property="idCard" />
+        <result column="birthday" property="birthday" />
+        <result column="changed_at" property="changedAt" />
+        <result column="agency_id" property="agencyId" />
+        <result column="wx_union_id" property="wxUnionId" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="flag" property="flag" />
+        <result column="emergency_contact_name" property="emergencyContactName" />
+        <result column="emergency_contact_phone" property="emergencyContactPhone" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, party_user_id, open_id, union_id, app_open_id, qlk_id, name, status, gender, age, city_id, phone, token, height, weight, created_at, head_url, account_status, nick_name, marital_status, recom_doctor, old_id, label_type, regist_source, cancel, cancel_at, type, first_case_tag, device_sn, model, ip, login_addr, id_card, birthday, changed_at, agency_id, wx_union_id, uc_user_id, flag, emergency_contact_name, emergency_contact_phone
+    </sql>
+
+</mapper>

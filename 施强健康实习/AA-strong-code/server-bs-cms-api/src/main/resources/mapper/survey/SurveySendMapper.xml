@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveySendMapper">
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SendSurveyInfoVO">
+        SELECT
+        ds.id surveyId,
+        ds.NAME NAME,
+        t.id surveySendId,
+        DATE_FORMAT( t.send_at, '%Y-%m-%d %H:%i:%S' ) sendTime,
+        DATE_FORMAT( t.writing_at, '%Y-%m-%d %H:%i:%S' ) writeTime,
+        t.status status,
+        dp.name planName,
+        t.plan_day planDay,
+        t.plan_id planId,
+        t.plan_number planNumber
+        FROM
+        dr_survey_send t
+        LEFT JOIN dr_survey ds ON t.survey_id = ds.id
+        LEFT JOIN dr_plan dp ON t.plan_id = dp.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.send_at desc
+    </select>
+    
+    <select id="getSendPage" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SurveySendVO">
+        SELECT
+	        t.id,
+	        t.survey_id,
+	        t.status,
+	        t.doctor_id,
+	        t.patient_id,
+	        t.business_id,
+	        t.send_person,
+	        t.send_method,
+	        DATE_FORMAT(t.send_at, '%Y-%m-%d %H:%i:%S') send_at,
+	        t.send_at send_time,
+	        t.writing_start,
+            DATE_FORMAT(t.writing_at, '%Y-%m-%d %H:%i:%S') writing_at,
+            t.writing_at writing_time,
+	        t.session_id,
+	        t.reference_at,
+	        t.guidance,
+	        DATE_FORMAT(t.guide_at, '%Y-%m-%d %H:%i:%S') guide_at,
+	        d.department_id as doctor_department_id,
+	        d.hospital_id,
+	        d.name as doctor_name,
+	        p.name as patient_name,
+	        p.gender as patient_gender_value,
+	        p.city_id as patient_city_id,
+	        t.uc_assistant_id,
+            fp.agency_id,
+            t.ad_plan_id,
+            da.real_name
+        FROM dr_survey_send t
+        LEFT JOIN doctor d on t.doctor_id = d.id
+        LEFT JOIN patient p on t.patient_id = p.id
+        left join da_doctor_assistant da on t.uc_assistant_id =da.uc_user_id
+        left join follow_up_plan fp on fp.id = t.ad_plan_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by t.id desc
+    </select>
+
+    <select id="getPlanTimes" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.PlanTimesVO">
+        SELECT
+        	t.id planId,
+        	count( dp.id ) num
+        FROM
+        	dr_plan t
+        	JOIN dr_plan_time dp ON t.id = dp.plan_id
+        GROUP BY
+        	t.id
+    </select>
+    <select id="getGaugeList" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SurveySendVO">
+        select ds.id, ds.survey_id surveyId,rs.name,ds.send_at sendTime,ds.writing_at writingTime,ds.status from dr_survey_send ds
+                      join dr_survey  rs on rs.id=ds.survey_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

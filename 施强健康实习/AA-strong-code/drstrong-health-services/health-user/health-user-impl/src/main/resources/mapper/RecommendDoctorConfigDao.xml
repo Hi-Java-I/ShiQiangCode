@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.RecommendDoctorConfigDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.RecommendDoctorConfigEntity">
+        <id column="id" property="id" />
+        <result column="tag_ids" property="tagIds"  typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="weight" property="weight" />
+        <result column="recommend_type" property="recommendType" />
+        <result column="recommend_quota" property="recommendQuota" />
+        <result column="current_quota" property="currentQuota" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, tag_ids, uc_doctor_id, weight, recommend_type, recommend_quota, current_quota, created_at, created_by, changed_at, changed_by, del_flag, version
+    </sql>
+
+    <update id="increaseCurrentQuotaById">
+        update recommend_doctor_config set current_quota = current_quota + 1
+        <where>
+            id = #{id}
+        </where>
+    </update>
+
+    <select id="getRecommendDoctorConfigByTagIds" resultMap="BaseResultMap">
+        SELECT
+            *
+        FROM recommend_doctor_config
+        <where>
+            del_flag = 0
+            <if test="recommendType != null">
+                AND recommend_type = #{recommendType}
+            </if>
+            <if test="tagIds != null and tagIds.size() > 0">
+                AND JSON_OVERLAPS(tag_ids, JSON_ARRAY(
+                <foreach collection="tagIds" item="tag" separator=",">
+                    #{tag}
+                </foreach>
+                ))
+            </if>
+        </where>
+        ORDER BY current_quota ASC
+    </select>
+
+    <select id="getConformRecommendDoctorConfigByTagIds" resultMap="BaseResultMap">
+        SELECT
+            *
+        FROM recommend_doctor_config
+        <where>
+            del_flag = 0 AND current_quota <![CDATA[<]]> recommend_quota
+            <if test="recommendType != null">
+                AND recommend_type = #{recommendType}
+            </if>
+            <if test="tagIds != null and tagIds.size() > 0">
+                AND JSON_OVERLAPS(tag_ids, JSON_ARRAY(
+                <foreach collection="tagIds" item="tag" separator=",">
+                    #{tag}
+                </foreach>
+                ))
+            </if>
+        </where>
+        ORDER BY current_quota ASC LIMIT 1
+    </select>
+
+
+</mapper>

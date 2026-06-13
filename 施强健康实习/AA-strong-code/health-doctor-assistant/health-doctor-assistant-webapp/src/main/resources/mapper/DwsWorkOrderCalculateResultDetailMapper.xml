@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DwsWorkOrderCalculateResultDetailDao">
+
+    <select id="pageBenefitAmount"
+            resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+        SELECT
+            work_order_complete_time as completeTime,
+            work_order_created_at as createdAt,
+            processing_start_time as dealTimeStart,
+            processing_end_time as dealTimeEnd,
+            if(calculate_type = 'performanceAmount', toDecimal64(calculate_result, 2), 0 - toDecimal64(calculate_result, 2)) as benefitAmount,
+            work_order_type as workOrderType,
+            work_order_id as workOrderId
+        FROM
+            (
+            SELECT
+                DISTINCT work_order_complete_time,
+                work_order_created_at,
+                processing_start_time,
+                processing_end_time,
+                calculate_type,
+                calculate_result,
+                work_order_type,
+                work_order_id,
+                order_sn,
+                refund_at
+            FROM
+                dws_huihui_work_order_calculate_result_detail FINAL
+            WHERE
+                business_del_flag = 0
+                AND order_del_flag = 0
+                AND calculate_del_flag = 0
+                AND calculate_type IN ('performanceAmount', 'refundPerformanceAmount')
+                AND user_id = #{request.daUcUserId}
+                <if test="request.startDate != null and request.endDate != null">
+                    AND (
+                            (toDate(work_order_complete_time) <![CDATA[ >= ]]> toDate(#{request.startDate}) AND toDate(work_order_complete_time) <![CDATA[ <= ]]> toDate(#{request.endDate}) and calculate_type = 'performanceAmount')
+                            OR (toDate(refund_at) <![CDATA[ >= ]]> toDate(#{request.startDate}) AND toDate(refund_at) <![CDATA[ <= ]]> toDate(#{request.endDate}) and calculate_type = 'refundPerformanceAmount')
+                        )
+                </if>
+                <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+                    AND work_order_type = #{request.workOrderBusinessType}
+                </if>
+                <if test="request.businessId != null and request.businessId != ''">
+                    AND work_order_id = #{request.businessId}
+                </if>
+                <!-- 数据权限,需要匹配多部门字符串 -->
+                <if test="request.userDepts != null and request.userDepts.size() > 0">
+                    and (toInt32(arrayJoin(splitByChar(',', if(department_ids='', '-1', department_ids)))) in
+                    <foreach item="item" collection="request.userDepts" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>)
+                </if>
+                ) a
+        order by completeTime desc
+    </select>
+    <select id="pageCompleteAmount"
+            resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+        SELECT
+            work_order_id as workOrderId,
+            work_order_type as workOrderType,
+            work_order_complete_time as completeTime,
+            work_order_created_at as createdAt,
+            is_trace as whetherTrace,
+            is_auto_complete as whetherAutoComplete
+        FROM
+        (select distinct * from dws_huihui_work_order_calculate_result_detail FINAL
+        WHERE
+        calculate_del_flag=0
+        AND business_del_flag=0
+        AND calculate_result>0
+        AND order_del_flag = 0
+        AND calculate_type = 'completeWorkOrderNum'
+        AND user_id = #{request.daUcUserId}
+        <if test="request.businessId != null and request.businessId != ''">
+            AND work_order_id = #{request.businessId}
+        </if>
+        <if test="request.startDate != null and request.endDate != null">
+            AND (toDate(work_order_complete_time) <![CDATA[ >= ]]> toDate(#{request.startDate}) AND toDate(work_order_complete_time) <![CDATA[ <= ]]> toDate(#{request.endDate}))
+        </if>
+        <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+            AND work_order_type = #{request.workOrderBusinessType}
+        </if>
+        <!-- 数据权限,需要匹配多部门字符串 -->
+        <if test="request.userDepts != null and request.userDepts.size() > 0">
+            and (toInt32(arrayJoin(splitByChar(',', if(department_ids='', '-1', department_ids)))) in
+            <foreach item="item" collection="request.userDepts" open="(" close=")" separator=",">
+                #{item}
+            </foreach>)
+        </if>) a
+        order by completeTime desc
+    </select>
+    <select id="pageSatisfiedAmount" resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+
+        SELECT
+        work_order_type as workOrderType,
+        work_order_id as workOrderId,
+        calculate_result as satisfiedCnt,
+        work_order_complete_time as completeTime,
+        work_order_created_at as createdAt
+        FROM
+        (select distinct * from dws_huihui_work_order_calculate_result_detail FINAL
+        WHERE
+        calculate_del_flag=0
+        AND order_del_flag = 0
+        AND evaluate_result in (4,5)
+        AND calculate_type = 'satisfactionEvaluationNum'
+        AND user_id = #{request.daUcUserId}
+        <if test="request.businessId != null and request.businessId != ''">
+            AND work_order_id = #{request.businessId}
+        </if>
+        <if test="request.startDate != null and request.endDate != null">
+            AND (toDate(evaluate_time) <![CDATA[ >= ]]> toDate(#{request.startDate}) AND toDate(evaluate_time) <![CDATA[ <= ]]> toDate(#{request.endDate}))
+        </if>
+        <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+            AND work_order_type = #{request.workOrderBusinessType}
+        </if>
+        <!-- 数据权限,需要匹配多部门字符串 -->
+        <if test="request.userDepts != null and request.userDepts.size() > 0">
+            and (toInt32(arrayJoin(splitByChar(',', if(department_ids='', '-1', department_ids)))) in
+            <foreach item="item" collection="request.userDepts" open="(" close=")" separator=",">
+                #{item}
+            </foreach>)
+        </if>) a
+        order by completeTime desc
+    </select>
+    <select id="pageDisSatisfiedAmount" resultType="com.drstrong.health.assistant.model.response.WorkOrderSettlementVo">
+        SELECT
+        work_order_type as workOrderType,
+        work_order_id as workOrderId,
+        calculate_result as dissatisfiedCnt,
+        work_order_complete_time as completeTime,
+        work_order_created_at as createdAt
+        FROM
+        (select distinct * from dws_huihui_work_order_calculate_result_detail FINAL
+        WHERE
+        calculate_del_flag=0
+        AND order_del_flag = 0
+        AND evaluate_result in (1,2)
+        AND calculate_type = 'dissatisfactionEvaluationNum'
+        AND user_id = #{request.daUcUserId}
+        <if test="request.businessId != null and request.businessId != ''">
+            AND work_order_id = #{request.businessId}
+        </if>
+        <if test="request.startDate != null and request.endDate != null">
+            AND (toDate(evaluate_time) <![CDATA[ >= ]]> toDate(#{request.startDate}) AND toDate(evaluate_time) <![CDATA[ <= ]]> toDate(#{request.endDate}))
+        </if>
+        <if test="request.workOrderBusinessType != null and request.workOrderBusinessType != ''">
+            AND work_order_type = #{request.workOrderBusinessType}
+        </if>
+        <!-- 数据权限,需要匹配多部门字符串 -->
+        <if test="request.userDepts != null and request.userDepts.size() > 0">
+            and (toInt32(arrayJoin(splitByChar(',', if(department_ids='', '-1', department_ids)))) in
+            <foreach item="item" collection="request.userDepts" open="(" close=")" separator=",">
+                #{item}
+            </foreach>)
+        </if>) a
+        order by completeTime desc
+    </select>
+
+    <select id="countRollbackWorkOrderFromToday" resultType="int">
+        SELECT
+            count(1)
+        FROM
+            event_trace.business_event_record FINAL
+        WHERE
+            event_category = 'workOrder'
+          AND event_type = 'workOrderRollback'
+          AND event_time <![CDATA[ >= ]]> #{startTime}
+          AND event_time <![CDATA[ <= ]]> now()
+    </select>
+
+    <select id="countHandleWorkOrderFromToday" resultType="int">
+        SELECT
+            count(1)
+        FROM
+            event_trace.business_event_record FINAL
+        WHERE
+            event_category = 'workOrder'
+          AND event_type = 'workOrderHandle'
+          AND event_time <![CDATA[ >= ]]> #{startTime}
+          AND event_time <![CDATA[ <= ]]> now()
+    </select>
+
+    <select id="countReceive" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM event_trace.business_event_record FINAL
+        WHERE 1=1
+          AND JSONExtractString(ifNull(event_content, ''), 'erpSn') = #{erpSn}
+          AND event_type = 'workOrderHandle'
+          AND event_time <![CDATA[>=]]> #{start}
+          AND event_time <![CDATA[<=]]> #{end}
+          AND del_flag = 0
+    </select>
+
+    <select id="countComplete" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM event_trace.business_event_record FINAL
+        WHERE 1=1
+          AND JSONExtractString(ifNull(event_content, ''), 'erpSn') = #{erpSn}
+          AND event_type IN (
+                             'workOrderCompleteEvent'
+            )
+          AND event_time <![CDATA[>=]]> #{start}
+          AND event_time <![CDATA[<=]]> #{end}
+          AND del_flag = 0
+    </select>
+
+    <select id="countRollback" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM event_trace.business_event_record FINAL
+        WHERE 1=1
+          AND JSONExtractString(ifNull(event_content, ''), 'erpSn') = #{erpSn}
+          AND event_type IN (
+                             'workOrderRollback'
+            )
+          AND event_time <![CDATA[>=]]> #{start}
+          AND event_time <![CDATA[<=]]> #{end}
+          AND del_flag = 0
+    </select>
+
+    <!-- 批量查询所有健管人员的工单统计数据（已完成、处理、回滚） -->
+    <select id="batchCountWorkOrderStatistics" resultType="com.drstrong.health.assistant.model.response.WorkOrderStatisticsVO">
+        SELECT
+            JSONExtractString(ifNull(event_content, ''), 'erpSn') AS erpSn,
+            SUM(CASE WHEN event_type = 'workOrderCompleteEvent' THEN 1 ELSE 0 END) AS completeCount,
+            SUM(CASE WHEN event_type = 'workOrderHandle' THEN 1 ELSE 0 END) AS handleCount,
+            SUM(CASE WHEN event_type = 'workOrderRollback' THEN 1 ELSE 0 END) AS rollbackCount
+        FROM event_trace.business_event_record FINAL
+        WHERE 1=1
+          AND JSONExtractString(ifNull(event_content, ''), 'erpSn') != ''
+          AND (
+              (event_type = 'workOrderHandle' AND event_time <![CDATA[>=]]> #{start} AND event_time <![CDATA[<=]]> #{end})
+              OR (event_type = 'workOrderCompleteEvent' AND event_time <![CDATA[>=]]> #{start} AND event_time <![CDATA[<=]]> #{end})
+              OR (event_type = 'workOrderRollback' AND event_time <![CDATA[>=]]> #{start} AND event_time <![CDATA[<=]]> #{end})
+          )
+          AND del_flag = 0
+        GROUP BY JSONExtractString(ifNull(event_content, ''), 'erpSn')
+    </select>
+
+    <select id="countRollbackRestByErpSn" resultType="java.lang.Integer">
+        SELECT count()
+        FROM event_trace.business_event_record FINAL
+        PREWHERE del_flag = 0
+        AND event_type = 'workOrderRollback'
+        AND event_time <![CDATA[>=]]> #{start}
+        AND event_time <![CDATA[<]]>  #{end}
+        WHERE event_reason = '休息'
+        AND JSONExtractString(event_content, 'erpSn') = #{erpSn}
+    </select>
+
+    <select id="listRollbackRestEvents" resultType="com.drstrong.health.assistant.model.dto.RollbackRestEventRowDTO">
+        SELECT
+        JSONExtractString(event_content, 'erpSn') AS erpSn,
+        event_time AS eventTime
+        FROM event_trace.business_event_record FINAL
+        PREWHERE del_flag = 0
+        AND event_type = 'workOrderRollback'
+        AND event_time <![CDATA[>=]]> #{start}
+        AND event_time <![CDATA[<]]>  #{end}
+        WHERE event_reason = '休息'
+        AND JSONExtractString(event_content, 'erpSn') IN
+        <foreach collection="erpSnList" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+    </select>
+
+
+    <!-- 统计今日新分配的处理工单数（今日创建且今日处理） -->
+    <select id="countHandleWorkOrderNewToday" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderHandle'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE created_on <![CDATA[ >= ]]> #{startTime}
+              AND created_on <![CDATA[ <= ]]> #{endTime}
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+
+    <!-- 统计回滚后再处理的工单数（昨日和以前创建的工单，今天被处理） -->
+    <select id="countHandleWorkOrderFromRollback" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderHandle'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE toDate(created_on) <![CDATA[ < ]]> toDate(#{startTime})
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+
+    <!-- 统计当日新回滚工单数（今日创建且今日回滚） -->
+    <select id="countRollbackNewToday" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderRollback'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE created_on <![CDATA[ >= ]]> #{startTime}
+              AND created_on <![CDATA[ <= ]]> #{endTime}
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+
+    <!-- 统计昨日以前回滚的工单数（昨天及以前创建的工单，今天发生了回滚） -->
+    <select id="countRollbackBeforeYesterday" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderRollback'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE toDate(created_on) <![CDATA[ < ]]> toDate(#{startTime})
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+    <select id="countRollbackRest" resultType="java.lang.Integer">
+        SELECT count()
+        FROM event_trace.business_event_record FINAL
+            PREWHERE event_type = 'workOrderRollback'
+        WHERE del_flag = 0
+          AND event_reason = '休息'
+          AND event_time <![CDATA[>=]]> #{start}
+          AND event_time <![CDATA[<]]>  #{end}
+          AND JSONExtractString(event_content, 'erpSn') = #{erpSn}
+    </select>
+
+    <!-- 统计当日新未分配工单数（今日创建且当前未分配） -->
+    <select id="countUnassignedNewToday" resultType="int">
+        SELECT COUNT(DISTINCT w.id)
+        FROM (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE created_on <![CDATA[ >= ]]> #{startTime}
+              AND created_on <![CDATA[ <= ]]> #{endTime}
+              AND state = 1
+              AND  type = 1002
+              AND is_deleted = 0
+        ) AS w
+    </select>
+
+    <!-- 统计昨日以前回滚的未分配工单数（以前创建的工单，今天还是没有分配） -->
+    <select id="countUnassignedBeforeYesterday" resultType="int">
+        SELECT COUNT(DISTINCT w.id)
+        FROM (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE toDate(created_on) <![CDATA[ < ]]> toDate(#{startTime})
+              AND state = 1
+              AND  type = 1002
+              AND is_deleted = 0
+        ) AS w
+    </select>
+
+    <!-- 统计当日新已完成工单数（今日创建且今日完成） -->
+    <select id="countCompleteNewToday" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderCompleteEvent'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE created_on <![CDATA[ >= ]]> #{startTime}
+              AND created_on <![CDATA[ <= ]]> #{endTime}
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+
+    <!-- 统计昨日以前回滚的已完成工单数（以前创建的工单，今天完成了） -->
+    <select id="countCompleteBeforeYesterday" resultType="int">
+        SELECT COUNT(DISTINCT e.business_id)
+        FROM (
+            SELECT business_id
+            FROM event_trace.business_event_record FINAL
+            WHERE event_category = 'workOrder'
+              AND event_type = 'workOrderCompleteEvent'
+              AND event_time <![CDATA[ >= ]]> #{startTime}
+              AND event_time <![CDATA[ <= ]]> #{endTime}
+              AND del_flag = 0
+        ) AS e
+        JOIN (
+            SELECT id
+            FROM letao_work_order.workorder_info FINAL
+            WHERE toDate(created_on) <![CDATA[ < ]]> toDate(#{startTime})
+        ) AS w ON e.business_id = toString(w.id)
+    </select>
+
+    <!-- 获取所有健管人员erp_sn列表（从今日有工单操作的人员中获取） -->
+    <select id="getAllHealthManagerUserIds" resultType="java.lang.String">
+        SELECT DISTINCT JSONExtractString(event_content, 'erpSn') AS erp_sn
+        FROM event_trace.business_event_record FINAL
+        WHERE event_category = 'workOrder'
+          AND del_flag = 0
+          AND event_content != ''
+          AND JSONExtractString(event_content, 'erpSn') != ''
+          AND (
+              (event_type = 'workOrderHandle' AND changed_at <![CDATA[ >= ]]> #{startTime} AND changed_at <![CDATA[ <= ]]> #{endTime})
+              OR (event_type IN ('workOrderCompleteEvent', 'workOrderRollback') AND event_time <![CDATA[ >= ]]> #{startTime} AND event_time <![CDATA[ <= ]]> #{endTime})
+          )
+    </select>
+
+</mapper>

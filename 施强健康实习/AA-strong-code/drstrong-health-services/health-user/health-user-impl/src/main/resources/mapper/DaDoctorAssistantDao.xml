@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.DaDoctorAssistantDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        <id column="id" property="id" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="real_name" property="realName" />
+        <result column="erp_id" property="erpId" />
+        <result column="department_id" property="departmentId" />
+        <result column="department_ids" property="departmentIds"/>
+        <result column="department_name" property="departmentName" />
+        <result column="company_id" property="companyId" />
+        <result column="company_name" property="companyName" />
+        <result column="job_id" property="jobId" />
+        <result column="job_name" property="jobName" />
+        <result column="account_status" property="accountStatus" />
+        <result column="shift_status" property="shiftStatus" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uc_user_id, real_name, erp_id, department_id, department_ids, department_name, company_id, company_name, job_id, job_name, account_status, shift_status, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+
+    <update id="updateAccountStatus">
+        update da_doctor_assistant set account_status = #{accountStatus} where uc_user_id = #{ucUserId};
+    </update>
+
+    <select id="selectByErpId" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        da_doctor_assistant
+        where erp_id = #{erpId}
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+    <select id="selectByUcUserId" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        da_doctor_assistant
+        where uc_user_id = #{ucUserId}
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+    <select id="selectByUcType" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select   <include refid="Base_Column_List"></include>
+        from da_doctor_assistant where id not in (select da_doctor_assistant_id  from da_doctor_assistant_type where del_flag = 0);
+    </select>
+
+    <select id="selectDoctorAssistantByUcUserId" resultType="com.drstrong.health.user.vo.doctorassistant.DaDoctorAssistantVO">
+        select
+        da.*,dat.work_order_type
+        from
+        da_doctor_assistant da inner join da_doctor_assistant_type dat on da.id=dat.da_doctor_assistant_id
+        where da.uc_user_id = #{ucUserId}
+        and da.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+    <select id="selectShiftStatusByUcUSerId" resultType="java.lang.Integer">
+        select shift_status
+        from da_doctor_assistant
+        where uc_user_id = #{ucUserId}
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+    <update id="updateShiftStatus">
+        update da_doctor_assistant
+        set shift_status = #{shiftStatus}
+        where uc_user_id = #{ucUserId};
+    </update>
+
+    <select id="selectUcUserIdByShiftStatus" resultType="java.lang.Long">
+        select uc_user_id
+        from da_doctor_assistant
+        where
+        <if test="shiftStatus != null">
+            shift_status = #{shiftStatus}
+        </if>
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+    <select id="selectUcUserIdByAccountStatus" resultType="java.lang.Long">
+        select uc_user_id
+        from da_doctor_assistant
+        where
+        <if test="accountStatus != null">
+            account_status = #{accountStatus}
+        </if>
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+    <select id="selectAllUser" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from da_doctor_assistant
+        where account_status = 1
+        and uc_user_id != #{ucUserId}
+    </select>
+
+    <select id="selectByUcUserIdList" resultType="com.drstrong.health.user.po.DaDoctorAssistantPO">
+        select
+        da.uc_user_id as ucUserId,
+        dat.work_order_type as workOrderType
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where da.del_flag = 0
+        and da.uc_user_id in
+        <foreach item='item' collection='ucUserIdList' open='(' separator=',' close=')'>
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectAllocatableAssistantIdList" resultType="java.lang.Long">
+        select da.uc_user_id as ucUserId
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where shift_status = #{shiftStatus}
+        and dat.work_order_type in (1,2)
+        and da.del_flag = 0
+    </select>
+
+    <select id="selectAssistantIdByAccountStatus"
+            resultType="com.drstrong.health.user.po.DaDoctorAssistantPO">
+        select da.uc_user_id as ucUserId,
+               da.erp_id as erpId,
+               da.real_name as realName,
+               da.shift_status as shiftStatus,
+               dat.work_order_type as workOrderType
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where account_status = #{accountStatus}
+        and dat.work_order_type in (1,2)
+        and da.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+
+    <select id="selectAssistantByUserIdList"
+            resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select uc_user_id,account_status,real_name
+        from da_doctor_assistant
+        where del_flag = 0
+        and account_status=1
+        and uc_user_id in
+        <foreach item='item'  collection='ucUserIdList' open='(' separator=',' close=')' >
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectByUcUserIdAndAccountStatus"
+            resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select uc_user_id ,account_status
+        from da_doctor_assistant
+        where uc_user_id = #{ucUserId}
+        and del_flag = 0
+        and account_status = #{accountStatus}
+    </select>
+
+    <select id="selectAllUserByWorkOrderType" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select da.*
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where da.account_status = 1
+        and da.uc_user_id != #{ucUserId}
+        and dat.work_order_type = #{workOrderType}
+    </select>
+
+    <select id="selectByUcUserIdAndNotDel" resultType="com.drstrong.health.user.po.DaDoctorAssistantPO">
+        select da.uc_user_id as ucUserId,
+        dat.work_order_type as workOrderType,
+        da.account_status as accountStatus
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where da.uc_user_id = #{ucUserId}
+        and da.del_flag = 0
+    </select>
+    <select id="selectByUcUserIds" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        da_doctor_assistant
+        where
+        del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and uc_user_id in
+        <foreach collection="ucUserIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByErpIdList" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        da_doctor_assistant
+        where erp_id in
+        <foreach collection="erpIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+    <select id="selectByShiftStatusAndType" resultType="com.drstrong.health.user.entity.DaDoctorAssistantEntity">
+        select da.erp_id as erpId,
+               da.uc_user_id as ucUserId,
+               da.real_name as realName,
+               da.changed_at as changedAt,
+               da.shift_status as shiftStatus
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where da.shift_status = #{shiftStatus}
+        and dat.work_order_type = #{type}
+        and da.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+
+    <select id="selectByShiftStatus" resultType="com.drstrong.health.user.po.DaDoctorAssistantPO">
+        select da.erp_id as erpId,
+               da.uc_user_id as ucUserId,
+               da.real_name as realName,
+               da.changed_at as changedAt,
+               da.shift_status as shiftStatus,
+               dat.work_order_type as workOrderType
+        from da_doctor_assistant da
+        inner join da_doctor_assistant_type dat on da.id = dat.da_doctor_assistant_id
+        where da.shift_status = #{shiftStatus}
+          and dat.work_order_type in (1,2)
+          and da.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+    <select id="selectByDepIds" resultType="com.drstrong.health.user.po.DaDoctorAssistantPO">
+        select
+        da.erp_id as erpId,
+        da.uc_user_id as ucUserId,
+        da.real_name as realName,
+        da.changed_at as changedAt,
+        da.shift_status as shiftStatus
+        FROM da_doctor_assistant da
+        WHERE account_status = 1
+        and
+        <foreach collection="depIds" item="depId" open="(" separator=" OR " close=")">
+            FIND_IN_SET(#{depId}, department_ids) > 0
+        </foreach>
+    </select>
+
+</mapper>

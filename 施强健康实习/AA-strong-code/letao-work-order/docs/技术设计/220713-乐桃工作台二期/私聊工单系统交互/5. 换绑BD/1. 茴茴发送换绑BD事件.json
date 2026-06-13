@@ -1,0 +1,5 @@
+{
+  "eventType": 5,
+  "workOrderId": "<工单ID>",
+  "createTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>"
+}

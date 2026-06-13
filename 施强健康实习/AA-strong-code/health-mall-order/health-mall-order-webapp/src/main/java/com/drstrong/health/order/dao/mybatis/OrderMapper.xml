@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderDO">
+        <id column="id" property="id"/>
+        <result column="order_sn" property="orderSn"/>
+        <result column="parent_order_sn" property="parentOrderSn"/>
+        <result column="user_id" property="userId"/>
+        <result column="store_id" property="storeId"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="order_sub_status" property="orderSubStatus"/>
+        <result column="pay_type" property="payType"/>
+        <result column="pay_status" property="payStatus"/>
+        <result column="pay_transaction_id" property="payTransactionId"/>
+        <result column="pay_channel" property="payChannel"/>
+        <result column="delivery_type" property="deliveryType"/>
+        <result column="order_type" property="orderType"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="has_discount" property="hasDiscount"/>
+        <result column="pay_total_amount" property="payTotalAmount"/>
+        <result column="delivery_amount" property="deliveryAmount"/>
+        <result column="product_total_amount" property="productTotalAmount"/>
+        <result column="need_invoice" property="needInvoice"/>
+        <result column="remark" property="remark"/>
+        <result column="review_content" property="reviewContent"/>
+        <result column="payment_time" property="paymentTime"/>
+        <result column="delivery_time" property="deliveryTime"/>
+        <result column="receiver_time" property="receiverTime"/>
+        <result column="completed_time" property="completedTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        ,order_sn,review_content,parent_order_sn,user_id,store_id,supplier_id,order_status,order_sub_status,pay_type,pay_status,pay_transaction_id,pay_channel,delivery_type,order_type,source_type,has_discount,pay_total_amount,delivery_amount,product_total_amount,need_invoice,remark,payment_time,delivery_time,receiver_time,completed_time,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+    <update id="updateOrderStatusBySn">
+        update oms_order set
+        order_status = #{orderStatus},
+        order_sub_status = #{orderSubStatus}
+        <if test="payMessage!=null and payMessage.transactionId != null and payMessage.transactionId != '' " >
+            ,pay_transaction_id = #{payMessage.transactionId}
+        </if>
+        <if test="payMessage!=null and payMessage.payStatus != null" >
+            ,pay_status = #{payMessage.payStatus}
+        </if>
+        where order_sn = #{orderSn};
+    </update>
+
+    <select id="findParentOrderByPage" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select <include refid="Base_Column_List"/> from oms_order
+        <where>
+        <if test="orderQuery.userId!=null" >
+            and user_id = #{orderQuery.userId}
+        </if>
+        <if test="orderQuery.id!=null" >
+            and id = #{orderQuery.id}
+        </if>
+        <if test=" orderQuery.orderSn!=null and orderQuery.orderSn!=''" >
+            and order_sn = #{orderQuery.orderSn}
+        </if>
+        <if test="orderQuery.orderStatus!=null" >
+            and order_status = #{orderQuery.orderStatus}
+        </if>
+        <if test="orderQuery.orderType!=null" >
+            and order_type = #{orderQuery.orderType}
+        </if>
+        <if test="orderQuery.patientDelFlag != null">
+            and patient_del_flag = #{orderQuery.patientDelFlag}
+        </if>
+        and parent_order_sn = 0
+        and del_flag = 0
+        </where>
+        order by created_at DESC
+        <if test="page != null">
+        limit #{page.offset},#{page.pageSize}
+        </if>
+    </select>
+
+    <select id="findSubOrderByPage" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select
+        <include refid="Base_Column_List"/>
+        from oms_order where
+        user_id = #{userId}
+        and parent_order_sn != 0
+        and order_status = #{orderStatus}
+        and del_flag = 0
+        order by created_at DESC
+        limit #{page.offset},#{page.pageSize}
+    </select>
+    <select id="selectSubOrderByPage" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select
+        <include refid="Base_Column_List"/>
+        from oms_order
+        <where>
+            <if test="orderQuery.userId != null">
+                and user_id = #{orderQuery.userId}
+            </if>
+            <if test="orderQuery.orderSn != null and orderQuery.orderSn != ''">
+                and order_sn = #{orderQuery.orderSn}
+            </if>
+            <if test="orderQuery.orderStatus != null and orderQuery.orderStatus != 0">
+                and order_status = #{orderQuery.orderStatus}
+            </if>
+            <if test="orderQuery.orderType != null">
+                and order_type = #{orderQuery.orderType}
+            </if>
+            <if test="orderQuery.orderTypeList != null and orderQuery.orderTypeList.size > 0">
+                AND order_type IN
+                <foreach collection="orderQuery.orderTypeList" item="orderType" open="(" close=")" separator=",">
+                    #{orderType}
+                </foreach>
+            </if>
+            <if test="orderQuery.patientDelFlag != null">
+                and patient_del_flag = #{orderQuery.patientDelFlag}
+            </if>
+            and parent_order_sn != 0
+            and del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        </where>
+        order by id DESC
+    </select>
+    <select id="findOrderDTOByOrderSn" resultType="com.drstrong.health.order.model.dto.OrderDTO">
+        SELECT o.id as orderId,
+               o.order_sub_status,
+               o.order_sn,
+               o.parent_order_sn,
+               o.user_id,
+               o.order_type,
+               o.store_id,
+               o.supplier_id,
+               ROUND(o.delivery_amount / 100, 2)  as freightReal,
+               ROUND(o.pay_total_amount / 100, 2) as payTotalAmount,
+               r.receiver_name                    as receiver,
+               r.phone                            as phone,
+               o.pay_type,
+               o.pay_channel,
+               o.pay_transaction_id
+        FROM oms_order o
+                 LEFT JOIN oms_order_receiver r
+                           ON o.parent_order_sn = r.order_sn  AND r.del_flag = 0
+        WHERE o.del_flag = 0
+          AND o.order_sn = #{orderSn}
+            LIMIT 1;
+    </select>
+
+    <select id="selectByStoreId" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select
+            a.id,a.order_sn,a.store_id,a.order_status,a.order_sub_status
+        from
+            oms_order a join oms_deposit_order_info b on a.id = b.order_id
+        where a.store_id = #{storeId}
+            and a.supplier_id =1
+            and a.del_flag = 0
+            and (
+                a.order_sub_status in (25,27)
+                or b.returned = 1
+                )
+    </select>
+
+    <select id="queryDepositOrderInfoByStatues" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select oo.id,
+        oo.order_sn,
+        oo.supplier_id,
+        oo.parent_order_sn,
+        oo.store_id,
+        oo.order_status,
+        oo.order_sub_status
+        from oms_order oo
+        join oms_deposit_order_info odoi ON oo.id = odoi.order_id
+        where oo.del_flag = 0
+        and oo.order_type in
+        <foreach collection="orderTypes" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and oo.order_sub_status in
+        <foreach collection="orderStatus" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and oo.created_at >= #{createAtStart}
+    </select>
+
+    <select id="getDueAtUcPatientIdListByDoctorId" resultType="com.drstrong.health.order.model.vo.RecomMaxEndTimeVO">
+        SELECT
+            business_id recomId,
+            max( completed_time ) maxEndTime,
+            user_id ucPatientId
+        FROM
+            (
+            SELECT
+            oip.business_id,
+            o.completed_time,
+            o.user_id
+            FROM
+            oms_order o
+            INNER JOIN oms_order_item_prescription oip ON o.order_sn = oip.order_sn
+            INNER JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+            WHERE
+            oip.business_type in (2,21)
+            AND o.order_status = 4
+            AND oi.doctor_id = #{doctorId}
+            ORDER BY
+            o.completed_time DESC
+            ) a
+        GROUP BY
+            user_id
+    </select>
+
+    <select id="batchGetDueAtUcPatientIdListByDoctorIds" resultType="com.drstrong.health.order.model.vo.RecomMaxEndTimeVO">
+        SELECT
+            doctor_id doctorId,
+            user_id ucPatientId,
+            business_id recomId,
+            max( completed_time ) maxEndTime
+        FROM
+        (
+            SELECT
+                oip.business_id,
+                o.completed_time,
+                o.user_id,
+                oi.doctor_id
+            FROM oms_order o
+            INNER JOIN oms_order_item_prescription oip ON o.order_sn = oip.order_sn
+            INNER JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+            WHERE
+            oip.business_type in (2,21)
+            AND o.order_status = 4
+            AND oi.doctor_id in
+            <foreach collection="doctorIds" item="id" open="(" close=")" separator="," >
+                #{id}
+            </foreach>
+            ORDER BY
+            o.completed_time DESC
+        ) a
+        GROUP BY
+        doctor_id, user_id
+    </select>
+
+    <select id="batchGetRecomOrderMaxPayTime" resultType="com.drstrong.health.order.model.vo.RecomMaxPayTimeVO">
+        SELECT
+            doctor_id doctorId,
+            user_id ucPatientId,
+            created_at orderCreatTime,
+            max( payment_time ) maxPayTime
+        FROM
+        (
+            SELECT
+                oi.doctor_id,
+                o.user_id,
+                o.created_at,
+                o.payment_time
+            FROM oms_order o
+            INNER JOIN oms_order_item_prescription oip ON o.order_sn = oip.order_sn
+            INNER JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+            WHERE
+                oip.business_type in (2,21)
+                AND o.pay_status > 0
+                AND oi.doctor_id IN
+                <foreach collection="doctorIds" item="id" open="(" close=")" separator="," >
+                    #{id}
+                </foreach>
+                AND o.payment_time BETWEEN #{beginDate} AND #{endDate}
+            ORDER BY
+                o.payment_time DESC
+            ) temp
+        GROUP BY
+            doctor_id,
+            user_id
+    </select>
+
+    <select id="pageCmsSearchOrderInvoiceInfo" resultType="com.drstrong.health.order.model.vo.CmsOrderInvoiceBaseInfoVO">
+        <include refid="cmsSearchOrderInvoiceInfo"/>
+    </select>
+
+    <select id="listCmsSearchOrderInvoiceInfo" resultType="com.drstrong.health.order.model.vo.CmsOrderInvoiceBaseInfoVO">
+        <include refid="cmsSearchOrderInvoiceInfo"/>
+    </select>
+
+    <sql id="cmsSearchOrderInvoiceInfo">
+        SELECT
+        ooi.invoice_num as invoiceSn,
+        ooi.nuonuo_order_sn,
+        ooi.order_sn,
+        o.parent_order_sn,
+        oi.supplier_id,
+        oi.store_id,
+        o.created_at as orderCreateTime,
+        ooi.invoice_type,
+        ooi.invoice_status,
+        ooi.created_at as invoiceApplyTime,
+        oi.sku_code,
+        ooi.id as invoiceId,
+        oi.sku_name,
+        oi.quantity,
+        o.pay_total_amount,
+        ooi.invoice_amount,
+        o.order_status,
+        o.user_id,
+        o.order_type
+        FROM
+        oms_order o
+        LEFT JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+        LEFT JOIN oms_order_invoice ooi ON ooi.order_id = o.id
+        WHERE
+        o.del_flag = 0
+        AND ooi.expire_status = 1
+        AND ooi.del_flag = 0
+        AND oi.del_flag = 0
+        and o.order_type = 2
+        <if test="request.orderSn !=null and request.orderSn !=''">
+            and  ooi.order_sn = #{request.orderSn}
+        </if>
+        <if test="request.invoiceId !=null">
+            and  ooi.id = #{request.invoiceId}
+        </if>
+        <if test="request.invoiceSn !=null and request.invoiceSn !=''">
+            and ooi.invoice_num = #{request.invoiceSn}
+        </if>
+        <if test="request.invoiceStatus !=null and request.invoiceStatus !=''">
+            and ooi.invoice_status = #{request.invoiceStatus}
+        </if>
+        <if test="request.skuCode !=null and request.skuCode !=''">
+            and oi.sku_code = #{request.skuCode}
+        </if>
+        <if test="request.skuId !=null">
+            and oi.sku_id = #{request.skuId}
+        </if>
+        <if test="request.SkuName !=null and request.skuName !=''">
+            and oi.sku_name LIKE CONCAT('%', #{request.skuName}, '%')
+        </if>
+        <if test="request.invoiceType !=null">
+            and ooi.invoice_type= #{request.invoiceType}
+        </if>
+        <if test="request.storeId !=null">
+            and oi.store_id = #{request.storeId}
+        </if>
+        <if test="request.supplierId !=null">
+            and oi.supplier_id = #{request.supplierId}
+        </if>
+        <if test="request.orderCreateStartTime != null">
+            and o.created_at &gt;= #{request.orderCreateStartTime}
+        </if>
+        <if test="request.orderCreateEndTime != null">
+            and o.created_at &lt;= #{request.orderCreateEndTime}
+        </if>
+        <if test="request.invoiceApplyStartTime != null">
+            and ooi.created_at &gt;= #{request.invoiceApplyStartTime}
+        </if>
+        <if test="request.invoiceApplyEndTime != null">
+            and ooi.created_at &lt;= #{request.invoiceApplyEndTime}
+        </if>
+        <if test="request.orderType != null">
+            and o.order_type = #{request.orderType}
+        </if>
+        order by ooi.created_at desc
+    </sql>
+
+    <select id="selectOrderDeliveryDTOList" resultType="com.drstrong.health.order.model.dto.OrderDeliveryDTO">
+        SELECT business_id        AS recomId,
+               max(business_sn)   AS serialNumber,
+               max(receiver_time) AS receiverTime,
+               max(oo.user_id)    AS ucPatientId,
+               max(ooi.doctor_id) AS doctorId
+        FROM oms_order oo
+                 JOIN oms_order_item_prescription ooip ON oo.order_sn = ooip.order_sn
+                 JOIN oms_order_item ooi ON oo.order_sn = ooi.order_sn
+        WHERE oo.order_status = 4
+          AND oo.receiver_time BETWEEN #{dateFrom} AND #{dateTo}
+        GROUP BY business_id
+        ORDER BY business_id;
+    </select>
+    <select id="getInitMedicationChineseOrderListByDate" resultType="com.drstrong.health.common.dto.prescription.MedicationDealDTO">
+        SELECT DISTINCT
+        o.receiver_time AS dealDate,
+        oip.business_id AS recomId,
+        oip.business_sn AS serialNumber,
+        oip.business_type AS recomType
+        FROM oms_order o
+        JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+        JOIN oms_order_item_prescription oip ON o.order_sn = oip.order_sn
+        WHERE o.order_status = 4
+        AND o.pay_status = 1
+        AND oip.business_type in (2,21)
+        AND o.receiver_time BETWEEN #{startDate} AND #{endDate}
+        AND o.del_flag = 0
+        AND oi.del_flag = 0
+        AND oip.del_flag = 0
+        ORDER BY o.receiver_time DESC
+    </select>
+
+    <select id="getInitMedicationWesternOrderListByDate"
+            resultType="com.drstrong.health.common.dto.prescription.MedicationDealDTO">
+        SELECT DISTINCT oop.business_id AS recomId,
+                        e.created_at    AS dealDate
+        FROM oms_order e
+                 JOIN oms_order_item eoi ON e.order_sn = eoi.order_sn
+                 JOIN oms_order_prescription oop on oop.order_parent_sn = e.parent_order_sn
+        WHERE e.order_type = 1
+          and oop.business_type = 1
+          AND e.order_status = 4
+          AND e.created_at BETWEEN #{startDate} AND #{endDate}
+        ORDER BY e.created_at DESC
+    </select>
+
+    <select id="getOrderInfoByPatientIdAndOrderTime" resultType="com.drstrong.health.order.model.vo.PatientOrderVO">
+        SELECT
+        oo.uc_patient_id AS ucPatientId,
+        ooi.doctor_id AS doctorId,
+        oo.created_at AS orderTime,
+        oo.pay_time AS orderEndTime
+        FROM oms_order oo
+        JOIN oms_order_item ooi ON oo.order_sn = ooi.order_sn
+        JOIN(
+        SELECT max(tmpa.payment_time) AS max_pay_time,
+        uc_patient_id,
+        doctor_id
+        FROM (
+        SELECT oo.user_id AS uc_patient_id,
+        oo.doctor_id,
+        oo.payment_time
+        FROM oms_order oo
+        LEFT JOIN oms_order_item ooi
+        ON oo.order_sn = ooi.order_sn
+        WHERE oo.order_type = #{orderType}
+        AND oo.pay_status IN (1,2) AND oo.order_type!=0
+        <if test="ucPatientIdList != null">
+            AND eoT.user_id IN
+            <foreach collection="ucPatientIdList" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        ) tmpa GROUP BY uc_patient_id, doctor_id
+        ) t ON t.max_pay_time = oo.payment_time
+        AND oo.payment_time BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="getNewestOrderTimeByUserId" resultType="date">
+        SELECT oo.created_at
+        FROM oms_order oo
+                 LEFT JOIN oms_order_item ooi ON oo.order_sn = ooi.order_sn
+        WHERE oo.order_type = #{orderType}
+          and oo.user_id = #{ucPatientId}
+          and ooi.doctor_id = #{doctorId}
+        ORDER BY oo.payment_time DESC LIMIT 1
+    </select>
+
+    <select id="getOrderInfoByOrderTime" resultType="com.drstrong.health.order.model.vo.PatientOrderVO">
+        SELECT DISTINCT oo.user_id    AS ucPatientId,
+                        ooi.doctor_id    AS doctorId,
+                        ooip.business_id as recomId
+        FROM oms_order oo
+                 LEFT JOIN oms_order_item_prescription ooip ON oo.order_sn = ooip.order_sn
+                 LEFT JOIN oms_order_item ooi ON oo.order_sn = ooi.order_sn
+        WHERE oo.pay_status !=0  AND oo.order_type!=0
+        AND oo.created_at BETWEEN #{startDate}
+          AND #{endDate}
+    </select>
+
+    <select id="getOrderSnListByDoctorId" resultType="string">
+        select distinct oo.order_sn
+        FROM oms_order oo
+                 JOIN oms_order_item ooi ON ooi.order_sn = oo.order_sn
+        where oo.order_type = 21
+          and ooi.doctor_id = #{doctorId}
+          AND ooi.del_flag = 0
+          AND oo.del_flag = 0
+    </select>
+
+    <select id="getMissingOrderDeptData" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        select order_sn, id, created_at, order_type
+        from oms_order
+        where order_type in
+        <foreach collection="orderTypeList" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and del_flag = 0
+        and parent_order_sn != 0
+        and created_at BETWEEN #{startDate} AND #{endDate}
+        and order_sn not in (
+        select distinct (d.order_sn)
+        from oms_order_dept d
+        where d.del_flag = 0
+        and d.created_at BETWEEN #{startDate} AND #{endDate}
+        and doctor_type = #{doctorType}
+        )
+    </select>
+
+    <select id="getAgreementSale" resultType="com.drstrong.health.order.model.dto.AgreementSaleDTO">
+        SELECT
+        t.business_code AS prescriptionSn,
+        t.business_id as businessId,
+        count( 1 ) AS saleCount
+        FROM
+        (select
+            oopr.*
+        from
+            oms_order as oo
+                inner join oms_order_prescription as oopr on oo.parent_order_sn = oopr.order_parent_sn
+        where order_type = 21
+        <if test="orderStatus != null">
+            and oo.order_status = #{orderStatus}
+        </if>
+        and oopr.business_type = 21
+          and oopr.business_code in
+        <foreach collection="prescriptionSnList" item="prescriptionSn" open="(" close=")" separator=",">
+            #{prescriptionSn}
+        </foreach>
+          and oo.created_at > #{startDate}
+          and oopr.created_at > #{startDate}
+        group by
+            oo.order_sn
+        ) AS t
+        GROUP BY
+        t.business_code,t.business_id
+    </select>
+
+    <select id="orderStatusExceptionCheck" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        SELECT
+            order_sn,
+            order_sub_status,
+            created_at
+        FROM oms_order
+        WHERE order_sub_status IN
+        <foreach collection="orderSubStatusList" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        AND parent_order_sn != 0
+        AND created_at &lt;= DATE_SUB(NOW(), INTERVAL 4 HOUR)
+        AND created_at &gt;= DATE_SUB(NOW(), INTERVAL 1 WEEK)
+        AND del_flag = 0
+    </select>
+
+    <select id="selectOrdersByDoctorIdAndPatientId" resultType="com.drstrong.health.order.model.entity.OrderDO">
+        SELECT oo.id,oo.order_sn,oo.order_status,oo.parent_order_sn,oo.remark,oo.review_content,oo.pay_status,oo.pay_type
+        FROM oms_order oo
+                 INNER JOIN oms_order_item ooi ON oo.order_sn = ooi.order_sn
+        WHERE ooi.doctor_id = #{doctorId}
+          AND oo.user_id = #{ucPatientId}
+        ORDER BY oo.id DESC limit 1
+    </select>
+
+</mapper>

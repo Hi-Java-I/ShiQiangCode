@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.SurveyDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.SurveyEntity">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="url" property="url" />
+        <result column="type" property="type" />
+        <result column="send_method" property="sendMethod" />
+        <result column="description" property="description" />
+        <result column="warm_reminder" property="warmReminder" />
+        <result column="available" property="available" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, name, url, type, send_method, description, warm_reminder, available, created_at, changed_at, created_by, changed_by, version
+    </sql>
+
+</mapper>

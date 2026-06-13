@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.SalesManagerMapper">
+
+    <select id="getBusinessIdByErpId" resultType="long">
+        SELECT id businessId
+        FROM bs_user_info
+        WHERE erp_id = #{erpId}
+    </select>
+
+    <select id="getErpIdByBusinessId" resultType="string">
+        SELECT erp_id erpId
+        FROM bs_user_info
+        WHERE id = #{businessId}
+    </select>
+
+    <select id="getDoctorInfoByPhone" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.RepresentBindDoctorDTO">
+        SELECT DISTINCT
+            d.NAME doctorName,
+            d.id doctorId,
+            DATE_FORMAT(d.created_at, '%Y-%m-%d %T') createdAt,
+            dh.name hospitalName,
+            bud.business_id businessId
+        FROM doctor d
+        LEFT JOIN bs_user_doctor bud ON d.id = bud.doctor_id and bud.ud_status = 0
+        LEFT JOIN dr_hospital dh ON dh.id = d.hospital_id
+        WHERE d.encrypt_mobile = #{phone} LIMIT 1
+    </select>
+
+    <insert id="insertImportList">
+        INSERT INTO cms_import_business_doctor_relation
+        (erp_id,
+        business_id,
+        represent_name,
+        dept_name,
+        doctor_id,
+        doctor_name,
+        doctor_phone,
+        excel_batch_id,
+        hospital_name,
+        doctor_created_at,
+        check_type,
+        check_result,
+        created_by,
+        created_at,
+        line_id)
+        VALUES
+        <foreach collection="importList" item="list" separator=",">
+            (#{list.erpId},
+            #{list.businessId},
+            #{list.representName},
+            #{list.deptName},
+            #{list.doctorId},
+            #{list.doctorName},
+            #{list.doctorPhone},
+            #{list.excelBatchId},
+            #{list.hospitalName},
+            #{list.doctorCreatedAt},
+            #{list.checkType},
+            #{list.checkResult},
+            #{list.operationId},
+            NOW(),
+            #{list.lineId})
+        </foreach>
+    </insert>
+
+    <select id="getImportList" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.RepresentBindDoctorVO">
+        SELECT
+            line_id lineId,
+            erp_id erpId,
+            excel_batch_id excelBatchId,
+            check_result checkResult,
+            doctor_id doctorId,
+            hospital_name hospitalName,
+            doctor_created_at doctorCreatedAt,
+            business_id businessId,
+            check_type checkType
+        FROM cms_import_business_doctor_relation
+        WHERE check_type = 0
+          AND excel_batch_id = #{excelBatchId}
+    </select>
+
+    <select id="getReturnList" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.RepresentBindDoctorVO">
+        SELECT
+            line_id lineId,
+            erp_id erpId,
+            represent_name representName,
+            dept_name deptName,
+            doctor_id doctorId,
+            doctor_name doctorName,
+            doctor_phone doctorPhone,
+            excel_batch_id excelBatchId,
+            hospital_name hospitalName,
+            doctor_created_at doctorCreatedAt,
+            check_type checkType,
+            check_result checkResult,
+            import_result importResult,
+            error_result errorResult
+        FROM cms_import_business_doctor_relation
+        WHERE excel_batch_id = #{excelBatchId}
+    </select>
+
+    <select id="checkRepresentDoctorRelation" resultType="int">
+        SELECT count(0) FROM bs_user_doctor
+        WHERE doctor_id = #{doctorId}
+          AND ud_status = 0
+    </select>
+
+    <insert id="insertRepresentDoctorRelation">
+        INSERT INTO bs_user_doctor (business_id, doctor_id, created_at, created_by)
+        VALUES (#{representBindDoctorVO.businessId}, #{representBindDoctorVO.doctorId}, NOW(), #{representBindDoctorVO.operationId})
+    </insert>
+
+    <update id="updateImportResult">
+        <foreach collection="operateList" item="list" separator=";">
+            UPDATE cms_import_business_doctor_relation
+            SET
+            <if test="list.errorResult != '' and list.errorResult != null">
+                error_result = #{list.errorResult},
+            </if>
+            <if test="list.importResult != null">
+                import_result = #{list.importResult},
+            </if>
+            <if test="list.operationId != '' and list.operationId != null">
+                changed_by =  #{list.operationId},
+            </if>
+            changed_at = NOW()
+            WHERE check_type = 0
+            AND excel_batch_id = #{list.excelBatchId}
+            AND line_id = #{list.lineId}
+        </foreach>
+    </update>
+
+    <select id="getLeaveRepresentList" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.RepresentLeaveVO">
+        SELECT
+        bui.erp_id erpId,
+        bui.id representId,
+        bui.user_name representName,
+        count(d.id) doctorNum
+        FROM bs_user_info bui
+        JOIN bs_user_doctor bud ON bud.ud_status = 0 AND bui.id = bud.business_id
+        JOIN doctor d ON bud.doctor_id = d.id
+        WHERE 1 = 1
+        <if test="searchKey != null and searchKey !=''">
+            AND (bui.user_name LIKE CONCAT(CONCAT('%', #{searchKey}), '%') OR bui.erp_id = #{searchKey})
+        </if>
+        GROUP BY bui.erp_id
+        HAVING doctorNum > 0
+    </select>
+
+    <select id="searchRepresentInfoList" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.SearchRepresentInfoVO">
+        SELECT bui.id representId,
+        bui.erp_id erpId,
+        bui.user_name representName,
+        bud.dept_name deptName
+        FROM bs_user_info bui
+        LEFT JOIN bs_user_dept bud ON bud.dept_status = 0 AND bud.id = bui.department_id
+        WHERE account_status = 0
+        <if test="searchKey != null and searchKey !=''">
+            AND (bui.user_name LIKE CONCAT(CONCAT('%', #{searchKey}), '%') OR bui.erp_id = #{searchKey})
+        </if>
+    </select>
+
+    <select id="getWaitDealHistoryDoctorData" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.OpenReservationHistoryDoctorVO">
+        select
+            bud.business_id as businessId,
+            bud.doctor_id as doctorId
+        from bs_user_doctor bud
+        left join doctor d on bud.doctor_id = d.id and d.account_status = 0 and d.record_status = 2 and is_cancel = 0
+        where bud.ud_status = 0
+          and (d.register_flag = 1 or d.consultation_time = #{consultationTime})
+    </select>
+    <select id="getDoctorInfoById" resultType="com.naiterui.ehp.bs.cms.modules.template.vo.LabelDoctorBO">
+        SELECT DISTINCT
+            d.NAME doctorName,
+            d.account_status accountStatus,
+            d.phone doctorPhone,
+            d.status status,
+            d.record_status recordStatus,
+            d.is_cancel isCancel,
+            d.id doctorId,
+            DATE_FORMAT(d.created_at, '%Y-%m-%d %T') createdAt,
+            dh.name hospitalName
+        FROM doctor d
+                 LEFT JOIN dr_hospital dh ON dh.id = d.hospital_id
+        WHERE d.id = #{doctorId} LIMIT 1
+    </select>
+
+</mapper>

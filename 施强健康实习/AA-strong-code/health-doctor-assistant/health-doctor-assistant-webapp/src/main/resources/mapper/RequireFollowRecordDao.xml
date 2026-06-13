@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.RequireFollowRecordDao">
+  <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.RequireFollowRecord">
+    <!--@mbg.generated-->
+    <!--@Table require_follow_record-->
+    <id column="id" property="id" />
+    <result column="uc_patient_id" property="ucPatientId" />
+    <result column="uc_doctor_id"  property="ucDoctorId" />
+    <result column="record_send_status"  property="recordSendStatus" />
+    <result column="record_hit_scene"  property="recordHitScene" />
+    <result column="record_hit_scene_detail"  property="recordHitSceneDetail" />
+    <result column="record_hit_business_id"  property="recordHitBusinessId" />
+    <result column="push_business_id"  property="pushBusinessId" />
+    <result column="push_business_time"  property="pushBusinessTime" />
+    <result column="push_hit_scene" property="pushHitScene"/>
+    <result column="push_hit_scene_detail" property="pushHitSceneDetail"/>
+    <result column="push_hit_business_id"  property="pushHitBusinessId" />
+    <result column="business_work_order_id"  property="businessWorkOrderId" />
+    <result column="before_record_hit_scene"  property="beforeRecordHitScene" />
+    <result column="follow_record_type"  property="followRecordType" />
+    <result column="follow_record_detail"  property="followRecordDetail" />
+    <result column="follow_record_next_time"  property="followRecordNextTime" />
+    <result column="parent_record_id"  property="parentRecordId" />
+    <result column="parent_record_id_json"  property="parentRecordIdJson" />
+    <result column="un_follow_record"  property="unFollowRecord" />
+    <result column="remark"  property="remark" />
+    <result column="cure_reserve_id"  property="cureReserveId" />
+    <result column="private_chat_work_order_id"  property="privateChatWorkOrderId" />
+    <result column="operator_id"  property="operatorId" />
+    <result column="operator_rule"  property="operatorRule" />
+    <result column="created_at"  property="createdAt" />
+    <result column="created_by"  property="createdBy" />
+    <result column="changed_at"  property="changedAt" />
+    <result column="changed_by"  property="changedBy" />
+    <result column="deleted_flag"  property="deletedFlag" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id, uc_patient_id, uc_doctor_id, record_send_status, record_hit_scene, record_hit_scene_detail, record_hit_business_id,
+    push_business_id, push_business_time, push_hit_scene, push_hit_scene_detail, push_hit_business_id, business_work_order_id, before_record_hit_scene, follow_record_type, follow_record_detail,
+    follow_record_next_time, parent_record_id, parent_record_id_json, un_follow_record, remark, cure_reserve_id, private_chat_work_order_id,
+    operator_id, operator_rule, created_at, created_by, changed_at, changed_by, deleted_flag
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <!--@mbg.generated-->
+    select 
+    <include refid="Base_Column_List" />
+    from require_follow_record
+    where id = #{id}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <!--@mbg.generated-->
+    delete from require_follow_record
+    where id = #{id}
+  </delete>
+
+  <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.drstrong.health.assistant.entity.RequireFollowRecord" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into require_follow_record
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+      <if test="ucPatientId != null">
+        uc_patient_id,
+      </if>
+      <if test="ucDoctorId != null">
+        uc_doctor_id,
+      </if>
+      <if test="recordSendStatus != null">
+        record_send_status,
+      </if>
+      <if test="recordHitScene != null">
+        record_hit_scene,
+      </if>
+      <if test="recordHitSceneDetail != null">
+        record_hit_scene_detail,
+      </if>
+      <if test="recordHitBusinessId != null">
+        record_hit_business_id,
+      </if>
+      <if test="pushBusinessId != null">
+        push_business_id,
+      </if>
+      <if test="pushBusinessTime != null">
+        push_business_time,
+      </if>
+      <if test="pushHitScene != null">
+        push_hit_scene,
+      </if>
+      <if test="pushHitSceneDetail != null">
+        push_hit_scene_detail,
+      </if>
+      <if test="pushHitBusinessId != null">
+        push_hit_business_id,
+      </if>
+      <if test="businessWorkOrderId != null">
+        business_work_order_id,
+      </if>
+      <if test="beforeRecordHitScene != null">
+        before_record_hit_scene,
+      </if>
+      <if test="followRecordType != null">
+        follow_record_type,
+      </if>
+      <if test="followRecordDetail != null">
+        follow_record_detail,
+      </if>
+      <if test="followRecordNextTime != null">
+        follow_record_next_time,
+      </if>
+      <if test="parentRecordId != null">
+        parent_record_id,
+      </if>
+      <if test="parentRecordIdJson != null">
+        parent_record_id_json,
+      </if>
+      <if test="unFollowRecord != null">
+        un_follow_record,
+      </if>
+      <if test="remark != null">
+        remark,
+      </if>
+      <if test="cureReserveId != null">
+        cure_reserve_id,
+      </if>
+      <if test="privateChatWorkOrderId != null">
+        private_chat_work_order_id,
+      </if>
+      <if test="operatorId != null">
+        operator_id,
+      </if>
+      <if test="operatorRule != null">
+        operator_rule,
+      </if>
+      <if test="createdAt != null">
+        created_at,
+      </if>
+      <if test="createdBy != null">
+        created_by,
+      </if>
+      <if test="changedAt != null">
+        changed_at,
+      </if>
+      <if test="changedBy != null">
+        changed_by,
+      </if>
+      <if test="deletedFlag != null">
+        deleted_flag,
+      </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+      <if test="ucPatientId != null">
+        #{ucPatientId},
+      </if>
+      <if test="ucDoctorId != null">
+        #{ucDoctorId},
+      </if>
+      <if test="recordSendStatus != null">
+        #{recordSendStatus},
+      </if>
+      <if test="recordHitScene != null">
+        #{recordHitScene},
+      </if>
+      <if test="recordHitSceneDetail != null">
+        #{recordHitSceneDetail},
+      </if>
+      <if test="recordHitBusinessId != null">
+        #{recordHitBusinessId},
+      </if>
+      <if test="pushBusinessId != null">
+        #{pushBusinessId},
+      </if>
+      <if test="pushBusinessTime != null">
+        #{pushBusinessTime},
+      </if>
+      <if test="pushHitScene != null">
+        #{pushHitScene},
+      </if>
+      <if test="pushHitSceneDetail != null">
+        #{pushHitSceneDetail},
+      </if>
+      <if test="pushHitBusinessId != null">
+        #{pushHitBusinessId},
+      </if>
+      <if test="businessWorkOrderId != null">
+        #{businessWorkOrderId},
+      </if>
+      <if test="beforeRecordHitScene != null">
+        #{beforeRecordHitScene},
+      </if>
+      <if test="followRecordType != null">
+        #{followRecordType},
+      </if>
+      <if test="followRecordDetail != null">
+        #{followRecordDetail},
+      </if>
+      <if test="followRecordNextTime != null">
+        #{followRecordNextTime},
+      </if>
+      <if test="parentRecordId != null">
+        #{parentRecordId},
+      </if>
+      <if test="parentRecordIdJson != null">
+        #{parentRecordIdJson},
+      </if>
+      <if test="unFollowRecord != null">
+        #{unFollowRecord},
+      </if>
+      <if test="remark != null">
+        #{remark},
+      </if>
+      <if test="cureReserveId != null">
+        #{cureReserveId},
+      </if>
+      <if test="privateChatWorkOrderId != null">
+        #{privateChatWorkOrderId},
+      </if>
+      <if test="operatorId != null">
+        #{operatorId},
+      </if>
+      <if test="operatorRule != null">
+        #{operatorRule},
+      </if>
+      <if test="createdAt != null">
+        #{createdAt},
+      </if>
+      <if test="createdBy != null">
+        #{createdBy},
+      </if>
+      <if test="changedAt != null">
+        #{changedAt},
+      </if>
+      <if test="changedBy != null">
+        #{changedBy},
+      </if>
+      <if test="deletedFlag != null">
+        #{deletedFlag},
+      </if>
+    </trim>
+  </insert>
+  <update id="updateByPrimaryKeySelective" parameterType="com.drstrong.health.assistant.entity.RequireFollowRecord">
+    <!--@mbg.generated-->
+    update require_follow_record
+    <set>
+      <if test="ucPatientId != null">
+        uc_patient_id = #{ucPatientId},
+      </if>
+      <if test="ucDoctorId != null">
+        uc_doctor_id = #{ucDoctorId},
+      </if>
+      <if test="recordSendStatus != null">
+        record_send_status = #{recordSendStatus},
+      </if>
+      <if test="recordHitScene != null">
+        record_hit_scene = #{recordHitScene},
+      </if>
+      <if test="recordHitSceneDetail != null">
+        record_hit_scene_detail = #{recordHitSceneDetail},
+      </if>
+      <if test="recordHitBusinessId != null">
+        record_hit_business_id = #{recordHitBusinessId},
+      </if>
+      <if test="pushBusinessId != null">
+        push_business_id = #{pushBusinessId},
+      </if>
+      <if test="pushBusinessTime != null">
+        push_business_time = #{pushBusinessTime},
+      </if>
+      <if test="pushHitScene != null">
+        push_hit_scene = #{pushHitScene},
+      </if>
+      <if test="pushHitSceneDetail != null">
+        push_hit_scene_detail = #{pushHitSceneDetail},
+      </if>
+      <if test="pushHitBusinessId != null">
+        push_hit_business_id = #{pushHitBusinessId},
+      </if>
+      <if test="businessWorkOrderId != null">
+        business_work_order_id = #{businessWorkOrderId},
+      </if>
+      <if test="beforeRecordHitScene != null">
+        before_record_hit_scene = #{beforeRecordHitScene},
+      </if>
+      <if test="followRecordType != null">
+        follow_record_type = #{followRecordType},
+      </if>
+      <if test="followRecordDetail != null">
+        follow_record_detail = #{followRecordDetail},
+      </if>
+      <if test="followRecordNextTime != null">
+        follow_record_next_time = #{followRecordNextTime},
+      </if>
+      <if test="parentRecordId != null">
+        parent_record_id = #{parentRecordId},
+      </if>
+      <if test="parentRecordIdJson != null">
+        parent_record_id_json = #{parentRecordIdJson},
+      </if>
+      <if test="unFollowRecord != null">
+        un_follow_record = #{unFollowRecord},
+      </if>
+      <if test="remark != null">
+        remark = #{remark},
+      </if>
+      <if test="cureReserveId != null">
+        cure_reserve_id = #{cureReserveId},
+      </if>
+      <if test="privateChatWorkOrderId != null">
+        private_chat_work_order_id = #{privateChatWorkOrderId},
+      </if>
+      <if test="operatorId != null">
+        operator_id = #{operatorId},
+      </if>
+      <if test="operatorRule != null">
+        operator_rule = #{operatorRule},
+      </if>
+      <if test="createdAt != null">
+        created_at = #{createdAt},
+      </if>
+      <if test="createdBy != null">
+        created_by = #{createdBy},
+      </if>
+      <if test="changedAt != null">
+        changed_at = #{changedAt},
+      </if>
+      <if test="changedBy != null">
+        changed_by = #{changedBy},
+      </if>
+      <if test="deletedFlag != null">
+        deleted_flag = #{deletedFlag},
+      </if>
+    </set>
+    where id = #{id}
+  </update>
+  <update id="updateByPrimaryKey" parameterType="com.drstrong.health.assistant.entity.RequireFollowRecord">
+    <!--@mbg.generated-->
+      update require_follow_record
+      set uc_patient_id = #{ucPatientId},
+      uc_doctor_id = #{ucDoctorId},
+      record_send_status = #{recordSendStatus},
+      record_hit_scene = #{recordHitScene},
+      record_hit_scene_detail = #{recordHitSceneDetail},
+      record_hit_business_id = #{recordHitBusinessId},
+      push_business_id = #{pushBusinessId},
+      push_business_time = #{pushBusinessTime},
+      push_hit_scene = #{pushHitScene},
+      push_hit_scene_detail = #{pushHitSceneDetail},
+      push_hit_business_id = #{pushHitBusinessId},
+      business_work_order_id = #{businessWorkOrderId},
+      before_record_hit_scene = #{beforeRecordHitScene},
+      follow_record_type = #{followRecordType},
+      follow_record_detail = #{followRecordDetail},
+      follow_record_next_time = #{followRecordNextTime},
+      parent_record_id = #{parentRecordId},
+      parent_record_id_json = #{parentRecordIdJson},
+      un_follow_record = #{unFollowRecord},
+      remark = #{remark},
+      cure_reserve_id = #{cureReserveId},
+      private_chat_work_order_id = #{privateChatWorkOrderId},
+      operator_id = #{operatorId},
+      operator_rule = #{operatorRule},
+      created_at = #{createdAt},
+      created_by = #{createdBy},
+      changed_at = #{changedAt},
+      changed_by = #{changedBy},
+      deleted_flag = #{deletedFlag}
+      where id = #{id}
+  </update>
+</mapper>

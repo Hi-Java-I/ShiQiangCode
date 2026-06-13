@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.common.mapper.CityMapper">
+    <select id="findAll" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.CityVO">
+        select id, name, full_name, parent_id, parent_name
+        from cms_city
+        WHERE available = 1
+    </select>
+    
+    <select id="findCmsAll" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.CmsCityPO">
+         select id, name, parent_id, parent_name
+         from cms_city
+         WHERE available = 1
+    </select>  
+    
+    <select id="findCmsByType" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.CmsCityPO">
+         select id, name, parent_id, parent_name
+         from cms_city
+         WHERE available = 1 AND type = #{type}
+    </select>     
+    
+    <select id="findCmsCityByIds" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.CmsCityPO">
+        select id, name, parent_id, parent_name
+        from cms_city WHERE available = 1 
+        <if test="cityIdSet !=null and cityIdSet.size != 0">
+            AND id IN
+            <foreach collection="cityIdSet" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        ORDER BY id
+    </select>
+
+    <select id="findCmsCityIdsByParentIds" resultType="long">
+        select id
+        from cms_city WHERE available = 1
+        <if test="cityIdSet != null and cityIdSet.size != 0">
+            AND parent_id IN
+            <foreach collection="cityIdSet" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+    <select id="findCityByType" resultType="com.naiterui.ehp.bs.cms.modules.city.vo.SkuProhibitAreaVO">
+        SELECT *
+        FROM cms_city WHERE available = 1 AND type = #{type}
+        <if test="parentId != null">
+            and parent_id =#{parentId}
+        </if>
+    </select>
+
+    <select id="findB2cCityAll" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.B2cCityVO">
+        select id, name, full_name, parent_id, parent_name
+        from p_city
+        WHERE available = 1
+    </select>
+    <select id="selectCmsCityById" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.City">
+    select * from cms_city where id = #{cityId}
+
+    </select>
+</mapper>

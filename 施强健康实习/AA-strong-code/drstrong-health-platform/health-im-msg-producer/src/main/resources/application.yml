@@ -1,0 +1,16 @@
+#server:
+#  port: 10110
+#
+#spring:
+#  application:
+#    name: health-im-producer
+
+app:
+  id: health-im-producer
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.health-im-producer-common,hhjk.arthas
+    eagerLoad:
+      enabled: true

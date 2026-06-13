@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.PrescriptionRecomDiagnosisMapper">
+
+    <insert id="insertBatch">
+        insert into
+        prescription_recom_diagnosis(recom_type,agency_id,prescription_recom_id,diagnosis_id,diagnosis_name,
+                                     created_at,created_by,changed_at,changed_by,version,invalid)
+        values
+        <foreach collection="list" item="t" open="" close="" separator=",">
+            (#{t.recomType},#{t.agencyId},#{t.prescriptionRecomId},#{t.diagnosisId},#{t.diagnosisName},
+            #{t.createdAt},#{t.createdBy},#{t.changedAt},#{t.changedBy},0,0)
+        </foreach>
+
+    </insert>
+    <select id="selectByRecomIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDiagnosis">
+        select
+        a.prescription_recom_id,
+        a.diagnosis_id,
+        a.diagnosis_name
+        from prescription_recom_diagnosis a
+        where
+        a.delete_flag = 0
+        and a.prescription_recom_id in
+        <foreach collection="recomIds" separator="," open="(" close=")" item="recomId">
+            #{recomId}
+        </foreach>
+        ORDER BY recom_type
+    </select>
+    <select id="selectByRecomId"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDiagnosis">
+        select
+        a.diagnosis_id,
+        a.diagnosis_name,
+        a.recom_type
+        from prescription_recom_diagnosis a
+        where
+        a.delete_flag = 0
+        and a.prescription_recom_id = #{recomId}
+    </select>
+    <delete id="deleteByPrescriptionRecomId">
+        delete from prescription_recom_diagnosis where prescription_recom_id = #{prescriptionRecomId}
+    </delete>
+    <delete id="logicDeleteByPrescriptionRecomId">
+        update prescription_recom_diagnosis set delete_flag = 1 ,changed_at = #{changedAt}, changed_by = #{changedBy} where prescription_recom_id = #{prescriptionRecomId}
+    </delete>
+    <delete id="deleteByRecomIds">
+        delete from prescription_recom_diagnosis where prescription_recom_id in
+        <foreach collection="recomIds" separator="," open="(" close=")" item="recomId">
+            #{recomId}
+        </foreach>
+    </delete>
+    <update id="updateStatus">
+        update prescription_recom_diagnosis set invalid = #{status} where prescription_recom_id = #{id} and delete_flag = 0
+    </update>
+    <select id="getByRecomId"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDiagnosis">
+        select
+            a.*
+        from prescription_recom_diagnosis a
+        where a.prescription_recom_id = #{recomId}
+        and a.delete_flag = 0
+    </select>
+
+</mapper>

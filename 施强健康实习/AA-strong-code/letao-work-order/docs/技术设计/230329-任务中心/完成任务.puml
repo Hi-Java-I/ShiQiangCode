@@ -1,0 +1,29 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 完成任务
+
+:参数校验;
+partition #palegreen 校验处理链 {
+    :数据校验：判断任务是否存在;
+    :状态校验：处理中才可以完成;
+    :权限校验：只有任务执行人可以完成;
+}
+
+partition #gold 核心处理 {
+    :修改任务状态为“已完成”;
+    :新增任务处理过程;
+}
+
+partition #pink 后置处理 {
+    group 消息处理
+        :删除任务创建人的超时待办消息（如果有）;
+        :更新任务执行人的待办消息为“已完成”;
+    end group
+}
+
+stop
+
+@enduml

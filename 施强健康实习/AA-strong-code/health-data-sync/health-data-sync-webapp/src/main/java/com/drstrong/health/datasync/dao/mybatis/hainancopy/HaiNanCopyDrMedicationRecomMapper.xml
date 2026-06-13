@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyDrMedicationRecomMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyDrMedicationRecom">
+        <id column="id" property="id" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="order_id" property="orderId" />
+        <result column="session_id" property="sessionId" />
+        <result column="order_amount" property="orderAmount" />
+        <result column="status" property="status" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="ext_id" property="extId" />
+        <result column="type" property="type" />
+        <result column="require_id" property="requireId" />
+        <result column="expire_at" property="expireAt" />
+        <result column="diagnosis" property="diagnosis" />
+        <result column="serial_number" property="serialNumber" />
+        <result column="main_complaint" property="mainComplaint" />
+        <result column="force_recom" property="forceRecom" />
+        <result column="visiable" property="visiable" />
+        <result column="last_require_at" property="lastRequireAt" />
+        <result column="collect_status" property="collectStatus" />
+        <result column="origin_recom" property="originRecom" />
+        <result column="data_source" property="dataSource" />
+        <result column="safe_status" property="safeStatus" />
+        <result column="invalid" property="invalid" />
+        <result column="invalid_at" property="invalidAt" />
+        <result column="recom_type" property="recomType" />
+        <result column="dosage_type" property="dosageType" />
+        <result column="medicine_detail" property="medicineDetail" />
+        <result column="summation" property="summation" />
+        <result column="usage_dosage" property="usageDosage" />
+        <result column="advice" property="advice" />
+        <result column="pharmacy_remark" property="pharmacyRemark" />
+        <result column="consult_reminder" property="consultReminder" />
+        <result column="taboo" property="taboo" />
+        <result column="posts_num" property="postsNum" />
+        <result column="prescription_amount" property="prescriptionAmount" />
+        <result column="agency_id" property="agencyId" />
+        <result column="business_id" property="businessId" />
+        <result column="recom_name" property="recomName" />
+        <result column="recom_source" property="recomSource" />
+        <result column="prescription_id" property="prescriptionId" />
+        <result column="refund_status" property="refundStatus" />
+        <result column="refund_amount" property="refundAmount" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="prescription_source" property="prescriptionSource" />
+        <result column="is_modify" property="isModify" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, doctor_id, patient_id, order_id, session_id, order_amount, status, created_at, changed_at, ext_id, type, require_id, expire_at, diagnosis, serial_number, main_complaint, force_recom, visiable, last_require_at, collect_status, origin_recom, data_source, safe_status, invalid, invalid_at, recom_type, dosage_type, medicine_detail, summation, usage_dosage, advice, pharmacy_remark, consult_reminder, taboo, posts_num, prescription_amount, agency_id, business_id, recom_name, recom_source, prescription_id, refund_status, refund_amount, uc_doctor_id, uc_patient_id, prescription_source, is_modify
+    </sql>
+
+</mapper>

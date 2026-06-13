@@ -1,0 +1,798 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="4027px" preserveAspectRatio="none" style="width:1627px;height:4027px;background:#DDDDDD;" version="1.1" viewBox="0 0 1627 4027" width="1627px" zoomAndPan="magnify"><defs/><g><rect fill="#DDDDDD" height="26.4883" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="243" x="693.5" y="10"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="233" x="698.5" y="28.5352">私聊工单-工单系统与茴茴健康的交互</text><rect fill="#000000" height="600.791" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="403.9883"/><rect fill="#000000" height="313.2676" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="1568.7832"/><rect fill="#000000" height="351.0996" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="2075.3008"/><rect fill="#000000" height="659.8457" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="2793.6777"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="3851.0664"/><rect fill="#000000" height="600.791" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="403.9883"/><rect fill="#000000" height="313.2676" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="1568.7832"/><rect fill="#000000" height="351.0996" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="2075.3008"/><rect fill="#000000" height="659.8457" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="2793.6777"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="3851.0664"/><rect fill="#EDEBDD" height="1218.8926" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1611" x="10" y="90.9766"/><rect fill="#EDEBDD" height="643.8457" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1508" x="10" y="1323.8691"/><rect fill="#EDEBDD" height="719.5098" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1434" x="10" y="1981.7148"/><rect fill="#EDEBDD" height="1013.123" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1503" x="10" y="2715.2246"/><rect fill="#EDEBDD" height="216.8164" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="634" x="398" y="3742.3477"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="639" x2="639" y1="73.9766" y2="3976.1641"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="987" x2="987" y1="73.9766" y2="3976.1641"/><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="42" x="618" y="42.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="625" y="63.0234">茴茴</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="42" x="618" y="3975.1641"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="625" y="3995.6992">茴茴</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="952" y="42.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="959" y="63.0234">工单系统</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="952" y="3975.1641"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="959" y="3995.6992">工单系统</text><rect fill="#000000" height="600.791" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="403.9883"/><rect fill="#000000" height="313.2676" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="1568.7832"/><rect fill="#000000" height="351.0996" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="2075.3008"/><rect fill="#000000" height="659.8457" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="2793.6777"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="634" y="3851.0664"/><rect fill="#000000" height="600.791" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="403.9883"/><rect fill="#000000" height="313.2676" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="1568.7832"/><rect fill="#000000" height="351.0996" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="2075.3008"/><rect fill="#000000" height="659.8457" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="2793.6777"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="982" y="3851.0664"/><path d="M13.5,90.9766 L219,90.9766 L219,98.2871 L209,108.2871 L10,108.2871 L10,94.4766 A3.5,3.5 0 0 1 13.5,90.9766 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="1218.8926" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1611" x="10" y="90.9766"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="164" x="25" y="104.5449">1. BD回复患者私聊消息超时</text><polygon fill="#454645" points="970,399.9883,980,403.9883,970,407.9883,974,403.9883" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="976" y1="403.9883" y2="403.9883"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="241" x="651" y="399.2461">1. 茴茴发送创建【BD私聊回复工单】请求</text><rect fill="#D9E7D6" height="568" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="609" x="20" y="113.2871"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="259" x="24" y="129.8555">// 1. 茴茴发送创建【BD私聊回复工单】请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="144.6646">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="40" y="159.7974">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="174.9302">"eventType": 1,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="336" x="40" y="190.063">"priority": "&lt;工单等级，10:低;20:中;30:高;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="40" y="205.1958">"remark": "&lt;工单备注&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="138" x="40" y="220.3286">"title": "&lt;标题&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="80" x="40" y="235.4614">"type": 1,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="346" x="40" y="250.5942">"belongUserErpSn": "&lt;工单所属用户的ERP员工号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="40" y="265.7271">"content": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="569" x="56" y="280.8599">"title": "&lt;标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="56" y="295.9927">"sessionId": "&lt;私聊会话id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="56" y="311.1255">"messages": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="326.2583">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="297" x="88" y="341.3911">"content": "&lt;消息内容，类型为文本时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="88" y="356.5239">"createTime": "&lt;消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="411" x="88" y="371.6567">"roleId": "&lt;消息发送者角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="512" x="88" y="386.7896">"type": "&lt;消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="380" x="88" y="401.9224">"url": "&lt;媒体类消息url，类型为图片、语音、视频时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="193" x="88" y="417.0552">"username": "&lt;消息发送者&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="432.188">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="56" y="447.3208">],</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="72" x="56" y="462.4536">"user": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="72" y="477.5864">"avatar": "&lt;用户头像&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="388" x="72" y="492.7192">"roleType": "&lt;用户角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="238" x="72" y="507.8521">"userId": "&lt;用户id，ERP档案号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="167" x="72" y="522.9849">"username": "&lt;用户名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="56" y="538.1177">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="40" y="553.2505">},</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="568.3833">"attributes": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="186" x="56" y="583.5161">"patientId": "&lt;患者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="56" y="598.6489">"patientName": "&lt;患者姓名&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="233" x="56" y="613.7817">"acceptorId": "&lt;工单受理者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="259" x="56" y="628.9146">"acceptorName": "&lt;工单受理者姓名&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="440" x="56" y="644.0474">"sessionTimeoutSeconds": "&lt;创建私聊工单的超时时间，单位：秒&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="40" y="659.1802">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="674.313">}</text><polygon fill="#454645" points="650,1000.7793,640,1004.7793,650,1008.7793,646,1004.7793" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="986" y1="1004.7793" y2="1004.7793"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="267" x="656" y="1000.0371">2. 工单系统发送创建【BD私聊回复工单】请求</text><rect fill="#FBE7CF" height="613" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="609" x="997" y="691.3789"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="285" x="1001" y="707.9473">// 2. 工单系统发送创建【BD私聊回复工单】请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="722.7563">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="1017" y="737.8892">"workOrderId": "&lt;工单id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="1017" y="753.022">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="426" x="1017" y="768.1548">"timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="783.2876">"eventType": 1,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="336" x="1017" y="798.4204">"priority": "&lt;工单等级，10:低;20:中;30:高;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="1017" y="813.5532">"remark": "&lt;工单备注&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="138" x="1017" y="828.686">"title": "&lt;标题&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="80" x="1017" y="843.8188">"type": 1,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="346" x="1017" y="858.9517">"belongUserErpSn": "&lt;工单所属用户的ERP员工号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="1017" y="874.0845">"content": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="569" x="1033" y="889.2173">"title": "&lt;标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="1033" y="904.3501">"sessionId": "&lt;私聊会话id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="1033" y="919.4829">"messages": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1049" y="934.6157">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="297" x="1065" y="949.7485">"content": "&lt;消息内容，类型为文本时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="1065" y="964.8813">"createTime": "&lt;消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="411" x="1065" y="980.0142">"roleId": "&lt;消息发送者角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="512" x="1065" y="995.147">"type": "&lt;消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="380" x="1065" y="1010.2798">"url": "&lt;媒体类消息url，类型为图片、语音、视频时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="193" x="1065" y="1025.4126">"username": "&lt;消息发送者&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1049" y="1040.5454">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="1033" y="1055.6782">],</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="72" x="1033" y="1070.811">"user": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="1049" y="1085.9438">"avatar": "&lt;用户头像&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="388" x="1049" y="1101.0767">"roleType": "&lt;用户角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="238" x="1049" y="1116.2095">"userId": "&lt;用户id，ERP档案号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="167" x="1049" y="1131.3423">"username": "&lt;用户名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1033" y="1146.4751">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="1017" y="1161.6079">},</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="1176.7407">"attributes": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="186" x="1033" y="1191.8735">"patientId": "&lt;患者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="1033" y="1207.0063">"patientName": "&lt;患者姓名&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="233" x="1033" y="1222.1392">"acceptorId": "&lt;工单受理者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="259" x="1033" y="1237.272">"acceptorName": "&lt;工单受理者姓名&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="440" x="1033" y="1252.4048">"sessionTimeoutSeconds": "&lt;创建私聊工单的超时时间，单位：秒&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1017" y="1267.5376">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="1282.6704">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="0" x="1001" y="1297.8032"/><path d="M13.5,1323.8691 L149,1323.8691 L149,1331.1797 L139,1341.1797 L10,1341.1797 L10,1327.3691 A3.5,3.5 0 0 1 13.5,1323.8691 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="643.8457" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1508" x="10" y="1323.8691"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="94" x="25" y="1337.4375">2. 工单处理完成</text><polygon fill="#454645" points="970,1564.7832,980,1568.7832,970,1572.7832,974,1568.7832" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="976" y1="1568.7832" y2="1568.7832"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="651" y="1564.041">1. 茴茴发送工单完成请求</text><rect fill="#D9E7D6" height="431" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="609" x="20" y="1346.1797"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="164" x="24" y="1362.748">// 1. 茴茴发送工单完成请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="1377.5571">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="40" y="1392.6899">"completeTime": "&lt;工单完成时间，格式：yyyy-MM-dd hh:mm:ss&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="1407.8228">"eventType": 2,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="253" x="40" y="1422.9556">"erpSn": "&lt;工单完成者的ERP员工号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="350" x="40" y="1438.0884">"roleId": "工单完成者角色，可选值：1:BD;2:医助;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="40" y="1453.2212">"workOrderId": "&lt;工单ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="40" y="1468.354">"content": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="569" x="56" y="1483.4868">"title": "&lt;标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="56" y="1498.6196">"sessionId": "&lt;私聊会话id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="56" y="1513.7524">"messages": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="1528.8853">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="297" x="88" y="1544.0181">"content": "&lt;消息内容，类型为文本时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="88" y="1559.1509">"createTime": "&lt;消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="411" x="88" y="1574.2837">"roleId": "&lt;消息发送者角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="512" x="88" y="1589.4165">"type": "&lt;消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="380" x="88" y="1604.5493">"url": "&lt;媒体类消息url，类型为图片、语音、视频时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="193" x="88" y="1619.6821">"username": "&lt;消息发送者&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="1634.8149">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="56" y="1649.9478">],</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="72" x="56" y="1665.0806">"user": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="72" y="1680.2134">"avatar": "&lt;用户头像&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="388" x="72" y="1695.3462">"roleType": "&lt;用户角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="238" x="72" y="1710.479">"userId": "&lt;用户id，ERP档案号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="167" x="72" y="1725.6118">"username": "&lt;用户名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="56" y="1740.7446">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="40" y="1755.8774">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="1771.0103">}</text><polygon fill="#454645" points="650,1878.0508,640,1882.0508,650,1886.0508,646,1882.0508" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="986" y1="1882.0508" y2="1882.0508"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="172" x="656" y="1877.3086">2. 工单系统发送工单完成请求</text><rect fill="#FBE7CF" height="174" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="506" x="997" y="1788.0762"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="190" x="1001" y="1804.6445">// 2. 工单系统发送工单完成请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="1819.4536">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="1834.5864">"eventType": 2,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="152" x="1017" y="1849.7192">"completeStates": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1033" y="1864.8521">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="1049" y="1879.9849">"completeTime": "&lt;工单完成时间，格式：yyyy-MM-dd hh:mm:ss&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="414" x="1049" y="1895.1177">"state": "&lt;完成状态，200:已完成;300:已过期;400:已失效;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="194" x="1049" y="1910.2505">"workOrderId": "&lt;工单ID&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1033" y="1925.3833">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1017" y="1940.5161">]</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="1955.6489">}</text><path d="M13.5,1981.7148 L219,1981.7148 L219,1989.0254 L209,1999.0254 L10,1999.0254 L10,1985.2148 A3.5,3.5 0 0 1 13.5,1981.7148 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="719.5098" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1434" x="10" y="1981.7148"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="164" x="25" y="1995.2832">3. BD处理【回复工单】超时</text><polygon fill="#454645" points="655,2071.3008,645,2075.3008,655,2079.3008,651,2075.3008" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="649" x2="981" y1="2075.3008" y2="2075.3008"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="250" x="661" y="2070.5586">1. 工单系统发送创建【医助跟进工单】请求</text><rect fill="#FBE7CF" height="129" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="442" x="997" y="2004.0254"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="268" x="1001" y="2020.5938">// 1. 工单系统发送创建【医助跟进工单】请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="2035.4028">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="1017" y="2050.5356">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="1017" y="2065.6685">"workOrderId": "&lt;工单id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="374" x="1017" y="2080.8013">"relatePrivateChatWorkOrderId": "关联私聊工单ID",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="2095.9341">"eventType": 3,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="1017" y="2111.0669">"type": 1002</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="2126.1997">}</text><polygon fill="#454645" points="975,2422.4004,985,2426.4004,975,2430.4004,979,2426.4004" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="639" x2="981" y1="2426.4004" y2="2426.4004"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="646" y="2421.6582">2. 茴茴发送工单创建请求</text><rect fill="#D9E7D6" height="552" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="609" x="20" y="2143.2656"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="164" x="24" y="2159.834">// 2. 茴茴发送工单创建请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="2174.6431">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="40" y="2189.7759">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="2204.9087">"eventType": 3,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="40" y="2220.0415">"workOrderId": "&lt;工单id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="374" x="40" y="2235.1743">"relatePrivateChatWorkOrderId": "关联私聊工单ID",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="336" x="40" y="2250.3071">"priority": "&lt;工单等级，10:低;20:中;30:高;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="40" y="2265.4399">"remark": "&lt;工单备注&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="293" x="40" y="2280.5728">"title": "&lt;标题: “张XX“(患者)跟进工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="40" y="2295.7056">"type": 1002,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="346" x="40" y="2310.8384">"belongUserErpSn": "&lt;工单所属用户的ERP员工号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="40" y="2325.9712">"content": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="569" x="56" y="2341.104">"title": "&lt;标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="56" y="2356.2368">"sessionId": "&lt;私聊会话id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="56" y="2371.3696">"messages": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="2386.5024">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="297" x="88" y="2401.6353">"content": "&lt;消息内容，类型为文本时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="88" y="2416.7681">"createTime": "&lt;消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="411" x="88" y="2431.9009">"roleId": "&lt;消息发送者角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="512" x="88" y="2447.0337">"type": "&lt;消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="380" x="88" y="2462.1665">"url": "&lt;媒体类消息url，类型为图片、语音、视频时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="193" x="88" y="2477.2993">"username": "&lt;消息发送者&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="2492.4321">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="56" y="2507.5649">],</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="72" x="56" y="2522.6978">"user": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="72" y="2537.8306">"avatar": "&lt;用户头像&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="388" x="72" y="2552.9634">"roleType": "&lt;用户角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="238" x="72" y="2568.0962">"userId": "&lt;用户id，ERP档案号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="167" x="72" y="2583.229">"username": "&lt;用户名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="56" y="2598.3618">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="40" y="2613.4946">},</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="2628.6274">"attributes": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="186" x="56" y="2643.7603">"patientId": "&lt;患者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="204" x="56" y="2658.8931">"patientName": "&lt;患者姓名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="40" y="2674.0259">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="2689.1587">}</text><path d="M13.5,2715.2246 L115,2715.2246 L115,2722.5352 L105,2732.5352 L10,2732.5352 L10,2718.7246 A3.5,3.5 0 0 1 13.5,2715.2246 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="1013.123" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1503" x="10" y="2715.2246"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="60" x="25" y="2728.793">5. 换绑BD</text><polygon fill="#454645" points="970,2789.6777,980,2793.6777,970,2797.6777,974,2793.6777" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="976" y1="2793.6777" y2="2793.6777"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="137" x="651" y="2788.9355">1. 茴茴发送换绑BD事件</text><rect fill="#D9E7D6" height="98" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="450" x="179" y="2737.5352"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="151" x="183" y="2754.1035">//1. 茴茴发送换绑BD事件</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="183" y="2768.9126">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="199" y="2784.0454">"eventType": 5,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="199" y="2799.1782">"workOrderId": "&lt;工单ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="426" x="199" y="2814.311">"createTime": "&lt;工单完成时间，格式：yyyy-MM-dd hh:mm:ss&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="183" y="2829.4438">}</text><polygon fill="#454645" points="655,2936.4844,645,2940.4844,655,2944.4844,651,2940.4844" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="649" x2="981" y1="2940.4844" y2="2940.4844"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="228" x="661" y="2935.7422">2. 工单系统响应【BD回复工单】已过期</text><rect fill="#FBE7CF" height="174" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="506" x="997" y="2846.5098"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="246" x="1001" y="2863.0781">// 2. 工单系统响应【BD回复工单】已过期</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="2877.8872">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="2893.02">"eventType": 2,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="152" x="1017" y="2908.1528">"completeStates": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1033" y="2923.2856">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="1049" y="2938.4185">"completeTime": "&lt;工单完成时间，格式：yyyy-MM-dd hh:mm:ss&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="414" x="1049" y="2953.5513">"state": "&lt;完成状态，200:已完成;300:已过期;400:已失效;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="194" x="1049" y="2968.6841">"workOrderId": "&lt;工单ID&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1033" y="2983.8169">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1017" y="2998.9497">]</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="3014.0825">}</text><polygon fill="#454645" points="655,3098.4238,645,3102.4238,655,3106.4238,651,3102.4238" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="649" x2="981" y1="3102.4238" y2="3102.4238"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="314" x="661" y="3097.6816">3.1. （可选）工单系统发送创建【医助跟进工单】请求</text><rect fill="#FBE7CF" height="129" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="442" x="997" y="3031.1484"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="332" x="1001" y="3047.7168">// 3.1. （可选）工单系统发送创建【医助跟进工单】请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="3062.5259">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="1017" y="3077.6587">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="1017" y="3092.7915">"workOrderId": "&lt;工单id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="374" x="1017" y="3107.9243">"relatePrivateChatWorkOrderId": "关联私聊工单ID",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="1017" y="3123.0571">"eventType": 3,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="1017" y="3138.1899">"type": 1002</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="1001" y="3153.3228">}</text><polygon fill="#454645" points="975,3449.5234,985,3453.5234,975,3457.5234,979,3453.5234" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="639" x2="981" y1="3453.5234" y2="3453.5234"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="210" x="646" y="3448.7813">3.2. （可选）茴茴发送工单创建请求</text><rect fill="#D9E7D6" height="552" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="609" x="20" y="3170.3887"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="228" x="24" y="3186.957">// 3.2. （可选）茴茴发送工单创建请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="3201.7661">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="418" x="40" y="3216.8989">"createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="3232.0317">"eventType": 3,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="40" y="3247.1646">"workOrderId": "&lt;工单id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="374" x="40" y="3262.2974">"relatePrivateChatWorkOrderId": "关联私聊工单ID",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="336" x="40" y="3277.4302">"priority": "&lt;工单等级，10:低;20:中;30:高;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="40" y="3292.563">"remark": "&lt;工单备注&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="293" x="40" y="3307.6958">"title": "&lt;标题: “张XX“(患者)跟进工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="40" y="3322.8286">"type": 1002,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="346" x="40" y="3337.9614">"belongUserErpSn": "&lt;工单所属用户的ERP员工号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="96" x="40" y="3353.0942">"content": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="569" x="56" y="3368.2271">"title": "&lt;标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="212" x="56" y="3383.3599">"sessionId": "&lt;私聊会话id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="104" x="56" y="3398.4927">"messages": [</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="3413.6255">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="297" x="88" y="3428.7583">"content": "&lt;消息内容，类型为文本时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="450" x="88" y="3443.8911">"createTime": "&lt;消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="411" x="88" y="3459.0239">"roleId": "&lt;消息发送者角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="512" x="88" y="3474.1567">"type": "&lt;消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="380" x="88" y="3489.2896">"url": "&lt;媒体类消息url，类型为图片、语音、视频时有值&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="193" x="88" y="3504.4224">"username": "&lt;消息发送者&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="72" y="3519.5552">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="56" y="3534.688">],</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="72" x="56" y="3549.8208">"user": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="172" x="72" y="3564.9536">"avatar": "&lt;用户头像&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="388" x="72" y="3580.0864">"roleType": "&lt;用户角色，可选值 1:患者;2:BD;3:医助;&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="238" x="72" y="3595.2192">"userId": "&lt;用户id，ERP档案号&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="167" x="72" y="3610.3521">"username": "&lt;用户名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="56" y="3625.4849">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="16" x="40" y="3640.6177">},</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="40" y="3655.7505">"attributes": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="186" x="56" y="3670.8833">"patientId": "&lt;患者ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="204" x="56" y="3686.0161">"patientName": "&lt;患者姓名&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="40" y="3701.1489">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="24" y="3716.2817">}</text><path d="M401.5,3742.3477 L511,3742.3477 L511,3749.6582 L501,3759.6582 L398,3759.6582 L398,3745.8477 A3.5,3.5 0 0 1 401.5,3742.3477 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="216.8164" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="634" x="398" y="3742.3477"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="68" x="413" y="3755.916">7. 绑定医助</text><polygon fill="#454645" points="970,3847.0664,980,3851.0664,970,3855.0664,974,3851.0664" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="644" x2="976" y1="3851.0664" y2="3851.0664"/><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="146" x="651" y="3846.3242">1. 茴茴发送绑定医助请求</text><rect fill="#D9E7D6" height="159" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.0;" width="226" x="408" y="3764.6582"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="164" x="412" y="3781.2266">// 1. 茴茴发送绑定医助请求</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="412" y="3796.0356">{</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="120" x="428" y="3811.1685">"eventType": 7,</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="202" x="428" y="3826.3013">"workOrderId": "&lt;工单ID&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="88" x="428" y="3841.4341">"daUser": {</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="162" x="444" y="3856.5669">"userId": "&lt;用户id&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="175" x="444" y="3871.6997">"username": "&lt;用户名&gt;",</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="154" x="444" y="3886.8325">"erpSn": "&lt;erp账号&gt;"</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="428" y="3901.9653">}</text><text fill="#454645" font-family="monospace" font-size="13" lengthAdjust="spacing" textLength="8" x="412" y="3917.0981">}</text><rect fill="#DDDDDD" height="11.7773" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="173" x="728.5" y="4007.6523"/><text fill="#888888" font-family="sans-serif" font-size="10" lengthAdjust="spacing" textLength="173" x="728.5" y="4017.3203">created by wangfeng1@cnstrong.cn</text><!--MD5=[01a615e4c14b61e27c60ff81ab7587bf]
+@startuml
+!theme toy
+
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单-工单系统与茴茴健康的交互
+
+participant "茴茴" as huihui
+participant "工单系统" as workorder
+
+
+group#gold #edebdd 1. BD回复患者私聊消息超时
+huihui -> workorder : 1. 茴茴发送创建【BD私聊回复工单】请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送创建【BD私聊回复工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题>",
+  "type": 1,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送创建【BD私聊回复工单】请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送创建【BD私聊回复工单】请求
+<code>
+{
+  "workOrderId": "<工单id>",
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题>",
+  "type": 1,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+
+</code>
+end note
+end group
+
+group#gold #edebdd 2. 工单处理完成
+
+huihui -> workorder: 1. 茴茴发送工单完成请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送工单完成请求
+<code>
+{
+  "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+  "eventType": 2,
+  "erpSn": "<工单完成者的ERP员工号>",
+  "roleId": "工单完成者角色，可选值：1:BD;2:医助;",
+  "workOrderId": "<工单ID>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送工单完成请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送工单完成请求
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 3. BD处理【回复工单】超时
+
+workorder -> huihui: 1. 工单系统发送创建【医助跟进工单】请求
+activate workorder #black
+activate huihui #black
+
+rnote right #fbe7cf
+// 1. 工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui -> workorder: 2. 茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 2. 茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+
+group#gold #edebdd 5. 换绑BD
+
+huihui -> workorder: 1. 茴茴发送换绑BD事件
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+//1. 茴茴发送换绑BD事件
+<code>
+{
+  "eventType": 5,
+  "workOrderId": "<工单ID>",
+  "createTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>"
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统响应【BD回复工单】已过期
+rnote right #fbe7cf
+// 2. 工单系统响应【BD回复工单】已过期
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+
+workorder - -> huihui: 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+
+
+rnote right #fbe7cf
+// 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui - -> workorder: 3.2. （可选）茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 3.2. （可选）茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 7. 绑定医助
+
+huihui -> workorder: 1. 茴茴发送绑定医助请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送绑定医助请求
+<code>
+{
+  "eventType": 7,
+  "workOrderId": "<工单ID>",
+  "daUser": {
+    "userId": "<用户id>",
+    "username": "<用户名>",
+    "erpSn": "<erp账号>"
+  }
+}
+</code>
+end note
+
+deactivate workorder
+deactivate huihui
+
+end group
+
+
+@enduml
+
+@startuml
+skinparam BackgroundColor DDDDDD
+skinparam shadowing false
+skinparam RoundCorner 7
+skinparam ArrowColor 454645
+skinparam FontColor 454645
+skinparam SequenceLifeLineBorderColor 454645
+skinparam SequenceGroupHeaderFontColor 454645
+skinparam SequenceGroupFontColor 454645
+skinparam SequenceGroupBorderColor 454645
+skinparam SequenceGroupBorderThickness 1
+
+skinparam sequenceDivider {
+    BorderColor 454645
+    BorderThickness 1
+    FontColor 454645
+}
+
+skinparam participant {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor White
+    BorderThickness 1.5
+}
+
+skinparam database {
+    BackgroundColor 98DDDE
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam entity {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam note {
+    BackgroundColor LightGreen
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1
+}
+
+skinparam actor {
+    BackgroundColor 454645
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam boundary {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam control {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam collections {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1.5
+}
+
+skinparam queue {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor FFF
+    BorderThickness 1.5
+}
+
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单-工单系统与茴茴健康的交互
+
+participant "茴茴" as huihui
+participant "工单系统" as workorder
+
+
+group#gold #edebdd 1. BD回复患者私聊消息超时
+huihui -> workorder : 1. 茴茴发送创建【BD私聊回复工单】请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送创建【BD私聊回复工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题>",
+  "type": 1,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送创建【BD私聊回复工单】请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送创建【BD私聊回复工单】请求
+<code>
+{
+  "workOrderId": "<工单id>",
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题>",
+  "type": 1,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+
+</code>
+end note
+end group
+
+group#gold #edebdd 2. 工单处理完成
+
+huihui -> workorder: 1. 茴茴发送工单完成请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送工单完成请求
+<code>
+{
+  "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+  "eventType": 2,
+  "erpSn": "<工单完成者的ERP员工号>",
+  "roleId": "工单完成者角色，可选值：1:BD;2:医助;",
+  "workOrderId": "<工单ID>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送工单完成请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送工单完成请求
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 3. BD处理【回复工单】超时
+
+workorder -> huihui: 1. 工单系统发送创建【医助跟进工单】请求
+activate workorder #black
+activate huihui #black
+
+rnote right #fbe7cf
+// 1. 工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui -> workorder: 2. 茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 2. 茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+
+group#gold #edebdd 5. 换绑BD
+
+huihui -> workorder: 1. 茴茴发送换绑BD事件
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+//1. 茴茴发送换绑BD事件
+<code>
+{
+  "eventType": 5,
+  "workOrderId": "<工单ID>",
+  "createTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>"
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统响应【BD回复工单】已过期
+rnote right #fbe7cf
+// 2. 工单系统响应【BD回复工单】已过期
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+
+workorder - -> huihui: 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+
+
+rnote right #fbe7cf
+// 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui - -> workorder: 3.2. （可选）茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 3.2. （可选）茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "attributes": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 7. 绑定医助
+
+huihui -> workorder: 1. 茴茴发送绑定医助请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送绑定医助请求
+<code>
+{
+  "eventType": 7,
+  "workOrderId": "<工单ID>",
+  "daUser": {
+    "userId": "<用户id>",
+    "username": "<用户名>",
+    "erpSn": "<erp账号>"
+  }
+}
+</code>
+end note
+
+deactivate workorder
+deactivate huihui
+
+end group
+
+
+@enduml
+
+PlantUML version 1.2022.6(Wed Jun 22 01:34:49 CST 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: zh
+Country: CN
+--></g></svg>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.TreatmentServiceFeeSettingLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.TreatmentServiceFeeSettingLog">
+        <id column="id" property="id" />
+        <result column="setting_value" property="settingValue" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="consult_id" property="consultId" />
+        <result column="recommend_id" property="recommendId" />
+        <result column="recommend_sn" property="recommendSn" />
+        <result column="sku_code" property="skuCode" />
+        <result column="remark" property="remark" />
+        <result column="pay_amount" property="payAmount"/>
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <result column="version" property="version" />
+        <result column="sku_id" property="skuId" />
+        <result column="recom_type" property="recomType" />
+    </resultMap>
+
+    <sql id="queryConditions">
+        <if test="request.id != null">
+            AND tsfsl.id = #{request.id}
+        </if>
+        <if test="request.settingValue != null">
+            AND tsfsl.setting_value = #{request.settingValue}
+        </if>
+        <if test="request.ucDoctorId != null">
+            AND tsfsl.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.ucPatientId != null">
+            AND tsfsl.uc_patient_id = #{request.ucPatientId}
+        </if>
+        <if test="request.consultId != null">
+            AND tsfsl.consult_id = #{request.consultId}
+        </if>
+        <if test="request.recommendId != null">
+            AND tsfsl.recommend_id = #{request.recommendId}
+        </if>
+        <if test="request.recommendSn != null">
+            AND tsfsl.recommend_sn = #{request.recommendSn}
+        </if>
+        <if test="request.skuCode != null">
+            AND tsfsl.sku_code = #{request.skuCode}
+        </if>
+        <if test="request.skuId != null">
+            AND tsfsl.sku_id = #{request.skuId}
+        </if>
+        <if test="request.remark != null">
+            AND tsfsl.remark = #{request.remark}
+        </if>
+        <if test="request.idList != null and request.idList.size() > 0">
+            AND tsfsl.id IN
+            <foreach collection="request.idList" item="idItem" open="(" close=")" separator=",">
+                #{idItem}
+            </foreach>
+        </if>
+        <if test="request.ucDoctorIdList != null and request.ucDoctorIdList.size() > 0">
+            AND tsfsl.uc_doctor_id IN
+            <foreach collection="request.ucDoctorIdList" item="ucDoctorIdItem" open="(" close=")" separator=",">
+                #{ucDoctorIdItem}
+            </foreach>
+        </if>
+        <if test="request.ucPatientIdList != null and request.ucPatientIdList.size() > 0">
+            AND tsfsl.uc_patient_id IN
+            <foreach collection="request.ucPatientIdList" item="ucPatientIdItem" open="(" close=")" separator=",">
+                #{ucPatientIdItem}
+            </foreach>
+        </if>
+        <if test="request.consultIdList != null and request.consultIdList.size() > 0">
+            AND tsfsl.consult_id IN
+            <foreach collection="request.consultIdList" item="consultIdItem" open="(" close=")" separator=",">
+                #{consultIdItem}
+            </foreach>
+        </if>
+        <if test="request.recommendIdList != null and request.recommendIdList.size() > 0">
+            AND tsfsl.recommend_id IN
+            <foreach collection="request.recommendIdList" item="recommendIdItem" open="(" close=")" separator=",">
+                #{recommendIdItem}
+            </foreach>
+        </if>
+        <if test="request.recommendSnList != null and request.recommendSnList.size() > 0">
+            AND tsfsl.recommend_sn IN
+            <foreach collection="request.recommendSnList" item="recommendSnItem" open="(" close=")" separator=",">
+                #{recommendSnItem}
+            </foreach>
+        </if>
+        <if test="request.skuCodeList != null and request.skuCodeList.size() > 0">
+            AND tsfsl.sku_code IN
+            <foreach collection="request.skuCodeList" item="skuCodeItem" open="(" close=")" separator=",">
+                #{skuCodeItem}
+            </foreach>
+        </if>
+        <if test="request.recomType != null">
+            AND tsfsl.recom_type = #{request.recomType}
+        </if>
+    </sql>
+
+    <update id="updateDeleteTreatmentServiceFeeSettingLogs">
+        UPDATE
+        treatment_service_fee_setting_log  tsfsl
+        SET tsfsl.del_flag = 1, tsfsl.created_at = now()
+        WHERE tsfsl.del_flag = 0
+        <include refid="queryConditions"/>
+    </update>
+
+    <select id="queryTreatmentServiceFeeSettingLogs" parameterType="com.drstrong.health.common.request.TreatmentServiceFeeSettingLogRequest" resultMap="BaseResultMap">
+        SELECT *
+        FROM treatment_service_fee_setting_log  tsfsl
+        WHERE tsfsl.del_flag = 0
+        <include refid="queryConditions"/>
+        ORDER BY tsfsl.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,54 @@
+#spring:
+#  application:
+#    name: health-emr
+#  profiles:
+#    active: test
+#  jpa:
+#    database: MYSQL
+#    properties:
+#      - hibernate.hbm2ddl.auto: validate
+#      - hibernate.id.new_generator_mappings: true
+#      - hibernate.id.optimizer.pooled.preferred: pooled-lo
+#      - hibernate.jdbc.batch_size: 100
+#  servlet:
+#    multipart:
+#      max-file-size: 5MB
+#      max-request-size: 20MB
+#logging:
+#  pattern:
+#    dateformat: HH:mm:ss.SSS
+#swagger:
+#  enabled: false
+#naiterui:
+#  image:
+#    - type: 1
+#      name: 医生填写病历图片
+#      basePath: /${file.base.prefix}/emr/
+#      path: /${file.base.prefix}/emr/doctor/%s
+#    - type: 2
+#      name: 患者线上诊室病历图片(患者病历图片也是这个路径)
+#      basePath: /${file.base.chat}/media/image
+#      path: /${file.base.chat}/media/image/userUpload/%s/%s
+#
+#mybatis-plus:
+#  mapper-locations: classpath:mapper/*.xml
+
+app:
+  id: server-bs-emr
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.bs-emr-mongo,hhjk.bs-emr-rocketmq,hhjk.common-bs-emr,hhjk.bs-emr-nacos,hhjk.redis,hhjk.rocketmq,hhjk.bs-emr-mysql,hhjk.change-agency
+    eagerLoad:
+      enabled: false
+
+spring:
+  datasource:
+    url: jdbc:mysql:replication://192.168.1.105:3306,192.168.1.105:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+    username: strongEhp
+    password: WgqciKVG#
+#pagehelper:
+#  helper-dialect: mysql
+#  reasonable: true
+#  support-methods-arguments: true

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.combination.CombinationPrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionEntity">
+        <id column="id" property="id" />
+        <result column="combination_prescription_name" property="combinationPrescriptionName" />
+        <result column="combination_sn" property="combinationSn"/>
+        <result column="agency_id" property="agencyId" />
+        <result column="suggest_weight" property="suggestWeight" />
+        <result column="efficient_status" property="efficientStatus" />
+        <result column="use_state" property="useState" />
+        <result column="combination_type" property="combinationType" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="frequency" property="frequency" />
+        <result column="single_treatment_days" property="singleTreatmentDays" />
+        <result column="recommended_min_treatments" property="recommendedMinTreatments" />
+        <result column="recommended_max_treatments" property="recommendedMaxTreatments" />
+        <result column="build_status" property="buildStatus"/>
+        <result column="offline_time" property="offlineTime" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+        <result column="project_ids" property="projectIds" typeHandler="com.naiterui.ehp.bs.recommend.handler.LongListTypeHandler"/>
+        <result column="uc_doctor_ids" property="ucDoctorIds" typeHandler="com.naiterui.ehp.bs.recommend.handler.LongListTypeHandler"/>
+        <result column="relation_combination_sn" property="relationCombinationSn" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, combination_prescription_name, combination_sn, agency_id, suggest_weight, efficient_status, use_state, combination_type, frequency, single_treatment_days,
+        recommended_min_treatments, recommended_max_treatments, build_status, version, created_by, created_at, changed_by, changed_at, del_flag, offline_time, project_ids, uc_doctor_ids, relation_combination_sn
+    </sql>
+
+    <select id="queryCombinationAndDetail" resultType="com.naiterui.ehp.bs.recommend.dto.CombinationPrescriptionInfoDTO">
+        select
+            cp.combination_sn as combinationSn,
+            cp.combination_prescription_name as combinationPrescriptionName,
+            cp.efficient_status as efficientStatus,
+            cp.use_state as useState,
+            cpd.medicine_type as medicationType,
+            cpd.medicine_code as medicineCode,
+            cpd.medicine_num as medicineNum
+        from combination_prescription cp
+        left join combination_prescription_detail cpd on cp.id = cpd.combination_id
+        where cp.del_flag = 0
+          and cpd.del_flag = 0
+          and cp.efficient_status = 1
+          and cp.use_state in (1,3)
+          and cp.combination_sn in
+            <foreach collection="recomTemplateSnList" item="combinationSn" separator="," open="(" close=")">
+                #{combinationSn}
+            </foreach>
+
+    </select>
+
+    <select id="saleCombinationList" resultType="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionEntity">
+        select cp.*
+        from combination_prescription cp
+        left join combination_prescription_diagnosis cpd on cp.id = cpd.combination_id
+        where cp.del_flag = 0
+          and cpd.del_flag = 0
+          and (
+                cp.use_state in (1,3)
+                or (
+                    cp.use_state = 0
+                    and cp.offline_time >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+                )
+          )
+        <if test="request != null">
+            <if test="request.key != null and request.key != ''">
+                and (cp.combination_prescription_name like concat('%',#{request.key},'%')
+                         or cpd.diagnosis_name like concat('%',#{request.key},'%'))
+            </if>
+        </if>
+        group by cp.id
+        order by cp.created_at desc
+    </select>
+
+    <select id="queryCombinationPage" resultType="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionEntity">
+        SELECT distinct cp.*
+        FROM combination_prescription cp
+        LEFT JOIN combination_prescription_detail cpde ON cp.id = cpde.combination_id AND cpde.del_flag = 0
+        LEFT JOIN combination_prescription_diagnosis cpdi ON cp.id = cpdi.combination_id AND cpdi.del_flag = 0
+        LEFT JOIN prescription p ON cpde.medicine_code = p.prescription_sn AND p.del_flag = 0
+        WHERE cp.del_flag = 0
+        <if test="request != null">
+            <if test="request.id != null">
+                AND cp.id = #{request.id}
+            </if>
+            <if test="request.diagnosisName != null">
+                AND cpdi.diagnosis_name LIKE CONCAT('%',#{request.diagnosisName},'%')
+            </if>
+            <if test="request.combinationType != null">
+                <choose>
+                    <when test="request.combinationType == 10">
+                        AND JSON_UNQUOTE(cp.combination_type) LIKE '%,%'
+                    </when>
+                    <otherwise>
+                        AND JSON_UNQUOTE(cp.combination_type) NOT LIKE '%,%'
+                        AND JSON_CONTAINS(cp.combination_type, CAST(#{request.combinationType} AS JSON))
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="request.combinationName != null">
+                AND cp.combination_prescription_name LIKE CONCAT('%',#{request.combinationName},'%')
+            </if>
+            <if test="request.agencyId != null">
+                AND cp.agency_id = #{request.agencyId}
+            </if>
+            <if test="request.sourceType != null">
+                AND JSON_CONTAINS(cp.combination_type, '1')
+                AND JSON_LENGTH(cp.combination_type) = 1
+                AND (
+                    SELECT COUNT(*)
+                    FROM combination_prescription_detail cpde_sub
+                    WHERE cpde_sub.combination_id = cp.id
+                    AND cpde_sub.medicine_type = 7
+                    AND cpde_sub.del_flag = 0  -- 确保未删除的明细
+                ) = 1
+                AND EXISTS (
+                    SELECT 1
+                    FROM combination_prescription_detail cpde_sub
+                    INNER JOIN prescription p_sub
+                    ON cpde_sub.medicine_code = p_sub.prescription_sn
+                    AND p_sub.del_flag = 0
+                    WHERE cpde_sub.combination_id = cp.id
+                    AND cpde_sub.medicine_type = 7
+                    AND FIND_IN_SET(#{request.sourceType}, p_sub.source_type) > 0
+                )
+            </if>
+            <!-- 是否包含处方过滤 -->
+            <if test="request.containsPrescription != null">
+                <choose>
+                    <when test="request.containsPrescription == true">
+                        AND EXISTS (
+                            SELECT 1
+                            FROM combination_prescription_detail cpde_sub
+                            WHERE cpde_sub.combination_id = cp.id
+                            AND cpde_sub.medicine_type = 7
+                        )
+                    </when>
+                    <when test="request.containsPrescription == false">
+                        AND NOT EXISTS (
+                            SELECT 1
+                            FROM combination_prescription_detail cpde_sub
+                            WHERE cpde_sub.combination_id = cp.id
+                            AND cpde_sub.medicine_type = 7
+                        )
+                    </when>
+                </choose>
+            </if>
+            <if test="request.efficientStatus != null">
+                AND cp.efficient_status = #{request.efficientStatus}
+            </if>
+            <if test="request.useState != null">
+                <choose>
+                    <when test="request.useState == 1">
+                        AND cp.use_state in (1, 3)
+                    </when>
+                    <when test="request.useState == 0">
+                        AND cp.use_state in (0, 2)
+                    </when>
+                </choose>
+            </if>
+        </if>
+        GROUP BY cp.id
+        ORDER BY cp.created_at DESC, cp.id DESC
+    </select>
+
+</mapper>

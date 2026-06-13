@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ThirdPartyBankInfoDao">
+
+
+    <select id="matchBankType" resultType="com.drstrong.health.user.entity.ThirdPartyBankInfoEntity">
+        select
+            *
+        from third_party_bank_info
+        where bank_short_name like concat('%',#{bankName},'%')
+        limit 1
+    </select>
+
+    <select id="matchBankTypeV2" resultType="com.drstrong.health.user.entity.ThirdPartyBankInfoEntity">
+        select
+            *
+        from third_party_bank_info
+        where bank_short_name like concat('%',#{bankNamePrefix},'%')
+        and bank_short_name like concat('%',#{bankNameSuffix},'%')
+        limit 1
+    </select>
+
+</mapper>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.RecomAuditLogMapper">
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.MedicationRecomVO">
+        SELECT
+        a.id,
+        a.recom_id,
+        a.serial_number,
+        a.`status`,
+        a.audit_type,
+        a.doctor_id,
+        a.doctor_name,
+        d.encrypt_mobile doctor_phone,
+        a.patient_id,
+        a.patient_name,
+        p.encrypt_mobile patient_phone,
+        a.pharmacist_name pharmacist_name,
+        a.changed_at,
+        a.changed_by,
+        a.created_at,
+        ifnull(r.recom_type,1) recom_type,
+        r.`status` recomStatus,
+        r.invalid,
+        r.agency_id,
+        IFNULL(cr.name,"海南施强互联网医院") as agencyName
+        FROM
+        recom_audit_log a
+        join doctor d on a.doctor_id=d.id
+        join patient p on a.patient_id=p.id
+        join dr_medication_recom r on a.recom_id = r.id
+        join dr_medication_recom_info ri on a.recom_id = ri.recommend_id
+        LEFT JOIN cms_record_agency cr on cr.id = r.agency_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getNoPage" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.MedicationRecomVO">
+        SELECT
+        a.id,
+        a.recom_id,
+        a.serial_number,
+        a.`status`,
+        a.audit_type,
+        a.doctor_id,
+        a.doctor_name,
+        d.encrypt_mobile doctor_phone,
+        a.patient_id,
+        a.patient_name,
+        p.encrypt_mobile patient_phone,
+        a.pharmacist_name pharmacist_name,
+        a.changed_at,
+        a.changed_by,
+        a.created_at,
+        ifnull(r.recom_type,1) recom_type,
+        r.`status` recomStatus,
+        r.invalid,
+        r.agency_id,
+        IFNULL(cr.name,"海南施强互联网医院") as agencyName
+        FROM
+        recom_audit_log a
+        join doctor d on a.doctor_id=d.id
+        join patient p on a.patient_id=p.id
+        join dr_medication_recom r on a.recom_id = r.id
+        join dr_medication_recom_info ri on a.recom_id = ri.recommend_id
+        LEFT JOIN cms_record_agency cr on cr.id = r.agency_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getIncludedPage" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.MedicationRecomVO">
+        SELECT
+        a.id,
+        a.recom_id,
+        a.serial_number,
+        a.doctor_id,
+        a.doctor_name,
+        d.encrypt_mobile doctor_phone,
+        a.patient_id,
+        a.patient_name,
+        p.encrypt_mobile patient_phone,
+        ri.patient_age,
+        ri.patient_gender,
+        ri.patient_age_unit,
+        r.created_at,
+        r.diagnosis,
+        cc.name cityName,
+        dp.name custom_department,
+        dh.name hospitalName,
+        ifnull(r.recom_type,1) recom_type,
+        r.recom_source recomSource,
+        r.prescription_source prescriptionSource,
+        r.is_modify isModify,
+        r.status recomStatus,
+        r.origin_recom originRecom,
+        r.prescription_id prescriptionId,
+        COALESCE (
+        case when pe.final_result > 0 then 1
+        else 0
+        end,
+        0
+        ) AS determineStatus,
+        COALESCE (
+        case when pe.system_result > 0 then 0
+             when pe.system_result = 0 then 1
+        else -1
+        end,
+        -1
+        ) AS determineType,
+        COALESCE (pe.final_result, 0) AS effectivenessResult,
+        pe.modified_time AS determineTime,
+        ir.instance_business_type instanceBusinessType
+        FROM  dr_medication_recom r
+        join recom_audit_log a   on a.recom_id = r.id
+        join doctor d on a.doctor_id=d.id
+        join patient p on a.patient_id=p.id
+        join dr_medication_recom_info ri on a.recom_id = ri.recommend_id
+        left join cms_city cc on cc.id=p.city_id
+        left join prescription_effectiveness pe on pe.prescription_id = r.id
+        LEFT JOIN   dr_hospital dh  ON d.hospital_id = dh.id
+        left join dr_department dp  on dp.id = department_id
+        left join prescription_instance_relation ir on ir.instance_id = a.recom_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getHealthPage" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.MedicationRecomVO">
+        SELECT
+        a.id,
+        a.serial_number,
+        a.`status`,
+        a.doctor_id,
+        d.name doctor_name,
+        d.encrypt_mobile doctor_phone,
+        a.patient_id,
+        a.patient_name patient_name,
+        p.encrypt_mobile patient_phone,
+        a.created_at,
+        a.agency_id,
+        IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+        a.expire_at,
+        a.invalid,
+        a.invalid_at
+        FROM
+        dr_health_prescription a
+        LEFT join doctor d on a.doctor_id=d.id
+        LEFT join patient p on a.patient_id=p.id
+        LEFT JOIN cms_record_agency cr on cr.id = a.agency_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getDetail" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.MedicationRecomDetailVO">
+        select a.id,
+               a.serial_number,
+               a.doctor_id,
+               a.doctor_name,
+               d.encrypt_mobile doctor_phone,
+               a.patient_id,
+               a.patient_name,
+               p.encrypt_mobile patient_phone,
+               r.diagnosis,
+               ifnull(r.recom_type,1) recom_type,
+               r.medicine_detail,
+               r.usage_dosage,
+               r.advice,
+               r.taboo,
+               ROUND(r.prescription_amount / 100, 2)  amount ,
+               ri.patient_age,
+               r.posts_num,
+               ri.patient_gender,
+               ri.patient_age_unit,
+               r.invalid,
+               r.id recomId,
+               r.prescription_source prescriptionSource,
+               r.is_modify isModify,
+               r.prescription_id prescriptionId,
+               r.origin_recom originRecom,
+               r.status,
+               r.force_recom forceStatus,
+               r.pharmacy_remark pharmacyRemark,
+               IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+               r.remark,
+               r.recom_name prescriptionName,
+               r.dosage_type dosageType,
+               ir.instance_business_type instanceBusinessType,
+               ir.prescription_sn prescriptionSn,
+               r.agency_id,
+               r.created_at
+        from recom_audit_log a
+                 left  join doctor d on a.doctor_id = d.id
+                 left  join patient p on a.patient_id = p.id
+                 join dr_medication_recom r on a.recom_id = r.id
+                 join dr_medication_recom_info ri on a.recom_id = ri.recommend_id
+                 left join prescription_instance_relation ir on ir.instance_id = r.id
+                 LEFT JOIN cms_record_agency cr on cr.id = r.agency_id
+        where a.recom_id = #{recomId};
+    </select>
+    <select id="getHealthDetail" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.HealthPrescriptionVO">
+        select a.id,
+               a.serial_number,
+               a.doctor_id,
+               a.doctor_name,
+               d.encrypt_mobile doctor_phone,
+               a.patient_id,
+               a.patient_name,
+               p.encrypt_mobile patient_phone,
+               a.patient_age,
+               a.patient_gender,
+               a.patient_age_unit,
+               a.status,
+               a.product_type,
+               a.agency_id,
+               a.created_at,
+               IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+               a.invalid,
+               a.invalid_at,
+               a.expire_at
+        from dr_health_prescription a
+                 LEFT join doctor d on a.doctor_id = d.id
+                 LEFT join patient p on a.patient_id = p.id
+                 LEFT JOIN cms_record_agency cr on cr.id = a.agency_id
+       where a.id = #{recomId}
+    </select>
+    <select id="getChineseMedicineCodeByIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.MedicineCode">
+        select id,code from chinese_medicine where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getDiagnosisInfo" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.DiagnosisRecomVO">
+        select recommend_id, name as diagnosisName, remark, diagnosis_type from dr_medication_recom_diagnosis where recommend_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and prescription_type =0
+    </select>
+    <select id="getDiagnosisInfoActivity" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.DiagnosisRecomVO">
+        select recommend_id,name diagnosisName,remark from dr_medication_recom_diagnosis
+        where (recommend_id,prescription_type) in
+        <foreach item="item" collection="list" open="(" separator="," close=")">
+            (#{item.recommendId},#{item.activityType})
+        </foreach>
+    </select>
+
+</mapper>

@@ -1,0 +1,349 @@
+case 1: 21001
+    return MsgTypeEnum.TXT;
+case 2: 21002
+    return MsgTypeEnum.IMG;
+case 4: 21003
+    return MsgTypeEnum.AUDIO;
+case 8: 21004
+    return MsgTypeEnum.VIDEO;
+case 16: 22002
+    return MsgTypeEnum.WESTERN_RECOMMEND;
+case 17: 22001
+    return MsgTypeEnum.CHINESE_RECOMMEND;
+case 22: 22003
+    return MsgTypeEnum.HEALTH_RECOMMEND;
+case 10011: 21002
+    return MsgTypeEnum.OFFLINE_EMR;
+case 10010: 23004
+    return MsgTypeEnum.DOCTOR_SURVEY;
+case 10020: 23002
+    return MsgTypeEnum.HEALTH_ASSISTANT_SURVEY;
+case 10030: 23003
+    return MsgTypeEnum.PATIENT_FILL_SURVEY;
+case 10009: 23005
+    return MsgTypeEnum.SURVEY_PLAN;
+case 1024: 24001
+    return MsgTypeEnum.PAYMENT_SUCCESS;
+
+TXT：  1
+
+"content": "请问有啥需要帮忙的么？"
+
+{
+    msg: "感冒",
+    type: "txt"
+}
+
+==============================================================================
+IMG：
+
+"content":
+{
+    "path": "/ci/203/186/20200219/1582087771100.jpg",
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.Media"
+}
+
+{
+    filename: "wxfile://tmp_7d2b59ffddd23a7da125d743d58e6e64.jpg",
+    size: {
+        width: "828.0",
+        height: "1792.0"
+    },
+    thumbFilename: "wxfile://tmp_7d2b59ffddd23a7da125d743d58e6e64.jpg",
+    type: "img",
+    url: "https://a1.easemob.com/1113210915083491/demo/chatfiles/87a77750-20c8-11ec-8379-0b3ae94cdcbf"
+}
+
+==============================================================================
+AUDIO
+"content":
+{
+    "path": "/cr/204/271/20200219/1582096007637.mp3",
+    "timeLength": NumberInt("3"),
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.Media"
+}
+
+{
+    filename: "voice_20210928_1913426.mp3",
+    length: NumberInt("1"),
+    secret: "JWMtMCBNEeyVzbFUwzS0nZuZbYQIXd3HpMYNaw1kVUUNfXI3",
+    "file_length": NumberInt("7419"),
+    type: "audio",
+    url: "https://a1.easemob.com/1113210915083491/demo/chatfiles/25630620-204d-11ec-8660-2993638edfd2"
+}
+
+==============================================================================
+VIDEO
+ "content":
+{
+    "path": "/cv/2020/06/16/22796346504151063.mp4",
+    "size": NumberInt("1353660"),
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.Media"
+}
+
+
+==============================================================================
+CHINESE_RECOMMEND
+
+{
+    customExts: {
+        showPublicFee: "0",
+        requireId: "0",
+        recommandStatus: "0",
+        taboo: "忌光敏食物",
+        advice: "车站\n",
+        usage: "{\"mode\":\"内服\",\"postsNum\":1,\"takeMode\":\"一天2次，一次1袋\",\"takeTime\":\"晨起服用\"}",
+        prescriptionAmount: "69.75",
+        invalid: "0",
+        items: "[{\"price\":69.75,\"gram\":225.00,\"name\":\"炒党参\",\"id\":523}]",
+        summation: "{\"grams\":225.00,\"num\":1,\"prices\":69.75}",
+        recommandId: "10798"
+    },
+    customEvent: "22001",
+    type: "custom"
+}
+
+
+==============================================================================
+WESTERN_RECOMMEND
+{
+    "recommandId": NumberLong("1256"),
+    "requireId": NumberLong("0"),
+    "recommandStatus": NumberInt("2"),
+    "showPublicFee": NumberInt("0"),
+    "items": [
+        {
+            "productId": NumberLong("51"),
+            "skuId": NumberLong("67"),
+            "productName": "施强 山海丹颗粒 10g*12袋/盒",
+            "quantity": NumberInt("2"),
+            "usage": "每日3次,每次1袋,饭后口服,1个月",
+            "bakup": ""
+        }
+    ],
+    "invalid": NumberInt("0"),
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.RecommandDrug",
+    "auditDesc": "处方已通过审核，患者可正常下单."
+}
+
+{
+    customExts: {
+        showPublicFee: "0",
+        requireId: "0",
+        recommandStatus: "0",
+        invalid: "0",
+        auditDesc: "",
+        items: "[{\"quantity\":1,\"productId\":59,\"bakup\":\"突突突监控默默\",\"usage\":\"每日2次,每次1粒,饭后口服,5天\",\"productName\":\"施强 复方玄驹胶囊 56粒/瓶\",\"skuId\":10633}]",
+        recommandId: "10874"
+    },
+    customEvent: "22002",
+    type: "custom"
+}
+
+==============================================================================
+HEALTH_RECOMMEND
+{
+    "prescriptionId": NumberLong("1273"),
+    "doctorId": NumberLong("12204"),
+    "patientId": NumberLong("794279"),
+    "items": [
+        {
+            "productId": NumberLong("40495"),
+            "skuId": NumberLong("40625"),
+            "skuName": "得育灵 蓬生源牌辅酶Q10维生素E软胶囊 0.5克*30粒/盒",
+            "quantity": NumberInt("1"),
+            "salePrice": NumberInt("50")
+        }
+    ],
+    "totalPrice": NumberInt("50"),
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.HealthPrescription"
+}
+
+
+{
+    "customExts": {
+        "prescriptionId": "966",
+        "totalPrice": "800",
+        "patientId": "100076551",
+        "items": "[{\"skuName\":\"虎头山 铁皮枫斗 0贴*8听/套\",\"quantity\":1,\"productId\":8889,\"salePrice\":800,\"skuId\":10495}]",
+        "doctorId": "1001302"
+    },
+    "customEvent": "22003",
+    "type": "custom"
+}
+
+==============================================================================
+OFFLINE_EMR
+{
+    "text": "{\"createAt\":1601092907000,\"createBy\":\"SYSTEM\",
+    \"description\":\"4409\",
+    \"doctorId\":4965,\"id\":\"5f6ebd2b85bc8e60edec7e74\",
+    \"offlineDepartment\":\"二\",
+    \"offlineDiagnosis\":\"四\",
+    \"offlineDoctor\":\"三\",
+    \"offlineHospital\":\"一\",
+    \"patientAge\":23,
+    \"patientAgeUnit\":\"\",
+    \"patientGender\":1,
+    \"patientId\":124111,
+    \"patientName\":\"柴文许\"}",
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.CustomizedMessage"
+}
+
+
+{
+    "customExts": {
+        "patientName": "1010测试",
+        "patientId": "100076551",
+        "offlineDepartment": "呼吸内科",
+        "imgUrls": "[\"http://filetest.drstrong.cn/user/6025710/emr/8a5f683a3d9e42e681f1b95ea9b525f2\",\"http://filetest.drstrong.cn/user/6025710/emr/5582a0e8948e41a58d579b58dc05457d\",\"http://filetest.drstrong.cn/user/6025710/emr/30d969686ade48b6897786634f2b8dcc\",\"http://filetest.drstrong.cn/user/6025710/emr/2a9697a351d74962b1a744077e349561\",\"http://filetest.drstrong.cn/user/6025710/emr/b68363ed03984be1b1279d00bde026b8\",\"http://filetest.drstrong.cn/user/6025710/emr/dc18f62260264f2d83f0faed7e20aa84\"]",
+        "patientGender": "1",
+        "departmentId": "15",
+        "description": "好好回家",
+        "patientAgeUnit": "岁",
+        "ucPatientId": "6025710",
+        "inquiryTime": "2021-10-10",
+        "offlineDiagnosis": "降低第三",
+        "ucDoctorId": "6025709",
+        "patientAge": "25",
+        "id": "61625017945a36f1939f4cff"
+    },
+    "customEvent": "21002",
+    "type": "custom"
+}
+
+
+==============================================================================
+DOCTOR_SURVEY
+{
+    "formRecordId": NumberLong("1"),
+    "formTitle": "慢性前列腺炎症状评分(NIH-CPSI)",
+    "formUrl": "https://jinshuju.net/f/wuTLgp?x_field_1=36",
+    "sendType": NumberInt("2"),
+    "formTime": NumberLong("1596101092000"),
+    "_class": "com.naiterui.ehp.bs.im.network.protocl.SurveyForm"
+}
+
+{
+    "customExts": {
+        "formRecordId": "11",
+        "patientId": "6025641",
+        "formUrl": "https://patienttest.drstrong.cn/vue/dist/#/quesPrvw/11?x_field_1=2607",
+        "doctorId": "6024699",
+        "formSendId": "2607",
+        "sendType": "3",
+        "formTitle": "慢性前列腺炎症状评分(NIH-CPSI)",
+        "formTime": "2021-10-10 11:19:04"
+    },
+    "customEvent": "23001",
+    "type": "custom"
+}
+
+==============================================================================
+HEALTH_ASSISTANT_SURVEY
+{
+    formRecordId: NumberLong("12"),
+    formTitle: "中国早泄病人性功能评价表(CIPE)",
+    formUrl: "https://patient.drstrong.cn/vue/dist/#/quesPrvw/12?x_field_1=50091",
+    sendType: NumberInt("3"),
+    formTime: NumberLong("1621925040000"),
+    _class: "com.naiterui.ehp.bs.im.network.protocl.SurveyForm"
+}
+
+{
+    customExts: {
+        formRecordId: "11",
+        patientId: "6025641",
+        formUrl: "https://patienttest.drstrong.cn/vue/dist/#/quesPrvw/11?x_field_1=2608",
+        doctorId: "6024699",
+        formSendId: "2608",
+        sendType: "3",
+        formTitle: "慢性前列腺炎症状评分(NIH-CPSI)",
+        formTime: "2021-10-10 11:20:56"
+    },
+    customEvent: "23002",
+    type: "custom"
+}
+
+
+==============================================================================
+PATIENT_FILL_SURVEY
+{
+    formRecordId: NumberLong("16"),
+    formSendId: NumberLong("89135"),
+    formTitle: "用药情况随访问卷",
+    formUrl: "https://patient.drstrong.cn/vue/dist/#/quesAnsr/16/89135",
+    formSendTime: NumberLong("1624680180000"),
+    formSubmitTime: NumberLong("1624681560000"),
+    formResult: "0分",
+    _class: "com.naiterui.ehp.bs.im.network.protocl.SurveyResult"
+}
+
+{
+    customExts: {
+        formRecordId: "11",
+        formSendTime: "1633835944000",
+        formUrl: "https://patienttest.drstrong.cn/vue/dist/#/quesAnsr/11/2607",
+        formSendId: "2607",
+        formSubmitTime: "1633836121942",
+        formTitle: "慢性前列腺炎症状评分(NIH-CPSI)",
+        formResult: "27分"
+    },
+    customEvent: "23003",
+    type: "custom"
+}
+
+==============================================================================
+SURVEY_PLAN
+{
+    planRecordId: NumberLong("214"),
+    planTitle: "CP",
+    surveyTitle: "慢性前列腺炎症状评分(NIH-CPSI)",
+    planType: NumberInt("2"),
+    planDetail: [
+        "第15天",
+        "第30天"
+    ],
+    _class: "com.naiterui.ehp.bs.im.network.protocl.SurveyPlan"
+}
+
+{
+    customExts: {
+        formRecordId: "11",   survey_id
+        planType: "2",
+        planRecordId: "122",
+        planDetailString: "[\"第11天\"]",
+        patientId: "6024319",
+        doctorId: "6023944",
+        formSendId: "2401",    id
+        surveyTitle: "慢性前列腺炎症状评分(NIH-CPSI)",
+        planTitle: "你好"
+    },
+    customEvent: "23005",
+    type: "custom"
+}
+
+
+
+==============================================================================
+PAYMENT_SUCCESS
+{
+    detail: "胡广华患者于06月26日  20:46向您发起了一次付费问诊，本次咨询费30元。请您及时联系患者回复，谢谢！",
+    price: NumberLong("3000"),
+    _class: "com.naiterui.ehp.bs.im.network.protocl.ConsultPaidNotice"
+}
+{
+    sessionId: "13186_479192_1624681879603",
+    beginTime: NumberLong("1624681879603"),
+    payType: NumberInt("0"),
+    consultPayType: NumberInt("1")
+}
+
+{
+    customExts: {
+        consultId: "1447050309674258434",
+        price: "1900"
+    },
+    customEvent: "24001",
+    type: "custom"
+}

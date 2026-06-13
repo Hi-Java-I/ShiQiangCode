@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.MeetingInvitationRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.MeetingInvitationRecord">
+        <id column="id" property="id" />
+        <result column="room_id" property="roomId" />
+        <result column="inviter_id" property="inviterId" />
+        <result column="inviter_role" property="inviterRole" />
+        <result column="invitee_id" property="inviteeId" />
+        <result column="invitee_role" property="inviteeRole" />
+        <result column="invite_time" property="inviteTime" />
+        <result column="invite_status" property="inviteStatus" />
+        <result column="version" property="version" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, room_id, inviter_id, inviter_role, invitee_id, invitee_role, invite_time, invite_status, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+</mapper>

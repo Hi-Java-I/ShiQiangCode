@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.SpecialDataConfigurationMapper">
+
+    <select id="getBusinessByScene" resultType="java.lang.String">
+        select business_id
+        from special_data_configuration
+        where del_flag = 0 and business_scene = #{businessScene}
+    </select>
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.DrHospitalDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.DrHospitalEntity">
+        <id column="id" property="id" />
+        <result column="city_id" property="cityId" />
+        <result column="name" property="name" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="address" property="address" />
+        <result column="level" property="level" />
+        <result column="phone" property="phone" />
+        <result column="spec_department" property="specDepartment" />
+        <result column="equipment" property="equipment" />
+        <result column="website" property="website" />
+        <result column="bus_route" property="busRoute" />
+        <result column="level_type" property="levelType" />
+        <result column="hide" property="hide" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, city_id, name, created_at, created_by, changed_at, changed_by, address, level, phone, spec_department, equipment, website, bus_route, level_type, hide
+    </sql>
+    <select id="getHospitalNameById" resultType="java.lang.String">
+        select `name` from dr_hospital where id = #{id} and hide = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+    </select>
+
+    <select id="getHospitalNameByIds" resultType="com.drstrong.health.user.entity.DrHospitalEntity">
+        select id, `name` from dr_hospital where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

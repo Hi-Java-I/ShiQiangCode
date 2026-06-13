@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.MedicineMapper">
+    <select id="getByProductId" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineVO">
+        select t.*, pc.name as agent_classification_name
+        from p_medicine t
+                 left join p_classification pc on t.agent_classification_id = pc.id
+        where t.product_id = #{productId}
+    </select>
+
+    <select id="getCategoryIdListByProductId" resultType="com.naiterui.ehp.bs.cms.modules.wms.entity.Category">
+        SELECT pcn.id, pcn.name FROM p_medicine_category pmc join p_category pcn on pcn.id = pmc.category_id
+        WHERE product_id = #{productId} and invalid = 0
+    </select>
+
+</mapper>

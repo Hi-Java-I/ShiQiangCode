@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.drugblacklist.mapper.PatientDrugBlacklistMapper">
+
+    <select id="patientDrugBlacklistPageList"
+            resultType="com.naiterui.ehp.bs.cms.modules.drugblacklist.vo.PatientDrugBlacklistVO">
+        SELECT
+            pdb.id,
+            pdb.patient_id,
+            pdb.uc_patient_id,
+            p.name patientRealName,
+            p.nick_name patientNickName,
+            pdb.STATUS,
+            pdb.created_at
+        FROM
+            patient_drug_blacklist pdb
+                INNER JOIN patient p ON pdb.patient_id = p.id
+        <where>
+            pdb.delete_flag = 0
+            <if test="patientDrugBlacklistSearchDTO.id != null">
+                and pdb.id = #{patientDrugBlacklistSearchDTO.id}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.patientId != null">
+                and pdb.patient_id = #{patientDrugBlacklistSearchDTO.patientId}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.ucPatientId != null">
+                and pdb.uc_patient_id = #{patientDrugBlacklistSearchDTO.ucPatientId}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.status != null">
+                and pdb.status = #{patientDrugBlacklistSearchDTO.status}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.productName != null and patientDrugBlacklistSearchDTO.productName != ''">
+                and pdb.id in (
+                select distinct pdbi.patient_drug_blacklist_id
+                from patient_drug_blacklist_item pdbi
+                where pdbi.delete_flag = 0
+                    and pdbi.product_name like concat(#{patientDrugBlacklistSearchDTO.productName}, '%')
+                )
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.addBeginTime != null">
+                and pdb.created_at <![CDATA[ >= ]]> #{patientDrugBlacklistSearchDTO.addBeginTime}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.addEndTime != null">
+                and pdb.created_at <![CDATA[ <= ]]> #{patientDrugBlacklistSearchDTO.addEndTime}
+            </if>
+            <if test="patientDrugBlacklistSearchDTO.patientName != null and patientDrugBlacklistSearchDTO.patientName != ''">
+                and (p.name like concat(#{patientDrugBlacklistSearchDTO.patientName}, '%')
+                    or p.nick_name like concat(#{patientDrugBlacklistSearchDTO.patientName}, '%'))
+            </if>
+        </where>
+        ORDER BY
+            pdb.created_at DESC
+    </select>
+
+    <select id="getInDrugBlacklistByUcPatientIdAndSkuIds" resultType="java.lang.Long">
+        SELECT
+            pdbi.product_id
+            FROM
+                patient_drug_blacklist pdb
+            INNER JOIN patient_drug_blacklist_item pdbi ON pdb.id = pdbi.patient_drug_blacklist_id
+        WHERE
+            pdb.uc_patient_id = #{ucPatientId}
+            and pdb.delete_flag = 0
+            and pdbi.delete_flag = 0
+            <foreach collection="productIdList" item="productId" open="and product_id in (" separator="," close=")">
+                #{productId}
+            </foreach>
+    </select>
+</mapper>

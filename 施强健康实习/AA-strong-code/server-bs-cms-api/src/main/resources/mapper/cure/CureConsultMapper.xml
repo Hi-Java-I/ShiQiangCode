@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.CureConsultMapper">
+
+    <select id="pageConsult" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ConsultListVO"  parameterType="com.naiterui.ehp.bs.cms.modules.oms.dto.ConsultQueryDTO">
+        SELECT
+            distinct
+            c.id consult_id,
+            c.free,
+            c.doctor_id,
+            c.patient_id user_id,
+            c.created_at,
+            c.consult_status as order_status,
+            c.price as should_pay_amount,
+            d.`name` doctor_name ,
+            IFNULL(p.`name`,p.nick_name) username,
+            c.agency_id,
+            pp.id as patientProfileId,
+            c.patient_id as ucPatientId,
+            o.id,
+            c.id order_no,
+
+            pay.pay_time,
+            pay.`status` pay_status,
+            pay.channel_trade_sn trade_sn,
+            c.consult_source,
+            c.creator_type,
+            rf.created_at refund_time
+        FROM
+        cure_consult as c
+        LEFT JOIN (
+        SELECT id,consult_id,order_no, ROW_NUMBER() OVER (PARTITION BY consult_id ORDER BY id ASC) AS rn
+        FROM cure_consult_order
+        where order_type = 0
+        ) AS o ON c.id = o.consult_id AND o.rn = 1
+        LEFT JOIN service_pay_info as pay ON pay.order_sn = o.order_no
+        LEFT JOIN service_refund_info AS rf ON rf.order_sn = pay.order_sn
+        LEFT JOIN doctor as d ON d.uc_user_id = c.doctor_id and d.uc_user_id > 0
+        LEFT JOIN patient as p ON p.id = c.old_patient_id
+        LEFT JOIN patient_profile as pp ON pp.uc_patient_id = c.patient_id
+        <where>
+            c.patient_profile_id = pp.id
+            <if test="queryDTO.consultId != null and queryDTO.consultId != ''">
+                and c.id = #{queryDTO.consultId}
+            </if>
+            <if test="queryDTO.doctorId != null">
+                and c.doctor_id = #{queryDTO.doctorId}
+            </if>
+            <if test="queryDTO.doctorName != null and queryDTO.doctorName != ''">
+                and  d.`name` LIKE CONCAT('%',#{queryDTO.doctorName}, '%')
+            </if>
+            <if test="queryDTO.userName != null and queryDTO.userName != ''">
+                and  (p.`name` LIKE CONCAT('%',#{queryDTO.userName}, '%') or p.nick_name LIKE CONCAT(#{queryDTO.userName}, '%') )
+            </if>
+            <if test="queryDTO.userId != null and queryDTO.userId != ''">
+                and c.patient_id = #{queryDTO.userId}
+            </if>
+            <if test="queryDTO.agencyId != null and queryDTO.agencyId != ''">
+                and c.agency_id = #{queryDTO.agencyId}
+            </if>
+            <if test="queryDTO.orderStatus != null and queryDTO.orderStatus != '' or queryDTO.orderStatus == '0'.toString()">
+                <!--   50已结束：2问诊自动结束、21医生主动关闭； -->
+                <!--   51已取消：4医生手动取消、3超时自动取消、23医生超时未接诊； -->
+                <choose>
+                    <when test="queryDTO.orderStatus == '51'.toString()">
+                        and c.consult_status in (3,4,23)
+                    </when>
+                    <when test="queryDTO.orderStatus == '50'.toString()">
+                        and c.consult_status in (2,21)
+                    </when>
+                    <otherwise>
+                        and c.consult_status = #{queryDTO.orderStatus}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="queryDTO.payStatus != null and queryDTO.payStatus != '' or queryDTO.payStatus == '0'.toString()">
+                and pay.status = #{queryDTO.payStatus}
+            </if>
+            <if test="queryDTO.tradeSn != null and queryDTO.tradeSn != ''">
+                and pay.channel_trade_sn = #{queryDTO.tradeSn}
+            </if>
+            <if test="queryDTO.consultSource != null ">
+                and c.consult_source = #{queryDTO.consultSource}
+            </if>
+            <if test="queryDTO.creatorType != null ">
+                and c.creator_type = #{queryDTO.creatorType}
+            </if>
+            <if test="queryDTO.createTimeNotNUllFlag != null and queryDTO.createTimeNotNUllFlag != ''">
+                and c.created_at BETWEEN #{queryDTO.createdStartTime} and #{queryDTO.createdEndTime}
+            </if>
+            <if test="queryDTO.payTimeNotNUllFlag != null and queryDTO.payTimeNotNUllFlag != ''">
+                and pay.pay_time BETWEEN #{queryDTO.payStartTime} and #{queryDTO.payEndTime}
+            </if>
+            <if test="queryDTO.refundTimeNotNUllFlag != null and queryDTO.refundTimeNotNUllFlag != ''">
+                and rf.created_at BETWEEN #{queryDTO.refundStartTime} AND #{queryDTO.refundEndTime}
+            </if>
+            <if test="queryDTO.patientProfileSearchKey != null and queryDTO.patientProfileSearchKey != ''">
+                and (
+                    pp.patient_profile_name LIKE CONCAT('%',#{queryDTO.patientProfileSearchKey}, '%')
+                    or
+                    pp.first_name_pinyin LIKE CONCAT('%', UPPER(#{queryDTO.patientProfileSearchKey}), '%')
+                    or
+                    pp.full_name_pinyin LIKE CONCAT('%',#{queryDTO.patientProfileSearchKey}, '%')
+                )
+            </if>
+        </where>
+        ORDER BY c.id desc
+    </select>
+
+    <select id="detailMyConsults" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ConsultListVO">
+        SELECT c.id                                consult_id,
+               c.free,
+               c.doctor_id,
+               c.patient_id                        user_id,
+               c.patient_profile_id as patientProfileId,
+               c.patient_id as ucPatientId,
+               c.created_at,
+               c.consult_status                 as order_status,
+               if(o.pay_status = 1, c.price, 0) as should_pay_amount,
+               d.`name`                            doctor_name,
+               IFNULL(p.`name`, p.nick_name)       username,
+               c.agency_id,
+               o.id,
+               c.id                                order_no,
+               pay.pay_time,
+               pay.`status`                        pay_status,
+               pay.channel_trade_sn                trade_sn,
+               consult_source,
+               creator_type,
+               c.end_time,
+               pay.order_sn,
+               pay.channel_type,
+               rf.created_at                       refund_time
+            FROM cure_consult as c
+            LEFT JOIN (
+            SELECT id,pay_status,consult_id,order_no, ROW_NUMBER() OVER (PARTITION BY consult_id ORDER BY id ASC) AS rn
+            FROM cure_consult_order
+            where order_type = 0 ) AS o ON c.id = o.consult_id AND o.rn = 1
+            LEFT JOIN service_pay_info as pay ON pay.order_sn = o.order_no
+            LEFT JOIN service_refund_info AS rf ON rf.order_sn = pay.order_sn
+            LEFT JOIN doctor as d ON d.uc_user_id = c.doctor_id and d.uc_user_id > 0
+            LEFT JOIN patient as p ON p.id = c.old_patient_id
+        where c.id = #{id}
+    </select>
+</mapper>

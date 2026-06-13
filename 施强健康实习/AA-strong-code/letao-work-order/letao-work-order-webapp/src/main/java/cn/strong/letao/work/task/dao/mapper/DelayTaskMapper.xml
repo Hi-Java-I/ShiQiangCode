@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.DelayTaskMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.task.entity.DelayTask">
+        <result column="id" property="id" />
+        <result column="task_id" property="taskId" />
+        <result column="action_time" property="actionTime" />
+        <result column="extra_info" property="extraInfo" />
+        <result column="org_root_id" property="orgRootId" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_on" property="createdOn" />
+        <result column="modified_by" property="modifiedBy" />
+        <result column="modified_on" property="modifiedOn" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id,
+        task_id, action_time, extra_info, org_root_id, created_by, created_on, modified_by, modified_on, is_deleted
+    </sql>
+
+</mapper>

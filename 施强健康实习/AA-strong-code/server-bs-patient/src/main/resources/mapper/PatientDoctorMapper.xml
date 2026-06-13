@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.PatientDoctorMapper">
+    <select id="getPatientAssistantRelation" resultType="com.naiterui.ehp.bs.patient.vo.patient.PatientAssistantVO">
+        SELECT p.doctor_id AS doctorId,p.patient_id AS patientId,d.name AS doctorName,IF(p.authorize_status=1,TRUE,FALSE ) AS isAuthorize 
+        FROM patient_personal_doctor p 
+        JOIN doctor d ON p.doctor_id = d.id WHERE p.doctor_id = #{doctorId} and p.patient_id = #{patientId} and p.relation_flag = #{relationFlag}
+    </select>
+    <select id="getServiceOnHospital" resultType="java.lang.Integer">
+        SELECT
+            id
+        FROM
+            dr_hospital
+        WHERE
+            service_pack_on = 0
+          AND id IN
+        <foreach item="hospitalId" collection="hospitalIdList" separator="," open="(" close=")" index="">
+            #{hospitalId}
+        </foreach>
+    </select>
+    <select id="getBoundPatientByDoctorIds" resultType="java.lang.Long">
+         select
+            distinct(p.uc_user_id) as ucPatientId
+        from patient_personal_doctor ppd
+        join patient p on p.id = ppd.patient_id
+        where ppd.relation_flag = 0 and ppd.doctor_id in
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getBoundDoctorByUcPatientIds" resultType="java.lang.Long">
+        select
+            doctor_id
+        from patient_personal_doctor ppd
+        join patient p on p.id = ppd.patient_id
+        where ppd.relation_flag = 0 and p.uc_user_id in
+        <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getMyDoctorByUcPatientId" resultType="com.naiterui.ehp.bs.patient.vo.doctor.DoctorVO">
+        SELECT  ppd.uc_doctor_id as doctorUserId,
+                ppd.create_at AS bind_time,
+                MAX(cc.created_at) AS last_consult_time
+        FROM
+            (select * from patient_personal_doctor where uc_patient_id = #{ucPatientId}) ppd
+            LEFT JOIN (select * from cure_consult where patient_id = #{ucPatientId}) cc
+            ON ppd.uc_patient_id = cc.patient_id AND ppd.uc_doctor_id = cc.doctor_id
+        WHERE ppd.relation_flag = 0
+            and ppd.uc_patient_id = #{ucPatientId}
+            and ppd.uc_doctor_id in (SELECT uc_user_id from doctor where account_status = 0)
+        GROUP BY ppd.uc_patient_id,
+                ppd.uc_doctor_id
+        ORDER BY
+        <if test="ucDoctorIds != null and ucDoctorIds.size() != 0">
+            CASE WHEN ppd.uc_doctor_id IN
+            <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            THEN 0 ELSE 1 END,
+        </if>
+        last_consult_time DESC,
+        bind_time DESC
+    </select>
+
+    <select id="getRecommendDoctor" resultType="com.naiterui.ehp.bs.patient.vo.doctor.DoctorVO">
+        select
+            d.id as doctorId,
+            d.register_flag as registerFlag,
+            d.head_url as photo,
+            d.title_id as titleId,
+            d.expertise as expertise,
+            d.hospital_id as hospitalId,
+            d.hospital_name as hospital,
+            d.department_id as departmentId,
+            d.status as authStatus,
+            d.custom_department as department,
+            dr.agency_id as agencyId,
+            d.uc_user_id as doctorUserId,
+            h.address as hospitalAddress,
+            d.name as name
+        from doctor d
+        left join recommend_doctor_config dc on dc.uc_doctor_id = d.uc_user_id
+        left join dr_record_relation dr on dr.doctor_id = d.id
+        left join dr_hospital h on h.id = d.hospital_id
+        where dc.del_flag = 0
+        <if test="param.doctorName != null and param.doctorName != ''">
+            AND d.name LIKE CONCAT('%', #{param.doctorName}, '%')
+        </if>
+        <if test="param.recommendType != null">
+            AND dc.recommend_type = #{param.recommendType}
+        </if>
+        order by dc.weight desc
+    </select>
+
+    <select id="getPatientBindDoctorCount" resultType="java.lang.Integer">
+        select count(1)
+        from patient_personal_doctor
+        where uc_patient_id = #{ucPatientId}
+          and relation_flag = 0
+    </select>
+    <select id="getMenopauseDoctorList" resultType="com.drstrong.health.common.vo.DoctorDetailVO">
+        SELECT
+            *
+        FROM
+            (
+            <if test="param.ucDoctorIds != null and param.ucDoctorIds.size() != 0">
+            SELECT
+                id as doctorId,
+                uc_user_id as doctorUserId,
+                null as doctorTeamId,
+                NAME,
+                name as groupName,
+                2 AS type,
+                expertise as expertise,
+                "" as teamIntroduction,
+                "" as doctorTeamPhoto
+            FROM doctor
+            where uc_user_id in
+                <foreach collection="param.ucDoctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="param.ucDoctorIds != null and param.ucDoctorIds.size() != 0 and param.doctorTeamIds != null and param.doctorTeamIds.size() != 0">
+             UNION ALL
+            </if>
+            <if test="param.doctorTeamIds != null and param.doctorTeamIds.size() != 0">
+            SELECT
+                null as doctorId,
+                uc_team_leader_id as doctorUserId,
+                id as doctorTeamId,
+                team_leader_name AS NAME,
+                team_leader_name AS groupName,
+                101 AS type,
+                "" as expertise,
+                team_introduction as teamIntroduction,
+                head_image as doctorTeamPhoto
+            FROM dr_team
+            where dismiss_flag = 0 and id in
+                <foreach collection="param.doctorTeamIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+             ) as a
+        where 1=1
+        <if test="param.doctorName != null and param.doctorName != ''">
+            AND name LIKE CONCAT('%', #{param.doctorName}, '%')
+        </if>
+    </select>
+    <select id="getBoundUcPatientByUcDoctorId" resultType="java.lang.Long" parameterType="java.lang.Long">
+        select
+            distinct uc_patient_id as ucPatientId
+        from
+            patient_personal_doctor
+        where
+            relation_flag = 0 and uc_doctor_id = #{ucDoctorId}
+    </select>
+
+    <select id="queryBaseInfoById" resultType="com.naiterui.ehp.bs.patient.domain.PatientDoctorBaseInfoVo">
+        SELECT
+            ppd.create_at AS bindTime,
+            d.id AS doctorId,
+            d.uc_user_id AS doctorUserId,
+            d.name AS doctorName,
+            d.gender AS doctorGender,
+            dl.number as doctorIdCard,
+            p.name AS patientName,
+            p.nick_name AS patientNickName,
+            p.status AS patientStatus,
+            p.gender AS patientGender,
+            p.age AS patientAge
+        FROM patient_personal_doctor ppd
+        INNER JOIN doctor d ON d.uc_user_id = ppd.uc_doctor_id
+        INNER JOIN patient p ON p.uc_user_id = ppd.uc_patient_id
+        left join dr_licence dl on d.id = dl.doctor_id and dl.type = 4
+        WHERE ppd.uc_patient_id = #{ucPatientId}
+          AND ppd.uc_doctor_id = #{ucDoctorId}
+          AND ppd.relation_flag = 0
+        LIMIT 1
+    </select>
+
+</mapper>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.AdsHuihuiDoctorSalesMonthStatMapper">
+
+
+  <select id="getDoctorSales" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorSalesDTO">
+        select
+            doctor_id,
+            h_xt_i_sales,
+            t_xt_i_sales,
+            h_xt_ii_sales,
+            t_xt_ii_sales,
+            h_chinese_sales,
+            t_chinese_sales,
+            main_hl_sales,
+            routine_hl_sales,
+            h_us_sales,
+            t_us_sales
+        from
+            ads_huihui_doctor_sales_month_stat
+        where
+            stat_month = #{statMonth}
+  </select>
+</mapper>

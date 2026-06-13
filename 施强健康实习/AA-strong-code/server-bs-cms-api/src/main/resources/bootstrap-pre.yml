@@ -1,0 +1,9 @@
+spring:
+  profiles:
+    active: pre
+  cloud:
+    nacos:
+      config:
+        server-addr: 192.168.1.5:8848
+        file-extension: properties
+        namespace: 1736d936-4744-4ba1-8495-99b3594e1de6

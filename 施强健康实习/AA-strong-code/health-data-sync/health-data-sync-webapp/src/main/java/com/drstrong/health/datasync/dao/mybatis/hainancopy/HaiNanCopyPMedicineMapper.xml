@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyPMedicineMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyPMedicine">
+        <id column="id" property="id" />
+        <result column="product_id" property="productId" />
+        <result column="number" property="number" />
+        <result column="name" property="name" />
+        <result column="drug_name" property="drugName" />
+        <result column="common_name" property="commonName" />
+        <result column="brand_name" property="brandName" />
+        <result column="english_name" property="englishName" />
+        <result column="pinyin" property="pinyin" />
+        <result column="nmpa_type" property="nmpaType" />
+        <result column="pharmacology_classification_id" property="pharmacologyClassificationId" />
+        <result column="agent_classification_id" property="agentClassificationId" />
+        <result column="drug_classification_id" property="drugClassificationId" />
+        <result column="approval_number" property="approvalNumber" />
+        <result column="standard_code" property="standardCode" />
+        <result column="material_type" property="materialType" />
+        <result column="category_id" property="categoryId" />
+        <result column="packing_unit" property="packingUnit" />
+        <result column="packing_unit_limit" property="packingUnitLimit" />
+        <result column="specification" property="specification" />
+        <result column="storage" property="storage" />
+        <result column="chemical_name" property="chemicalName" />
+        <result column="ingredients" property="ingredients" />
+        <result column="phenotypic_trait" property="phenotypicTrait" />
+        <result column="indications" property="indications" />
+        <result column="usage_dosage" property="usageDosage" />
+        <result column="adverse_effects" property="adverseEffects" />
+        <result column="contraindications" property="contraindications" />
+        <result column="matters_needing_attention" property="mattersNeedingAttention" />
+        <result column="production_enterprise" property="productionEnterprise" />
+        <result column="period_validity" property="periodValidity" />
+        <result column="execution_standard" property="executionStandard" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="medicine_attribute_id" property="medicineAttributeId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, product_id, number, name, drug_name, common_name, brand_name, english_name, pinyin, nmpa_type, pharmacology_classification_id, agent_classification_id, drug_classification_id, approval_number, standard_code, material_type, category_id, packing_unit, packing_unit_limit, specification, storage, chemical_name, ingredients, phenotypic_trait, indications, usage_dosage, adverse_effects, contraindications, matters_needing_attention, production_enterprise, period_validity, execution_standard, created_at, created_by, changed_at, changed_by, version, medicine_attribute_id
+    </sql>
+
+</mapper>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.DrTeamPatientPoolMapper">
+
+
+    <sql id="BaseColumn">
+        id, team_id, uc_patient_id, version, del_flag  created_at, created_by, changed_at, changed_by
+    </sql>
+    <select id="patientJoinDoctorTeamList" resultType="com.naiterui.ehp.bs.patient.vo.team.DrTeamVO">
+        SELECT
+            t.id,
+            t.team_name teamName,
+            t.team_leader_id teamLeaderId,
+            t.team_leader_name teamLeaderName,
+            t.team_introduction teamIntroduction,
+            t.head_image headImage
+        FROM dr_team t
+                 JOIN dr_team_patient_pool p ON p.team_id = t.id
+        WHERE t.dismiss_flag = 0 AND p.uc_patient_id = #{ucPatientId} AND p.del_flag = 0
+    </select>
+
+    <select id="getDoctorTeamInfoByTeamIdAndUcPatientId"
+            resultType="com.naiterui.ehp.bs.patient.vo.team.DrTeamInfoVO">
+        SELECT
+           t.id,
+           t.team_name teamName,
+           t.team_leader_id teamLeaderId,
+           t.uc_team_leader_id ucTeamLeaderId,
+           t.team_leader_name teamLeaderName,
+           t.team_introduction teamIntroduction,
+           t.head_image headImage,
+           COUNT(m.uc_member_id) + 1 AS memberCount
+        FROM dr_team t
+            JOIN dr_team_patient_pool p ON p.team_id = t.id
+            LEFT JOIN dr_team_member m ON m.team_id = t.id AND m.member_type = 1
+        <where>
+            p.del_flag = 0
+            AND t.dismiss_flag = 0
+            AND t.delete_flag = 0
+            AND p.uc_patient_id = #{ucPatientId}
+            AND p.team_id = #{teamId}
+        </where>
+    </select>
+
+    <!--  排序团长默认第一位(UNION导致乱序，加日期后排序)  -->
+    <select id="getDoctorTeamMemberUcId" resultType="java.lang.Long">
+        SELECT
+            ucUserId
+        FROM
+            (
+                SELECT
+                    t.uc_team_leader_id as ucUserId,
+                    '1970-01-01 00:00:00' as joinTime
+                FROM
+                    dr_team t
+                WHERE
+                    t.id = #{teamId}
+                  AND t.dismiss_flag = 0
+                  AND t.is_deleted = 0
+                  AND t.delete_flag = 0
+                UNION
+                (
+                    SELECT
+                        m.uc_member_id as ucUserId,
+                        m.join_time as joinTime
+                    FROM
+                        dr_team t
+                            LEFT JOIN dr_team_member m ON m.team_id = t.id
+                    WHERE
+                        t.id = #{teamId}
+                      AND t.dismiss_flag = 0
+                      AND t.is_deleted = 0
+                      AND m.exit_flag = 0
+                      AND m.member_type = 1
+                )
+            )t2 order by joinTime asc
+    </select>
+
+</mapper>

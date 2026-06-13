@@ -1,0 +1,141 @@
+#spring:
+#  datasource:
+#    dynamic:
+#      primary: master
+#      druid:
+#        initial-size: 1
+#        max-active: 50
+#        min-idle: 5
+#        max-wait: 10000
+#        validation-query: SELECT 1
+#        validation-query-timeout: 5000
+#        test-on-borrow: true
+#        test-on-return: false
+#        test-while-idle: true
+#        time-between-eviction-runs-millis: 60000
+#        min-evictable-idle-time-millis: 300000
+#      datasource:
+#        master:
+#          username: strongEhp
+#          password: WgqciKVG
+#          url: jdbc:mysql:replication://192.168.21.115:3306,192.168.21.115:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#          driver-class-name: com.mysql.jdbc.ReplicationDriver
+#        analyse:
+#          username: strongEhp
+#          password: WgqciKVG
+#          url: jdbc:mysql:replication://192.168.21.115:3306,192.168.21.115:3306/data_analyse?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#          driver-class-name: com.mysql.jdbc.ReplicationDriver
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.21.121:6379
+#    host: 192.168.21.121
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.21.121:8848
+#rocketmq:
+#  name-server: 192.168.21.121:9876
+#  producer:
+#    group: work_order_producer_group
+#
+#bs:
+#  doctor:
+#    rocketmq:
+#      topic:
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order
+#      consumer-group:
+#        efficacy-tracking-event: efficacy_tracking_event
+#        expire-patient-event: expire_patient_event
+#        patient-visit-event: patient_visit_event
+#        scale_to_completed_event: scale_to_completed_event
+#naiterui:
+#  mongo:
+#    - bean-name: imMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.117:27017,192.168.21.118:27017,192.168.21.119:27017/ehpIm
+#    - bean-name: pushMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.117:27017,192.168.21.118:27017,192.168.21.119:27017/ehpPush
+#    - bean-name: patientTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.117:27017,192.168.21.118:27017,192.168.21.119:27017/ehpPatient
+#    - bean-name: doctorTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.117:27017,192.168.21.118:27017,192.168.21.119:27017/ehpDoctor
+#ehp:
+#  domain:
+#    tuijian: http://tuijiantest.drstrong.cn
+#    ap: http://aptest.drstrong.cn
+#    b2c: http://b2capitest.drstrong.cn
+#    ai: http://aitest.drstrong.cn
+#    asd: http://assistanttest.drstrong.cn
+#    cms: http://cmstest.drstrong.cn
+#jinshuju:
+#  configs:
+#    - uid: huihui
+#      apikey: 657hTpJJ3PoeUYqMrGXnvw
+#      apisecret: eBTLl7qOAZ27RHfq2MFc-g
+#      apidomain: https://jinshuju.net/api/v1/forms/
+#      expire: 86400
+#tencent-cloud:
+#  ad:
+#    wbAppId: TIDADbz9
+#    wbAppKey: 1HgKBGTEDKSTHDS6pMHTTUJ8KiV9McdhJpjhe6GkFXh5d2Thvb3b73KyJXju2DCk
+#    wbLicence: TeisrspOE+HweFPRweVF0VzKiy1HvDZ+XDM+Zb7BItUiS0EU6dDI8P4XpG2qO6NKOjRkaZNeIjFmC5DJTqvZ0EBVIolK9GyijFRbQuungzqmFohtuNq/Wl/SMbm5O8yU9tJe8TUutrBcOotNrNyFwphWYlacUJXQnKk0nDbJ7wCPCDqK4GciAFx7rTVCpsTo3O0VwXBSeIDAG+qQs31jXrU8Y1KEp2AVzoSbwDib6iJVz0yfph1kQzHgPEcHzDIKTMetK1+EsLrFqeX/Ael9LM9mXyBMo7TP+3QI2jN6jlqTci5NC+/qw6sdhB3oK6kDGjAxfXE8N0WJ40vXrDikjA==
+#file:
+#  base:
+#    prefix: ehp
+#
+#crm:
+#  baseUrl: http://192.168.40.32/strong-crm/
+#
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#logging:
+#  config: classpath:log4j2-test3.xml
+#
+#url:
+#  upgrade: https://thirdwx.qlogo.cn/mmopen/vi_32/pXFWjeQohae20hiaQGtAxAUdbldmTZWdPicf5SzLt9ajrQ0nf0OsaABY08XWRsGWRglkKXvhRkVKcRVx1c8ZwwCg/132
+#
+#mybatis-plugin:
+#  encrypt:
+#    enable: true
+#    encryptKey: 8ce87b8aa3463f4561635f66991592aa
+#
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://filetest.drstrong.cn
+#      accessKey: tn-CwnT--UW1hAirRQrihKUxS5LNRBMV0Sr9d_cC
+#      secretKey: yRl_7EzwcDh2-A3Kz0Tw-crd1MtFl8gpRKMnEntk
+#      bucket: strong-health-test
+#    upload:
+#      oldServer: true
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"
+#
+#cooperation-hospital:
+#  url: https://filetest.drstrong.cn/hospital
+#
+## 合作医院远程调用的 url
+#cooperation:
+#  hospital:
+#    feign:
+#      url: https://apitest3.drstrong.cn/health-cooperation-hospital

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DataCompleteMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DataComplete">
+        <id column="id" property="id"/>
+        <result column="uc_user_id" property="ucUserId"/>
+        <result column="business_type" property="businessType"/>
+        <result column="total_complete_data_num" property="totalCompleteDataNum"/>
+        <result column="stat_type" property="statType"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <insert id="addCountById">
+        UPDATE da_data_complete SET total_complete_data_num = total_complete_data_num + #{num} , changed_at = now()
+        WHERE id = #{id}
+    </insert>
+
+    <select id="selectAllByUcUserIdAndStatDateTypeDataCompletes"
+            resultType="com.drstrong.health.assistant.entity.DataComplete">
+        SELECT id , uc_user_id, business_type, total_complete_data_num
+        FROM da_data_complete
+        WHERE uc_user_id = #{ucUserId}
+        AND stat_date = #{statDate}
+        AND stat_type = #{statType}
+    </select>
+
+
+    <select id="selectAllByUcUserIdAndStatDateAndDataCompletesAndBusinessType" resultType="java.lang.Long">
+        SELECT id
+        FROM da_data_complete
+        WHERE uc_user_id = #{ucUserId}
+          AND stat_date = #{statDate}
+          AND stat_type = #{statType}
+          AND business_type = #{businessType}
+        ORDER by id
+            LIMIT 1
+    </select>
+    <select id="listDataComplete" resultType="com.drstrong.health.assistant.entity.DataComplete">
+        SELECT business_type as businessType , sum(total_complete_data_num) as totalCompleteDataNum FROM da_data_complete
+        WHERE del_flag = 0
+          AND uc_user_id = #{request.ucUserId}
+          AND stat_type = 3
+          AND stat_date between #{timeFrom} AND #{timeTo}
+        group by business_type
+    </select>
+</mapper>

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.PatientDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.PatientEntity">
+        <id column="id" property="id" />
+        <result column="party_user_id" property="partyUserId" />
+        <result column="open_id" property="openId" />
+        <result column="union_id" property="unionId" />
+        <result column="app_open_id" property="appOpenId" />
+        <result column="qlk_id" property="qlkId" />
+        <result column="name" property="name" />
+        <result column="status" property="status" />
+        <result column="gender" property="gender" />
+        <result column="age" property="age" />
+        <result column="city_id" property="cityId" />
+        <result column="phone" property="phone" />
+        <result column="token" property="token" />
+        <result column="height" property="height" />
+        <result column="weight" property="weight" />
+        <result column="created_at" property="createdAt" />
+        <result column="head_url" property="headUrl" />
+        <result column="account_status" property="accountStatus" />
+        <result column="nick_name" property="nickName" />
+        <result column="marital_status" property="maritalStatus" />
+        <result column="recom_doctor" property="recomDoctor" />
+        <result column="old_id" property="oldId" />
+        <result column="label_type" property="labelType" />
+        <result column="regist_source" property="registSource" />
+        <result column="cancel" property="cancel" />
+        <result column="cancel_at" property="cancelAt" />
+        <result column="type" property="type" />
+        <result column="first_case_tag" property="firstCaseTag" />
+        <result column="device_sn" property="deviceSn" />
+        <result column="model" property="model" />
+        <result column="ip" property="ip" />
+        <result column="login_addr" property="loginAddr" />
+        <result column="id_card" property="idCard" />
+        <result column="birthday" property="birthday" />
+        <result column="changed_at" property="changedAt" />
+        <result column="agency_id" property="agencyId" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="information_status" property="informationStatus" />
+        <result column="encrypt_mobile" property="encryptMobile" />
+        <result column="encrypt_id_card" property="encryptIdCard" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, party_user_id, open_id, union_id, app_open_id, qlk_id, name, status, gender, age, city_id, phone, token, height, weight, created_at, head_url, account_status, nick_name, marital_status, recom_doctor, old_id, label_type, regist_source, cancel, cancel_at, type, first_case_tag, device_sn, model, ip, login_addr, id_card, birthday, changed_at, agency_id, uc_user_id, information_status, encrypt_mobile, encrypt_id_card, last_use_doctor, id_card as card
+    </sql>
+    <select id="selectByUcUserIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        uc_user_id in
+        <foreach collection="ucUserIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectByUcUserId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        uc_user_id = #{ucUserId}
+    </select>
+    <select id="selectByPatientIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        id in
+        <foreach collection="patientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="resetUcUserData">
+        update patient set uc_user_id = 0
+    </update>
+
+    <update id="updateUcUserIdByUcUserMobile">
+        UPDATE patient p
+        SET uc_user_id = IFNULL(( SELECT id FROM uc_user u WHERE p.phone = u.mobile ), 0)
+        WHERE uc_user_id = 0 AND wx_union_id &lt;&gt; '' AND length(phone) = 11;
+    </update>
+
+    <update id="updateUcUserIdByUcUserUnionId">
+        UPDATE patient p
+        SET uc_user_id = IFNULL(( SELECT id FROM uc_user u WHERE p.wx_union_id = u.union_id COLLATE utf8mb4_unicode_ci), 0)
+        WHERE uc_user_id = 0 AND wx_union_id &lt;&gt; '';
+    </update>
+
+    <select id="getInitUcUserIdPendingCount" resultType="java.lang.Long">
+        select count(1)
+        from patient
+        WHERE uc_user_id = 0 AND wx_union_id &lt;&gt; '';
+    </select>
+
+    <select id="getWxUnionIdAndUcUserId" resultMap="BaseResultMap">
+        select wx_union_id, uc_user_id from patient where uc_user_id > 0
+    </select>
+    <select id="getList" resultType="com.drstrong.health.user.controller.dataInitialization.PatientDTO">
+        select
+        id, phone, id_card
+        from patient
+        where flag != 55
+        limit 200000
+    </select>
+
+    <select id="selectOneByUcUserId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM patient
+        WHERE uc_user_id = #{ucUserId}
+        order by agency_id desc
+        limit 1
+    </select>
+
+    <select id="selectOneByIdCard" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM patient
+        WHERE id_card = #{idCard}
+        AND account_status = 0
+        order by agency_id desc
+        limit 1
+    </select>
+
+    <select id="selectOneById" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM patient
+        WHERE id = #{patientId}
+    </select>
+
+    <select id="getByDoctorIdAndName" resultType="com.drstrong.health.user.dto.PatientBaseInfoDTO">
+        SELECT
+        p.id,
+        p.name,
+        p.nick_name,
+        p.gender,
+        p.uc_user_id
+        FROM patient p
+        LEFT JOIN patient_personal_doctor pd ON p.id = pd.patient_id
+        WHERE pd.doctor_id = #{doctorId} AND pd.relation_flag = 0
+        <if test="name != null and name != ''">
+            AND (p.name LIKE CONCAT('%',#{name},'%')
+            OR p.nick_name LIKE CONCAT('%',#{name},'%')
+            OR p.uc_user_id LIKE CONCAT('%',#{name},'%'))
+        </if>
+    </select>
+
+    <select id="getDoctorNameByKey" resultType="com.drstrong.health.user.dto.PatientBaseInfoDTO">
+        SELECT p.id,
+               p.name,
+               p.nick_name,
+               p.gender,
+               p.uc_user_id,
+               p.age ,
+               p.phone
+        FROM patient p
+        LEFT JOIN patient_personal_doctor pd ON p.id = pd.patient_id
+        WHERE p.agency_id = 2
+          and p.phone != ''
+          AND pd.doctor_id = #{doctorId}
+          AND pd.relation_flag = 0
+          AND (p.name LIKE CONCAT('%', #{key}, '%')
+            OR p.nick_name LIKE CONCAT('%', #{key}, '%'))
+    </select>
+
+    <select id="selectUcUserIdByLikeName" resultType="java.lang.Long">
+        select uc_user_id
+        from patient p
+        WHERE p.name LIKE CONCAT('%', #{name}, '%')
+            OR p.nick_name LIKE CONCAT('%', #{name}, '%')
+            OR p.uc_user_id LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <select id="selectByUnionIds" resultType="com.drstrong.health.user.entity.PatientEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        union_id in
+        <foreach collection="unionIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectPatientUnBindingDoctorByDate" resultMap="BaseResultMap">
+        select
+        a.uc_user_id, a.created_at, a.id
+        from patient a
+        left join patient_personal_doctor b
+        on a.uc_user_id = b.uc_patient_id
+        <where>
+            a.account_status = 0
+            <if test="startDate != null and endDate != null">
+                and a.created_at BETWEEN #{startDate} and #{endDate}
+            </if>
+            and b.uc_patient_id is null
+        </where>
+    </select>
+
+    <select id="selectConsultUnRecommend" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        select
+        MAX(c.id) as id,c.patient_id as ucPatientId ,c.doctor_id as ucDoctorId ,MAX(c.created_at) as createAt
+        from cure_consult c
+        left join dr_medication_recom d
+        on d.session_id = c.id
+        and d.invalid = 0
+        and d.created_at BETWEEN #{startDate} and #{endDate}
+        LEFT JOIN recom_audit_log r on d.id = r.recom_id and r.status=1
+        <where>
+            c.delete_flag = 0
+            and c.created_at BETWEEN #{startDate} and #{endDate}
+            and r.id is null
+        </where>
+        group by c.patient_id, c.doctor_id
+    </select>
+    <select id="selectPatientById" resultType="com.drstrong.health.user.vo.patient.PatientVO">
+        select
+            id, party_user_id, open_id, union_id, app_open_id, qlk_id, name, status, gender, age, city_id, phone, token, height, weight, created_at, head_url, account_status, nick_name, marital_status, recom_doctor, old_id, label_type, regist_source, cancel, cancel_at, type, first_case_tag, device_sn, model, ip, login_addr, id_card as card, birthday, changed_at, agency_id, uc_user_id, information_status, encrypt_mobile, encrypt_id_card
+        from patient
+        where id = #{id}
+    </select>
+
+    <select id="selectConsultUnhealthPrescrip" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        select
+        MAX(c.id) as id,c.patient_id as ucPatientId ,c.doctor_id as ucDoctorId ,MAX(c.created_at) as createAt
+        from cure_consult c
+        left join dr_health_prescription d
+        on d.session_id = c.id
+        and d.invalid = 0
+        and d.created_at BETWEEN #{startDate} and #{endDate}
+        <where>
+            c.delete_flag = 0
+            and c.created_at BETWEEN #{startDate} and #{endDate}
+            and d.id is null
+        </where>
+        group by c.patient_id, c.doctor_id
+    </select>
+
+    <select id="selectUcUserIdByLikeNameAndUcId" resultMap="BaseResultMap">
+        select uc_user_id
+        from patient p
+        <where>
+            p.account_status = 0
+            AND
+            p.uc_user_id in
+            <foreach collection="ucIdList" item="uc_user_id" open="(" separator="," close=")">
+                #{uc_user_id}
+            </foreach>
+            AND (
+            ((p.name IS NOT NULL AND p.name != '') AND p.name LIKE CONCAT('%', #{name}, '%'))
+            OR
+            ((p.name IS NULL OR p.name = '') AND p.nick_name LIKE CONCAT('%', #{name}, '%'))
+            )
+        </where>
+    </select>
+
+    <select id="selectPatientByPhoneList" resultType="com.drstrong.health.user.entity.PatientEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        phone in
+        <foreach collection="phoneList" item="phone" open="(" separator="," close=")">
+            #{phone}
+        </foreach>
+        and agency_id = 2
+    </select>
+</mapper>

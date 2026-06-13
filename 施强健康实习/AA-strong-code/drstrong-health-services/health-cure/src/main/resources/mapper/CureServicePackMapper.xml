@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.CureServicePackMapper">
+    <select id="getOrderByOrderSn" resultType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        SELECT
+            id,
+            order_sn,
+            patient_id,
+            uc_patient_id,
+            patient_name,
+            price,
+            wx_order_sn,
+            order_status,
+            pay_status,
+            pack_id,
+            pay_time
+        FROM
+            cure_service_pack_order
+        WHERE
+            order_sn = #{orderSn}
+    </select>
+    <select id="getExpiresInOneHourService" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT DISTINCT
+        pack_id,
+        uc_patient_id
+        FROM
+        cure_service_bought
+        WHERE
+        expired_date &lt; #{expiredDate}
+        AND current_status = 1
+    </select>
+    <update id="updatePackStatusExpired">
+        UPDATE
+            cure_service_bought
+        SET
+            current_status = 0
+        WHERE
+            pack_id = #{packId}
+          AND uc_patient_id = #{ucPatientId};
+    </update>
+    <select id="findServicePacks" resultType="com.drstrong.health.cure.entity.servicepack.CureServicePack">
+        SELECT
+            id,
+            pack_name as name,
+            pack_price as price,
+            pack_description as description,
+            hospital_id
+        FROM
+            cure_service_pack
+        WHERE
+            hospital_id in
+        <foreach item="hospitalId" collection="hospitalIdList" separator="," open="(" close=")" index="">
+            #{hospitalId}
+        </foreach>
+    </select>
+    <select id="findMyPacksByHospitalsAndPatientId" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            distinct pack_id,
+            aa.id,
+            bb.hospital_id
+        FROM
+            cure_service_bought AS aa
+                JOIN cure_service_pack AS bb ON aa.pack_id = bb.id
+        WHERE
+            expired_date > CURRENT_TIMESTAMP
+        AND bb.hospital_id in
+        <foreach item="hospitalId" collection="hospitalIdList" separator="," open="(" close=")" index="">
+          #{hospitalId}
+        </foreach>
+          AND uc_patient_id = #{patientUserId}
+    </select>
+    <select id="getPriceOfServicePack" resultType="com.drstrong.health.cure.entity.servicepack.CureServicePack">
+        SELECT
+            pack_price as price,valid_period
+        FROM
+            cure_service_pack
+        WHERE
+            id = #{packId}
+    </select>
+    <select id="serviceDetail" resultType="com.drstrong.health.cure.entity.servicepack.CureService">
+        SELECT
+            aa.id,
+            aa.service_name,
+            bb.service_price,
+            aa.service_description as description,
+            bb.quantity_of_service,
+            aa.category
+        FROM
+            cure_service AS aa
+                LEFT JOIN cure_service_pack_and_service AS bb ON aa.id = bb.service_id
+        WHERE
+            bb.pack_id = #{packId}
+        order by sort_level asc;
+    </select>
+
+    <select id="findMyPacksByPackIdAndPatientId" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            aa.id,
+            aa.pack_id,
+            aa.patient_id,
+            aa.uc_patient_id,
+            aa.pack_price,
+            aa.service_name,
+            cc.service_description as description,
+            aa.number_of_times_left,
+            aa.quantity_of_service,
+            aa.expired_date,
+            cc.category
+        FROM
+            cure_service_bought AS aa
+                JOIN cure_service AS cc ON aa.service_id = cc.id
+        WHERE
+            aa.pack_id = #{packId}
+          AND uc_patient_id = #{ucPatientId}
+        order by sort_level asc;
+    </select>
+
+    <insert id="saveReserveInfo" parameterType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        INSERT INTO cure_reserve_information (
+            reserve_sn,
+            patient_id,
+            uc_patient_id,
+            patient_name,
+            id_card,
+            gender,
+            age,
+            mobile,
+            reserve_type,
+            reserve_date,
+            hospital_id,
+            hospital_name,
+            department,
+            doctor_id,
+            uc_doctor_id,
+            doctor_name,
+            academic_title,
+            created_by,
+            is_deleted
+        )
+        VALUES
+            (#{reserveSn},
+             #{patientId},
+             #{ucPatientId},
+             #{patientName},
+             #{idCard},
+             #{gender},
+             #{age},
+             #{mobile},
+             #{reserveType},
+             #{reserveDate},
+             #{hospitalId},
+             #{hospitalName},
+             #{department},
+             #{doctorId},
+             #{ucDoctorId},
+             #{doctorName},
+             #{academicTitle},
+             #{ucPatientId},
+             #{isDeleted}
+             )
+    </insert>
+    <select id="getSvcIdAndPackId" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            patient_id,
+            uc_patient_id,
+            pack_id,
+            service_id
+        FROM
+            cure_service_bought
+        WHERE
+            id = #{id}
+    </select>
+    <update id="updateNumberOfTimesLeft">
+        update
+            cure_service_bought
+        set
+            number_of_times_left = #{cureServiceBought.numberOfTimesLeft},
+            update_by = #{cureServiceBought.ucPatientId}
+        where
+              id = #{cureServiceBought.id}
+    </update>
+    <select id="serviceIsAvailable" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            aa.id, service_name, number_of_times_left, quantity_of_service
+        FROM
+            cure_service_bought AS aa
+                JOIN cure_service_pack AS bb ON aa.pack_id = bb.id
+        WHERE
+            uc_patient_id = #{ucPatientId}
+          AND service_name = #{serviceName}
+          AND expired_date > CURRENT_TIMESTAMP
+          AND hospital_id = #{hospitalId}
+    </select>
+    <select id="serviceIsAvailableById" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            id, uc_patient_id, service_name, number_of_times_left, quantity_of_service
+        FROM
+            cure_service_bought
+        WHERE
+           id = #{id}
+    </select>
+    <insert id="saveServiceUsageRecord" parameterType="com.drstrong.health.cure.entity.servicepack.CureServiceUsageRecord">
+        INSERT INTO cure_service_usage_record ( service_bought_id, patient_id, uc_patient_id, service_id, pack_id, service_type, business_id, created_by )
+        VALUES
+            (   #{serviceBoughtId},
+                #{patientId},
+                #{ucPatientId},
+                #{serviceId},
+                #{packId},
+                #{serviceType},
+                #{businessId},
+                #{ucPatientId})
+    </insert>
+    <insert id="saveServicePackOrder" parameterType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        INSERT INTO cure_service_pack_order (
+            order_sn,
+            patient_id,
+            uc_patient_id,
+            patient_name,
+            doctor_id,
+            uc_doctor_id,
+            doctor_name,
+            price,
+            order_status,
+            pay_status,
+            pack_id,
+            created_by
+        )
+        values(
+            #{orderSn}, #{patientId}, #{ucPatientId},#{patientName},#{doctorId},#{ucDoctorId},
+               #{doctorName}, #{price},#{orderStatus},#{payStatus},#{packId},#{ucPatientId}
+              )
+    </insert>
+    <select id="getOrderSnByUserAndPack" resultType="java.lang.String">
+        select order_sn from cure_service_pack_order where pack_id = #{packId} and uc_patient_id = #{ucPatientId} and order_status = 0
+    </select>
+    <select id="getCureServicePackOrderByOrderSn" resultType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        SELECT
+            id,
+            order_sn,
+            patient_id,
+            patient_name,
+            uc_patient_id,
+            price,
+            order_status,
+            pay_status,
+            pack_id
+        FROM
+            cure_service_pack_order
+        WHERE
+            order_sn = #{orderSn};
+    </select>
+    <update id="updateOrderStatus" parameterType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        update cure_service_pack_order set order_status = #{orderStatus} where order_sn = #{orderSn}
+    </update>
+    <update id="updateCureServicePackOrder" parameterType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        UPDATE cure_service_pack_order
+        SET wx_order_sn = #{wxOrderSn},
+            order_status = #{orderStatus},
+            pay_status = #{payStatus},
+            pay_time = #{payTime},
+            update_at = #{updateAt},
+            expired_date = #{expiredDate},
+            update_by = #{updateBy}
+        WHERE
+            id = #{id};
+    </update>
+    <select id="cureServicePackPreBuy" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            id, pack_id, number_of_times_left, quantity_of_service, expired_date
+        FROM
+            cure_service_bought
+        WHERE
+            pack_id = #{packId}
+          AND uc_patient_id = #{ucPatientId}
+    </select>
+    <select id="getNumOfServiceBought" resultType="java.lang.Integer">
+        SELECT
+            count( 1 )
+        FROM
+            cure_service_bought
+        WHERE
+            pack_id = #{packId}
+        AND
+            uc_patient_id =#{ucPatientId}
+    </select>
+    <update id="updateSvcPackPackBought" parameterType="java.util.List">
+        update cure_service_bought
+        <trim prefix="set" suffixOverrides=",">
+            <trim prefix="expired_date =case" suffix="end,">
+                <foreach collection="cureServiceBoughtList" item="item" index="index">
+                    <if test="item.expiredDate!=null">
+                        when id = #{item.id}
+                        then #{item.expiredDate}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="number_of_times_left =case" suffix="end,">
+                <foreach collection="cureServiceBoughtList" item="item" index="index">
+                    <if test="item.numberOfTimesLeft!=null">
+                        when id=#{item.id}
+                        then #{item.numberOfTimesLeft}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="current_status =case" suffix="end,">
+                <foreach collection="cureServiceBoughtList" item="item" index="index">
+                    <if test="item.currentStatus!=null">
+                        when id=#{item.id}
+                        then #{item.currentStatus}
+                    </if>
+                </foreach>
+            </trim>
+            <trim prefix="update_by =case" suffix="end,">
+                <foreach collection="cureServiceBoughtList" item="item" index="index">
+                    <if test="item.updateBy!=null">
+                        when id=#{item.id}
+                        then #{item.updateBy}
+                    </if>
+                </foreach>
+            </trim>
+        </trim>
+        where id in
+        <foreach collection="cureServiceBoughtList" item="item" index="index" separator="," open="(" close=")">
+            #{item.id}
+        </foreach>
+    </update>
+    <select id="getDaysOfServicePack" resultType="java.lang.Integer">
+        select valid_period from cure_service_pack where id = #{packId};
+    </select>
+    <select id="getServiceModel" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT
+            bb.id AS service_id,
+            bb.service_name,
+            aa.quantity_of_service,
+            aa.quantity_of_service as number_of_times_left,
+            aa.sort_level
+        FROM
+            cure_service_pack_and_service AS aa
+                JOIN cure_service AS bb ON aa.service_id = bb.id
+        WHERE
+            pack_id = #{packId};
+    </select>
+    <insert id="insertIntoServiceBought" parameterType="java.util.List">
+        INSERT INTO `ehp`.`cure_service_bought` ( pack_id,
+                                                 patient_id,
+                                                 uc_patient_id,
+                                                 pack_price,
+                                                 service_name,
+                                                 service_id,
+                                                 number_of_times_left,
+                                                 quantity_of_service,
+                                                 current_status,
+                                                 expired_date,
+                                                 sort_level,
+                                                 created_by)
+        VALUES
+        <foreach collection="cureServiceBoughtList" item="item" separator="," >
+            (#{item.packId},#{item.patientId}, #{item.ucPatientId}, #{item.packPrice}, #{item.serviceName}, #{item.serviceId}, #{item.numberOfTimesLeft}, #{item.quantityOfService},
+             #{item.currentStatus}, #{item.expiredDate}, #{item.sortLevel}, #{item.createdBy})
+        </foreach>
+    </insert>
+
+    <select id="getServiceForReserve" resultType="com.drstrong.health.cure.entity.servicepack.CureServiceBought">
+        SELECT b.id,
+               b.uc_patient_id,
+               b.service_name,
+               b.number_of_times_left,
+               b.quantity_of_service
+        FROM `cure_service_bought` AS a
+                 INNER JOIN `cure_service_bought` AS b ON a.pack_id = b.pack_id
+        WHERE a.id = #{id}
+          AND b.service_name = #{serviceName}
+          AND b.uc_patient_id = #{ucPatientId};
+    </select>
+    <select id="getNumOfServiceBoughtNoExpired" resultType="java.lang.Integer">
+        SELECT
+            count( 1 )
+        FROM
+            cure_service_bought
+        WHERE
+            pack_id = #{packId}
+          AND
+            uc_patient_id =#{ucPatientId}
+          AND
+            expired_date > CURRENT_TIMESTAMP
+    </select>
+    <select id="getOrderByUserAndPack" resultType="com.drstrong.health.cure.entity.servicepack.CureServicePackOrder">
+        SELECT id,
+               order_sn,
+               patient_id,
+               uc_patient_id,
+               patient_name,
+               price,
+               wx_order_sn,
+               order_status,
+               pay_status,
+               pack_id,
+               pay_time
+        FROM cure_service_pack_order
+        WHERE pack_id = #{packId}
+          AND uc_patient_id = #{ucPatientId}
+          and order_status = 0
+    </select>
+</mapper>

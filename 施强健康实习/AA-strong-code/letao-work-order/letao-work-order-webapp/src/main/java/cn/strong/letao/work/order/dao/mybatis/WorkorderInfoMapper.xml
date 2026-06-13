@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.order.dao.mybatis.WorkorderInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.order.model.WorkorderInfo">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="business_type" property="businessType"/>
+        <result column="type" property="type"/>
+        <result column="priority" property="priority"/>
+        <result column="source" property="source"/>
+        <result column="state" property="state"/>
+        <result column="sub_state" property="subState"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="system_id" property="systemId"/>
+        <result column="remark" property="remark"/>
+        <result column="belong_user_id" property="belongUserId"/>
+        <result column="complete_user_id" property="completeUserId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="timeout_time" property="timeoutTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="deal_time" property="dealTime"/>
+        <result column="duration" property="duration"/>
+        <result column="extra_info" property="extraInfo"/>
+        <result column="created_on" property="createdOn"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="modified_on" property="modifiedOn"/>
+        <result column="modified_by" property="modifiedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="tenant_id" property="tenantId"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, title, business_type, type, priority, source, state, sub_state, parent_id, system_id, remark, belong_user_id, complete_user_id, start_time, timeout_time, complete_time, deal_time, duration, extra_info, created_on, created_by, modified_on, modified_by, is_deleted, tenant_id
+    </sql>
+
+    <select id="selectTimeoutWorkOrder" resultMap="BaseResultMap">
+        select a.*
+        from workorder_info a
+                 left join workorder_info b on a.id = b.parent_id
+        where a.id &gt; #{minId}
+          and a.timeout_time &lt; #{minTime}
+          and a.type = #{type}
+          and a.state = 100
+          and a.is_deleted = 0
+          and b.id is null
+        order by id asc limit #{limit}
+    </select>
+
+    <!--<select id="statWorkOrderNumsGroupByState" resultType="cn.strong.letao.work.order.entity.WorkOrderStateNum">
+        SELECT state, COUNT(1) num
+        from workorder_info
+        WHERE belong_user_id = #{userId} and tenant_id=1 and is_deleted=0 AND type in
+        <foreach collection="types" item="type" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+        GROUP BY state
+    </select>-->
+    <select id="statWorkOrderNumsGroupByState" resultType="cn.strong.letao.work.order.entity.WorkOrderStateNum">
+        SELECT state, COUNT(1) num
+        from workorder_info
+        WHERE belong_user_id = #{userId} and is_deleted=0 AND type in
+        <foreach collection="types" item="type" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+        GROUP BY state
+    </select>
+
+    <select id="countWorkOrderNum" resultType="int">
+        SELECT count(1)
+        FROM workorder_info
+        WHERE belong_user_id = #{userId}
+          AND type = #{type}
+          and tenant_id = 1
+          and is_deleted = 0
+    </select>
+
+    <select id="selectWorkOrderNotCompleteInGroup" resultMap="BaseResultMap">
+        select wo.*
+        from workorder_info wo
+                 left join workorder_group wg on
+                    wg.workorder_id = wo.id and wg.workorder_type = #{workOrderType} and wg.group_id = #{groupId} and
+                    wg.group_type = #{groupType}
+        where wo.state in (0, 100)
+          and wo.is_deleted = 0
+          and wg.workorder_id is not null;
+    </select>
+
+    <!--<select id="queryCountByState" resultType="cn.strong.letao.work.order.model.dto.QueryWorkOrderCountDto">
+        SELECT state, COUNT(1) countNum
+        from workorder_info
+        WHERE belong_user_id = #{getBelongUserId} AND type=#{type} and tenant_id=1 and is_deleted=0 AND state in
+        <foreach collection="states" item="state" open="(" separator="," close=")">
+            #{state}
+        </foreach>
+        GROUP BY state
+    </select>-->
+    <!-- 上面SQL线上执行需0.8s，且调用频次非常高，优化后SQL如下，执行需0.08s -->
+    <select id="queryCountByState" resultType="cn.strong.letao.work.order.model.dto.QueryWorkOrderCountDto">
+        SELECT state, COUNT(1) countNum
+        from workorder_info
+        WHERE belong_user_id = #{getBelongUserId} AND source in (1, 2) AND type=#{type} and is_deleted=0 AND state in
+        <foreach collection="states" item="state" open="(" separator="," close=")">
+            #{state}
+        </foreach>
+        GROUP BY state
+    </select>
+
+    <select id="queryCountByStateType" resultType="cn.strong.letao.work.order.model.dto.QueryWorkOrderCountDto">
+        SELECT state, COUNT(1) countNum
+        from workorder_info
+<!--        WHERE type=#{type} and tenant_id=1 and is_deleted=0 AND state in-->
+        WHERE type=#{type} and source in (1, 2) and is_deleted=0 AND state in
+        <foreach collection="states" item="state" open="(" separator="," close=")">
+            #{state}
+        </foreach>
+        <if test="userId !=null">
+            and belong_user_id = #{userId}
+        </if>
+        <if test="ucDoctorIdList !=null and ucDoctorIdList.size>0">
+            and extra_info_ucDoctorId in
+            <foreach collection="ucDoctorIdList" separator="," item="ucDoctorId" open="(" close=")">
+                #{ucDoctorId}
+            </foreach>
+        </if>
+        GROUP BY state
+    </select>
+
+    <select id="queryOnDutyWorkOrderNum" resultType="cn.strong.letao.work.order.model.dto.BelongWorkOrderCountDto">
+        SELECT belong_user_id belongUserId, COUNT(1) countNum
+        from workorder_info
+        WHERE state in (100,101) and tenant_id=1 and is_deleted=0 AND belong_user_id in
+        <foreach collection="onDutyList" item="onDuty" open="(" separator="," close=")">
+            #{onDuty}
+        </foreach>
+        group by belong_user_id
+    </select>
+
+    <select id="queryExistGroup" resultType="cn.strong.letao.work.order.model.dto.AssistantGroupDto">
+        SELECT belong_user_id belongUserId, extra_info_doctorPatientGroupId doctorPatientGroupId,
+        extra_info_assistantPatientGroupId assistantPatientGroupId
+        from workorder_info
+        WHERE type=1002 and state in (100,101) and tenant_id=1 and is_deleted=0 AND belong_user_id in
+        <foreach collection="usableList" item="usable" open="(" separator="," close=")">
+            #{usable}
+        </foreach>
+    </select>
+
+    <select id="queryToBeAllocateWorkOrder" resultType="cn.strong.letao.work.order.model.WorkorderInfo">
+        SELECT id,
+               belong_user_id   belongUserId,
+               state,
+               extra_info       extraInfo,
+               type,
+               business_type as businessType,
+               parent_id     as parentId,
+               start_time as startTime
+        from workorder_info
+        WHERE state=1 and belong_user_id=0 and is_deleted=0 and tenant_id=#{tenantId}
+        order by case
+        when business_type=5 then 0
+        when business_type=10 then 0
+        when business_type=13 then 0
+        else 1 end ASC,id ASC
+        limit #{onceWorkOrderLimit}
+    </select>
+
+    <select id="queryLastPrescription" resultType="cn.strong.letao.work.order.model.WorkorderInfo">
+        select *
+        from workorder_info
+        where extra_info_ucPatientId = #{ucPatientId}
+          and extra_info_ucDoctorId = #{ucDoctorId}
+          and extra_info -> '$.erpSn' = #{erpSn}
+          and tenant_id = 1
+          and type = 1002
+          and state = 101
+          and is_deleted = 0
+          and extra_info -> '$.prescriptionId' !='null'
+        order by id desc limit 1
+    </select>
+
+    <select id="countCreateWorkOrderNum" resultType="int">
+        SELECT count(1)
+        FROM workorder_info
+        WHERE created_by = #{userId}
+          AND type = #{type}
+          and is_deleted = 0
+    </select>
+
+    <select id="queryCompleteCount"
+            resultType="cn.strong.letao.work.order.model.response.healthResponse.PersonWorkOrderNumRespDto">
+        <!--        SELECT JSON_EXTRACT(extra_info, '$.erpSn')        AS erpSn,-->
+        <!--               count(1)                                   AS num,-->
+        <!--               JSON_EXTRACT(extra_info, '$.acceptorName') as acceptorName-->
+        <!--        FROM workorder_info-->
+        <!--        WHERE is_deleted = 0-->
+        <!--          AND state = 200-->
+        <!--          AND type = 1002-->
+        <!--          AND tenant_id = 1-->
+        <!--          AND is_deleted = 0-->
+        <!--          AND complete_time &gt;= #{startTime}-->
+        <!--          AND complete_time &lt; #{endTime}-->
+        <!--          AND extra_info -> '$.erpSn' is not null-->
+        <!--        GROUP BY erpSn, acceptorName;-->
+        SELECT JSON_EXTRACT(extra_info, '$.erpSn')        AS erpSn,
+        count(1)                                   AS num
+        FROM workorder_info
+        WHERE is_deleted = 0
+        AND state = 200
+        AND type = 1002
+        AND tenant_id = 1
+        AND is_deleted = 0
+        AND complete_time &gt;= #{startTime}
+        AND complete_time &lt; #{endTime}
+        AND extra_info -> '$.erpSn' is not null
+        GROUP BY erpSn
+    </select>
+
+
+    <select id="selectTaskPage" parameterType="cn.strong.letao.work.task.pojo.UserTaskQueryReq"
+            resultType="cn.strong.letao.work.order.model.response.task.UserTaskListResp">
+        select
+        info.title,
+        info.type,
+        info.state,
+        info.id AS taskId,
+        pant.participant_id AS responsibleId,
+        info.start_time AS startTime
+        FROM workorder_info info inner join task_participant pant on info.id=pant.task_id and info.system_source=2
+        where
+        info.is_deleted=0
+        and pant.is_deleted=0
+        <if test="condition.createdBy !=null and condition.createdBy.size>0">
+            OR info.created_by in
+            <foreach collection="condition.createdBy" separator="," item="created" open="(" close=")">
+                #{created}
+            </foreach>
+        </if>
+        <if test="condition.responsibleBy !=null and condition.responsibleBy.size>0">
+            OR pant.participant_id in
+            <foreach collection="condition.responsibleBy" separator="," item="responsible" open="(" close=")">
+                #{responsible}
+            </foreach>
+            and pant.participant_type=1
+        </if>
+        <if test="condition.executeBy !=null and condition.executeBy.size>0">
+            OR info.belong_user_id in
+            <foreach collection="condition.executeBy" separator="," item="execute" open="(" close=")">
+                #{execute}
+            </foreach>
+        </if>
+        <if test="condition.state!=0">
+            and info.state=#{condition.state}
+        </if>
+        <if test="condition.startTime!=null and condition.endTime!=null">
+            and info.start_time between #{condition.startTime} and #{condition.endTime}
+        </if>
+        order by info.start_time desc
+    </select>
+
+    <select id="queryRecursionChildrenByParentId" resultType="cn.strong.letao.work.order.model.WorkorderInfo"
+            parameterType="java.lang.Long">
+        WITH recursive t AS (
+            SELECT id,
+                   parent_id        AS parentId,
+                   title,
+                   business_type    AS businessType,
+                   priority,
+                   state,
+                   belong_user_id   AS belongUserId,
+                   start_time       AS startTime,
+                   complete_time    AS completeTime,
+                   complete_user_id AS completeUserId,
+                   created_by       AS createdBy
+            FROM workorder_info
+            WHERE is_deleted = 0
+              and parent_id = #{taskId}
+            UNION ALL
+            SELECT a.id,
+                   a.parent_id        AS parentId,
+                   a.title,
+                   a.business_type    AS businessType,
+                   a.priority,
+                   a.state,
+                   a.belong_user_id   AS belongUserId,
+                   a.start_time       AS startTime,
+                   a.complete_time    AS completeTime,
+                   a.complete_user_id AS completeUserId,
+                   a.created_by       AS createdBy
+            FROM workorder_info a
+                     JOIN t ON a.parent_id = t.id
+        )
+        SELECT *
+        FROM t
+    </select>
+
+    <select id="selectWithoutDeleted" parameterType="java.lang.Long"
+            resultType="cn.strong.letao.work.order.model.WorkorderInfo">
+        select *
+        from workorder_info
+        where id = #{taskId}
+    </select>
+
+
+    <select id="queryParticipantLinkTaskList" resultType="cn.strong.letao.work.order.model.WorkorderInfo">
+        select wi.*, tp.participant_id, tp.participant_type
+        from workorder_info wi
+        join task_participant tp
+        on wi.id = tp.task_id
+        and tp.participant_type = #{participantType}
+        <if test="participantIds.size>0">
+            and tp.participant_id in (
+            <foreach collection="participantIds" separator="," item="id">
+                #{id}
+            </foreach>
+            );
+        </if>
+    </select>
+
+    <select id="getGroupPendingNum"
+            resultType="cn.strong.letao.work.order.model.response.workorder.GroupPendingNumRespDto">
+        select belong_user_id belongUserId, count(1) as pendingNum
+          from workorder_info
+         where state = 100
+           and source in (1, 2)
+           and belong_user_id in
+            <foreach collection="queryReq.belongUserIds" item="belongUserId" open="(" separator="," close=")">
+                #{belongUserId}
+            </foreach>
+         <if test="queryReq.type !=null">
+           and type = #{queryReq.type}
+         </if>
+           and is_deleted = 0
+         group by belong_user_id
+    </select>
+
+    <select id="getGroupToBeAllocateNum"
+            resultType="cn.strong.letao.work.order.model.response.workorder.GroupToBeAllocateNumRespDto">
+        select business_type businessType, count(1) as toBeAllocateNum
+          from workorder_info
+         where state = 1
+           and source in (1, 2)
+        <if test="queryReq.businessTypes != null and queryReq.businessTypes.size > 0">
+            and business_type in
+            <foreach collection="queryReq.businessTypes" item="businessType" open="(" separator="," close=")">
+                #{businessType}
+            </foreach>
+        </if>
+        <if test="queryReq.type != null">
+            and type = #{queryReq.type}
+        </if>
+          and is_deleted = 0
+        group by business_type
+    </select>
+
+    <select id="queryErpSnsByAllocateTag" resultType="java.lang.String">
+        SELECT DISTINCT extra_info->'$.erpSn'
+          FROM workorder_info
+         WHERE tenant_id = #{tenantId}
+           AND state in (1, 100, 101)
+           AND type = 1002
+           AND extra_info->'$.erpSn' IS NOT NULL
+           AND extra_info->'$.allocateTag' = #{allocateTag}
+           AND is_deleted = 0
+    </select>
+
+    <select id="getAnyOneId" resultType="java.lang.Long">
+        SELECT id
+          FROM workorder_info
+        use index (idx_belongUserId_modifiedOn)
+         WHERE tenant_id = #{queryReq.tenantId}
+           AND belong_user_id = #{queryReq.belongUserId}
+        <if test="queryReq.state != null">
+            and state = #{queryReq.state}
+        </if>
+        <if test="queryReq.type != null">
+            and type = #{queryReq.type}
+        </if>
+           AND is_deleted = 0 LIMIT 1
+    </select>
+    <select id="queryUntreatedWorkOrder" resultType="cn.strong.letao.work.order.model.WorkorderInfo">
+        SELECT
+        *
+        FROM
+        workorder_info
+        WHERE
+        type = 1002
+        and tenant_id = #{req.tenantId}
+        and deal_time = '1970-01-01 00:00:00'
+        <if test="req.createdOnFrom != null">
+            AND created_on &gt;= #{req.createdOnFrom}
+        </if>
+        <if test="req.createdOnTo != null">
+            AND created_on &lt;= #{req.createdOnTo}
+        </if>
+        <if test="req.businessTypes != null and req.businessTypes.size > 0">
+            and business_type in
+            <foreach collection="req.businessTypes" item="businessType" open="(" separator="," close=")">
+                #{businessType}
+            </foreach>
+        </if>
+        and state in (1,100)
+    </select>
+
+    <select id="queryToDoWorkOrderByDate" resultType="cn.strong.letao.work.order.model.response.workorder.TodoOrderInfoResp">
+        SELECT
+            w.id as workOrderId,
+            w.complete_time as completeTime,
+            w.state as workOrderStatus,
+            i.id as toDoworkOrderId
+        FROM
+            workorder_info w
+        JOIN
+            task_info i
+        ON
+            w.id = i.biz_id
+            AND i.system_id = 19
+            AND i.is_deleted = 0
+            AND w.state IN (200, 400)
+            AND w.is_deleted = 0
+        <if test="startTime != null">
+            AND w.modified_on >= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND w.modified_on &lt;= #{endTime}
+        </if>
+        <if test="beforeDayTime != null and endTime != null">
+            AND i.created_on >= #{beforeDayTime}
+            AND i.created_on &lt;= #{endTime}
+        </if>
+        WHERE
+            w.state != i.state
+    </select>
+
+</mapper>

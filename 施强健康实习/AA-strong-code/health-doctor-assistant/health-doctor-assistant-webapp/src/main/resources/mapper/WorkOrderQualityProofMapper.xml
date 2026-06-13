@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.WorkOrderQualityProofMapper">
+
+    <resultMap id="resultMap" type="com.drstrong.health.assistant.entity.WorkOrderQualityProof">
+        <id column="id" property="id" />
+        <result column="relation_workorder_id" property="relationWorkOrderId" />
+        <result column="relation_business_id" property="relationBusinessId" />
+        <result column="behavior" property="behavior" />
+        <result column="proof_urls" property="proofUrls" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="remark" property="remark" />
+        <result column="examine_status" property="examineStatus"/>
+        <result column="examine_id" property="examineId"/>
+        <result column="examine_time" property="examineTime"/>
+        <result column="operator_id" property="operatorId" />
+        <result column="operator_role" property="operatorRole" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+    <select id="getQualityProofByIds" resultMap="resultMap">
+        select id, relation_workorder_id, relation_business_id, behavior,
+               proof_urls, remark, operator_id, operator_role, created_at, created_by, changed_at, changed_by, examine_status, examine_id, examine_time
+        from workorder_quality_proof where relation_workorder_id = #{workOrderId}
+                                       and relation_business_id = #{adSubTaskId}
+                                       and behavior = #{behavior}
+                                       and operator_id = #{ucUserId}
+                                       and operator_role = #{userRole}
+                                       and del_flag = 0;
+    </select>
+
+
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.third.party.sign.mapper.ThirdPartyApiInformationMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.third.party.sign.entity.mysql.ThirdPartyApiInformationEntity">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="thirdPartyName" column="third_party_name" jdbcType="VARCHAR"/>
+            <result property="thirdPartyCode" column="third_party_code" jdbcType="VARCHAR"/>
+            <result property="thirdPartyApiKey" column="third_party_api_key" jdbcType="VARCHAR"/>
+            <result property="thirdPartyApiSecret" column="third_party_api_secret" jdbcType="VARCHAR"/>
+            <result property="thirdPartyEnable" column="third_party_enable" jdbcType="TINYINT"/>
+            <result property="uriPattern" column="uri_pattern" jdbcType="VARCHAR"/>
+            <result property="expireTime" column="expire_time" jdbcType="TIMESTAMP"/>
+            <result property="remarks" column="remarks" jdbcType="VARCHAR"/>
+            <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="changedBy" column="changed_by" jdbcType="BIGINT"/>
+            <result property="changedAt" column="changed_at" jdbcType="TIMESTAMP"/>
+            <result property="delFlag" column="del_flag" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,third_party_name,third_party_code,
+        third_party_api_key,third_party_api_secret,third_party_enable,
+        uri_pattern,expire_time,remarks,
+        created_by,created_at,changed_by,
+        changed_at,del_flag
+    </sql>
+</mapper>

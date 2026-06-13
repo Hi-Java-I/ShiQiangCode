@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ActivityRecordMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.activity.ActivityRecord">
+          <id column="id" property="id" />
+          <result column="activity_template_id" property="activityTemplateId" />
+          <result column="activity_template_name" property="activityTemplateName" />
+          <result column="activity_type" property="activityType" />
+          <result column="agency_id" property="agencyId" />
+          <result column="da_plan_id" property="daPlanId" />
+          <result column="recommend_id" property="recommendId" />
+          <result column="serial_number" property="serialNumber" />
+          <result column="doctor_id" property="doctorId" />
+          <result column="patient_id" property="patientId" />
+          <result column="uc_doctor_id" property="ucDoctorId" />
+          <result column="uc_patient_id" property="ucPatientId" />
+          <result column="doctor_name" property="doctorName" />
+          <result column="patient_name" property="patientName" />
+          <result column="purchase_time" property="purchaseTime" />
+          <result column="assert_cure_time" property="assertCureTime" />
+          <result column="assert_account_time" property="assertAccountTime" />
+          <result column="cure_status" property="cureStatus" />
+          <result column="account_status" property="accountStatus" />
+          <result column="effective_status" property="effectiveStatus" />
+          <result column="prescription_id" property="prescriptionId" />
+          <result column="prescription_name" property="prescriptionName" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, activity_template_id, activity_template_name, activity_type, agency_id, da_plan_id, recommend_id, serial_number, doctor_id, patient_id, uc_doctor_id, uc_patient_id, doctor_name, patient_name, purchase_time, assert_cure_time, assert_account_time, cure_status, account_status, effective_status, prescription_id, prescription_name, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="getActivityListPage" resultType="com.naiterui.ehp.bs.recommend.vo.activity.ActivityVO">
+        SELECT
+            id,
+            purchase_time as purchaseTime,
+            cure_status AS cureStatus,
+            account_status  AS accountStatus,
+            assert_account_time AS assertAccountTime,
+            activity_type AS activityType,
+            recommend_id AS recommendId,
+            prescription_name AS prescriptionName,
+            effective_status AS effectiveStatus,
+            patient_id
+        FROM activity_record
+        <where>
+            prescription_activity_type = 0
+            AND activity_template_id != 0
+            <if test="param.activityType != null">
+                AND activity_type = #{param.activityType}
+            </if>
+            <if test="param.doctorId != null">
+                AND doctor_id = #{param.doctorId}
+            </if>
+            <if test="param.patientId != null">
+                AND patient_id = #{param.patientId}
+            </if>
+            <if test="param.accountStatus != null">
+                <choose>
+                    <when test="param.accountStatus == 3">
+                        AND account_status in (3,4)
+                    </when>
+                    <otherwise>
+                        AND account_status = #{param.accountStatus}
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY purchase_time DESC
+        <if test="param.activityType == 1">
+            ,id DESC
+        </if>
+    </select>
+
+    <select id="getActivityInfoPage" resultType="com.naiterui.ehp.bp.bo.recommend.activity.ActivityInfoBO">
+        SELECT DISTINCT
+            ar.id AS id,
+            ar.activity_type AS activityType,
+            ar.recommend_id AS recommendId,
+            ar.serial_number AS serialNumber,
+            ar.activity_template_name AS activityTemplateName,
+            ar.da_plan_id AS daPlanId,
+            ar.doctor_id AS doctorId,
+            ar.uc_doctor_id AS ucDoctorId,
+            ar.doctor_name AS doctorName,
+            ar.patient_id AS patientId,
+            ar.uc_patient_id AS ucPatientId,
+            ar.patient_name AS patientName,
+            ar.agency_id AS agencyId,
+            ar.cure_status AS cureStatus,
+            ar.account_status AS accountStatus,
+            ar.purchase_time AS purchaseTime,
+            ar.assert_cure_time AS assertCureTime,
+            ar.assert_account_time AS assertAccountTime,
+            ar.prescription_name AS prescriptionName,
+            ar.prescription_id AS prescriptionId,
+            ar.effective_status AS effectiveStatus,
+            act.template_status AS templateStatus,
+            act.begin_time AS beginTime,
+            act.end_time AS endTime,
+            pd.group_status AS groupStatus
+        FROM
+            activity_record ar
+        JOIN dr_medication_recom_detail rd ON rd.recommend_id = ar.recommend_id AND ar.activity_type = rd.prescription_type
+        JOIN activity_template act ON act.id = ar.activity_template_id
+        LEFT JOIN (
+        SELECT *,
+        ROW_NUMBER() OVER(PARTITION BY serial_number ORDER BY id DESC) AS rn
+        FROM activity_group_patient_detail
+        ) pd ON pd.activity_template_id = act.id AND pd.serial_number = ar.serial_number AND pd.rn = 1
+        <where>
+            ar.prescription_activity_type = 0
+            AND ar.activity_template_id != 0
+            <if test="param.activityTemplateId != null">
+                AND ar.activity_template_id = #{param.activityTemplateId}
+            </if>
+            <if test="param.activityType != null and param.activityType != 2">
+                AND ar.activity_type = #{param.activityType}
+            </if>
+            <if test="param.recommendId != null">
+                AND ar.recommend_id = #{param.recommendId}
+            </if>
+            <if test="param.serialNumber != null">
+                AND ar.serial_number like CONCAT('%',#{param.serialNumber},'%')
+            </if>
+            <if test="param.prescriptionName != null">
+                AND ar.prescription_name like CONCAT('%',#{param.prescriptionName},'%')
+            </if>
+            <if test="param.medicationName != null">
+                AND rd.name like CONCAT('%',#{param.medicationName},'%')
+            </if>
+            <if test="param.activityTemplateName != null">
+                AND ar.activity_template_name like CONCAT('%',#{param.activityTemplateName},'%')
+            </if>
+            <if test="param.doctorId != null">
+                AND ar.doctor_id = #{param.doctorId}
+            </if>
+            <if test="param.ucDoctorId != null">
+                AND ar.uc_doctor_id = #{param.ucDoctorId}
+            </if>
+            <if test="param.doctorName != null">
+                AND ar.doctor_name like CONCAT('%',#{param.doctorName},'%')
+            </if>
+            <if test="param.patientId != null">
+                AND ar.patient_id = #{param.patientId}
+            </if>
+            <if test="param.ucPatientId != null">
+                AND ar.uc_patient_id = #{param.ucPatientId}
+            </if>
+            <if test="param.patientName != null">
+                AND ar.patient_name like CONCAT('%',#{param.patientName},'%')
+            </if>
+            <if test="param.cureStatus != null">
+                AND ar.cure_status = #{param.cureStatus}
+            </if>
+            <if test="param.accountStatus != null">
+                AND ar.account_status = #{param.accountStatus}
+            </if>
+            <if test="param.purchaseStartTime != null">
+                AND ar.purchase_time <![CDATA[>=]]> DATE_FORMAT(#{param.purchaseStartTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.purchaseEndTime != null">
+                AND ar.purchase_time <![CDATA[<=]]> DATE_FORMAT(#{param.purchaseEndTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.assertCureStartTime != null">
+                AND ar.assert_cure_time <![CDATA[>=]]> DATE_FORMAT(#{param.assertCureStartTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.assertCureEndTime != null">
+                AND ar.assert_cure_time <![CDATA[<=]]> DATE_FORMAT(#{param.assertCureEndTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.assertAccountStartTime != null">
+                AND ar.assert_account_time <![CDATA[>=]]> DATE_FORMAT(#{param.assertAccountStartTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.assertAccountEndTime != null">
+                AND ar.assert_account_time <![CDATA[<=]]> DATE_FORMAT(#{param.assertAccountEndTime},'%Y-%m-%d %H:%i:%S')
+            </if>
+            <if test="param.templateStatus != null or param.templateStatus == 0">
+                AND act.template_status = #{param.templateStatus}
+            </if>
+            <if test="param.groupStatus != null or param.groupStatus == 0">
+                <choose>
+                    <when test="param.groupStatus == 0">
+                        AND pd.group_status = #{param.groupStatus}
+                    </when>
+                    <otherwise>
+                        AND pd.group_status != 0
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY ar.purchase_time DESC, ar.id DESC
+    </select>
+
+    <select id="getClinicalObservationInfoVOByRecommendId"
+            resultType="com.naiterui.ehp.bs.recommend.vo.activity.ClinicalObservationInfoVO">
+        select ar.recommend_id,
+               ar.cure_status,
+               ar.account_status,
+               ar.assert_account_time,
+               apr.activity_flag
+        from activity_pres_relation apr
+                 left join activity_record ar on ar.recommend_id = apr.prescription_id
+        where
+            ar.activity_template_id != 0
+            and apr.prescription_id = #{recommendId}
+    </select>
+
+    <select id="getSerialNumberListByActivityId" resultType="String">
+        SELECT DISTINCT ar.serial_number
+        FROM activity_record ar
+        JOIN activity_pres_relation apr
+        ON ar.activity_template_id = apr.activity_template_id
+        AND apr.activity_flag = 1
+        WHERE ar.activity_template_id = #{activityId}
+        AND ar.uc_doctor_id = #{ucDoctorId}
+        AND ar.uc_patient_id IN
+        <foreach collection="ucPatientIdList" item="ucPatientId" open="(" separator="," close=")">
+            #{ucPatientId}
+        </foreach>
+    </select>
+
+    <select id="getSerialNumberByActivityIdAndPatientIdAndDoctorId" resultType="String">
+        SELECT ar.serial_number
+        FROM activity_record ar
+        JOIN activity_pres_relation apr
+        ON ar.activity_template_id = apr.activity_template_id AND apr.activity_flag = 1
+        WHERE ar.activity_template_id = #{activityId}
+        AND ar.doctor_id = #{doctorId}
+        AND ar.patient_id = #{patientId}
+        ORDER BY ar.id DESC
+        LIMIT 1
+    </select>
+
+    <select id="getSerialNumberListByActivityIdAndPatientIdsAndDoctorId" resultType="com.naiterui.ehp.bp.domain.group.PatientActGroupRelavantRecomInfoVO">
+        SELECT
+        ar.serial_number AS serialNumber,
+        ar.patient_id AS patientId,
+        ar.doctor_id AS doctorId,
+        ar.activity_template_id AS activityId
+        FROM activity_record ar
+        JOIN (
+            SELECT patient_id AS patientId,
+            MAX(tempar.id) AS maxId
+            FROM activity_record tempar
+            JOIN activity_pres_relation apr
+            ON tempar.activity_template_id = apr.activity_template_id
+            AND apr.activity_flag = 1
+            WHERE tempar.patient_id IN
+            <foreach collection="patientIdList" item="patientId" open="(" separator="," close=")">
+                #{patientId}
+            </foreach>
+            AND tempar.doctor_id = #{doctorId}
+            AND tempar.activity_template_id = #{activityId}
+            GROUP BY tempar.patient_id
+            ORDER BY NULL
+        ) temp ON temp.maxId = ar.id
+    </select>
+
+</mapper>

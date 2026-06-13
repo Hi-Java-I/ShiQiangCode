@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.mall.product.WesternMedicineMapper">
+
+    <update id="updateBackstageCategoryId">
+        update
+        pms_western_medicine
+        set backstage_category_id = #{backstageCategoryId},
+        changed_at = now()
+        where medicine_code in
+        <foreach collection="medicineCodeList" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyDrPatientRemarknameMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyDrPatientRemarkname">
+        <id column="id" property="id" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="remark_name" property="remarkName" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="gender" property="gender" />
+        <result column="age" property="age" />
+        <result column="phone" property="phone" />
+        <result column="address" property="address" />
+        <result column="edited" property="edited" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, doctor_id, patient_id, remark_name, created_at, changed_at, gender, age, phone, address, edited, created_by, changed_by, version, uc_doctor_id, uc_patient_id
+    </sql>
+
+</mapper>

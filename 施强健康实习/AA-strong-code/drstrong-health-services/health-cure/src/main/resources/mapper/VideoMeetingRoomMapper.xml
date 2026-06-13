@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.VideoMeetingRoomMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.VideoMeetingRoom">
+        <id column="id" property="id" />
+        <result column="room_id" property="roomId" />
+        <result column="biz_type" property="bizType" />
+        <result column="biz_id" property="bizId" />
+        <result column="room_name" property="roomName" />
+        <result column="room_type" property="roomType" />
+        <result column="max_member_count" property="maxMemberCount" />
+        <result column="schedule_start_time" property="scheduleStartTime" />
+        <result column="schedule_end_time" property="scheduleEndTime" />
+        <result column="actual_start_time" property="actualStartTime" />
+        <result column="actual_end_time" property="actualEndTime" />
+        <result column="is_video_disabled" property="isVideoDisabled" />
+        <result column="is_audio_disabled" property="isAudioDisabled" />
+        <result column="is_message_disabled" property="isMessageDisabled" />
+        <result column="is_screen_sharing_disabled" property="isScreenSharingDisabled" />
+        <result column="is_cloud_recording_disabled" property="isCloudRecordingDisabled" />
+        <result column="is_seat_enabled" property="isSeatEnabled" />
+        <result column="max_seat_count" property="maxSeatCount" />
+        <result column="take_seat_mode" property="takeSeatMode" />
+        <result column="is_password_enabled" property="isPasswordEnabled" />
+        <result column="password" property="password" />
+        <result column="room_status" property="roomStatus" />
+        <result column="custom_info" property="customInfo" />
+        <result column="version" property="version" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, room_id, biz_type, biz_id, room_name, room_type, max_member_count, schedule_start_time, schedule_end_time, actual_start_time, actual_end_time, is_video_disabled, is_audio_disabled, is_message_disabled, is_screen_sharing_disabled, is_cloud_recording_disabled, is_seat_enabled, max_seat_count, take_seat_mode, is_password_enabled, password, room_status, custom_info, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+</mapper>

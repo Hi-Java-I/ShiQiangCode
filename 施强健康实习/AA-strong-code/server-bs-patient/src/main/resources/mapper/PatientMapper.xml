@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.PatientMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        , party_user_id, open_id, union_id, app_open_id, qlk_id, `name`, status, gender, age, city_id, phone, token, height, weight, created_at as createAt, head_url, account_status, nick_name, marital_status, recom_doctor, old_id, label_type, regist_source, cancel, cancel_at, `type`, first_case_tag, device_sn as deviceSN, model, ip, login_addr, id_card, birthday, changed_at, agency_id, uc_user_id, encrypt_mobile, encrypt_id_card
+    </sql>
+
+    <select id="getPatientByOpenId" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        open_id = #{openId} limit 1;
+    </select>
+
+    <select id="getPatientByUnionId" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        union_id = #{unionId} limit 1;
+    </select>
+
+    <select id="getByPhone" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        encrypt_mobile = #{phoneNum} limit 1;
+    </select>
+
+    <select id="getPatientByUcUserId" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        uc_user_id = #{ucUserId}
+        order by agency_id desc
+        limit 1;
+    </select>
+
+    <select id="queryPatientByIds" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+            uc_user_id in
+        <foreach collection="ucUserIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="getPatientByUcUserIdAndAgencyId" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        uc_user_id = #{ucUserId}
+        and agency_id = #{agencyId} limit 1;
+    </select>
+
+    <select id="getByPhoneAndAgencyId" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where
+        encrypt_mobile = #{phoneNum}
+        and agency_id = #{agencyId} limit 1;
+    </select>
+
+    <select id="getLoginCount" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        SELECT count(1)
+        FROM uc_login_info uli
+        WHERE uli.account_type = 1
+          AND uli.platform_type = 2
+          and uli.user_id =#{ucPatientId}
+    </select>
+
+    <select id="getCountByUcUserId" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        SELECT count(1)
+        FROM patient
+        WHERE uc_user_id = #{ucPatientId}
+          AND cancel != 2;
+    </select>
+    <select id="getByPhones" resultType="com.naiterui.ehp.bp.domain.Patient">
+        select
+        <include refid="Base_Column_List"></include>
+        from patient
+        where encrypt_mobile in
+        <foreach collection="patientPhoneNums" item="phoneNum" open="(" separator="," close=")">
+        #{phoneNum}
+        </foreach>
+    </select>
+    <select id="getPatientPoolList" resultType="com.naiterui.ehp.bp.domain.pool.PatientPoolVO">
+        SELECT
+            p.id patientId,
+            p.uc_user_id ucPatientId,
+            p.name patientName,
+            p.agency_id agencyId,
+            uxi.nick_name nickName,
+            p.phone patientPhone,
+            DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i:%s') as createAt,
+            p.STATUS STATUS,
+            p.cancel cancel
+        FROM
+            patient p
+            LEFT JOIN uc_weixin_info uxi ON p.uc_user_id = uxi.user_id
+        WHERE account_status = 0 AND p.uc_user_id != 0
+            <if test="patientPoolParam.startTime != null and patientPoolParam.endTime != null">
+                AND p.created_at BETWEEN #{patientPoolParam.startTime} and #{patientPoolParam.endTime}
+            </if>
+            <if test="patientPoolParam.ucPatientId != null and patientPoolParam.ucPatientId.size() != 0">
+                AND p.uc_user_id in
+                <foreach collection="patientPoolParam.ucPatientId" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="patientPoolParam.patientName != null and patientPoolParam.patientName != ''">
+                AND p.name LIKE CONCAT('%', #{patientPoolParam.patientName}, '%')
+            </if>
+            <if test="patientPoolParam.status != null">
+                AND p.status = #{patientPoolParam.status}
+            </if>
+            <if test="patientPoolParam.cancel != null">
+                AND p.cancel = #{patientPoolParam.cancel}
+            </if>
+        ORDER BY
+            p.created_at DESC
+    </select>
+    <select id="getPatientPoolListByDoctorIds" resultType="com.naiterui.ehp.bp.domain.pool.PatientPoolVO">
+        SELECT
+            p.id patientId,
+            p.uc_user_id ucPatientId,
+            p.NAME patientName,
+            p.phone patientPhone,
+            p.agency_id agencyId,
+            d.id doctorId,
+            d.uc_user_id ucDoctorId,
+            d.NAME doctorName,
+            d.phone doctorPhone,
+            bui.id AS bdId,
+            bui.uc_user_id AS ucBdId,
+            bui.user_name AS bdName,
+            bui.phone AS bdPhone,
+            DATE_FORMAT(p.created_at, '%Y-%m-%d %H:%i:%s') as createAt
+        FROM
+            patient p
+            RIGHT JOIN patient_personal_doctor ppd ON p.id = ppd.patient_id
+            LEFT JOIN bs_user_doctor bud ON bud.doctor_id = ppd.doctor_id AND bud.ud_status = 0
+            LEFT JOIN bs_user_info bui ON bui.id = bud.business_id AND bui.account_status = 0
+            LEFT JOIN doctor d ON d.id = ppd.doctor_id
+        WHERE
+            p.account_status = 0 AND p.uc_user_id != 0
+            <if test="patientPoolParam.ucPatientId != null and patientPoolParam.ucPatientId.size() != 0">
+                AND p.uc_user_id in
+                <foreach collection="patientPoolParam.ucPatientId" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="patientPoolParam.doctorId != null and patientPoolParam.doctorId.size() != 0">
+                AND d.id in
+                <foreach collection="patientPoolParam.doctorId" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="patientPoolParam.doctorName != null and patientPoolParam.doctorName != ''">
+                AND d.name LIKE CONCAT('%', #{patientPoolParam.doctorName}, '%')
+            </if>
+        ORDER BY
+            p.created_at DESC
+    </select>
+
+    <update id="updatePatientNamePY">
+        update patient set full_name_pinyin = #{fullNamePinyin},
+                           first_name_pinyin = #{firstNamePinyin},
+                           changed_at = now()
+        where id = #{id}
+    </update>
+    <update id="updateBaseInfoById">
+        update patient
+        set name      = #{patient.name},
+            first_name_pinyin = #{patient.firstNamePinyin},
+            full_name_pinyin = #{patient.fullNamePinyin},
+            age       = #{patient.age},
+            gender    = #{patient.gender},
+            changed_at = now()
+        where id = #{patient.id}
+    </update>
+</mapper>

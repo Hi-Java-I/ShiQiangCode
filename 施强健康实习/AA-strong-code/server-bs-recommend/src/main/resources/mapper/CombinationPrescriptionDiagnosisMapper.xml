@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.combination.CombinationPrescriptionDiagnosisMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionDiagnosisEntity">
+        <id column="id" property="id" />
+        <result column="combination_id" property="combinationId" />
+        <result column="diagnosis_type" property="diagnosisType" />
+        <result column="diagnosis_id" property="diagnosisId" />
+        <result column="diagnosis_name" property="diagnosisName" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, combination_id, diagnosis_type, diagnosis_id, diagnosis_name,
+        version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+    <select id="selectNewCombinationIdByDiagnosisVOAndAgencyId" resultType="java.lang.Long">
+        SELECT DISTINCT cpd.combination_id
+        FROM combination_prescription_diagnosis cpd
+        INNER JOIN combination_prescription cp ON cpd.combination_id = cp.id
+        WHERE cp.agency_id = #{agencyId}
+        AND cp.del_flag = 0
+        AND cpd.del_flag = 0
+        AND (cpd.diagnosis_id, cpd.diagnosis_type) IN
+        <foreach collection="diagnosisVOList" item="diagnosisVO" open="(" separator="," close=")">
+            (#{diagnosisVO.id}, #{diagnosisVO.diagnosisType})
+        </foreach>
+    </select>
+
+</mapper>

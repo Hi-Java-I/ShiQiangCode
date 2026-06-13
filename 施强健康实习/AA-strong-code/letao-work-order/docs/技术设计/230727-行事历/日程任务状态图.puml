@@ -1,0 +1,31 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+title 日程任务状态图
+
+hide empty description
+[*] --> pending : 日程任务创建时
+
+
+state "已发布" as pending {
+
+
+}
+state "已完成" as finished {
+
+}
+state "已撤回" as revoke {
+
+}
+
+
+pending --> revoke : 创建人撤回任务
+
+revoke --> pending : 创建人重新编辑任务
+
+pending --> finished : 执行人完成任务
+
+
+
+
+@enduml

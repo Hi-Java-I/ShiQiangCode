@@ -1,0 +1,36 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 工单删除处理
+
+:参数校验;
+:通过工单id查询工单;
+if (工单是否存在) then (否)
+    :提示“该工单不存在”;
+    stop
+else (是)
+    if (当前登录人是否为工单创建人) then (否)
+        :提示“权限不足”;
+        stop
+    else (是)
+        if (工单状态是否为“待处理/已拒绝/已撤回/已完成”) then (否)
+            :提示“该工单暂无法处理”;
+            stop
+        else (是)
+            :逻辑删除该工单;
+            :逻辑删除工单部门数据;
+            :新增工单流程信息;
+
+            partition #lightgreen 消息处理 {
+                :删除创建人的超时待办消息和拒绝待办消息;
+                :删除接收人的待办消息和完成消息;
+            }
+        endif
+    endif
+endif
+
+stop
+
+@enduml

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.ehp.PSkuMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.ehp.entity.PSku">
+        <id column="id" property="id" />
+        <result column="product_id" property="productId" />
+        <result column="number" property="number" />
+        <result column="name" property="name" />
+        <result column="packing_spec" property="packingSpec" />
+        <result column="packing_unit" property="packingUnit" />
+        <result column="packing_unit_limit" property="packingUnitLimit" />
+        <result column="packing_unit_number" property="packingUnitNumber" />
+        <result column="spec_unit" property="specUnit" />
+        <result column="spec_value" property="specValue" />
+        <result column="specification" property="specification" />
+        <result column="total_sale" property="totalSale" />
+        <result column="sale_price" property="salePrice" />
+        <result column="weight" property="weight" />
+        <result column="status" property="status" />
+        <result column="default_sku" property="defaultSku" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="comm_attribute" property="commAttribute" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, product_id, number, name, packing_spec, packing_unit, packing_unit_limit, packing_unit_number, spec_unit, spec_value, specification, total_sale, sale_price, weight, status, default_sku, created_at, created_by, changed_at, changed_by, version, comm_attribute
+    </sql>
+
+</mapper>

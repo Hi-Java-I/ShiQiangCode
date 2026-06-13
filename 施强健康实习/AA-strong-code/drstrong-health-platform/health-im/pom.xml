@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.drstrong.health</groupId>
+        <version>2022.06-SNAPSHOT</version>
+        <artifactId>platform</artifactId>
+    </parent>
+
+    <groupId>com.drstrong.health.im</groupId>
+    <artifactId>health-im</artifactId>
+    <name>health-im</name>
+    <version>0.0.1</version>
+    <packaging>pom</packaging>
+    <description>聊天服务</description>
+
+    <modules>
+        <module>health-im-api</module>
+        <module>health-im-impl</module>
+    </modules>
+
+</project>

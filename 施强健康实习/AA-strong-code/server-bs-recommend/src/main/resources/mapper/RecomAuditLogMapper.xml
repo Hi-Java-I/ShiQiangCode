@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.RecomAuditLogMapper">
+
+
+    <insert id="batchSaveAuditLog">
+        INSERT INTO recom_audit_log (recom_id, serial_number, doctor_id, doctor_name, patient_id, patient_name, status, audit_type)
+        VALUES
+        <foreach collection="auditLogs" item="item" index="index" separator=",">
+            (#{item.recomId}, #{item.serialNumber}, #{item.doctorId}, #{item.doctorName},
+            #{item.patientId}, #{item.patientName}, #{item.status}, #{item.auditType})
+        </foreach>
+    </insert>
+
+</mapper>

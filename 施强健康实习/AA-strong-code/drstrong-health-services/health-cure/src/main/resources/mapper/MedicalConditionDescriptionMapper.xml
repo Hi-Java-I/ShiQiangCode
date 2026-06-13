@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.MedicalConditionDescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.MedicalConditionDescriptionEntity">
+        <id column="id" property="id" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="business_type" property="businessType" />
+        <result column="business_id" property="businessId" />
+        <result column="checklist_id" property="checklistId" />
+        <result column="description" property="description" />
+        <result column="add_time" property="addTime" />
+        <result column="reminder_count" property="reminderCount" />
+        <result column="add_state" property="addState" />
+        <result column="version" property="version" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uc_doctor_id, uc_patient_id, business_type, business_id, checklist_id, description, add_time, reminder_count, add_state, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+</mapper>

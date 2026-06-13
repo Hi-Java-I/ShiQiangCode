@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrStandardDiagnosisMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.DrStandardDiagnosis">
+        <id column="id" property="id"/>
+        <result column="main_code" property="mainCode"/>
+        <result column="attach_code" property="attachCode"/>
+        <result column="name" property="name"/>
+        <result column="alias" property="alias"/>
+        <result column="common_keywords" property="commonKeywords"/>
+        <result column="weight_def" property="weightDef"/>
+        <result column="weight_custom" property="weightCustom"/>
+        <result column="version" property="version"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="data_version" property="dataVersion"/>
+    </resultMap>
+
+    <sql id="BaseColumn">
+        id, main_code, attach_code, name, alias, common_keywords,weight_def, weight_custom, version, created_at, created_by, changed_at, changed_by, data_version
+    </sql>
+
+    <select id="selectDrStandardDiagnosisDTOByIds"
+            resultType="com.drstrong.health.common.dto.prescription.DrStandardDiagnosisDTO">
+        SELECT
+        <include refid="BaseColumn"/>
+        FROM dr_standard_diagnosis
+        WHERE id IN
+        <foreach collection="ids" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectIdByDiagnosisName" resultType="long" parameterType="string">
+        select id
+        from dr_standard_diagnosis
+        where name LIKE concat('%', #{diagnosisName}, '%')
+    </select>
+
+    <select id="selectDiagnosisByName" resultType="com.naiterui.ehp.bs.recommend.bean.DrStandardDiagnosis">
+        select * from dr_standard_diagnosis where data_version = 1 and name LIKE concat('%', #{searchKey}, '%')
+    </select>
+
+</mapper>

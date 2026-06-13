@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.ProductSalesMapper">
+    
+    <select id="queryProductSalesAll" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.dto.ProductSalesExcelDTO">
+        SELECT
+        a.skuId,a.skuName,a.sales,a.amount,a.recomNum,a.buyRecomNum,a.medicine_attribute_id,a.salePrice,a.warehouse_id,a.pharmacy_id,a.wpName,agency_id,agencyName
+        FROM (
+            SELECT
+            s.id                 skuId,
+            ROUND( s.sale_price / 100, 2 ) salePrice,
+            s.NAME               skuName,
+            IFNULL(k3.sales, 0)  sales,
+            IFNULL(k3.amount, 0) amount,
+            IFNULL(k3.recomNum, 0)    recomNum,
+            IFNULL(k3.num, 0)    buyRecomNum,
+            pm.medicine_attribute_id,
+            k3.warehouse_id,
+            k3.pharmacy_id,
+            (case
+            when wName!="" AND pName!="" then CONCAT(wName,",",pName)
+            when wName!="" AND pName="" then wName
+            when wName="" AND pName!="" then pName
+            end ) wpName,
+			k3.agency_id,
+            k3.agencyName
+            FROM
+        p_sku s
+        JOIN p_medicine pm ON pm.product_id = s.product_id
+        JOIN (
+        SELECT
+        t.sku_id,
+        IFNULL(sum(t.quantity), 0)  sales,
+        IFNULL(ROUND(sum(t.quantity * t.sale_price) / 100, 2), 0) amount,
+        IFNULL(count(DISTINCT t.recom_id), 0) num,
+        o.warehouse_id,
+        o.pharmacy_id,
+        <choose>
+            <when test="wpId == null">
+                GROUP_CONCAT(DISTINCT IFNULL(pw.name,"")) wName,
+                GROUP_CONCAT(DISTINCT IFNULL(pp.name,"")) pName,
+            </when>
+            <otherwise>
+                IFNULL(pw.name,"") wName,
+                IFNULL(pp.name,"") pName,
+            </otherwise>
+        </choose>
+        count(DISTINCT t.recom_id) recomNum,
+        o.agency_id,
+        <choose>
+            <when test="agencyId == null">
+                GROUP_CONCAT(DISTINCT IFNULL(cr.NAME, "桐庐施强互联网医院")) AS agencyName
+            </when>
+            <otherwise>
+                IFNULL(cr.NAME, "桐庐施强互联网医院") agencyName
+            </otherwise>
+        </choose>
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        LEFT JOIN cms_record_agency cr ON cr.id = o.agency_id
+        LEFT JOIN p_warehouse pw ON o.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON o.pharmacy_id = pp.id
+        WHERE
+        o.pay_status = 1
+        AND cancel_reason = 0
+        <if test="dateGte != '' and dateLte != ''">
+            AND spi.pay_time >= #{dateGte}
+            AND spi.pay_time <![CDATA[<]]> #{dateLte}
+        </if>
+        <if test="warehouseId != null">
+            AND warehouse_id = #{warehouseId}
+        </if>
+        <if test="pharmacyId != null">
+            AND pharmacy_id = #{pharmacyId}
+        </if>
+        <if test="agencyId != null">
+            AND o.agency_id = #{agencyId}
+        </if>
+        <if test ="wpId == null and agencyId != null">
+            GROUP BY
+            t.sku_id,o.agency_id
+        </if>
+        <if test ="wpId != null and agencyId == null">
+        GROUP BY
+        t.sku_id,
+        <if test="warehouseId != null">
+            warehouse_id
+        </if>
+        <if test="pharmacyId != null">
+            pharmacy_id
+        </if>
+        </if>
+        <if test ="wpId != null and agencyId != null">
+            GROUP BY
+            t.sku_id,
+            <if test="warehouseId != null">
+                warehouse_id,
+            </if>
+            <if test="pharmacyId != null">
+                pharmacy_id,
+            </if>
+            o.agency_id
+        </if>
+        <if test ="wpId == null and agencyId == null">
+            GROUP BY
+            t.sku_id
+        </if>
+        ) k3 ON k3.sku_id = s.id
+        ) a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <select id="getSkuHistory" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.ProductSaleHistoryPO">
+        SELECT
+         p.created_at,
+         ROUND( p.sale_price / 100, 2 ) sale_price,
+         pp.common_name skuProductName
+            FROM
+        p_sku_history p
+        LEFT JOIN p_sku ps ON ps.id = p.sku_id
+        LEFT JOIN p_product pp ON ps.product_id = pp.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

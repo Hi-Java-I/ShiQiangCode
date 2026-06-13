@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.supervision.mapper.SqlMapper">
+    <select id="getConsultDoPa" resultType="com.naiterui.ehp.bs.cms.modules.supervision.po.ConsultPO">
+        SELECT
+            cs.id bussID,rui.prac_scope_approval subjectName,dt.id doctorId,dl.number doctorCertID,dt.`name` doctorName,
+            pt.name patientName,pt.age,pt.gender sex,pt.encrypt_mobile mobile,cs.start_time applyDate,cs.session_id sessionId,
+            cs.start_time startDate,IFNULL(cs.end_time,NOW()) endDate
+        FROM
+            doctor dt
+            JOIN dr_licence dl ON dt.id = dl.doctor_id
+            JOIN consult_session cs ON dt.id = cs.doctor_id
+            JOIN record_user_info rui ON dt.id = rui.user_id
+            JOIN patient pt ON cs.patient_id = pt.id
+        WHERE dt.type = 0 AND dl.type = 4
+              AND  DATE_FORMAT(cs.start_time, '%Y-%m-%d') = #{queryDate}
+    </select>
+    
+    <select id="getReferDoPa" resultType="com.naiterui.ehp.bs.cms.modules.supervision.po.ConsultPO">
+        SELECT
+        cs.id bussID,rui.prac_scope_approval subjectName,dt.id doctorId,dl.number doctorCertID,dt.`name` doctorName,
+        pt.name patientName,pt.age,pt.gender sex,pt.encrypt_mobile mobile,cs.start_time applyDate,cs.session_id sessionId,dd.id deptID,
+        dd.name deptName,pt.encrypt_id_card as id_card patientCertID,pt.id patientId,dt.id sqlDoctorId,cs.start_time startDate,cs.end_time endDate
+        FROM
+        doctor dt
+        JOIN dr_licence dl ON dt.id = dl.doctor_id
+        JOIN consult_session cs ON dt.id = cs.doctor_id
+        JOIN record_user_info rui ON dt.id = rui.user_id
+        JOIN patient pt ON cs.patient_id = pt.id
+        JOIN dr_department dd ON dt.department_id = dd.id
+        WHERE dt.type = 0 AND dl.type = 4
+        AND  DATE_FORMAT(cs.start_time, '%Y-%m-%d') = #{queryDate}
+    </select>
+
+    <!-- 该代码暂时没有地方使用，如果要使用，请加上 data_version 的查询条件  -->
+    <select id="queryDiagnosisCode" resultType="java.lang.String">
+        SELECT main_code FROM `dr_standard_diagnosis` WHERE name = #{name}
+    </select>
+    
+    <select id="getRecipes" resultType="com.naiterui.ehp.bs.cms.modules.supervision.vo.RecipeIndicatorsReq">
+        SELECT
+            DISTINCT 
+            dmr.id recommid,
+            dmr.diagnosis originalDiagnosis,
+            cs.id bussID,
+            rui.prac_scope_approval subjectName,
+            dd.id deptID,
+            dd.name deptName,
+            dt.id doctorId,
+            dt.id sqlDoctorId,
+            dl.number doctorCertID,
+            dt.`name` doctorName,
+            pc.license_url auditDoctorId,
+            pc.card_no auditDoctorCertID,
+            pc.NAME auditDoctor,
+            1 AS patientCardType,
+            pt.id patientId,
+            pt.encrypt_id_card patientCertID,
+            pt.NAME patientName,
+            pt.age,
+            pt.gender sex,
+            pt.encrypt_mobile mobile,
+            dmr.serial_number recipeUniqueID,
+            dmr.id recipeID,
+            1 AS rationalFlag,
+            "审核通过" AS rationalDrug,
+            rd.icdCode,
+            rd.icdName,
+            dmr.created_at datein,
+            86400000 AS effectivePeriod,
+            dmr.created_at startDate,
+            dmr.expire_at endDate,
+            rt.totalFee,
+            IF(dmr.status = 1,1,0) isPay,
+            NOW() UploadTime,
+            ral.created_at checkDate,
+            prescription_photo_url CAInfo
+        FROM
+            doctor dt
+            JOIN dr_medication_recom dmr ON dmr.doctor_id = dt.id
+            JOIN dr_medication_recom_detail dmrd ON dmrd.recommend_id = dmr.id
+            JOIN recomm_prescription rp ON dmr.id = rp.recommend_id AND rp.type = 2
+            JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+            JOIN patient pt ON dmr.patient_id = pt.id
+            JOIN consult_session cs ON cs.id = dmr.session_id
+            JOIN pharmacist pc ON ral.pharmacist_id = pc.id
+            JOIN dr_licence dl ON dt.id = dl.doctor_id
+            JOIN record_user_info rui ON dt.id = rui.user_id
+            JOIN dr_department dd ON dt.department_id = dd.id
+            JOIN
+            (SELECT recommend_id,REPLACE(GROUP_CONCAT(diagnosis_id),",","|") icdCode,REPLACE(GROUP_CONCAT(name),",","|") icdName  FROM
+                dr_medication_recom_diagnosis where prescription_type = 0
+            GROUP BY recommend_id
+            )rd ON dmr.id = rd.recommend_id
+            JOIN
+            (
+                SELECT recommend_id,ROUND(sum(quantity * sale_price) / 100, 2) totalFee FROM dr_medication_recom_detail
+                where prescription_type = 0 GROUP BY recommend_id
+            )rt ON dmr.id = rt.recommend_id
+
+        WHERE
+            dmrd.prescription_type = 0 and dt.type = 0 AND dl.type = 4 AND DATE_FORMAT(dmr.created_at, '%Y-%m-%d') = #{queryDate}
+    </select>
+    
+    <select id="querySku" resultType="com.naiterui.ehp.bs.cms.modules.supervision.vo.RecipeDetailIndicatorsReq">
+        SELECT
+            dmr.recommend_id recommendId,ps.number drcode,ps.name drname,ps.packing_spec drmodel,dmr.usage_method admission,CONCAT(ROUND(dmr.dosage_cycle,0),dmr.dosage_cycle_unit,dmr.dosage_count,"次") frequency,dmr.each_dosage_count dosage,dmr.each_dose_unit drunit,dmr.quantity * ps.packing_unit_number dosageTotal, dmr.each_dose_unit doseUnit,dosage_cycle useDays,
+            IF(pp.nmpa_type=1,0,1) otcFlag
+        FROM
+            dr_medication_recom_detail dmr
+            JOIN p_sku ps ON ps.id = dmr.sku_id
+            JOIN p_product pp ON pp.id = ps.product_id
+        WHERE dmr.prescription_type = 0
+        and recommend_id IN
+        <foreach collection="recomIdList" item="recomId" open="(" separator="," close=")">
+            #{recomId}
+        </foreach>
+    </select>
+    
+    <select id="queryRecomSaleRecord" resultType="com.naiterui.ehp.bs.cms.modules.supervision.vo.RecipeVerificationIndicatorsReq">
+        SELECT
+            dmr.session_id bussID,dmr.serial_number recipeUniqueID,dmr.id recipeID,0 AS deliveryType,expire_at VerificationTime,"桐庐施强医院" deliveryFirm,"邵珺" deliveryPeople,rt.totalFee,IF(dmr.status = 1,1,0) isPay
+        FROM
+            dr_medication_recom dmr
+            JOIN
+            (
+                SELECT recommend_id,ROUND(sum(quantity * sale_price) / 100, 2) totalFee FROM dr_medication_recom_detail
+                 where prescription_type = 0 GROUP BY recommend_id
+            )rt ON dmr.id = rt.recommend_id
+            JOIN doctor dt ON dt.id =  dmr.doctor_id
+        WHERE DATE_FORMAT(dmr.created_at, '%Y-%m-%d') = #{queryDate}
+        AND dt.type = 0
+    </select>
+    
+    <select id="queryBusinessInfo" resultType="com.naiterui.ehp.bs.cms.modules.supervision.vo.BussAfterInfoReq">
+        SELECT
+            cs.id bussID,
+            cs.session_id evaluateID,
+            1 AS businessType,
+            dd.name deptName,
+            dt.id doctorId,
+            dl.number doctorCertID,
+            dt.`name` doctorName,
+            pt.name evaluationPeople
+        FROM
+            doctor dt
+            JOIN consult_session cs ON dt.id = cs.doctor_id
+            JOIN record_user_info rui ON dt.id = rui.user_id
+            JOIN patient pt ON cs.patient_id = pt.id
+            JOIN dr_licence dl ON dt.id = dl.doctor_id
+            JOIN dr_department dd ON dt.department_id = dd.id
+        WHERE dt.type = 0 AND dl.type = 4
+              AND  DATE_FORMAT(cs.start_time, '%Y-%m-%d') = #{queryDate}
+    </select>
+</mapper>

@@ -1,0 +1,34 @@
+spring:
+  profiles:
+    include: apollo
+  main:
+    allow-bean-definition-overriding: true
+  jackson:
+    #日期格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      #格式化输出
+      indent_output: true
+      #忽略无法转换的对象
+      fail_on_empty_beans: false
+    deserialization:
+      #允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+    parser:
+      #允许出现特殊字符和转义符
+      allow_unquoted_control_chars: true
+      #允许出现单引号
+      allow_single_quotes: true
+
+app:
+  id: health-mall-order
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    # 供应链四期使用 order.db2
+    namespaces: common,config,cache,mq,order.db2,quartz,hhjk.invoice,hhjk.log,hhjk.log4j2-spring.xml,hhjk.arthas
+    eagerLoad:
+      enabled: true
+

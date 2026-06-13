@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.activity.mapper.ActivityGroupPatientDetailMapper">
+
+    <select id="listActivityGroup" resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityGroupInfoVO">
+        select
+            agpd.id as activityGroupPatientDetailId,
+            agpd.activity_template_id as activityTemplateId,
+            act.activity_template_name as activityTemplateName,
+            act.activity_group_name as activityGroupName,
+            agpd.doctor_id as doctorId,
+            agpd.patient_id as patientId,
+            agpd.uc_patient_id as ucPatientId,
+            fup.id as followupPlanId,
+            d.name as doctorName,
+            agpd.grouping_mode as groupingMode,
+            (case
+                when p.name != '' then CONCAT(p.name,' / ',p.nick_name)
+                else CONCAT('-- / ', p.nick_name)
+            end) as patientName,
+            agpd.effective as effective,
+            case agpd.group_status
+                when 0 then 0
+                else -1
+                end
+            as groupStatus,
+        agpd.case_status as caseStatus,
+        agpd.join_group_at as joinGroupTime,
+        agpd.quit_group_at as quitGroupTime,
+        ar.purchase_time as purchaseTime,
+            (case
+                when act.template_status = 1 then 3
+                when now() > act.end_time then 2
+                when act.begin_time > now() then 0
+                else 1
+            end) as activityStatus
+        from activity_group_patient_detail agpd
+        join patient p on agpd.patient_id = p.id
+        join doctor d on agpd.doctor_id = d.id
+        join activity_template act ON act.id = agpd.activity_template_id
+        left join follow_up_plan fup  on agpd.serial_number = fup.serial_number and fup.serial_number != '' and fup.activity_flag = 1
+        left join activity_record ar on ar.serial_number = agpd.serial_number and ar.serial_number != ''
+        <where>
+            agpd.activity_template_id = #{param.activityTemplateId}
+            <if test="param.doctorId != null">
+                and agpd.doctor_id = #{param.doctorId}
+            </if>
+            <if test="param.patientId != null">
+                and agpd.patient_id = #{param.patientId}
+            </if>
+            <if test="param.doctorName != null and param.doctorName != ''">
+                and d.name like CONCAT('%',#{param.doctorName},'%')
+            </if>
+            <if test="param.patientName != null and param.patientName != ''">
+                and
+                (
+                p.name like CONCAT('%',#{param.patientName},'%')
+                or
+                p.nick_name like CONCAT('%',#{param.patientName},'%')
+                )
+            </if>
+            <if test="param.effective != null">
+                and agpd.effective = #{param.effective}
+            </if>
+            <if test="param.caseStatus != null">
+                and agpd.case_status = #{param.caseStatus}
+            </if>
+            <if test="param.groupStatus != null and param.groupStatus == 0">
+                and agpd.group_status = 0
+            </if>
+            <if test="param.groupStatus != null and param.groupStatus != 0">
+                and agpd.group_status != 0
+            </if>
+        </where>
+        order by agpd.join_group_at desc
+    </select>
+    <select id="listActivityGroupWithoutPage" resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityGroupInfoVO">
+        select
+            agpd.id as activityGroupPatientDetailId,
+            agpd.activity_template_id as activityTemplateId,
+            act.activity_template_name as activityTemplateName,
+            agpd.doctor_id as doctorId,
+            agpd.patient_id as patientId,
+            d.name as doctorName,
+            agpd.grouping_mode as groupingMode,
+            (case
+                when p.name != '' then CONCAT(p.name,' / ',p.nick_name)
+                else CONCAT('-- / ', p.nick_name)
+            end) as patientName,
+            agpd.effective as effective,
+            case agpd.group_status
+                when 0 then 0
+                else -1
+                end
+            as groupStatus,
+            agpd.case_status as caseStatus,
+            agpd.join_group_at as joinGroupTime,
+            agpd.quit_group_at as quitGroupTime,
+            ar.purchase_time as purchaseTime,
+            (case
+            when act.template_status = 1 then 3
+            when now() > end_time then 2
+            when begin_time > now() then 0
+            else 1
+            end) as activityStatus
+        from activity_group_patient_detail agpd
+        join patient p on agpd.patient_id = p.id
+        join doctor d on agpd.doctor_id = d.id
+        join activity_template act ON act.id = agpd.activity_template_id
+        left join activity_record ar on ar.serial_number = agpd.serial_number and ar.serial_number != ''
+        <where>
+            agpd.activity_template_id = #{param.activityTemplateId}
+            <if test="param.doctorId != null">
+                and agpd.doctor_id = #{param.doctorId}
+            </if>
+            <if test="param.patientId != null">
+                and agpd.patient_id = #{param.patientId}
+            </if>
+            <if test="param.doctorName != null and param.doctorName != ''">
+                and d.name like CONCAT('%',#{param.doctorName},'%')
+            </if>
+            <if test="param.patientName != null and param.patientName != ''">
+                and
+                (
+                p.name like CONCAT('%',#{param.patientName},'%')
+                or
+                p.nick_name like CONCAT('%',#{param.patientName},'%')
+                )
+            </if>
+            <if test="param.effective != null">
+                and agpd.effective = #{param.effective}
+            </if>
+            <if test="param.caseStatus != null">
+                and agpd.case_status = #{param.caseStatus}
+            </if>
+            <if test="param.groupStatus != null and param.groupStatus == 0">
+                and agpd.group_status = 0
+            </if>
+            <if test="param.groupStatus != null and param.groupStatus != 0">
+                and agpd.group_status != 0
+            </if>
+        </where>
+        order by agpd.join_group_at desc
+    </select>
+</mapper>

@@ -1,0 +1,17 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 工单新增处理
+
+:参数校验;
+:新增工单基本信息;
+:新增工单部门信息;
+:新增工单流程信息;
+partition #lightgreen 消息处理 {
+    :给接收人发送待办消息;
+}
+stop
+
+@enduml

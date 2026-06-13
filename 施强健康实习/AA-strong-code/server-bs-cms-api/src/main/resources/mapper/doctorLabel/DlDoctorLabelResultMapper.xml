@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.DlDoctorLabelResultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelResultEntity">
+        <id column="id" property="id" />
+        <result column="label_id" property="labelId" />
+        <result column="label_type" property="labelType" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="doctor_name" property="doctorName" />
+        <result column="doctor_phone" property="doctorPhone" />
+        <result column="label_date" property="labelDate" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, label_id, label_type, uc_doctor_id, doctor_id, doctor_name, doctor_phone, label_date, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="selectDoctorLabelList" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelResultEntity">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dl_doctor_label_result
+        WHERE label_date = #{labelDate}
+    </select>
+
+    <select id="selectByLabelId" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelResultEntity">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dl_doctor_label_result
+        WHERE label_id = #{labelId}
+    </select>
+
+    <select id="selectDoctorLabelCount" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM dl_doctor_label_result
+        WHERE doctor_id = #{doctorId}
+          AND label_id = #{labelId}
+    </select>
+
+    <select id="queryDoctorLabelPage" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.DoctorInfoVO">
+        SELECT DISTINCT
+        ddlr.doctor_id AS doctorId,
+        ddlr.uc_doctor_id AS ucDoctorId,
+        ddlr.doctor_name AS doctorName,
+        CONCAT(LEFT(ddlr.doctor_phone, 3), '****', RIGHT(ddlr.doctor_phone, 4)) AS doctorPhone,
+        IFNULL(dh.name, '') AS hospitalName,
+        label_date AS createdAt,
+        ddlh.operated_by_name AS createdBy
+        FROM dl_doctor_label_result ddlr
+        LEFT JOIN doctor d ON ddlr.doctor_id = d.id
+        LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+        LEFT JOIN dl_doctor_label_history ddlh ON ddlr.label_id = ddlh.label_id
+        AND ddlr.doctor_id = ddlh.doctor_id
+        AND ddlr.created_by = ddlh.operated_by_name
+        WHERE ddlr.label_id = #{request.labelId}
+        <if test="request.doctorName != null and request.doctorName != ''">
+            and d.name like CONCAT('%',#{request.doctorName},'%')
+        </if>
+        <if test="request.doctorId != null and request.doctorId != ''">
+            and d.id = #{request.doctorId}
+        </if>
+        <if test="request.createdBegin != null">
+            AND ddlr.label_date >= #{request.createdBegin}
+        </if>
+        <if test="request.createdEnd != null">
+            AND ddlr.label_date <![CDATA[<=]]> #{request.createdEnd}
+        </if>
+        ORDER BY label_date,ddlr.id DESC
+    </select>
+    <select id="getByLabelId" resultType="java.lang.Long">
+        select doctor_id  from dl_doctor_label_result
+        where label_id in
+        <foreach item="labelId" collection="labels" open="(" separator="," close=")">
+            #{labelId}
+        </foreach>
+        group by doctor_id having count(doctor_id)>=#{size}
+    </select>
+    <select id="getCountByLabelType" resultType="java.lang.Integer">
+        select count(*) from dl_doctor_label_result
+        where label_type = #{labelType}
+    </select>
+    <select id="getCountByLabelId" resultType="java.lang.Integer">
+        select count(*) from dl_doctor_label_result
+        where label_id = #{labelId}
+    </select>
+    <select id="getUcDoctorIdsByLabelId" resultType="java.lang.Long">
+        select distinct uc_doctor_id from dl_doctor_label_result
+        where label_id in
+        <foreach item="labelId" collection="labels" open="(" separator="," close=")">
+            #{labelId}
+        </foreach>
+    </select>
+
+    <delete id="batchDelete">
+        DELETE FROM dl_doctor_label_result
+        WHERE label_id = #{dto.labelId}
+        AND doctor_id IN
+        <foreach collection="dto.doctorIdList" item="doctorId" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBy">
+        DELETE FROM dl_doctor_label_result
+        WHERE label_id = #{dto.labelId}
+    </delete>
+
+    <delete id="batchDeleteByIdList">
+        DELETE FROM dl_doctor_label_result
+        WHERE id IN
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsertList">
+        <foreach collection="list" item="o" separator=";">
+            INSERT INTO dl_doctor_label_result
+            (label_id, label_type, uc_doctor_id, doctor_id, doctor_name, doctor_phone, label_date, created_by, changed_by)
+            VALUES
+            (#{o.labelId}, #{o.labelType}, #{o.ucDoctorId}, #{o.doctorId}, #{o.doctorName}, #{o.doctorPhone}, #{o.labelDate}, #{o.createdBy},#{o.changedBy})
+        </foreach>
+    </insert>
+
+    <update id="batchUpdateList" parameterType="java.util.List">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            update dl_doctor_label_result
+            <set>
+                doctor_name = #{item.doctorName,jdbcType=VARCHAR},
+                doctor_phone = #{item.doctorPhone,jdbcType=VARCHAR}
+            </set>
+            where doctor_id = #{item.doctorId,jdbcType=BIGINT}
+            and label_id = #{item.labelId,jdbcType=VARCHAR}
+        </foreach>
+    </update>
+
+</mapper>

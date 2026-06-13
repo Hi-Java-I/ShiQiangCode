@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.ProductApplyMapper">
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ProductApplyVO">
+        SELECT t.* FROM p_product_apply t
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <update id="updateStatusById">
+    	update p_product_apply set `status` = #{status} where id = #{applyId}
+    </update>
+    
+    <update id="updateStatusAndRemarkById">
+    	update p_product_apply set `status` = #{status}, check_remark = #{checkRemark}, check_at = NOW() where id = #{applyId}
+    </update>
+
+</mapper>

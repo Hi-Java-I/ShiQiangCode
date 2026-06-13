@@ -1,0 +1,23 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 192.168.21.202:8848
+#rocketmq:
+#  nameServer: 192.168.21.202:9876
+#  producer:
+#    group: imCallBack
+#
+#logging:
+#  config: classpath:log4j2-test2.xml
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

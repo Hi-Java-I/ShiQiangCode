@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.uaa.mapper.BsUserInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.uaa.domain.BsUserInfo">
+        <id column="id" property="id" />
+        <result column="user_name" property="userName" />
+        <result column="phone" property="phone" />
+        <result column="erp_id" property="erpId" />
+        <result column="department_id" property="departmentId" />
+        <result column="company_id" property="companyId" />
+        <result column="title_id" property="titleId" />
+        <result column="account_status" property="accountStatus" />
+        <result column="resignation_time" property="resignationTime" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="flag" property="flag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_name, phone, erp_id, department_id, company_id, title_id, account_status, resignation_time, created_at, created_by, changed_by, changed_at, uc_user_id, flag
+    </sql>
+    <update id="updateCompanyIdById">
+        update bs_user_info set company_id = #{companyId} where id =#{id};
+    </update>
+    <select id="selectAccountStatusByErpId" resultType="java.lang.Integer">
+        select account_status from bs_user_info WHERE erp_id = #{erpId} limit 1;
+    </select>
+    <select id="selectUcUserByErpId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info WHERE erp_id = #{erpId} limit 1;
+    </select>
+    <select id="selectErpIdByUcUserId" resultType="java.lang.String">
+        select
+            erp_id
+        from bs_user_info WHERE uc_user_id = #{ucUserId} limit 1;
+    </select>
+    <select id="selectUcUserByUcUserId" resultType="com.drstrong.health.uaa.domain.BsUserInfo">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_info WHERE uc_user_id = #{ucUserId} limit 1;
+    </select>
+
+
+</mapper>

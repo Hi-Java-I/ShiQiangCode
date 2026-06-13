@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ChineseMedicineMapper">
+
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.medicine.ChineseMedicine">
+        <id column="id" property="id" />
+        <result column="item_no" property="itemNo" />
+        <result column="code" property="code" />
+        <result column="name" property="name" />
+        <result column="conflict_name" property="conflictName" />
+        <result column="pinyin" property="pinyin" />
+        <result column="group_id" property="groupId" />
+        <result column="group_name" property="groupName" />
+        <result column="coefficient" property="coefficient" />
+        <result column="max_dosage" property="maxDosage" />
+        <result column="gram_price" property="gramPrice" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="invalid" property="invalid" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, item_no, code, name, conflict_name, pinyin, group_id, group_name, coefficient, max_dosage, gram_price, created_at, created_by, changed_at, changed_by, version, invalid
+    </sql>
+
+    <select id="getMedicineCodeByIds" resultType="com.naiterui.ehp.bp.domain.medicine.ChineseMedicine">
+        select
+        <include refid="Base_Column_List"/>
+        from chinese_medicine
+        where id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

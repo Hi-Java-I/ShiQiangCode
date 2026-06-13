@@ -1,0 +1,91 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.21.3:8848
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.21.3:3306,192.168.21.3:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: strongEhp
+#    password: WgqciKVG
+#  jpa:
+#    show-sql: true
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.21.3:6379
+#    host: 192.168.21.3
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  data:
+#    mongodb:
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.3:27017,192.168.21.3:27018,192.168.21.3:27019/ehpEmr
+#      #uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.3:27017/ehpEmr
+#
+#ehp:
+#  domain:
+#    ad: http://adtest.drstrong.cn
+#    tuijian: http://tuijiantest.drstrong.cn
+#    ap: http://aptest.drstrong.cn
+#
+#file:
+#  base:
+#    prefix: ehp
+#    chat: chat
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#swagger:
+#  enabled: true
+#  title: 病历服务
+#  version: 1.0
+#  description: 病历服务接口文档
+#  base-package: com.naiterui.ehp.bs.emr.controller
+#  exclude-path: /ops/**, /error
+#  contact:
+#    name: 医疗服务研发部
+#
+#  ui-config:
+#    doc-expansion: none
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#logging:
+#  config: classpath:log4j2-test.xml
+#
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://filetest.drstrong.cn
+#      accessKey: tn-CwnT--UW1hAirRQrihKUxS5LNRBMV0Sr9d_cC
+#      secretKey: yRl_7EzwcDh2-A3Kz0Tw-crd1MtFl8gpRKMnEntk
+#      bucket: strong-health-test
+#    upload:
+#      oldServer: true
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"
+#          -
+#rocketmq:
+#  #NameServer的服务地址, 多个地址使用分号";"分隔
+#  name-server: 192.168.21.3:9876
+#  producer:
+#    #发送失败重试次数(默认2次)
+#    retry-times-when-send-failed: 3
+#    #超时时间
+#    send-message-timeout: 30000
+#    #发送组
+#    group: gid-emr-producer-test

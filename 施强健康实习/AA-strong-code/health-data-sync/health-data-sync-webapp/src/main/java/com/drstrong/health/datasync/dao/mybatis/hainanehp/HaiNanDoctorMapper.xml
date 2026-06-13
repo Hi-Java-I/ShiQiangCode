@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainanehp.HaiNanDoctorMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainanehp.entity.HaiNanDoctor">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="name" property="name" />
+        <result column="gender" property="gender" />
+        <result column="phone" property="phone" />
+        <result column="status" property="status" />
+        <result column="title_id" property="titleId" />
+        <result column="department_id" property="departmentId" />
+        <result column="custom_department" property="customDepartment" />
+        <result column="hospital_id" property="hospitalId" />
+        <result column="hospital_name" property="hospitalName" />
+        <result column="introduction" property="introduction" />
+        <result column="expertise" property="expertise" />
+        <result column="notice" property="notice" />
+        <result column="consultation_baymax" property="consultationBaymax" />
+        <result column="consultation_time" property="consultationTime" />
+        <result column="outpatien_on" property="outpatienOn" />
+        <result column="account_status" property="accountStatus" />
+        <result column="head_url" property="headUrl" />
+        <result column="city_id" property="cityId" />
+        <result column="recomm_code" property="recommCode" />
+        <result column="old_id" property="oldId" />
+        <result column="old_user_id" property="oldUserId" />
+        <result column="old_parent_id" property="oldParentId" />
+        <result column="type" property="type" />
+        <result column="partner_id" property="partnerId" />
+        <result column="seal_image_origin" property="sealImageOrigin" />
+        <result column="seal_image" property="sealImage" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="label_type" property="labelType" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="submit_audit_time" property="submitAuditTime" />
+        <result column="id_no" property="idNo" />
+        <result column="cert_no" property="certNo" />
+        <result column="record_status" property="recordStatus" />
+        <result column="is_public" property="isPublic" />
+        <result column="authorize_status" property="authorizeStatus" />
+        <result column="prac_type" property="pracType" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="flag" property="flag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, name, gender, phone, status, title_id, department_id, custom_department, hospital_id, hospital_name, introduction, expertise, notice, consultation_baymax, consultation_time, outpatien_on, account_status, head_url, city_id, recomm_code, old_id, old_user_id, old_parent_id, type, partner_id, seal_image_origin, seal_image, created_at, changed_at, label_type, created_by, changed_by, submit_audit_time, id_no, cert_no, record_status, is_public, authorize_status, prac_type, uc_user_id, flag
+    </sql>
+
+</mapper>

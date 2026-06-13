@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: health-doctor
+  profiles:
+    active: test3
+  data:
+    jpa:
+      repositories:
+        #这里使用原生hibernate ，所以先不启用jpa
+        enabled: false
+#  servlet:
+#    multipart:
+#      max-file-size: 10MB
+#      max-request-size: 50MB
+#naiterui:
+#  hibernate:
+#    showSql: false
+#    packages-to-scan:
+#      - com.naiterui.ehp.bp.domain
+#      - com.naiterui.ehp.bs.doctor.domain
+#      - com.naiterui.ehp.bs.serve.domain
+#    tx-pointcut-express: execution(* com.naiterui.ehp.bs.*.service..*.*(..))
+#  image:
+#    - type: 1
+#      name: 医生填写反馈图片
+#      basePath: /${file.base.prefix}/doctor/
+#      path: /${file.base.prefix}/doctor/images/feedback/%s
+#    - type: 2
+#      name: 医生团队头像图片
+#      basePath: /${file.base.prefix}/doctor/
+#      path: /${file.base.prefix}/doctor/images/team/%s
+#logging:
+#  pattern:
+#    dateformat: HH:mm:ss.SSS
+#
+## Mybatis配置
+#mybatis-plus:
+#  mapper-locations: classpath:mapper/*.xml
+#  #实体扫描，多个package用逗号或者分号分隔
+#  typeAliasesPackage: com.naiterui.ehp.bs.doctor.domain
+#  global-config:
+#    db-config:
+#      #逻辑删除配置
+#      logic-delete-value: 1
+#      logic-not-delete-value: 0
+#      id-type: auto
+#      field-strategy: not_null
+#      #驼峰下划线转换
+#      table-underline: true
+#    banner: false
+#  configuration:
+#    map-underscore-to-camel-case: true
+#    cache-enabled: false
+#    call-setters-on-nulls: true
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #开启sql日志
+
+app:
+  id: server-bs-doctor
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.health-doctor-mysql,hhjk.health-doctor-common,hhjk.health-doctor-mongo,hhjk.rocketmq,hhjk.redis_container,hhjk.health-doctor-mq,hhjk.health-doctor-nacos,hhjk.arthas,hhjk.third-account,hhjk.change-agency
+    eagerLoad:
+      enabled: false
+healthlog:
+  enable: false

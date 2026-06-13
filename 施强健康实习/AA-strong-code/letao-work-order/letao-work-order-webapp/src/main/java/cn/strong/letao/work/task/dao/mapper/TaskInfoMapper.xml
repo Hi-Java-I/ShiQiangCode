@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.TaskInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.task.entity.TaskInfo">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="business_type" property="businessType"/>
+        <result column="type" property="type"/>
+        <result column="priority" property="priority"/>
+        <result column="state" property="state"/>
+        <result column="sub_state" property="subState"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="system_id" property="systemId"/>
+        <result column="remark" property="remark"/>
+        <result column="belong_user_id" property="belongUserId"/>
+        <result column="complete_user_id" property="completeUserId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="timeout_time" property="timeoutTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="deal_time" property="dealTime"/>
+        <result column="duration" property="duration"/>
+        <result column="extra_info" property="extraInfo"/>
+        <result column="created_on" property="createdOn"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="modified_on" property="modifiedOn"/>
+        <result column="modified_by" property="modifiedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="tenant_id" property="tenantId"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, title, business_type, type, priority, state, sub_state, parent_id, system_id, remark, belong_user_id, complete_user_id, start_time, timeout_time, complete_time, deal_time, duration, extra_info, created_on, created_by, modified_on, modified_by, is_deleted, tenant_id
+    </sql>
+
+    <select id="selectTaskPage" parameterType="cn.strong.letao.work.task.pojo.UserTaskQueryReq"
+            resultType="cn.strong.letao.work.order.model.response.task.UserTaskListResp">
+        select
+        info.title,
+        info.type,
+        info.state,
+        info.id AS taskId,
+        pant.participant_id AS responsibleId,
+        info.start_time AS startTime
+        FROM task_info info inner join task_participant pant on info.id=pant.task_id and info.system_source=2
+        where
+        info.is_deleted=0
+        and pant.is_deleted=0
+        <if test="condition.createdBy !=null and condition.createdBy.size>0">
+            OR info.created_by in
+            <foreach collection="condition.createdBy" separator="," item="created" open="(" close=")">
+                #{created}
+            </foreach>
+        </if>
+        <if test="condition.responsibleBy !=null and condition.responsibleBy.size>0">
+            OR pant.participant_id in
+            <foreach collection="condition.responsibleBy" separator="," item="responsible" open="(" close=")">
+                #{responsible}
+            </foreach>
+            and pant.participant_type=1
+        </if>
+        <if test="condition.executeBy !=null and condition.executeBy.size>0">
+            OR info.belong_user_id in
+            <foreach collection="condition.executeBy" separator="," item="execute" open="(" close=")">
+                #{execute}
+            </foreach>
+        </if>
+        <if test="condition.state!=0">
+            and info.state=#{condition.state}
+        </if>
+        <if test="condition.startTime!=null and condition.endTime!=null">
+            and info.start_time between #{condition.startTime} and #{condition.endTime}
+        </if>
+        order by info.start_time desc
+    </select>
+
+    <select id="queryRecursionChildrenByParentId" resultType="cn.strong.letao.work.task.entity.TaskInfo"
+            parameterType="java.lang.Long">
+        WITH recursive t AS (
+            SELECT id,
+                   parent_id        AS parentId,
+                   title,
+                   business_type    AS businessType,
+                   priority,
+                   state,
+                   belong_user_id   AS belongUserId,
+                   start_time       AS startTime,
+                   complete_time    AS completeTime,
+                   complete_user_id AS completeUserId,
+                   created_by       AS createdBy
+            FROM task_info
+            WHERE is_deleted = 0
+              and parent_id = #{taskId}
+            UNION ALL
+            SELECT a.id,
+                   a.parent_id        AS parentId,
+                   a.title,
+                   a.business_type    AS businessType,
+                   a.priority,
+                   a.state,
+                   a.belong_user_id   AS belongUserId,
+                   a.start_time       AS startTime,
+                   a.complete_time    AS completeTime,
+                   a.complete_user_id AS completeUserId,
+                   a.created_by       AS createdBy
+            FROM task_info a
+                     JOIN t ON a.parent_id = t.id
+        )
+        SELECT *
+        FROM t
+    </select>
+
+    <select id="selectWithoutDeleted" parameterType="java.lang.Long"
+            resultType="cn.strong.letao.work.task.entity.TaskInfo">
+        select *
+        from task_info
+        where id = #{taskId}
+    </select>
+
+</mapper>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.SurveySendDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.SurveySendEntity">
+        <id column="id" property="id" />
+        <result column="survey_id" property="surveyId" />
+        <result column="status" property="status" />
+        <result column="plan_id" property="planId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="send_at" property="sendAt" />
+        <result column="recom_id" property="recomId" />
+        <result column="session_id" property="sessionId" />
+        <result column="plan_day" property="planDay" />
+        <result column="plan_number" property="planNumber" />
+        <result column="plan_send_id" property="planSendId" />
+        <result column="writing_at" property="writingAt" />
+        <result column="reference_at" property="referenceAt" />
+        <result column="survey_url" property="surveyUrl" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+        <result column="survey_name" property="surveyName" />
+        <result column="survey_type" property="surveyType" />
+        <result column="send_method" property="sendMethod" />
+        <result column="business_id" property="businessId" />
+        <result column="send_person" property="sendPerson" />
+        <result column="survey_score" property="surveyScore" />
+        <result column="guidance" property="guidance" />
+        <result column="guide_at" property="guideAt" />
+        <result column="writing_start" property="writingStart" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, survey_id, status, plan_id, doctor_id, patient_id, send_at, recom_id, session_id, plan_day, plan_number, plan_send_id, writing_at, reference_at, survey_url, created_at, changed_at, created_by, changed_by, version, survey_name, survey_type, send_method, business_id, send_person, survey_score, guidance, guide_at, writing_start
+    </sql>
+
+</mapper>

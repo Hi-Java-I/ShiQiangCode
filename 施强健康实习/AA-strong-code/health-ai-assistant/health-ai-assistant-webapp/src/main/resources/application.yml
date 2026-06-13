@@ -1,0 +1,137 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  application:
+    name: health-ai-assistant
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    loadbalancer:
+      enabled: true
+  ai:
+    deepseek:
+      api-key: sk-
+      base-url: https://api.deepseek.com
+      chat:
+        options:
+          model: deepseek-chat
+          top-p: 0.7
+      embedding:
+        enabled: false
+    dashscope:
+      api-key: sk-
+      chat:
+        options:
+          top-p: 0.8
+    openai:
+      api-key: strong
+      base-url: http://192.168.21.135:9621
+      chat:
+        options:
+          model: strong-general
+        completions-path: /v1/chat/completions
+    memory:
+      mysql:
+        enabled: true
+    # Chat config items
+    chat:
+      client:
+        observations:
+          # default value is false.
+          log-prompt: true
+          log-completion: true
+          include-error-logging: true
+#    mcp:
+#      client:
+#        toolcallback:
+#          enabled: true
+#        sse:
+#          connections:
+#            server1:
+#              url: http://127.0.0.1:9000
+    # tools config items
+    tools:
+      observations:
+        # default value is false.
+        include-content: true
+    # Image observation is only support openai for spring ai.
+    # image:
+    #   observations:
+    #     log-prompt: true
+    alibaba:
+      toolcalling:
+        baidu:
+          translate:
+            enabled: true
+            app-id: ${BAIDU_TRANSLATE_APP_ID}
+            secret-key: ${BAIDU_TRANSLATE_SECRET_KEY}
+          map:
+            enabled: true
+            apiKey: ${BAIDU_MAP_API_KEY}
+
+        time:
+          enabled: true
+
+        weather:
+          enabled: true
+          api-key: ${WEATHER_API_KEY}
+
+        githubtoolkit:
+          enabled: true
+          token: ${GITHUB_TOKEN}
+          owner: ${GITHUB_OWNER}
+          repository: ${GITHUB_REPOSITORY}
+
+  datasource:
+    url: jdbc:mysql://192.168.0.84:3306/ai?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowMultiQueries=true&tinyInt1isBit=false&allowLoadLocalInfile=true&allowLocalInfile=true&allowUrl
+    username: strongEhp
+    password: WgqciKVG~
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: "*"
+    endpoint:
+      health:
+        # 应用健康状态检查，携带详细新学年
+        show-details: always
+    tracing:
+      sampling:
+        # trace 采样信息，记录每个请求
+        probability: 1.0
+    health:
+      elasticsearch:
+        enabled: true
+logging:
+  config: classpath:log4j2-spring.xml
+  level:
+    root: info
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000    # 连接超时时间（毫秒）
+        readTimeout: 10000      # 读取超时时间（毫秒）
+
+health-im:
+  url: https://apitest4.drstrong.cn//health-im
+
+health-patient:
+  url: https://apitest4.drstrong.cn/health-patient
+
+health-recommend:
+  url: https://apitest4.drstrong.cn/health-recommend
+
+health-user:
+  url: https://apitest4.drstrong.cn/health-user
+
+health-cure:
+  url: https://apitest4.drstrong.cn/health-cure

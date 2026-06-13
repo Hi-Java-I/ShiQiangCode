@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.DrConsultChargeGlobalMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.DrConsultChargeGlobal">
+        <id column="id" property="id" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="firs_cure_free" property="firsCureFree" />
+        <result column="doctor_add_cure_free" property="doctorAddCureFree" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <update id="setByConsultChargeGlobalVO">
+        update dr_consult_charge_global
+        set firs_cure_free = #{chargeGlobalVO.firsCureFree},
+        doctor_add_cure_free = #{chargeGlobalVO.doctorAddCureFree}
+        where del_flag = 0
+        <if test="chargeGlobalVO.ucDoctorId != null">
+            and uc_doctor_id = #{chargeGlobalVO.ucDoctorId}
+        </if>
+        <if test="chargeGlobalVO.doctorId != null">
+            and doctor_id = #{chargeGlobalVO.doctorId}
+        </if>
+    </update>
+
+    <select id="selectByDoctorIdAndUcDoctorId" resultType="com.drstrong.health.common.vo.cure.ConsultChargeGlobalVO">
+        select doctor_id            as doctorId,
+               uc_doctor_id         as ucDoctorId,
+               firs_cure_free       as firsCureFree,
+               doctor_add_cure_free as doctorAddCureFree
+        from dr_consult_charge_global
+        where del_flag = 0
+        <if test="ucDoctorId != null">
+            and uc_doctor_id = #{ucDoctorId}
+        </if>
+        <if test="doctorId != null">
+            and doctor_id = #{doctorId}
+        </if>
+        order by id desc
+        limit 1
+    </select>
+
+    <select id="selectByDoctorIdsAndUcDoctorIds" resultType="com.drstrong.health.common.vo.cure.ConsultChargeGlobalVO">
+        select doctor_id as doctorId,
+        uc_doctor_id as ucDoctorId,
+        firs_cure_free as firsCureFree,
+        doctor_add_cure_free as doctorAddCureFree
+        from dr_consult_charge_global
+        where del_flag = 0
+        <if test="ucDoctorIds != null">
+            and uc_doctor_id in
+            <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="doctorIds != null">
+            and doctor_id in
+            <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>

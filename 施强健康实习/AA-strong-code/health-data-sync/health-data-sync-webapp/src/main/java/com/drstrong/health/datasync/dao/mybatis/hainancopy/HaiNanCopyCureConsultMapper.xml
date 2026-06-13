@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyCureConsultMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyCureConsult">
+        <id column="id" property="id" />
+        <result column="group_id" property="groupId" />
+        <result column="consult_type" property="consultType" />
+        <result column="consult_status" property="consultStatus" />
+        <result column="consult_source" property="consultSource" />
+        <result column="creator_type" property="creatorType" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="doctor_assistant_id" property="doctorAssistantId" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="free" property="free" />
+        <result column="price" property="price" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="old_patient_id" property="oldPatientId" />
+        <result column="agency_id" property="agencyId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, group_id, consult_type, consult_status, consult_source, creator_type, doctor_id, patient_id, doctor_assistant_id, start_time, end_time, free, price, created_at, created_by, changed_at, changed_by, delete_flag, old_patient_id, agency_id
+    </sql>
+
+</mapper>

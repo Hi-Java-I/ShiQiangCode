@@ -1,0 +1,35 @@
+include:
+  - local: "/.developer-vars.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/.huihui-ops-vars.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/health-multi-server-color-init.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/maven-huihui-color-multi-server.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/sonar-huihui.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/docker-image-color-multi-server.yml"
+  - remote: "https://gitlab.leke.cn/deployments/include/-/raw/master/huihui-jar-deploy-v2-color.yml"
+  - local: "/.cicd/health-gateway.yml"
+  - local: "/.cicd/health-im.yml"
+  - local: "/.cicd/health-im-msg-consumer.yml"
+  - local: "/.cicd/health-im-msg-producer.yml"
+  - local: "/.cicd/health-uaa.yml"
+  - local: "/.cicd/health-file.yml"
+  
+  
+
+variables:
+  # image group, sre define
+  REGISTRY_GROUP: "$BUSINESS_NAME"
+  # image name, sre define
+  REGISTRY_IMAGE: "${APP_NAME}:${CI_PIPELINE_ID}-${CI_COMMIT_SHORT_SHA}"
+  # k8s config, sre define
+  KUBECONFIG: "/config"
+  # k8s deployments, sre define
+  CD_REPO: "gitlab.leke.cn/deployments/${BUSINESS_NAME}/backend/${APP_NAME}.git"
+  REGISTRY_IMAGE_JAVA: '${REGISTRY_IMAGE_JAVA_GM}'
+
+stages:
+  - build init
+  - maven package
+  - build docker image
+  - deploy to dev
+  - deploy to testing
+  - deploy to prod

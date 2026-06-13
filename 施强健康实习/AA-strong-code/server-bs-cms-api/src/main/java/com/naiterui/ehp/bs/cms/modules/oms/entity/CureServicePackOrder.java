@@ -1,0 +1,122 @@
+package com.naiterui.ehp.bs.cms.modules.oms.entity;
+
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+
+import java.util.Date;
+
+/**
+ * @author xialiang
+ * @Description
+ * @date Created in 9:01 2021/9/11
+ */
+@Data
+@Builder
+@AllArgsConstructor
+@TableName("cure_service_pack_order")
+public class CureServicePackOrder {
+    public CureServicePackOrder() {
+    }
+    /**
+     * 支付状态 待支付
+     */
+    public static final int PAY_STATUS_TO_BE_PAID = 0;
+    /**
+     * 支付状态 支付成功
+     */
+    public static final int PAY_STATUS_SUCCEED = 1;
+    /**
+     * 支付状态 支付失败
+     */
+    public static final int PAY_STATUS_FAILED = 2;
+    /**
+     * 订单状态 待支付
+     */
+    public static final int ORDER_STATUS_TO_BE_PAID = 0;
+    /**
+     * 订单状态 已完成
+     */
+    public static final int ORDER_STATUS_OVER = 1;
+    /**
+     * 订单状态 已取消
+     */
+    public static final int ORDER_STATUS_CANCELED = 2;
+
+
+    /**
+     * id
+     */
+    private Long id;
+    /**
+     * 订单号
+     */
+    private String orderSn;
+    /**
+     * 患者id
+     */
+    private Long patientId;
+    /**
+     * 患者用户中心id
+     */
+    private Long ucPatientId;
+    /**
+     * 患者姓名
+     */
+    private String patientName;
+    /**
+     * 医生id
+     */
+    private Long doctorId;
+    /**
+     * 医生用户中心id
+     */
+    private Long ucDoctorId;
+    /**
+     * 医生名称
+     */
+    private String doctorName;
+    /**
+     * 价格
+     */
+    private Integer price;
+    /**
+     * 微信订单号
+     */
+    private String wxOrderSn;
+    /**
+     * 订单状态 0 待付款  1 已完成  2 已取消
+     */
+    private Integer orderStatus;
+    /**
+     * 支付状态  0待支付 1支付成功 2支付失败
+     */
+    private Integer payStatus;
+    /**
+     * 服务包id
+     */
+    private Long packId;
+    /**
+     * 支付时间
+     */
+    private Date payTime;
+    /**
+     * 创建时间
+     */
+    private Date createdAt;
+    /**
+     * 更新时间
+     */
+    private Date updateAt;
+    /**
+     * 创建人
+     */
+    private Long createdBy;
+    /**
+     * 更新人
+     */
+    private Long updateBy;
+
+
+}

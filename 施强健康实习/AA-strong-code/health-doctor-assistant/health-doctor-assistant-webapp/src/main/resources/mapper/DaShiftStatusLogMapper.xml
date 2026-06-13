@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaShiftStatusLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaShiftStatusLog">
+        <id column="id" property="id" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="original_shift_status" property="originalShiftStatus" />
+        <result column="current_shift_status" property="currentShiftStatus" />
+        <result column="working_seconds" property="workingSeconds" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uc_user_id, original_shift_status, current_shift_status, working_seconds, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+    <select id="getLatestLog" resultType="com.drstrong.health.assistant.entity.DaShiftStatusLog">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        da_shift_status_log
+        where
+        uc_user_id = #{ucUserId}
+        order by created_at desc limit 1;
+    </select>
+    <select id="getDoctorAssistantSumWorkTimeDTO"
+            resultType="com.drstrong.health.assistant.model.dto.DoctorAssistantSumWorkTimeDTO">
+        SELECT uc_user_id as ucUserId, sum(working_seconds) as sumWorkingSeconds FROM da_shift_status_log
+        WHERE original_shift_status = 0 AND current_shift_status = 1
+          AND changed_at between #{beginTime} AND #{endTime}
+        GROUP BY uc_user_id;
+    </select>
+
+    <select id="getDoctorAssistantLatestLog" resultType="com.drstrong.health.assistant.entity.DaShiftStatusLog">
+        SELECT a.id,
+        a.uc_user_id,
+        a.original_shift_status,
+        a.current_shift_status,
+        a.working_seconds,
+        a.created_at,
+        a.created_by,
+        a.changed_at,
+        a.changed_by,
+        a.del_flag
+        FROM da_shift_status_log a
+        LEFT JOIN da_shift_status_log b
+        ON a.uc_user_id = b.uc_user_id AND b.id > a.id
+        WHERE b.id IS NULL
+        AND a.del_flag = 0
+        AND a.current_shift_status = 0
+        AND a.uc_user_id IN
+        <foreach collection="ucUserIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        order by a.created_at
+    </select>
+
+
+
+    <!-- 今日调为休息次数 -->
+    <select id="countTodayRest" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM da_shift_status_log
+        WHERE uc_user_id = #{ucUserId}
+          AND current_shift_status = 1
+          AND (original_shift_status IS NULL OR original_shift_status <![CDATA[<>]]> 1)
+          AND created_at <![CDATA[>=]]> #{start}
+          AND created_at <![CDATA[<=]]> #{end}
+          AND del_flag = 0
+    </select>
+
+    <!-- 最近一次 从坐班 -> 休息 -->
+    <select id="getLatestRestStart" resultType="com.drstrong.health.assistant.entity.DaShiftStatusLog">
+        SELECT *
+        FROM da_shift_status_log
+        WHERE uc_user_id = #{ucUserId}
+          AND current_shift_status = 1
+          AND del_flag = 0
+        ORDER BY created_at DESC
+            LIMIT 1
+    </select>
+
+    <!-- 休息后第一次回到坐班 -->
+    <select id="getFirstWorkAfterRest" resultType="com.drstrong.health.assistant.entity.DaShiftStatusLog">
+        SELECT *
+        FROM da_shift_status_log
+        WHERE uc_user_id = #{ucUserId}
+          AND original_shift_status = 1
+          AND current_shift_status = 0
+          AND created_at <![CDATA[>]]> #{restStartTime}
+          AND del_flag = 0
+        ORDER BY created_at ASC
+            LIMIT 1
+    </select>
+    <select id="selectShiftStatusChanges" resultType="com.drstrong.health.assistant.dto.ShiftStatusChangeRowDTO">
+        SELECT
+            uc_user_id AS ucUserId,
+            original_shift_status AS originalShiftStatus,
+            current_shift_status  AS currentShiftStatus,
+            created_at            AS createdAt,
+            switch_reason         AS switchReason,
+            switch_shift_type     AS switchShiftType
+        FROM da_shift_status_log
+        WHERE del_flag = 0
+          AND created_at <![CDATA[>=]]> #{start}
+          AND created_at <![CDATA[<=]]> #{end}
+          AND (
+            -- 进入休息：任意状态 -> 休息(1)（0->1、2->1都算）
+            (current_shift_status = 1 AND original_shift_status != 1)
+                OR -- 结束休息：休息(1) -> 任意非休息（1->0、1->2都算）
+            (original_shift_status = 1 AND current_shift_status != 1)
+                OR (switch_reason LIKE '%退出登陆%')
+                OR (switch_reason LIKE '%多次分配未处理%')
+            )
+        ORDER BY uc_user_id, created_at
+    </select>
+
+
+
+
+
+
+
+
+</mapper>

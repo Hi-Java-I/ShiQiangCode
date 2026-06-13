@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.im.mapper.BatchSendMsgRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.im.entity.BatchSendMsgRecordEntity">
+        <id column="id" property="id" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="group_type" property="groupType" />
+        <result column="send_type" property="sendType" />
+        <result column="send_status" property="sendStatus" />
+        <result column="send_num" property="sendNum" />
+        <result column="success_num" property="successNum" />
+        <result column="contacts" property="contacts" />
+        <result column="content" property="content" />
+        <result column="img_url" property="imgUrl" />
+        <result column="request_serial_num" property="requestSerialNum" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uc_user_id, group_type, send_type, send_status, send_num, success_num, contacts, content, img_url, request_serial_num, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <insert id="insertRecord">
+        INSERT INTO batch_send_msg_record
+            (uc_user_id, group_type, send_type, send_num, contacts, content, img_url, request_serial_num)
+        VALUES
+            (#{entity.ucUserId}, #{entity.groupType}, #{entity.sendType}, #{entity.sendNum}, #{entity.contacts}, #{entity.content}, #{entity.imgUrl}, #{entity.requestSerialNum})
+    </insert>
+
+    <update id="updateSuccessRecordStatus">
+        UPDATE batch_send_msg_record
+        SET send_status = 1,
+            success_num = #{entity.successNum}
+        WHERE uc_user_id = #{entity.ucUserId}
+        AND send_status = 0
+        AND created_at >= DATE_SUB(NOW(), INTERVAL 3 HOUR)
+    </update>
+
+    <update id="updateSuccessRecordStatusByJob">
+        UPDATE batch_send_msg_record
+        SET send_status = 1,
+            success_num = #{entity.successNum}
+        WHERE uc_user_id = #{entity.ucUserId}
+          AND send_status = 0
+          AND created_at &lt; DATE_SUB(NOW(), INTERVAL 3 HOUR)
+    </update>
+
+</mapper>

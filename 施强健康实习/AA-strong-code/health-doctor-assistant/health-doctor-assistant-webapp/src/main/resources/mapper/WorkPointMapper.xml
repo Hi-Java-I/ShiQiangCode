@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.WorkPointMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.WorkPoint">
+        <id column="id" property="id"/>
+        <result column="uc_doctor_assistant_id" property="ucDoctorAssistantId"/>
+        <result column="work_order_id" property="workOrderId"/>
+        <result column="points_num" property="pointsNum"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="business_type" property="businessType"/>
+    </resultMap>
+    <select id="getDataAnalyseSumDTO" resultType="com.drstrong.health.assistant.dto.DataAnalyseSumDTO">
+        SELECT uc_doctor_assistant_id as ucDoctorAssistantId, sum(points_num) as pointsCount
+        FROM da_work_point
+        WHERE del_flag = 0
+          AND created_at BETWEEN #{timeFrom} AND #{timeTo}
+        GROUP BY uc_doctor_assistant_id;
+    </select>
+
+    <select id="pageWorkPoints"
+            resultType="com.drstrong.health.assistant.model.response.DataAnalyseWorkOrderPointsResp">
+        <include refid="baseListWorkPoints"/>
+    </select>
+    <select id="listWorkPoints"
+            resultType="com.drstrong.health.assistant.model.response.DataAnalyseWorkOrderPointsResp">
+        <include refid="baseListWorkPoints"/>
+    </select>
+
+    <sql id="baseListWorkPoints">
+        SELECT work_order_id as workOrderId, points_num as pointsNum
+        FROM da_work_point
+        WHERE del_flag = 0
+        AND uc_doctor_assistant_id = #{request.ucUserId}
+        AND created_at between #{timeFrom} AND #{timeTo}
+        <if test="request.workOrderId != null">
+            AND work_order_id = #{request.workOrderId}
+        </if>
+        <if test="request.businessType != null">
+            AND business_type = #{request.businessType}
+        </if>
+        ORDER BY created_at DESC
+    </sql>
+</mapper>

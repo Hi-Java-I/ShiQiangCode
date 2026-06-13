@@ -1,0 +1,21 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+ScheduleTaskJob -> ScheduleTaskComonent: 每天0点0时0分执行
+ScheduleTaskComonent -> ScheduleTaskComonent: 获取当天待处理的计划任务列表ID
+ScheduleTaskComonent -> RocketMQ: 发送当天待处理的计划任务ID\n到RocketMQ延时队列中
+RocketMQ <-- ScheduleTaskListener: 监听RocketMQ延时队列，\n接收计划任务ID消息
+ScheduleTaskListener -> ScheduleTaskListener: 尝试加分布式锁
+ScheduleTaskListener -> ScheduleTaskListener: 加锁失败，快速失败结束
+ScheduleTaskListener -> ScheduleTaskListener: 根据计划任务ID查询计划任务
+ScheduleTaskListener -> ScheduleTaskListener: 如果计划任务的状态为已删除或者已完成，直接结束
+ScheduleTaskListener -> ScheduleTaskListener: 如果计划任务的执行时间\n与当前时间相差大于5秒，直接结束
+ScheduleTaskListener -> ScheduleTaskListener: 根据查询计划任务的相关参数进行回调处理
+ScheduleTaskListener -> ScheduleTaskListener: 如果回调失败，则重试次数+1，计算下一次的重试时间，\n更新任务计划表，发送到RocketMQ重试下一次回调
+ScheduleTaskListener -> ScheduleTaskListener: 如果回调成功，则更新任务为已完成
+ScheduleTaskListener -> ScheduleTaskListener: 方法返回，分布式锁解锁处理
+
+
+@enduml

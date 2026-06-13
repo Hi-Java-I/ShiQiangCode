@@ -1,0 +1,63 @@
+@startuml
+!theme toy
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单处理流程
+
+|patient| 患者
+|bd| BD
+
+|assistant| 医助
+|leader| BD管理
+
+
+
+|patient|
+start
+:通过茴茴发起三方对话;
+|bd|
+#palegreen:定时轮询;
+if(BD超时未回\n(15分钟内)) then(已回复)
+|patient|
+:处理完成;
+stop
+
+|bd|
+else(未回复)
+    :产生【BD工单】;
+    #palegreen:定时轮询;
+    if(BD超时未处理\n(10分钟内)) then(已处理)
+        |patient|
+        :处理完成;
+    stop
+    else (未处理)
+    |bd|
+    split
+        |leader|
+        :产生【抄送工单】;
+        :查看【抄送工单】;
+        :处理完成;
+        stop
+    split again
+        |assistant|
+        :产生【跟进工单】;
+        :医助受理【跟进工单】;
+        end split
+    if(BD已处理【BD工单】) then(已处理)
+       :作废【跟进工单】;
+    stop
+    else (未处理)
+    endif
+
+    |patient|
+    :处理完成;
+
+    fork
+        |bd|
+         :作废【BD工单】;
+    fork again
+        |assistant|
+        :完成【跟进工单】;
+    end fork
+    |assistant|
+stop
+@enduml

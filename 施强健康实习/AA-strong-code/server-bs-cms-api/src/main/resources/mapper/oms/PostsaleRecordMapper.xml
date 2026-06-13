@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.PostsaleRecordMapper">
+
+    <select id="findByPostsaleIdListAndTypes"
+            resultType="com.naiterui.ehp.bs.cms.modules.mall.entity.PostSaleRecord">
+        SELECT postsale_id , sales_reason ,record_type FROM e_postsale_order_record
+        WHERE postsale_id IN
+        <foreach item="postsaleId" collection="postsaleIdList" open="(" separator="," close=")">
+            #{postsaleId}
+        </foreach>
+
+        <if test="typesList != null and typesList.size()>0">
+        AND record_type IN
+        <foreach item="type" collection="typesList" open="(" separator="," close=")">
+            #{type}
+        </foreach>
+        </if>
+    </select>
+</mapper>

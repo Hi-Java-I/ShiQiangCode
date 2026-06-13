@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.DlDoctorLabelImportMapper">
+
+
+    <insert id="insertImportList">
+        INSERT INTO dl_doctor_label_import
+        (doctor_id,
+        doctor_name,
+        doctor_phone,
+        hospital_name,
+        label_id,
+        excel_batch_id,
+        check_type,
+        check_result,
+        created_by,
+        created_at,
+        changed_by,
+        changed_at,
+        line_id)
+        VALUES
+        <foreach collection="importList" item="list" separator=",">
+            (
+            #{list.doctorId},
+            #{list.doctorName},
+            #{list.doctorPhone},
+            #{list.hospitalName},
+            #{list.labelId},
+            #{list.excelBatchId},
+            #{list.checkType},
+            #{list.checkResult},
+            #{list.operationId},
+            NOW(),
+            #{list.operationId},
+            NOW(),
+            #{list.lineId})
+        </foreach>
+    </insert>
+    <select id="getImportList" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelImportEntity">
+        select * from dl_doctor_label_import where excel_batch_id = #{excelBatchId};
+    </select>
+</mapper>

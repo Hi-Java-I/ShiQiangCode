@@ -1,0 +1,927 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.drstrong.health.cure.mapper.CureReserveOrderMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+            id,
+            reserve_sn,
+            patient_id,
+            uc_patient_id,
+            patient_name,
+            mobile,
+            reserve_type,
+            reserve_date,
+            hospital_id,
+            hospital_name,
+            department,
+            doctor_id,
+            uc_doctor_id,
+            doctor_name,
+            academic_title,
+            created_by,
+            reserve_state,
+            doctor_confirm_type,
+            patient_confirm_type,
+            reserve_date,
+            reserve_date_confirm_time,
+            reserve_date_detail,
+            revisit_type,
+            is_deleted
+    </sql>
+    <insert id="saveReserveInfo" parameterType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        INSERT INTO cure_reserve_information (
+            reserve_sn,
+            patient_id,
+            uc_patient_id,
+            patient_name,
+            mobile,
+            reserve_type,
+            reserve_date,
+            hospital_id,
+            hospital_name,
+            department,
+            doctor_id,
+            uc_doctor_id,
+            doctor_name,
+            academic_title,
+            created_by,
+            is_deleted
+        )
+        VALUES
+            (#{reserveSn},
+             #{patientId},
+             #{ucPatientId},
+             #{patientName},
+             #{mobile},
+             #{reserveType},
+             #{reserveDate},
+             #{hospitalId},
+             #{hospitalName},
+             #{department},
+             #{doctorId},
+             #{ucDoctorId},
+             #{doctorName},
+             #{academicTitle},
+             #{ucPatientId},
+             #{isDeleted}
+             )
+    </insert>
+
+    <select id="getAppointmentCard" resultType="com.drstrong.health.common.vo.cure.AppointmentCardVO">
+        SELECT
+	        cri.id AS reserveId,
+	        cri.hospital_name,
+            cri.doctor_name,
+            cri.patient_name,
+            cri.reserve_date,
+            cri.created_at,
+            p.head_url AS patientHeadUrl,
+            cri.reserve_state,
+            cri.revisit_type AS revisitType
+        FROM
+            cure_reserve_information cri
+            JOIN bs_user_doctor bud ON cri.doctor_id = bud.doctor_id
+            JOIN bs_user_info bui ON bui.id = bud.business_id
+            JOIN patient p ON cri.patient_id = p.id
+        WHERE
+            ud_status = 0 AND bui.erp_id = #{erpId} and cri.reserve_type = 3 and cri.is_deleted = 0
+            <if test="reserveState!=null and reserveState.size() > 0">
+            AND cri.reserve_state in
+            <foreach collection="reserveState" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+            </if>
+
+            <if test="name!=null">
+                AND (cri.patient_name = #{name} or cri.doctor_name = #{name})
+            </if>
+            <if test="ucPatientId != null">
+                AND cri.uc_patient_id = #{ucPatientId}
+            </if>
+        order by cri.created_at desc
+    </select>
+
+    <select id="getReserveCount" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            cure_reserve_information cri
+            JOIN bs_user_doctor bud ON cri.doctor_id = bud.doctor_id
+            JOIN bs_user_info bui ON bui.id = bud.business_id
+        WHERE
+            ud_status = 0 AND bui.erp_id = #{erpId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="name!=null">
+            AND cri.patient_name = #{name} or cri.doctor_name = #{name}
+        </if>
+        <if test="reserveState!=null and reserveState!=99">
+                AND cri.reserve_state = #{reserveState}
+        </if>
+    </select>
+
+    <select id="getReserveCountByDoctorHelper" resultType="java.lang.Integer">
+        SELECT count(*)
+        FROM cure_reserve_information cri
+        JOIN uc_user_bind_record budr ON budr.be_bind_user = cri.uc_doctor_id
+        JOIN dh_doctor_helper ddh ON ddh.uc_user_id = budr.bind_user
+        WHERE ddh.account_status = 0 AND ddh.uc_user_id = #{userId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="name!=null">
+            AND cri.patient_name = #{name} or cri.doctor_name = #{name}
+        </if>
+        <if test="reserveState!=null and reserveState!=99">
+            AND cri.reserve_state = #{reserveState}
+        </if>
+    </select>
+
+    <select id="getReserveListByPatient" resultType="com.drstrong.health.common.vo.cure.AppointmentCardVO">
+        SELECT
+            cri.id AS reserveId,
+            cri.hospital_name,
+            cri.doctor_name,
+            d.head_url AS doctorHeadUrl,
+            cri.department,
+            cri.reserve_state,
+            cri.reserve_date,
+            cri.revisit_type
+        FROM
+            cure_reserve_information cri
+            JOIN doctor d ON cri.uc_doctor_id = d.uc_user_id
+        WHERE
+            cri.uc_patient_id = #{ucPatientId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        order by cri.created_at desc
+    </select>
+
+    <select id="getReserveListByPatientAndPatientProfileId" resultType="com.drstrong.health.common.vo.cure.AppointmentCardVO">
+        SELECT
+            cri.id AS reserveId,
+            cri.hospital_name,
+            cri.doctor_name,
+            d.head_url AS doctorHeadUrl,
+            cri.department,
+            cri.reserve_state,
+            cri.reserve_date,
+            cri.revisit_type
+        FROM
+            cure_reserve_information cri
+                JOIN doctor d ON cri.uc_doctor_id = d.uc_user_id
+        WHERE
+            cri.uc_patient_id = #{ucPatientId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="patientProfileId!=null">
+            and cri.patient_profile_id = #{patientProfileId}
+        </if>
+        order by cri.created_at desc
+    </select>
+
+    <select id="getReserveCountMap" resultType="com.drstrong.health.cure.dto.ReserveCountDTO">
+        SELECT
+        cri.reserve_state,count(*) as count
+        FROM
+        cure_reserve_information cri
+        JOIN bs_user_doctor bud ON cri.doctor_id = bud.doctor_id
+        JOIN bs_user_info bui ON bui.id = bud.business_id
+        WHERE
+        ud_status = 0 AND bui.erp_id = #{erpId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="name!=null">
+            AND (cri.patient_name = #{name} or cri.doctor_name = #{name})
+        </if>
+        GROUP BY cri.reserve_state
+    </select>
+
+    <select id="getReserveCountMapByDoctorHelper" resultType="com.drstrong.health.cure.dto.ReserveCountDTO">
+        SELECT
+        cri.reserve_state,count(*) as count
+        FROM
+        cure_reserve_information cri
+        JOIN uc_user_bind_record budr ON budr.be_bind_user = cri.uc_doctor_id
+        JOIN dh_doctor_helper ddh ON ddh.uc_user_id = budr.bind_user
+        WHERE ddh.account_status = 0 AND ddh.uc_user_id = #{userId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="name!=null">
+            AND (cri.patient_name = #{name} or cri.doctor_name = #{name})
+        </if>
+        GROUP BY cri.reserve_state
+    </select>
+
+    <select id="numberLimit" resultType="java.lang.Integer">
+        SELECT
+            ifnull(count(*),0)
+        FROM
+            cure_reserve_information
+        where reserve_type =3
+          and reserve_state in (0,1,3,4)
+          and uc_doctor_id = #{ucDoctorId}
+          and date_format(reserve_date,'%Y-%m-%d %H:%i:%s') BETWEEN #{startTimes} and #{endTimes}
+    </select>
+
+    <select id="getReserveCountInfoByDoctorId" resultType="com.drstrong.health.cure.vo.consult.ReserveDateCountVO">
+        SELECT
+        reserve_date as reserveDate,
+        count(1) as count
+        FROM
+        cure_reserve_information
+        WHERE reserve_type = 3
+        and is_deleted = 0
+        and reserve_state in (0,1,3,4,5)
+        and doctor_id = #{doctorId}
+        and reserve_date > CURDATE()
+        GROUP BY reserve_date
+    </select>
+
+    <select id="getReserveListByDoctor" resultType="com.drstrong.health.cure.dto.ReverseDataDTO">
+        SELECT
+            id AS reserveId,
+            patient_name,
+            reserve_date,
+            uc_patient_id,
+            patient_profile_id,
+            reserve_state,
+            DATE_FORMAT(reserve_date,'%Y-%m') AS reserveDateStr,
+            help_type
+        FROM
+            cure_reserve_information
+        WHERE is_deleted = 0
+        AND reserve_type = 3
+        AND doctor_id = #{request.doctorId}
+        <if test="request.reserveStateList != null">
+            AND reserve_state in
+            <foreach collection="request.reserveStateList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+
+        </if>
+        <if test="patientProfileIds != null">
+            AND patient_profile_id in
+            <foreach collection="patientProfileIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="request.searchName != null and request.searchName != ''">
+            AND patient_name LIKE CONCAT('%', #{request.searchName}, '%')
+        </if>
+        <if test="request.searchDate != null and request.searchDate != ''">
+            AND reserve_date between #{request.searchDateStart} and #{request.searchDateEnd}
+        </if>
+        ORDER BY reserve_date DESC
+    </select>
+
+    <select id="getReserveListTotal" resultType="com.drstrong.health.cure.dto.ReverseDataDTO">
+        SELECT
+        DATE_FORMAT(reserve_date,'%Y-%m') AS reserveDateStr,
+        help_type
+        FROM
+        cure_reserve_information
+        WHERE is_deleted = 0
+        AND reserve_type = 3
+        AND doctor_id = #{request.doctorId}
+        <if test="request.reserveState != null">
+            AND reserve_state = #{request.reserveState}
+        </if>
+        <if test="request.searchName != null">
+            AND patient_name LIKE CONCAT('%', #{request.searchName}, '%')
+        </if>
+        <if test="request.searchDate != null and request.searchDate != ''">
+            AND reserve_date between #{request.searchDateStart} and #{request.searchDateEnd}
+        </if>
+    </select>
+
+    <select id="getCureReserveListByDate" resultType="com.drstrong.health.cure.dto.CureReserveWorkOrderDTO">
+        SELECT
+        reserve_sn,
+        patient_id,
+        uc_patient_id,
+        patient_name,
+        doctor_id,
+        uc_doctor_id,
+        doctor_name
+        FROM
+        cure_reserve_information
+        WHERE is_deleted = 0
+        AND reserve_type = 3
+        AND reserve_state = 0
+        AND created_at BETWEEN #{startDate} AND #{endDate}
+    </select>
+    <select id="selectCountByDateAndIdAndCreatTime" resultType="java.lang.Integer">
+        SELECT count(1) FROM cure_reserve_information
+        WHERE
+         created_at BETWEEN #{timeFrom} AND #{timeTo}
+          AND uc_patient_id = #{ucPatientId}
+    </select>
+    <select id="getAppointmentCardByHelperUcId" resultType="com.drstrong.health.common.vo.cure.AppointmentCardVO">
+        SELECT
+            cri.id AS reserveId,
+            cri.hospital_name,
+            cri.doctor_name,
+            cri.patient_name,
+            cri.reserve_date,
+            p.head_url AS patientHeadUrl,
+            cri.reserve_state
+        FROM
+            cure_reserve_information cri
+        JOIN uc_user_bind_record br ON cri.uc_doctor_id = br.be_bind_user AND br.bind_type = 3 AND br.relation_type = 3 and br.del_flag = 0
+        JOIN dh_doctor_helper dh ON br.bind_user = dh.uc_user_id
+        JOIN patient p ON cri.patient_id = p.id
+        WHERE
+        dh.account_status = 0 AND dh.uc_user_id = #{helperUcId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="reserveState!=null">
+            AND cri.reserve_state = #{reserveState}
+        </if>
+        <if test="name!=null">
+            AND (cri.patient_name = #{name} or cri.doctor_name = #{name})
+        </if>
+        order by cri.created_at desc
+    </select>
+    <select id="getReserveCountByHelperUcId" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            cure_reserve_information cri
+        JOIN uc_user_bind_record br ON cri.uc_doctor_id = br.be_bind_user AND br.bind_type = 3 AND br.relation_type = 3 AND br.del_flag = 0
+        JOIN dh_doctor_helper dh ON br.bind_user = dh.uc_user_id
+        WHERE
+            dh.uc_user_id = #{helperUcId} and cri.reserve_type = 3 and cri.is_deleted = 0
+        <if test="name!=null">
+            AND cri.patient_name = #{name} or cri.doctor_name = #{name}
+        </if>
+        <if test="reserveState!=null and reserveState!=99">
+            AND cri.reserve_state = #{reserveState}
+        </if>
+    </select>
+    <select id="getYesterdayCureReserves" resultType="com.drstrong.health.cure.dto.CureReserveWorkOrderDTO">
+        SELECT
+        reserve_sn,
+        patient_id,
+        uc_patient_id,
+        patient_name,
+        doctor_id,
+        uc_doctor_id,
+        doctor_name
+        FROM
+        cure_reserve_information
+        where
+        (current_date -1) = DATE (created_at)
+        and is_deleted = 0
+        and uc_patient_id IN
+        <foreach collection="ucPatientIds" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getByUcPatientIdAndUcDoctorIdAndDate" resultType="java.lang.Long">
+        SELECT
+        id
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            and
+            reserve_type = 3
+            <if test="ucPatientId != null">
+                AND uc_patient_id = #{ucPatientId}
+            </if>
+            <if test="ucDoctorId != null">
+                AND uc_doctor_id = #{ucDoctorId}
+            </if>
+            <if test="startTime != null">
+                AND reserve_date >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND reserve_date &lt;= #{endTime}
+            </if>
+            <if test="reserveStates != null">
+                AND reserve_state in
+                <foreach collection="reserveStates" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+        </where>
+        limit 1;
+    </select>
+    <select id="getByDateAndReserveStates"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            and
+            reserve_type = 3
+            <if test="startTime != null">
+                AND reserve_date >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND reserve_date &lt;= #{endTime}
+            </if>
+            <if test="reserveStates != null">
+                AND reserve_state in
+                <foreach collection="reserveStates" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+        </where>
+
+    </select>
+
+    <select id="getPatientLastAppointmentCard" resultType="com.drstrong.health.common.vo.cure.AppointmentCardVO">
+        SELECT
+            cri.id AS reserveId,
+            cri.hospital_name,
+            cri.doctor_name,
+            cri.patient_name,
+            cri.reserve_date,
+            cri.created_at,
+            p.head_url AS patientHeadUrl,
+            cri.reserve_state,
+            cri.revisit_type
+        FROM
+            cure_reserve_information cri
+        JOIN bs_user_doctor bud ON cri.doctor_id = bud.doctor_id
+        JOIN bs_user_info bui ON bui.id = bud.business_id
+        JOIN patient p ON cri.patient_id = p.id
+        WHERE
+        ud_status = 0 AND cri.reserve_type = 3 AND cri.is_deleted = 0
+        <if test="request.reserveState != null">
+            AND cri.reserve_state = #{request.reserveState}
+        </if>
+        <if test="request.erpId != null and request.erpId != ''">
+            AND bui.erp_id = #{request.erpId}
+        </if>
+        <if test="request.ucPatientId != null">
+            AND cri.uc_patient_id = #{request.ucPatientId}
+        </if>
+        <if test="request.patientId != null">
+            AND cri.patient_id = #{request.patientId}
+        </if>
+        <if test="request.doctorId != null">
+            AND cri.doctor_id = #{request.doctorId}
+        </if>
+        <if test="request.ucDoctorId != null">
+            AND cri.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.reserveId != null">
+            AND cri.id = #{request.reserveId}
+        </if>
+        ORDER BY ABS(TIMESTAMPDIFF(SECOND,cri.reserve_date,NOW())) ASC LIMIT 1
+    </select>
+
+    <select id="getReserveByDoctorIdAndPatientIdAndStatus"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            and
+            reserve_type = 3
+            <if test="ucPatientId != null">
+                AND uc_patient_id = #{ucPatientId}
+            </if>
+            <if test="ucDoctorId != null">
+                AND uc_doctor_id = #{ucDoctorId}
+            </if>
+            <if test="reserveState != null ">
+                AND reserve_state = #{reserveState}
+            </if>
+        </where>
+    </select>
+    <select id="getReserveByUcDoctorIdAndPatientIdAndBusinessId"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        select * from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.uc_patient_id = #{ucPatientId}
+            AND cri.uc_doctor_id = #{ucDoctorId}
+            AND rsr.business_type = 2
+            AND rsr.business_id = #{businessSourceId}
+        </where>
+    </select>
+
+    <update id="preToSave">
+        update cure_reserve_information set is_deleted = 0, remark = '' where id = #{id}
+    </update>
+
+    <select id="getByDateAndDoctor" resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            and
+            reserve_type = 3
+            <if test="doctorIds != null">
+                AND doctor_id in
+                <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="startTime != null">
+                AND reserve_date >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND reserve_date &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <select id="getCureReserveBySource"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        select * from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.is_deleted = 0
+            AND rsr.business_type = #{businessType}
+            AND rsr.business_id = #{businessId}
+        </where>
+    </select>
+
+    <select id="getCureReserveBySourceIds"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        select * from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.is_deleted = 0
+            AND rsr.business_type = #{businessType}
+            AND rsr.business_id in
+            <foreach collection="businessIds" item="businessId" open="(" separator="," close=")">
+                #{businessId}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getFutureToConsultCureReserve"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            AND reserve_type = 3
+            AND reserve_state = 3
+            AND uc_doctor_id = #{ucDoctorId}
+            AND uc_patient_id = #{ucPatientId}
+            AND reserve_date >= now()
+        </where>
+    </select>
+
+    <select id="getListByUcPatientIdAndUcDoctorIdAndDate"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM
+        cure_reserve_information
+        <where>
+            is_deleted = 0
+            and
+            reserve_type = 3
+            <if test="ucPatientId != null">
+                AND uc_patient_id = #{ucPatientId}
+            </if>
+            <if test="ucDoctorId != null">
+                AND uc_doctor_id = #{ucDoctorId}
+            </if>
+            <if test="startTime != null">
+                AND reserve_date >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND reserve_date &lt;= #{endTime}
+            </if>
+            <if test="reserveStates != null">
+                AND reserve_state in
+                <foreach collection="reserveStates" item="status" open="(" separator="," close=")">
+                    #{status}
+                </foreach>
+            </if>
+        </where>
+
+    </select>
+
+    <select id="getSourceReserveByUcDoctorIdAndPatientId"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        select * from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.uc_patient_id = #{ucPatientId}
+            AND cri.uc_doctor_id = #{ucDoctorId}
+            AND rsr.business_type in (1, 2)
+        </where>
+    </select>
+
+    <select id="getCureReserveDTOById" resultType="com.drstrong.health.common.dto.cure.CureReserveDTO">
+        select cri.id as cureReserveId,
+        cri.reserve_sn as reserveSn,
+        cri.reserve_date as reserveDate,
+        cri.reserve_state as reserveState,
+        cri.created_at as createdAt,
+        rsr.business_type as businessSourceType,
+        rsr.business_id as businessSourceId
+        from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        and rsr.delete_flag = 0
+        where cri.is_deleted = 0
+        and cri.id = #{cureReserveId}
+        order by rsr.id asc limit 1
+    </select>
+
+    <update id="updateCancelReserveListStatus">
+        update cure_reserve_information
+        set reserve_state = #{finalState} ,update_by = #{ucUserId} ,update_at = now()
+        where id in
+        <foreach collection="reserveIds" item="reservedId" open="(" separator="," close=")">
+            #{reservedId}
+        </foreach>
+    </update>
+
+    <select id="getReserveByUcUserIdAndTime"
+            resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        select * from cure_reserve_information cri
+        <where>
+            cri.reserve_type = 3
+            AND cri.uc_patient_id = #{ucPatientId}
+            AND cri.uc_doctor_id = #{ucDoctorId}
+            AND cri.created_by = #{ucUserId}
+            AND cri.created_at between #{startTime} and #{endTime}
+        </where>
+    </select>
+    <select id="getCureReserveId" resultType="java.lang.Long">
+        select id
+        from cure_reserve_information
+        where is_deleted = 0 AND reserve_type = 3 AND uc_patient_id = #{ucPatientId} AND uc_doctor_id = #{ucDoctorId} AND reserve_state = 3 and DATE_FORMAT(reserve_date, '%Y-%m-%d') = CURDATE()
+        ORDER BY ABS(TIMESTAMPDIFF(SECOND, NOW(), reserve_date)) ASC , id desc limit 1
+    </select>
+
+    <select id="getCureReserveDTOByIdList" resultType="com.drstrong.health.cure.entity.servicepack.CureReserveOrder">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        FROM
+        cure_reserve_information
+        <where>
+            id in
+            <foreach collection="cureReserveIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            and is_deleted = 0
+        </where>
+    </select>
+
+    <select id="getCureReserveByBusinessTypeAndBusinessIds" resultType="com.drstrong.health.common.dto.cure.CureReserveDTO">
+        select
+            cri.id as cureReserveId,
+            cri.reserve_sn as reserveSn,
+            cri.reserve_date as reserveDate,
+            cri.reserve_state as reserveState,
+            cri.created_at as createdAt,
+            rsr.business_type as businessSourceType,
+            rsr.business_id as businessSourceId,
+            cri.uc_patient_id as ucPatientId,
+            cri.uc_doctor_id as ucDoctorId,
+            cri.patient_id as patientId,
+            cri.doctor_id as doctorId,
+            cri.revisit_type as revisitType,
+            cri.reserve_date_confirm_time as reserveDateConfirmTime,
+            cri.doctor_confirm_type as doctorConfirmType,
+            cri.patient_confirm_type as patientConfirmType,
+            cri.created_account_type as createdAccountType,
+            cri.reserve_date_detail as reserveDateDetail
+        from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.is_deleted = 0
+            AND rsr.business_type = #{businessType}
+            AND rsr.business_id in
+            <foreach collection="businessIds" item="businessId" open="(" separator="," close=")">
+                #{businessId}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getCureReserveByReserveDateConfirmTime"
+            resultType="com.drstrong.health.common.dto.cure.CureReserveDTO">
+        select
+        cri.id as cureReserveId,
+        cri.reserve_sn as reserveSn,
+        cri.reserve_date as reserveDate,
+        cri.reserve_state as reserveState,
+        cri.created_at as createdAt,
+        rsr.business_type as businessSourceType,
+        rsr.business_id as businessSourceId,
+        cri.uc_patient_id as ucPatientId,
+        cri.uc_doctor_id as ucDoctorId,
+        cri.patient_id as patientId,
+        cri.doctor_id as doctorId,
+        cri.revisit_type as revisitType,
+        cri.reserve_date_confirm_time as reserveDateConfirmTime,
+        cri.doctor_confirm_type as doctorConfirmType,
+        cri.patient_confirm_type as patientConfirmType
+        from cure_reserve_information cri
+        left join reserve_source_relation rsr
+        on cri.id = rsr.reserve_id
+        <where>
+            cri.reserve_type = 3
+            AND cri.is_deleted = 0
+            AND cri.reserve_date_confirm_time <![CDATA[ >= ]]> #{startTime}
+            AND cri.reserve_date_confirm_time <![CDATA[ <= ]]>#{endTime}
+        </where>
+    </select>
+    <select id="selectBasicReserveInfo" resultType="com.drstrong.health.cure.dto.BasicReserveInfo">
+        SELECT patient_name, reserve_date, reserve_sn,id as reserveId,created_account_type
+        FROM cure_reserve_information
+        WHERE id IN
+        <foreach item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY reserve_date asc
+    </select>
+    <select id="selectReConsultationInfo" resultType="com.drstrong.health.cure.dto.ReConsultationInfo">
+        SELECT source_business_type, created_at, source_business_id,reserve_sn
+        FROM re_consultation_reservation_write_off_record
+        WHERE reserve_sn IN
+        <foreach item="sn" collection="list" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+    </select>
+    <select id="selectFollowComplete" resultType="com.drstrong.health.cure.dto.ReConsultationInfo">
+        SELECT source_business_type, created_at, source_business_id, reserve_sn
+        FROM (
+        SELECT
+        source_business_type,
+        created_at,
+        source_business_id,
+        reserve_sn,
+        id,
+        ROW_NUMBER() OVER (PARTITION BY reserve_sn ORDER BY id DESC) AS row_num
+        FROM re_consultation_reservation_write_off_record
+        WHERE reserve_sn IN
+        <foreach item="sn" collection="list" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+        AND created_at IS NOT NULL
+        ) AS subquery
+        WHERE row_num = 1
+    </select>
+
+
+    <select id="selectFollowUpReserveIds" resultType="com.drstrong.health.cure.dto.FollowUpReserve">
+        SELECT business_id, reserve_id,business_type
+        FROM reserve_source_relation
+        WHERE business_id IN
+        <foreach item="businessId" collection="list" open="(" separator="," close=")">
+            #{businessId}
+        </foreach>
+    </select>
+
+    <select id="selectFollowUpReserveDates" resultType="com.drstrong.health.cure.dto.FollowUpReserveDate">
+        SELECT reserve_date,id
+        FROM cure_reserve_information
+        WHERE id IN
+        <foreach item="reserveId" collection="list" open="(" separator="," close=")">
+            #{reserveId}
+        </foreach>
+    </select>
+
+    <!-- 查询预约来源 -->
+    <select id="selectBusinessTypeByReserveSn" resultType="com.drstrong.health.cure.dto.FollowUpReserve">
+        SELECT
+        b.reserve_id,
+        b.business_type
+        FROM
+        reserve_source_relation b
+        WHERE
+        b.reserve_id IN
+        <foreach item="reserveId" collection="reserveIds" open="(" separator="," close=")">
+            #{reserveId}
+        </foreach>
+    </select>
+
+
+
+    <select id="selectAdSubTaskRecordsByReserveIds" resultType="com.drstrong.health.cure.dto.AdSubTaskRecordDetail">
+        SELECT
+        c.condition_status,
+        c.operator_id
+        FROM
+        ad_sub_task_record c
+        WHERE
+        c.business_id IN
+        <foreach item="id" collection="reserveIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="queryHospitalStatistics" resultType="com.drstrong.health.cure.vo.doctor.CureReserveOrderStatisticsVO">
+        SELECT
+        <choose>
+            <when test="query.type == 1">
+                hospital_id as id,
+                hospital_name as name,
+            </when>
+            <when test="query.type == 2">
+                partner_hospital_department_id as id ,
+                partner_hospital_department_name as name,
+            </when>
+            <when test="query.type == 3">
+                doctor_id as id ,
+                doctor_name as name,
+            </when>
+        </choose>
+        count(*) as reserveCount,
+        SUM(CASE WHEN reserve_state = 9 THEN 1 ELSE 0 END) AS cancelReserveCount,
+        SUM(CASE WHEN reserve_state = 10 THEN 1 ELSE 0 END) AS takeNumCount,
+        SUM(CASE WHEN reserve_state = 11 THEN 1 ELSE 0 END) AS returnNumCount,
+        SUM(CASE WHEN reserve_state = 12 THEN 1 ELSE 0 END) AS abandonedCount
+        FROM
+        cure_reserve_information
+        <where>
+            reserve_type = 4
+            and is_deleted = 0
+            <if test="query.hospitalList != null and query.hospitalList.size() > 0">
+                and hospital_id in
+                <foreach collection="query.hospitalList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="query.departmentList != null and query.departmentList.size() > 0">
+                and partner_hospital_department_id in
+                <foreach collection="query.departmentList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="query.doctorIdList != null and query.doctorIdList.size() > 0">
+                and doctor_id in
+                <foreach collection="query.doctorIdList" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="query.beginTime != null">
+                AND reserve_date >= #{query.beginTime}
+            </if>
+            <if test="query.endTime != null">
+                AND reserve_date &lt;= #{query.endTime}
+            </if>
+        </where>
+        group by
+        <choose>
+            <when test="query.type == 1">
+                hospital_id
+            </when>
+            <when test="query.type == 2">
+                partner_hospital_department_id
+            </when>
+            <when test="query.type == 3">
+                doctor_id
+            </when>
+        </choose>
+
+    </select>
+    <select id="getReservationWriteOffList"
+            resultType="com.drstrong.health.common.response.cure.DoctorFollowUpCntResponse">
+        SELECT
+        <if test="(request.doctorIds != null and request.doctorIds.size != 0) or (request.randNumber != null and request.randNumber != 0)">
+            c.doctor_id,
+        </if>
+        count( 1 ) as followUpAppointmentCnt,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=2) THEN r.id END ) AS onlineReconsultCnt,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=2 and rsr.id is not NULL) THEN r.id END ) AS onlineEffectiveRevisit,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=2 and rsr.id is NULL) THEN r.id END ) AS onlineNoEffectiveRevisit,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=3) THEN r.id END ) AS offlineReconsultCnt,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=3 and rsr.id is not NULL) THEN r.id END ) AS effectiveReconsultCnt,
+        COUNT( DISTINCT CASE WHEN (r.source_business_type=3 and rsr.id is NULL) THEN r.id END ) AS noFollowUpReconsultCnt
+        FROM
+        re_consultation_reservation_write_off_record r
+        LEFT JOIN cure_reserve_information c ON r.reserve_sn = c.reserve_sn
+        LEFT JOIN reserve_source_relation rsr ON rsr.business_id = r.source_business_id
+        LEFT JOIN cure_reserve_information c2 ON rsr.reserve_id = c2.id
+        WHERE
+        r.created_at BETWEEN #{request.startDateTime} AND #{request.endDateTime}
+        <if test="request.doctorIds != null and request.doctorIds.size != 0">
+            and c.doctor_id in
+            <foreach collection="request.doctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="(request.doctorIds != null and request.doctorIds.size != 0) or (request.randNumber != null and request.randNumber != 0)">
+            GROUP BY c.doctor_id
+        </if>
+        <if test="request.randNumber != null and request.randNumber != 0">
+            ORDER BY RAND()
+            LIMIT #{request.randNumber};
+        </if>
+    </select>
+    <select id="getIfAmrRelationByCureReserveId" resultType="java.lang.Long">
+        select c.id
+        from reserve_source_relation a left join prescription_instance_relation b on a.business_id = b.instance_id
+        LEFT JOIN amr_relation_prescription c on b.parent_sn = c.prescription_sn
+        where a.reserve_id = #{reserveId}
+        limit 1
+    </select>
+</mapper>

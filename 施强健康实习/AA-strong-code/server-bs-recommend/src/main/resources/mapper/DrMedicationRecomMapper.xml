@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrMedicationRecomMapper">
+
+    <select id="getLastPassedMedicationRecomByDoctorPatientId" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+            r.*
+        FROM
+            dr_medication_recom r,
+            recom_audit_log g
+        WHERE
+            r.id = g.recom_id
+        AND g.`status` = 1
+        and r.doctor_id = #{doctorId}
+        and r.patient_id = #{patientId}
+        ORDER BY r.id desc  limit 1
+    </select>
+
+    <select id="getPassedMedicationRecomByDoctorIdAndPatientIds" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+            r.doctor_id,
+            r.patient_id,
+            r.id
+        FROM
+            dr_medication_recom r,
+            recom_audit_log g
+        WHERE
+            r.id = g.recom_id
+        AND g.`status` = 1
+        and r.doctor_id = #{doctorId}
+        and r.patient_id in
+        <foreach collection="patientIds" item="patientId" open="(" separator="," close=")">
+            #{patientId}
+        </foreach>
+    </select>
+
+    <select id="getRecomActivityInfoByRecomIds" resultType="com.naiterui.ehp.bs.recommend.controller.v2.vo.RecomActivityInfoVO">
+        SELECT
+            r.id recomId,
+            r.serial_number serialNumber,
+            r.is_modify modify,
+            r.prescription_source prescriptionSource,
+            ar.id activityRecordId,
+            ar.cure_status cureStatus,
+            ar.account_status accountStatus,
+            apr.activity_flag activityFlag
+        FROM
+        dr_medication_recom r
+        LEFT JOIN activity_pres_relation apr ON r.serial_number = apr.serial_number
+        LEFT JOIN activity_record ar ON r.serial_number = ar.serial_number
+        where r.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryRecomActivityInfoBySerialNumbers" resultType="com.naiterui.ehp.bs.recommend.controller.v2.vo.RecomActivityInfoVO">
+        SELECT
+            r.id recomId,
+            r.serial_number serialNumber,
+            r.is_modify modify,
+            r.prescription_source prescriptionSource,
+            ar.id activityRecordId,
+            ar.cure_status cureStatus,
+            ar.account_status accountStatus,
+            apr.activity_flag activityFlag
+        FROM
+        dr_medication_recom r
+        LEFT JOIN activity_pres_relation apr ON r.serial_number = apr.serial_number
+        LEFT JOIN activity_record ar ON r.serial_number = ar.serial_number
+        where r.serial_number IN
+        <foreach collection="serialNumbers" item="serialNumber" open="(" separator="," close=")">
+            #{serialNumber}
+        </foreach>
+    </select>
+
+    <select id="getOnlinePatientIdArchiveListByDoctorId" resultType="java.lang.Long">
+        SELECT
+            r.patient_id
+        FROM
+            dr_medication_recom r
+                INNER JOIN recom_audit_log g ON r.id = g.recom_id
+        WHERE
+            g.`status` = 1
+          AND r.doctor_id = #{doctorId}
+        GROUP BY
+            r.patient_id
+    </select>
+
+    <select id="getLastPassedMedicationRecomByUcDoctorPatientId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+            r.*
+        FROM
+            dr_medication_recom r,
+            recom_audit_log g
+        WHERE
+            r.id = g.recom_id
+          AND g.`status` = 1
+          and r.uc_doctor_id = #{ucDoctorId}
+          and r.uc_patient_id = #{ucPatientId}
+        ORDER BY r.id desc  limit 1
+    </select>
+
+    <select id="getLastPassedMedicationRecomByUcDoctorPatientIdBusinessTime"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+            r.*
+        FROM
+            dr_medication_recom r,
+            recom_audit_log g
+        WHERE
+            r.id = g.recom_id
+          AND g.`status` = 1
+          and r.uc_doctor_id = #{ucDoctorId}
+          and r.uc_patient_id = #{ucPatientId}
+          and r.created_at > #{businessTime}
+        ORDER BY r.id desc  limit 1
+    </select>
+
+    <select id="getPresUseNumById" resultType="java.lang.Integer">
+        select count(1) as presNum
+        from dr_medication_recom dmr
+                 join recom_audit_log ral on ral.recom_id = dmr.id and ral.status = 1
+        where dmr.prescription_id = #{prescriptionId}
+          and dmr.invalid = 0
+    </select>
+
+    <select id="getDoctorUseNumProtocolByPrescriptionSn" resultType="java.lang.Integer">
+        SELECT
+            count(distinct(pir.doctor_id))
+        FROM
+            prescription_instance_relation pir
+        WHERE
+            pir.prescription_sn = #{prescriptionSn}
+            and pir.instance_business_type = 1
+            and pir.instance_type = 2
+    </select>
+
+    <select id="getPresRecomDoctorUseNumById" resultType="java.lang.Integer">
+        select
+        count(distinct dmr.doctor_id) as doctorUseNumber
+        from dr_medication_recom dmr
+        join recom_audit_log ral on ral.recom_id = dmr.id and ral.status = 1
+        where dmr.prescription_id = #{prescriptionId}
+        and dmr.invalid = 0
+        group by dmr.prescription_id
+    </select>
+    <select id="getPresUseNumByIds" resultType="com.naiterui.ehp.bs.recommend.dto.DoctorUseNumDTO">
+        select a.prescriptionId as prescriptionId , doctorUseNumber from (
+        select
+        dmr.prescription_id as prescriptionId,
+        count(distinct dmr.doctor_id) as doctorUseNumber
+        from dr_medication_recom dmr
+        join recom_audit_log ral on ral.recom_id = dmr.id and ral.status = 1
+        where dmr.prescription_id in
+        <foreach collection="prescriptionIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+          and dmr.invalid = 0
+        group by dmr.prescription_id) a group by a.prescriptionId
+    </select>
+    <select id="selectByUcPatientIdAndOriginRecom"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select *
+        from dr_medication_recom dmr
+        WHERE dmr.uc_patient_id in
+        <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND dmr.status IN
+        <foreach collection="statusList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND dmr.refund_status IN
+        <foreach collection="refundStatusList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND dmr.uc_doctor_id = #{ucDoctorId}
+        AND dmr.origin_recom = #{originRecom}
+        ORDER BY created_at desc
+    </select>
+
+    <select id="doctorLastPrescriptionTime" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select doctor_id as doctorId, max(created_at) as createdAt from dr_medication_recom
+        where force_recom != 0 and invalid = 0
+        <if test="doctorIds != null and doctorIds.size > 0">
+            and doctor_id in
+            <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        group by doctor_id
+    </select>
+
+    <select id="getPatientRecentlyPrescriptionInstance"
+            resultType="com.drstrong.health.common.vo.prescription.UnifiedPrescriptionInstanceInfoVO">
+        select
+            mr.id as prescriptionInstanceId,
+            mr.recom_type as prescriptionInstanceType,
+            mr.serial_number as serialNumber,
+            mr.agency_id as agencyId,
+            mr.recom_name as prescriptionName,
+            mr.created_at as createdAt,
+            mr.invalid as invalidStatus,
+            mr.status as buyStatus,
+            mr.refund_status as refundStatus,
+            ir.prescription_sn as prescriptionSn,
+            ir.parent_sn as parentInstanceSn,
+            ir.instance_business_type as prescriptionBusinessType
+        from dr_medication_recom mr
+            join prescription_instance_relation ir on mr.id = ir.instance_id
+        where mr.uc_patient_id =  #{ucPatientId} and mr.uc_doctor_id = #{ucDoctorId}
+        and force_recom > 0 and invalid = 0 order by mr.id desc limit #{num}
+    </select>
+
+    <select id="getPatientRecentlyPrescriptionInstanceAndPatientProfileId"
+            resultType="com.drstrong.health.common.vo.prescription.UnifiedPrescriptionInstanceInfoVO">
+        select
+            mr.id as prescriptionInstanceId,
+            mr.recom_type as prescriptionInstanceType,
+            mr.serial_number as serialNumber,
+            mr.agency_id as agencyId,
+            mr.recom_name as prescriptionName,
+            mr.created_at as createdAt,
+            mr.invalid as invalidStatus,
+            mr.status as buyStatus,
+            mr.refund_status as refundStatus,
+            ir.prescription_sn as prescriptionSn,
+            ir.parent_sn as parentInstanceSn,
+            ir.instance_business_type as prescriptionBusinessType
+        from dr_medication_recom mr
+                 join prescription_instance_relation ir on mr.id = ir.instance_id
+        where mr.uc_patient_id =  #{ucPatientId} and mr.uc_doctor_id = #{ucDoctorId}
+          <if test="patientProfileId != null">
+            and mr.patient_profile_id = #{patientProfileId}
+        </if>
+          and force_recom > 0 and invalid = 0 order by mr.id desc limit #{num}
+    </select>
+
+
+    <select id="getByDateListAndUcPatientId" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT *
+        FROM dr_medication_recom
+        WHERE uc_patient_id = #{ucPatientId} and uc_doctor_id = #{ucDoctorId}
+        AND DATE (created_at) in
+        <foreach collection="dateList" item="date" open="(" separator="," close=")">
+            #{date}
+        </foreach>
+    </select>
+
+    <select id="selectConsultSetCancelCure" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+        MAX(d.id) as id ,d.uc_patient_id ,d.uc_doctor_id ,MAX(d.created_at) as createdAt
+        FROM
+        dr_medication_recom d
+        LEFT JOIN
+        cure_reserve_information e
+        ON
+        d.uc_patient_id = e.uc_patient_id
+        AND d.uc_doctor_id = e.uc_doctor_id
+        AND e.reserve_state in (0,3,5)
+        AND e.created_at BETWEEN #{startDate} and #{endDate}
+        AND e.is_deleted = 0
+        INNER JOIN recom_audit_log r
+        ON d.id = r.recom_id
+        AND r.status = 1
+        <where>
+            d.invalid = 0
+            and d.created_at BETWEEN #{startDate} and #{endDate}
+            and e.id is null
+        </where>
+        group by d.uc_patient_id, d.uc_doctor_id
+    </select>
+
+    <select id="getMedicationDrugCycleBySerialNumbers"
+            resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomDrugCycleVO">
+        select a.id ,
+        a.serial_number as serialNumber,
+        a.usage_dosage as usagedosage,
+        a.recom_type as recomType,
+        b.drug_cycle as drugCycle,
+        b.drug_cycle_unit as drugCycleUnit
+        from dr_medication_recom a
+        left join dr_medication_recom_detail b on a.id = b.recommend_id
+        where a.serial_number in
+        <foreach collection="serialNumbers" item="serialNumber" separator="," open="(" close=")">
+            #{serialNumber}
+        </foreach>
+    </select>
+
+
+    <select id="getHistoryDiagnosisRecord" resultType="com.drstrong.health.common.vo.doctor.DoctorDiagnosisInfoVO">
+        select
+        dmrd.diagnosis_id as diagnosisId,
+        dmrd.name as diagnosisName,
+        dmrd.diagnosis_type as diagnosisType,
+        count(1) frequency
+        from dr_medication_recom dmr
+        left join dr_medication_recom_diagnosis dmrd on dmr.id = dmrd.recommend_id
+        where
+        doctor_id = #{doctorId}
+        <if test="medicationType != null and medicationType != -1">
+            and dmrd.diagnosis_type = #{medicationType}
+        </if>
+        and dmr.created_at > #{queryTime}
+        group by dmrd.diagnosis_id,dmrd.diagnosis_type
+        order by frequency desc
+        limit 20
+    </select>
+
+    <select id="getLastRecomIdByUcPatientId" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select
+            id,
+            created_at as createdAt
+        from dr_medication_recom
+        where uc_patient_id = #{ucPatientId}
+        order by id desc limit 1
+    </select>
+
+    <select id="getTreatmentPlanSimpleInfoBO" resultType="com.naiterui.ehp.bs.recommend.bo.TreatmentPlanSimpleInfoBO">
+        SELECT
+        r.parent_sn AS parentSn,
+        CASE
+        WHEN dr.id IS NOT NULL THEN di.patient_name
+        ELSE h.patient_name
+        END AS patientName,
+        CASE
+        WHEN dr.id IS NOT NULL THEN dr.expire_at
+        ELSE h.expire_at
+        END AS expireAt
+        FROM prescription_instance_relation r
+        LEFT JOIN dr_medication_recom dr ON dr.id = r.instance_id and r.instance_type in (1,2)
+        LEFT JOIN dr_medication_recom_info di ON di.recommend_id = dr.id
+        LEFT JOIN dr_health_prescription h ON h.id = r.instance_id and r.instance_type = 3
+        WHERE r.instance_sn IN
+        <foreach collection="serialNumbers" item="serialNumber" separator="," open="(" close=")">
+            #{serialNumber}
+        </foreach>
+
+    </select>
+    <select id="getMedicineInfoByParentSn"
+            resultType="com.drstrong.health.common.vo.prescription.PrescriptionSkuVO">
+        <!-- 分支1: instance_business_type = 1，只取 mr 表数据，不关联 rd 表 -->
+        SELECT
+        mr.recom_name AS skuName,
+        mr.posts_num AS skuNum,
+        NULL AS skuId
+        FROM prescription_instance_relation r
+        INNER JOIN dr_medication_recom mr ON mr.id = r.instance_id
+        WHERE r.parent_sn = #{parentSn}
+        AND r.instance_type != 3
+        AND r.instance_business_type = 1
+
+        UNION ALL
+
+        <!-- 分支2: instance_business_type != 1，才关联 rd 表 -->
+        SELECT
+        rd.name AS skuName,
+        CASE
+        WHEN r.instance_type = 2 THEN rd.quantity / 100.0
+        ELSE rd.quantity
+        END AS skuNum,
+        rd.sku_id AS skuId
+        FROM prescription_instance_relation r
+        INNER JOIN dr_medication_recom mr ON mr.id = r.instance_id
+        INNER JOIN dr_medication_recom_detail rd ON rd.recommend_id = mr.id
+        WHERE r.parent_sn = #{parentSn}
+        AND r.instance_type != 3
+        AND r.instance_business_type != 1
+
+        UNION ALL
+
+        <!-- 分支3: instance_type = 3，走健康处方 -->
+        SELECT
+        pd.sku_name AS skuName,
+        pd.quantity AS skuNum,
+        pd.sku_id AS skuId
+        FROM prescription_instance_relation r
+        INNER JOIN dr_health_prescription hp ON hp.id = r.instance_id
+        INNER JOIN dr_health_prescription_detail pd ON pd.prescription_id = hp.id
+        WHERE r.parent_sn = #{parentSn}
+        AND r.instance_type = 3
+    </select>
+
+    <select id="queryDoctorPrescriptionRecord" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select
+        dmr.id,
+        dmr.uc_patient_id,
+        dmr.patient_profile_id,
+        dmr.serial_number,
+        dmr.invalid,
+        dmr.status,
+        dmr.recom_type,
+        dmr.uc_patient_id,
+        dmr.patient_id,
+        dmr.refund_status,
+        dmr.expire_at,
+        dmr.created_at
+        from dr_medication_recom as dmr
+        left join patient as p on p.id = dmr.patient_id
+        left join dr_patient_remarkname as dpr on dmr.patient_id = dpr.patient_id
+        where dmr.uc_doctor_id = #{ucDoctorId}
+        <if test="searchKey != null and searchKey != ''">
+            and ((p.name is not null and p.name != '' and (p.name like concat('%', #{searchKey}, '%')
+            or p.nick_name like concat('%', #{searchKey}, '%')
+            or p.phone = #{searchKey}
+            or p.first_name_pinyin like concat('%', #{searchKey}, '%')
+            or p.full_name_pinyin like concat('%', #{searchKey}, '%')))
+            or (dpr.remark_name like concat('%', #{searchKey}, '%'))
+            or ((p.name is null or p.name = '') and (p.nick_name like concat('%', #{searchKey}, '%') or p.phone =
+            #{searchKey})))
+        </if>
+        <if test="startTime != null and endTime != null">
+            and dmr.created_at between #{startTime} and #{endTime}
+        </if>
+        <if test="patientProfileIds != null and patientProfileIds.size() > 0">
+            and dmr.patient_profile_id in
+            <foreach collection="patientProfileIds" open="(" separator="," close=")" item="patientProfileId">
+                #{patientProfileId}
+            </foreach>
+        </if>
+        group by dmr.serial_number
+        order by dmr.id desc
+    </select>
+
+
+
+    <select id="listBySerialNumberNotBuyNotExpiredAndNotInvalid" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        select
+        *
+        from
+        dr_medication_recom
+        where serial_number in
+        <foreach item="item" index="index" collection="serialNumbers"
+                 open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+        and status = 0
+        and invalid = 0
+        and expire_at > now()
+    </select>
+</mapper>

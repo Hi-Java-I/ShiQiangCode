@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.common.mapper.HospitalMapper">
+
+    <select id="findByIds" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.Hospital">
+        select id, name
+        from dr_hospital WHERE 1=1
+        <if test="hospitalIds !=null and hospitalIds.size != 0">
+            AND id IN
+            <foreach collection="hospitalIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+    <select id="countByIds" resultType="com.naiterui.ehp.bs.cms.modules.app.vo.HospitalInfoVO">
+        SELECT
+        h .id hospitalId,
+        h.NAME hospitalName,
+        count( d.id ) count
+        FROM
+        dr_hospital h
+        LEFT JOIN doctor d ON d.hospital_id = h.id
+        <if test="hospitalIds !=null and hospitalIds.size != 0">
+            where h.id IN
+            <foreach collection="hospitalIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        group by h.id
+    </select>
+
+    <select id="queryById" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.Hospital">
+        select id, city_id, name, address, level, phone, level_type, source_type, advance_days, medical_notice, blacklist_content, registration_guidance,
+               is_guidance_shown, registration_type, app_id, resource_url, warm_prompt, push_followup
+        from dr_hospital
+        WHERE id = #{hospitalId}
+    </select>
+
+    <select id="drHospitalList" resultType="com.naiterui.ehp.bs.cms.modules.city.vo.DrHospitalVO">
+        select
+        d.id as id,
+        d.name as name
+        from dr_hospital as d
+        where hide = 0 and TRIM(name) != ''
+        <if test="key != null and key != ''">
+            and d.name LIKE concat('%', #{key}, '%')
+        </if>
+        <if test="id != null">
+            and d.id =#{id}
+        </if>
+        limit 100
+    </select>
+
+
+    <select id="doctorList" resultType="com.naiterui.ehp.bs.cms.modules.city.vo.DoctorVO">
+        select
+        d.id as id,
+        d.name as name,
+        dd.name as departmentName,
+        dh.name as hospitalName
+        from doctor d
+        left join dr_department dd on dd.id = d.department_id
+        left join dr_hospital dh on dh.id = d.hospital_id
+        WHERE record_status = 2
+        and account_status = 0
+        and status = 1
+        and is_cancel = 0
+        and TRIM(d.name) != ''
+        <if test="key != null and key != ''">
+            and d.name LIKE concat('%', #{key}, '%')
+        </if>
+        <if test="id != null">
+            and d.id =#{id}
+        </if>
+        limit 100
+    </select>
+
+    <select id="listHospitalByIds" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.Hospital">
+        select id, city_id,name,address,level,phone,level_type
+        from dr_hospital
+        where id IN
+        <foreach collection="hospitalIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryHospitalConfigByIdsAndType" resultType="com.naiterui.ehp.bs.cms.modules.common.entity.Hospital">
+        select id, city_id,name,address,level,phone,level_type
+        from dr_hospital
+        where id IN
+            <foreach collection="hospitalIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        and
+            JSON_CONTAINS(his_integrations, #{type}, '$')
+    </select>
+
+</mapper>

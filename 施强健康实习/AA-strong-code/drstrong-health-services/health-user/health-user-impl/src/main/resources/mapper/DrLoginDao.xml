@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.DrLoginDao">
+
+    <update id="resetUcUserData">
+        update dr_login set uc_user_id = 0
+    </update>
+
+    <update id="updateUcUserIdByUcUser">
+        UPDATE dr_login d
+        SET uc_user_id = IFNULL((SELECT id FROM uc_user u WHERE d.phone_num = u.mobile), 0)
+        WHERE uc_user_id = 0 AND length(phone_num) = 11
+    </update>
+
+    <select id="getPhoneList" resultType="java.lang.String">
+        select phone_num from dr_login
+        WHERE uc_user_id = 0 AND length(phone_num) = 11
+    </select>
+
+    <select id="getInitUcUserIdPendingPhone" resultType="java.lang.String">
+        select phone_num from dr_login WHERE uc_user_id = 0
+    </select>
+
+    <select id="getList" resultType="com.drstrong.health.user.controller.dataInitialization.DrLoginDTO">
+        select
+        id, phone_num
+        from dr_login
+        where encrypt_mobile = ''
+        limit 20000
+    </select>
+
+</mapper>

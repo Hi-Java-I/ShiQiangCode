@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.LogisticsOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.LogisticsOrderDO">
+        <id column="id" property="id" />
+        <result column="order_id" property="orderId" />
+        <result column="order_sn" property="orderSn" />
+        <result column="logistics_company_id" property="logisticsCompanyId" />
+        <result column="delivery_id" property="deliveryId" />
+        <result column="route_status" property="routeStatus" />
+        <result column="logistics_type" property="logisticsType" />
+        <result column="logistics_status" property="logisticsStatus" />
+        <result column="remark" property="remark" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_id, order_sn, logistics_company_id, delivery_id, route_status, logistics_type, logistics_status, remark, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+
+</mapper>

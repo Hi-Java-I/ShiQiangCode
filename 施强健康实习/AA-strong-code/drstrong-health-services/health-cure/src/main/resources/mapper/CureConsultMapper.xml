@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.CureConsultMapper">
+
+    <select id="getPatientCureInfoByDoctorId" resultType="com.drstrong.health.cure.vo.consult.PatientCureInfoVO"  parameterType="long">
+        select
+            patient_id ucPatientId,
+            count(1) consultTimes,
+            max(start_time) lastConsultTime
+        from cure_consult
+        where doctor_id = #{ucDoctorId}
+        and patient_id > 0
+        and consult_status In (1,2,21,22,23)
+        group by patient_id
+    </select>
+
+    <select id="batchGetPatientCureInfoByDoctorIds" resultType="com.drstrong.health.cure.vo.consult.PatientCureInfoVO"  parameterType="long">
+        select
+            doctor_id ucDoctorId,
+            patient_id ucPatientId,
+            count(1) consultTimes,
+            max(start_time) lastConsultTime
+        from cure_consult
+        WHERE doctor_id IN
+        <foreach collection="list" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+        and patient_id > 0
+        and consult_status In (1,2,21,22,23)
+        group by doctor_id,patient_id
+    </select>
+
+    <select id="pageDoctorConsult" resultType="com.drstrong.health.cure.vo.consult.ConsultDoctorStatisticsDetailVO"  parameterType="com.drstrong.health.cure.dto.request.ConsultDoctorStatisticsRequest">
+        select * from (
+            SELECT
+                c.id consult_id,
+                c.group_id,
+                c.consult_status,
+                c.consult_source,
+                c.doctor_id,
+                c.patient_id,
+                c.old_patient_id,
+
+                p.NAME,
+                p.nick_name,
+                case when p.`name` is not null then p.name else p.nick_name end patient_name,
+                case when p.`name` is not null then 1 else 2 end name_flag,
+
+                c.price,
+                c.created_at,
+                DATE_FORMAT(c.created_at,'%Y-%m') AS created_at_str,
+                c.start_time,
+                c.end_time
+            FROM
+            cure_consult as c
+            LEFT JOIN patient as p ON p.id = c.old_patient_id and p.uc_user_id > 0
+            <where>
+                c.doctor_id = #{queryDTO.ucDoctorId}
+                <if test="queryDTO.consultStatus != null and queryDTO.consultStatus != '' or queryDTO.consultStatus == '0'.toString()">
+                    <choose>
+                        <when test="queryDTO.consultStatus == '2'.toString()">
+                            and c.consult_status in (2,21,22)
+                        </when>
+                        <when test="queryDTO.consultStatus == '34'.toString()">
+                            and c.consult_status in (3,4)
+                        </when>
+                        <otherwise>
+                            and c.consult_status in (3,4,2,21,22)
+                        </otherwise>
+                    </choose>
+                </if>
+                <if test="queryDTO.searchDateStart != null and queryDTO.searchDateStart != ''">
+                    and c.created_at BETWEEN #{queryDTO.searchDateStart} and #{queryDTO.searchDateEnd}
+                </if>
+            </where>
+            ORDER BY c.id desc
+        ) t
+        <where>
+            <if test="queryDTO.searchName != null and queryDTO.searchName != ''">
+                CASE  WHEN t.name_flag = 1 THEN t.NAME like CONCAT('%', #{queryDTO.searchName}, '%')
+                      ELSE t.nick_name like CONCAT('%', #{queryDTO.searchName}, '%')
+                END
+            </if>
+        </where>
+    </select>
+
+    <select id="selectCureTimeByDateAndId" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        SELECT
+        cc.patient_id AS ucPatientId,
+        cc.doctor_id AS ucDoctorId,
+        cc.created_at AS cureDate
+        FROM
+        cure_consult cc
+        JOIN (
+            SELECT
+            MAX(end_time) AS maxEndTime,
+            patient_id,
+            doctor_id
+            FROM cure_consult
+            WHERE patient_id IN
+            <foreach collection="ucPatientIdList" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            AND consult_status IN
+            <foreach collection="consultStatusList" item="status" open="(" separator="," close=")">
+                #{status}
+            </foreach>
+            GROUP BY patient_id, doctor_id) t
+        ON t.maxEndTime = cc.end_time
+        AND t.maxEndTime BETWEEN #{startDate} AND #{endDate}
+        AND t.doctor_id = cc.doctor_id
+        AND t.patient_id = cc.patient_id
+    </select>
+    <select id="selectCountByDateAndIdAndCreatTime" resultType="java.lang.Integer">
+        SELECT count(1) FROM cure_consult
+        WHERE delete_flag = 0
+        AND created_at BETWEEN #{timeFrom} AND #{timeTo}
+        AND patient_id = #{ucPatientId}
+    </select>
+
+
+    <select id="getYesterdayCureConsults" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        select
+            cc.patient_id AS ucPatientId,
+            cc.doctor_id AS ucDoctorId,
+            cc.created_at AS cureDate
+        from cure_consult cc
+        where
+            (current_date -1) = DATE (created_at)
+            and delete_flag = 0
+            and patient_id IN
+        <foreach collection="ucPatientIds" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="getConsultRecently" resultType="com.drstrong.health.common.vo.cure.CureConsultRecentlyVO">
+        SELECT c.id as consultId,c.free as free,c.price as price,o.should_pay_amount as shouldPayAmount,o.discount_amount as discountAmount,o.should_pay_amount - o.discount_amount as realPayAmount
+        FROM cure_consult c
+        LEFT JOIN cure_consult_order o on c.id = o.consult_id and order_type = 0
+        where c.consult_status in (1,2,21)
+        and c.doctor_id = #{ucDoctorId}
+        and c.patient_id = #{ucPatientId}
+        order by c.id desc
+        limit 1
+    </select>
+
+    <select id="getConsultRecentlyAndType" resultType="com.drstrong.health.common.vo.cure.CureConsultRecentlyVO">
+        SELECT c.id as consultId,c.free as free, c.duration as originalDuration, c.original_times as originalTimes, c.consult_type as consultType,c.price as price,o.should_pay_amount as shouldPayAmount,o.discount_amount as discountAmount,o.should_pay_amount - o.discount_amount as realPayAmount
+        FROM cure_consult c
+                 LEFT JOIN cure_consult_order o on c.id = o.consult_id and order_type = 0
+        where c.consult_status in (1,2,21)
+          and c.doctor_id = #{ucDoctorId}
+          and c.patient_id = #{ucPatientId}
+        <if test="type != null">
+          and c.consult_type = #{type}
+        </if>
+        order by c.id desc
+            limit 1
+    </select>
+
+    <select id="getNoFollowUpReconsultCnt" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM cure_consult c
+                 LEFT JOIN
+             dr_medication_recom d
+             ON
+                 d.uc_patient_id = c.patient_id
+        WHERE (c.end_time BETWEEN #{request.startDate} AND #{request.endDate})
+          AND c.doctor_id in
+            <foreach collection="request.doctorUcIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+          AND d.id IS NULL
+    </select>
+
+    <select id="getNoFollowUpReconsultCntGroupByDoctor" resultType="com.drstrong.health.common.response.cure.NoFollowUpReconsultCntResponse">
+        SELECT c.doctor_id as doctorUcId,
+               count(1) as noFollowUpReconsultCnt
+        FROM cure_consult c
+                 LEFT JOIN
+             dr_medication_recom d
+             ON
+                 d.uc_patient_id = c.patient_id
+        WHERE c.end_time BETWEEN #{request.startDate} AND #{request.endDate}
+          AND c.doctor_id in
+            <foreach collection="request.doctorUcIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+          AND d.id IS NULL
+        GROUP BY c.doctor_id
+    </select>
+
+    <select id="getNoFollowUpReconsultPatients" resultType="com.drstrong.health.common.vo.workBench.ReconsultPatientInfoVO">
+        SELECT c.patient_id as patientId,
+               p.name as patientName
+        FROM cure_consult c
+        LEFT JOIN dr_medication_recom d ON d.uc_patient_id = c.patient_id
+        LEFT JOIN patient p ON p.uc_user_id = c.patient_id
+        WHERE (c.end_time BETWEEN #{request.startDate} AND #{request.endDate})
+        <if test="request.doctorUcIds != null and !request.doctorUcIds.isEmpty()">
+            AND c.doctor_id IN
+            <foreach collection="request.doctorUcIds" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        AND d.id IS NULL
+        ORDER BY c.patient_id
+    </select>
+
+    <select id="getOnlyConsultRecently" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        select
+        c.id ,c.patient_id as ucPatientId ,c.doctor_id as ucDoctorId ,c.created_at as createAt
+        from cure_consult c
+        where
+        c.doctor_id = #{ucDoctorId}
+        and c.patient_id = #{ucPatientId}
+        and c.delete_flag = 0
+        order by c.id desc
+        limit 1
+    </select>
+    <select id="getLastInfo" resultType="com.drstrong.health.common.vo.cure.CureConsultPatientDateVO">
+        select
+            c.id ,c.patient_id as ucPatientId ,c.doctor_id as ucDoctorId ,c.created_at as createAt
+        from cure_consult c
+        where
+          c.patient_id = #{ucPatientId}
+          and c.delete_flag = 0
+        order by c.id desc
+            limit 1
+    </select>
+
+    <select id="getDoctorCureRecordQuantity" resultType="java.lang.Integer">
+        select count(1)
+        from cure_consult as cc
+        left join patient as p on p.uc_user_id = cc.patient_id
+        left join dr_patient_remarkname as dpr on p.id = dpr.patient_id and dpr.doctor_id = #{req.doctorId} and dpr.patient_profile_id = cc.patient_profile_id
+        where cc.delete_flag = 0 and p.agency_id = 2
+        <if test="req.doctorUcId != null">
+            and cc.doctor_id = #{req.doctorUcId}
+        </if>
+        <if test="req.startTime != null and req.endTime != null">
+            and cc.created_at between #{req.startTime} and #{req.endTime}
+        </if>
+        <if test="req.status != null and req.status == 1">
+            and cc.consult_status in (1,2,21)
+        </if>
+        <if test="req.status != null and req.status == 2">
+            and cc.consult_status in (5,22,23)
+        </if>
+    </select>
+
+    <select id="pageDoctorCureRecord" resultType="com.drstrong.health.common.vo.cure.DoctorCureRecordInfoVO">
+        select
+        distinct
+        cc.id as id,
+        cc.start_time as startTime,
+        cc.consult_status as status,
+        cc.patient_profile_id as patientProfileId,
+        cc.price as price,
+        cc.refund_status as refundStatus,
+        p.uc_user_id as patientUcId,
+        p.name as patientName,
+        p.head_url as patientHeadUrl,
+        p.gender as patientGender,
+        p.age as patientAge,
+        cc.group_id as groupId,
+        cc.consult_type as consultType
+        from cure_consult as cc
+        left join patient as p on p.uc_user_id = cc.patient_id
+        left join dr_patient_remarkname as dpr on p.id = dpr.patient_id and dpr.doctor_id = #{req.doctorId} and dpr.patient_profile_id = cc.patient_profile_id
+        where cc.delete_flag = 0 and p.agency_id = 2
+        <if test="req.doctorUcId != null">
+            and cc.doctor_id = #{req.doctorUcId}
+        </if>
+        <if test="req.searchKey != null and req.searchKey != ''">
+            and ((p.name is not null and p.name != '' and (p.name like concat('%', #{req.searchKey}, '%')
+            or p.nick_name like concat('%', #{req.searchKey}, '%')
+            or p.phone = #{req.searchKey}
+            or p.first_name_pinyin like concat('%', #{req.searchKey}, '%')
+            or p.full_name_pinyin like concat('%', #{req.searchKey}, '%')))
+            or (dpr.remark_name like concat('%', #{req.searchKey}, '%'))
+            or ((p.name is null or p.name = '') and (p.nick_name like concat('%', #{req.searchKey}, '%') or p.phone = #{req.searchKey})))
+        </if>
+        <if test="req.startTime != null and req.endTime != null">
+            and cc.created_at between #{req.startTime} and #{req.endTime}
+        </if>
+        <if test="req.status != null and req.status == 0">
+            and cc.consult_status in (1,2,5,21,22,23)
+        </if>
+        <if test="req.status != null and req.status == 1">
+            and cc.consult_status in (1,2,21)
+        </if>
+        <if test="req.status != null and req.status == 2">
+            and cc.consult_status in (5,22,23)
+        </if>
+        order by cc.created_at desc
+    </select>
+
+    <select id="pageDoctorCureRecordPatientProfile" resultType="com.drstrong.health.common.vo.cure.DoctorCureRecordInfoVO">
+        select
+        distinct
+        cc.id as id,
+        cc.start_time as startTime,
+        cc.consult_status as status,
+        cc.patient_profile_id as patientProfileId,
+        cc.price as price,
+        cc.refund_status as refundStatus,
+        p.uc_user_id as patientUcId,
+        p.name as patientName,
+        p.head_url as patientHeadUrl,
+        p.gender as patientGender,
+        p.age as patientAge,
+        cc.group_id as groupId,
+        cc.consult_type as consultType
+        from cure_consult as cc
+        left join patient_profile as pp on pp.id = cc.patient_profile_id
+        left join patient as p on p.uc_user_id = cc.patient_id
+        left join dr_patient_remarkname as dpr on p.id = dpr.patient_id and dpr.doctor_id = #{req.doctorId} and dpr.patient_profile_id = cc.patient_profile_id
+        where cc.delete_flag = 0 and p.agency_id = 2
+        <if test="req.doctorUcId != null">
+            and cc.doctor_id = #{req.doctorUcId}
+        </if>
+        <if test="req.patientProfileSearchKey != null and req.patientProfileSearchKey != ''">
+            and ((pp.patient_profile_name is not null and pp.patient_profile_name != '' and (pp.patient_profile_name like concat('%', #{req.patientProfileSearchKey}, '%')
+            or pp.phone = #{req.patientProfileSearchKey}
+            or pp.first_name_pinyin like concat('%', #{req.patientProfileSearchKey}, '%')
+            or pp.full_name_pinyin like concat('%', #{req.patientProfileSearchKey}, '%')))
+            or (dpr.remark_name like concat('%', #{req.patientProfileSearchKey}, '%')))
+        </if>
+        <if test="req.startTime != null and req.endTime != null">
+            and cc.created_at between #{req.startTime} and #{req.endTime}
+        </if>
+        <if test="req.status != null and req.status == 0">
+            and cc.consult_status in (1,2,5,21,22,23)
+        </if>
+        <if test="req.status != null and req.status == 1">
+            and cc.consult_status in (1,2,21)
+        </if>
+        <if test="req.status != null and req.status == 2">
+            and cc.consult_status in (5,22,23)
+        </if>
+        order by cc.created_at desc
+    </select>
+</mapper>

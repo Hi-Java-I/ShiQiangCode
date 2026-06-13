@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ActivityProjectPatientGroupDao">
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.ActivityProjectPatientGroupEntity">
+        <id column="id" property="id"/>
+        <result column="project_id" property="projectId"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="org_id" property="orgId"/>
+        <result column="activity_group_id" property="activityGroupId"/>
+        <result column="union_id" property="unionId"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="uc_doctor_id" property="ucDoctorId"/>
+        <result column="detail" property="detail"/>
+        <result column="patient_group_status" property="patientGroupStatus"/>
+        <result column="join_business_type" property="joinBusinessType"/>
+        <result column="patient_join_time" property="patientJoinTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        <!--@mbg.generated-->
+        id, project_id, project_code, org_id, activity_group_id, union_id, uc_patient_id, uc_doctor_id, detail,
+        patient_group_status, join_business_type, patient_join_time, created_at, created_by, changed_at, changed_by, delete_flag
+    </sql>
+    <update id="initBusinessJoinTime">
+        update activity_project_patient_group set business_join_time = patient_join_time, changed_at = now()
+        where business_join_time  <![CDATA[ < ]]> '2000-01-01';
+    </update>
+
+    <select id="getGroupStructure" resultType="com.drstrong.health.user.vo.activity.ActivityProjectGroupInfoVO">
+        SELECT DISTINCT
+        g.id AS id,
+        g.project_id AS projectId,
+        g.org_id AS orgId,
+        g.group_name AS groupName,
+        g.group_description AS groupDescription,
+        g.group_status AS groupStatus
+        FROM activity_project_org_group g
+        LEFT JOIN activity_project_patient_group p
+        ON g.id = p.activity_group_id
+        WHERE
+        g.del_flag = 0
+        AND g.group_status = 1
+        AND g.project_code = #{projectCode}
+        <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+            AND p.uc_doctor_id IN
+            <foreach collection="ucDoctorIds" item="doctorId" separator="," open="(" close=")">
+                #{doctorId}
+            </foreach>
+        </if>
+        AND (
+        g.group_name LIKE CONCAT('%', #{activityGroupName}, '%')
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            OR (p.uc_patient_id IN
+            <foreach collection="ucPatientIds" item="patientId" separator="," open="(" close=")">
+                #{patientId}
+            </foreach>
+            AND p.delete_flag = 0
+            AND p.patient_group_status = 0)
+        </if>
+        )
+        ORDER BY g.id
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countGroupStructure" resultType="int">
+        SELECT COUNT(DISTINCT g.id)
+        FROM activity_project_org_group g
+        LEFT JOIN activity_project_patient_group p
+        ON g.id = p.activity_group_id
+        WHERE
+        g.del_flag = 0
+        AND g.group_status = 1
+        AND g.project_code = #{projectCode}
+        <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+            AND p.uc_doctor_id IN
+            <foreach collection="ucDoctorIds" item="doctorId" separator="," open="(" close=")">
+                #{doctorId}
+            </foreach>
+        </if>
+        AND (
+        g.group_name LIKE CONCAT('%', #{activityGroupName}, '%')
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            OR (p.uc_patient_id IN
+            <foreach collection="ucPatientIds" item="patientId" separator="," open="(" close=")">
+                #{patientId}
+            </foreach>
+            AND p.delete_flag = 0
+            AND p.patient_group_status = 0)
+        </if>
+        )
+    </select>
+
+
+    <select id="searchPatientGroup" resultType="com.drstrong.health.user.vo.activity.ActivityProjectPatientInfoVO">
+        SELECT
+        appg.uc_doctor_id,
+        appg.uc_patient_id,
+        appg.activity_group_id as observationGroupId,
+        appg.project_code,
+        appg.project_id,
+        appg.detail,
+        appg.id as observationId
+        FROM activity_project_patient_group appg
+        WHERE appg.delete_flag = 0
+        <if test="activityGroupId != null">
+            AND appg.activity_group_id = #{activityGroupId}
+        </if>
+        <!-- selectBdFlag = true: OR 逻辑 -->
+        <if test="selectBdFlag != null and selectBdFlag == true">
+            <if test="bindUcDoctorIds != null and bindUcDoctorIds.size() > 0">
+                AND appg.uc_doctor_id IN
+                <foreach collection="bindUcDoctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="(ucDoctorIds != null and ucDoctorIds.size() > 0) or (ucPatientIds != null and ucPatientIds.size() > 0)">
+                AND (
+                <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+                    appg.uc_doctor_id IN
+                    <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                </if>
+                <if test="(ucDoctorIds != null and ucDoctorIds.size() > 0) and (ucPatientIds != null and ucPatientIds.size() > 0)">
+                    OR
+                </if>
+                <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+                    appg.uc_patient_id IN
+                    <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                </if>
+                )
+            </if>
+        </if>
+
+        <!-- selectBdFlag 为 null 或 false: AND 逻辑 -->
+        <if test="selectBdFlag == null or selectBdFlag == false">
+            <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+                AND appg.uc_doctor_id IN
+                <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+                AND appg.uc_patient_id IN
+                <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </if>
+
+        <if test="diagnosisIds != null and diagnosisIds.size() > 0">
+            AND JSON_OVERLAPS(
+                JSON_EXTRACT(appg.detail, '$.matchedDiagnosisList[*].diagnosesId'),
+                JSON_ARRAY(
+                    <foreach collection="diagnosisIds" item="id" separator=",">
+                        CAST(#{id} AS CHAR)
+                    </foreach>
+                )
+            )
+        </if>
+
+
+        ORDER BY
+            appg.uc_doctor_id DESC,
+            appg.id DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countPatientGroup" resultType="int">
+        SELECT COUNT(*)
+        FROM activity_project_patient_group appg
+        WHERE appg.delete_flag = 0
+        <if test="activityGroupId != null">
+            AND appg.activity_group_id = #{activityGroupId}
+        </if>
+        <if test="selectBdFlag != null and selectBdFlag == true">
+            <if test="bindUcDoctorIds != null and bindUcDoctorIds.size() > 0">
+                AND appg.uc_doctor_id IN
+                <foreach collection="bindUcDoctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="(ucDoctorIds != null and ucDoctorIds.size() > 0) or (ucPatientIds != null and ucPatientIds.size() > 0)">
+                AND (
+                <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+                    appg.uc_doctor_id IN
+                    <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                </if>
+                <if test="(ucDoctorIds != null and ucDoctorIds.size() > 0) and (ucPatientIds != null and ucPatientIds.size() > 0)">
+                    OR
+                </if>
+                <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+                    appg.uc_patient_id IN
+                    <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                        #{id}
+                    </foreach>
+                </if>
+                )
+            </if>
+        </if>
+
+        <if test="selectBdFlag == null or selectBdFlag == false">
+            <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+                AND appg.uc_doctor_id IN
+                <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+                AND appg.uc_patient_id IN
+                <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </if>
+        <if test="diagnosisIds != null and diagnosisIds.size() > 0">
+            AND JSON_OVERLAPS(
+                JSON_EXTRACT(appg.detail, '$.matchedDiagnosisList[*].diagnosesId'),
+                JSON_ARRAY(
+                    <foreach collection="diagnosisIds" item="id" separator=",">
+                        CAST(#{id} AS CHAR)
+                    </foreach>
+                )
+            )
+        </if>
+    </select>
+
+    <select id="getDistinctDoctorIds" resultType="java.lang.Long">
+        SELECT DISTINCT uc_doctor_id
+        FROM activity_project_patient_group
+        WHERE patient_group_status = 0
+        AND delete_flag = 0
+        <if test="activityGroupId != null">
+            AND activity_group_id = #{activityGroupId}
+        </if>
+        <if test="projectCode != null">
+            AND project_code = #{projectCode}
+        </if>
+    </select>
+
+    <select id="getDistinctPatientIds" resultType="java.lang.Long">
+        SELECT DISTINCT uc_patient_id
+        FROM activity_project_patient_group
+        WHERE patient_group_status = 0
+        AND delete_flag = 0
+        <if test="activityGroupId != null">
+            AND activity_group_id = #{activityGroupId}
+        </if>
+        <if test="projectCode != null">
+            AND project_code = #{projectCode}
+        </if>
+        <if test="ucDoctorIds != null and ucDoctorIds.size() > 0">
+            AND uc_doctor_id IN
+            <foreach collection="ucDoctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+</mapper>

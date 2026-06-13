@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionRecomAuditMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomAuditEntity">
+        <id column="id" property="id" />
+        <result column="prescription_id" property="prescriptionId" />
+        <result column="prescription_sn" property="prescriptionSn" />
+        <result column="prescription_type" property="prescriptionType" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="audit_type" property="auditType" />
+        <result column="before_audit_status" property="beforeAuditStatus" />
+        <result column="audit_status" property="auditStatus" />
+        <result column="audit_role" property="auditRole" />
+        <result column="audit_user_id" property="auditUserId" />
+        <result column="audit_name" property="auditName" />
+        <result column="remark" property="remark" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_id, prescription_sn, prescription_type, doctor_id, uc_doctor_id, audit_type, before_audit_status, audit_status, audit_role, audit_user_id, audit_name, remark, delete_flag, created_at, created_by, changed_at, changed_by
+    </sql>
+
+</mapper>

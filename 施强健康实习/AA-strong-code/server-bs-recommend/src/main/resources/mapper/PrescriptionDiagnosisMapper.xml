@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionDiagnosisMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionDiagnosisEntity">
+        <id column="id" property="id" />
+        <result column="prescription_sn" property="prescriptionSn" />
+        <result column="diagnosis_type" property="diagnosisType" />
+        <result column="diagnosis_id" property="diagnosisId" />
+        <result column="diagnosis_name" property="diagnosisName" />
+        <result column="diagnosis_code" property="diagnosisCode" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_sn, diagnosis_type, diagnosis_id, diagnosis_name, diagnosis_code, version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+</mapper>

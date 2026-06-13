@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PrescriptionRecomDetailMapper">
+
+    <select id="getPrescriptionRecomDetailInfoVoByPrescriptionRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.activity.PrescriptionRecomDetailInfoVO">
+        select prd.id,
+        prd.prescription_recom_id,
+        prd.medicine_id,
+        prd.agency_id,
+        prd.medicine_code,
+        prd.medicine_name,
+        prd.medicine_num,
+        prd.medicine_cycle,
+        prd.medicine_cycle_unit
+        from prescription_recom_detail prd
+        where prd.delete_flag = 0 and prd.invalid = 0
+        and prd.effective = 1
+        <foreach collection="prescriptionRecomIdList" open="and prescription_recom_id in (" separator="," close=")"
+                 item="prescriptionRecomId">
+            #{prescriptionRecomId}
+        </foreach>
+    </select>
+
+    <select id="getRecomDetailByRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.activity.PrescriptionRecomDetailInfoVO">
+        select prd.id,
+        prd.prescription_recom_id,
+        prd.medicine_id,
+        prd.agency_id,
+        prd.medicine_code,
+        prd.medicine_name,
+        prd.medicine_num,
+        prd.medicine_cycle,
+        prd.medicine_cycle_unit
+        from prescription_recom_detail prd
+        where prd.delete_flag = 0 and prd.invalid = 0
+        and prd.effective = 1
+        <foreach collection="prescriptionRecomIdList" open="and prescription_recom_id in (" separator="," close=")"
+                 item="prescriptionRecomId">
+            #{prescriptionRecomId}
+        </foreach>
+    </select>
+    <select id="getAllMatchPrescriptionRecomDetails" resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomDetailEntity">
+        select * from ehp.prescription_recom_detail
+        where  prescription_recom_id in
+        (
+        SELECT prd.prescription_recom_id
+        FROM ehp.prescription_recom_detail prd
+        JOIN ehp.prescription_recom pr ON prd.prescription_recom_id = pr.id
+        WHERE pr.del_flag = 0 AND prd.delete_flag = 0
+        AND pr.prescription_source = 2
+        AND pr.audit_status = 1
+        AND prd.medicine_id IN
+        <foreach collection="medicineIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY prd.prescription_recom_id
+        HAVING COUNT(DISTINCT prd.medicine_id) = #{medicineSize}
+        )
+    </select>
+
+    <select id="getMatchMedicinePrescriptionRecomDetails" resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionRecomDetailEntity">
+        SELECT * FROM
+            prescription_recom_detail
+        WHERE
+            prescription_recom_id IN (
+                SELECT distinct prescription_recom_id FROM
+                prescription_recom_detail
+                WHERE
+                prescription_recom_id IN (
+                SELECT DISTINCT
+                pr.id
+                FROM
+                prescription_recom_detail prd
+                JOIN prescription_recom pr ON prd.prescription_recom_id = pr.id
+                WHERE
+                pr.del_flag = 0
+                AND prd.delete_flag = 0
+                AND pr.prescription_source = 2
+                AND pr.audit_status = 1
+                AND prd.medicine_id IN
+                <foreach collection="medicineIds" item="item" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+                GROUP BY
+                prescription_recom_id
+                HAVING
+                count( 1 ) &lt; #{medicineSize} + 1
+                )
+    </select>
+
+    <select id="getRecomDetailInfoByPrescriptionRecomIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.activity.PrescriptionRecomDetailInfoVO">
+        select prd.id,
+            prd.prescription_recom_id,
+            prd.medicine_id,
+            prd.agency_id,
+            prd.medicine_code,
+            prd.medicine_name,
+            prd.medicine_num,
+            prd.medicine_cycle,
+            prd.medicine_cycle_unit
+        from prescription_recom_detail prd
+        where prd.delete_flag = 0
+        <foreach collection="prescriptionRecomIdList" open="and prescription_recom_id in (" separator="," close=")"
+                 item="prescriptionRecomId">
+            #{prescriptionRecomId}
+        </foreach>
+    </select>
+</mapper>

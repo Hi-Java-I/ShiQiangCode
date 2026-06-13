@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.combination.CombinationPrescriptionDetailMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionDetailEntity">
+        <id column="id" property="id" />
+        <result column="combination_id" property="combinationId" />
+        <result column="agency_id" property="agencyId" />
+        <result column="medicine_type" property="medicineType" />
+        <result column="medicine_code" property="medicineCode" />
+        <result column="medicine_num" property="medicineNum" />
+        <result column="usage_dosage" property="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, combination_id, agency_id, medicine_type, medicine_code, medicine_num, usage_dosage
+        version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+</mapper>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.AccountDataAuthorityCfgMapper">
+
+    <select id="getSpecialDealAccount" resultType="Long">
+        SELECT dept_id
+        FROM account_data_authority_cfg
+        WHERE relation_status = 0
+          AND erp_id = #{erpId}
+    </select>
+
+</mapper>

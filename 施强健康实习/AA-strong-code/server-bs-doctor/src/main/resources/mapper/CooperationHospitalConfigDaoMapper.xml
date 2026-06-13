@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.doctor.dao.cooperation.hospital.CooperationHospitalConfigDao">
+
+    <select id="getCooperationHospitalConfigByDoctorId" resultType="java.lang.Long">
+        SELECT
+            chc.hospital_id
+        FROM
+            cooperation_hospital_config chc
+        WHERE chc.del_flag = 0
+          AND chc.config_type = 0
+          AND complete_status = 1
+          AND JSON_CONTAINS(config_str, JSON_OBJECT('doctorId', #{doctorId}), '$');
+
+    </select>
+</mapper>

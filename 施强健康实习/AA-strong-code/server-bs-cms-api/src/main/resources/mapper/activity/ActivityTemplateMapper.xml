@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.activity.mapper.ActivityTemplateMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.activity.ActivityTemplate">
+        <id column="id" property="id"/>
+        <result column="activity_template_name" property="activityTemplateName"/>
+        <result column="activity_type" property="activityType"/>
+        <result column="agency_id" property="agencyId"/>
+        <result column="begin_time" property="beginTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="template_status" property="templateStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+    <sql id="BaseColumn">
+        id, activity_template_name, activity_type, agency_id, begin_time, end_time, template_status, created_at, created_by, changed_at, changed_by, delete_flag
+    </sql>
+
+    <select id="selectActivityTemplateByCondition" resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityTemplateVO">
+        SELECT
+        act.id AS id,
+        act.activity_template_name AS activityTemplateName,
+        act.activity_type AS activityType,
+        act.agency_id AS agencyId,
+        act.begin_time AS beginTime,
+        act.end_time AS endTime,
+        act.template_status AS activityTemplateStatus,
+        act.grouping_mode as groupingMode
+        FROM activity_template act
+        <where>
+            <if test="query.activityTemplateName != null">
+                AND act.activity_template_name LIKE CONCAT('%', #{query.activityTemplateName},'%')
+            </if>
+            <if test="query.activityType != null">
+                AND act.activity_type = ${query.activityType}
+            </if>
+            <if test="query.beginTime != null">
+                AND act.begin_time <![CDATA[>=]]> #{query.beginTime}
+            </if>
+            <if test="query.endTime != null">
+                AND act.end_time <![CDATA[<=]]> #{query.endTime}
+            </if>
+            <if test="query.activityTemplateStatus != null and query.activityTemplateStatus != 3">
+                AND act.template_status = 0
+            </if>
+            <if test="query.activityTemplateStatus != null">
+                <choose>
+                    <when test="query.activityTemplateStatus == 0">
+                        AND now() <![CDATA[<]]> act.begin_time
+                    </when>
+                    <when test="query.activityTemplateStatus == 1">
+                        AND act.begin_time <![CDATA[<=]]> now()
+                        AND act.end_time <![CDATA[>=]]> now()
+                    </when>
+                    <when test="query.activityTemplateStatus == 2">
+                        AND now() <![CDATA[>]]> act.end_time
+                    </when>
+                    <otherwise>
+                        AND act.template_status = 1
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY act.created_at DESC
+    </select>
+   <select id="selectActivityData" resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityDataVO">
+       SELECT
+       at.id activityId,
+       at.activity_template_name activityName,
+       at.activity_type,
+       at.agency_id,
+       count( activity_template_id ) recomBuyCnt,
+       count( DISTINCT uc_patient_id ) patientCount,
+       count( DISTINCT doctor_id ) doctorCount,
+       IFNULL( sum( CASE WHEN cure_status IN ( 2, 5 ) THEN 1 ELSE 0 END ), 0 ) AS recomValidCount,
+       IFNULL( sum( CASE WHEN account_status IN ( 3, 4 ) THEN 1 ELSE 0 END ), 0 ) AS recomBalanceCount,
+       concat(
+       round(
+       IFNULL( sum( CASE WHEN cure_status IN ( 2,5 ) THEN 1 ELSE 0 END ), 0 ) / IFNULL( sum( CASE WHEN cure_status IN ( 2,3,4,5 ) THEN 1 ELSE 0 END ), 0 )* 100,
+       2
+       ),"%") recomValidrate
+       FROM
+       activity_template at
+       left join activity_record ar  on ar.activity_template_id=at.id
+       WHERE  1=1
+         and  ar.effective_status =1
+       <if test="param.agencyId != null and param.agencyId != ''">
+          and  at.agency_id = #{param.agencyId}
+       </if>
+       <if test="param.activityType != null ">
+         AND at.activity_type = #{param.activityType}
+       </if>
+       <if test="param.beginTime != null and param.beginTime != ''">
+         AND ar.pres_send_time BETWEEN  #{param.beginTime}  AND  #{param.endTime}
+       </if>
+       <if test="param.activityName != null and param.activityName != ''">
+         AND at.activity_template_name LIKE concat ('%', #{param.activityName}, '%')
+       </if>
+       GROUP BY
+           at.id
+       order by  at.created_at desc
+
+    </select>
+    <select id="selectByActivityId" resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityDataVO">
+        SELECT
+        apr.activity_template_id activityId,
+        count( apr.id ) recomCnt
+        FROM
+        activity_pres_relation apr
+        LEFT JOIN activity_record ar ON apr.serial_number = ar.serial_number
+        WHERE  1=1
+        <if test="param.agencyId != null and param.agencyId != ''">
+            and  agency_id = #{param.agencyId}
+        </if>
+        <if test="param.activityType != null ">
+            AND activity_type = #{param.activityType}
+        </if>
+        <if test="param.beginTime != null and param.beginTime != ''">
+            AND pres_send_time BETWEEN  #{param.beginTime}  AND  #{param.endTime}
+        </if>
+        <if test="param.activityName != null and param.activityName != ''">
+            AND activity_template_name LIKE concat ('%', #{param.activityName}, '%')
+        </if>
+        and apr.activity_template_id IN
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        GROUP BY
+        apr.activity_template_id
+    </select>
+    <select id="getPrescriptView"
+            resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.PrescriptionViewDataVO">
+        select ar.doctor_id,bui.erp_id, ar.patient_id,p.age, ar.doctor_name , ar.patient_name,ar.purchase_time,ar.cure_status,
+            ar.account_status,(case when  ar.activity_type = 0 then  ar.prescription_name else  mrd.recomList end ) prescriptionName,
+            ar.da_plan_id , ar.serial_number, diagnosisList,dss.survey_score,dss.survey_name,dss.writing_at,agpd.group_status,ate.template_status activityStatus
+        from activity_record ar
+        left join bs_user_doctor bud on bud.doctor_id = ar.doctor_id and bud.ud_status = 0
+        left join bs_user_info bui on bud.business_id = bui.id
+        left join patient p on p.id = ar.patient_id
+        left join activity_group_patient_detail agpd on agpd.serial_number = ar.serial_number
+        left join activity_template ate on ate.id = ar.activity_template_id
+        left join (select survey_score,survey_name,writing_at,on_line, recom_id from dr_survey_send   GROUP BY recom_id order by writing_at desc) dss on dss.on_line=ar.activity_type and dss.recom_id=ar.recommend_id
+        left join (select CONCAT('[',GROUP_CONCAT(name ORDER BY recommend_id separator  '\ ,'),']') as diagnosisList,prescription_type,recommend_id
+        from dr_medication_recom_diagnosis   GROUP BY recommend_id) rd on rd.recommend_id=ar.recommend_id and rd.prescription_type=ar.activity_type
+        left join (select CONCAT('[',GROUP_CONCAT(name ORDER BY recommend_id separator  '\ ,'),']') as recomList,prescription_type,recommend_id
+        from dr_medication_recom_detail    GROUP BY recommend_id) mrd on mrd.recommend_id=ar.recommend_id and mrd.prescription_type=ar.activity_type
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by ar.id desc
+    </select>
+    <select id="getUserer" resultType="java.lang.String">
+        select distinct  bui.erp_id
+        from bs_user_doctor bud
+        join bs_user_info bui on bud.business_id=bui.id
+        where bud.doctor_id in
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+             #{item}
+        </foreach> and bud.ud_status=0
+    </select>
+    <select id="getBaseActivityGroupPatientDetailVO"
+            resultType="com.naiterui.ehp.bs.cms.modules.activity.vo.ActivityGroupPatientDetailVO">
+        select agpd.activity_template_id as activityTemplateId,
+        agpd.id as activityGroupPatientDetailId,
+        at.activity_template_name as activityTemplateName,
+        agpd.join_group_at as joinGroupTime,
+        agpd.quit_group_at as quitGroupTime,
+        d.id as doctorId,
+        p.id as patientId,
+        d.id as ucDoctorId,
+        p.id as ucPatientId,
+        agpd.serial_number as serialNumber,
+        ac.recommend_id as prescriptionId,
+        ac.activity_type as prescriptionType,
+        ac.prescription_name as prescriptionRecomName,
+               CASE
+                   WHEN p.name IS NULL THEN ''
+                   WHEN p.name IS NULL OR p.name = '' THEN p.nick_name
+                   ELSE p.name
+                   END                   AS patientName,
+               d.name as doctorName,
+               p.gender as gender
+        from activity_group_patient_detail agpd
+                 left join activity_template at on agpd.activity_template_id = at.id
+                 left join patient p on agpd.patient_id = p.id
+                 left join doctor d on agpd.doctor_id = d.id
+                 left join activity_record ac on ac.serial_number = agpd.serial_number and ac.serial_number != ''
+        where agpd.id in
+        <foreach collection="idList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+
+    </select>
+
+    <select id="listSurveyDTOtByPatientIdList"
+            resultType="com.naiterui.ehp.bs.cms.modules.activity.dto.SurveyDTO">
+        select max(dss.writing_at) as writingAt,
+        max(ds.name) as name,
+        max(ds.survey_shape) as surveyShape,
+        max(patient_id) as patientId,
+        max(dss.survey_score) as surveyScore,
+        IF(max(ds.survey_shape) = 1, GROUP_CONCAT(dssa.answer_detail SEPARATOR '/'), '') AS answerDetail
+        from dr_survey_send dss
+                 left join dr_survey ds on ds.id = dss.survey_id
+                 left join dr_survey_send_answer dssa on dss.id = dssa.survey_send_id
+        where patient_id in
+        <foreach collection="patientIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by dss.id
+        order by dss.id desc;
+    </select>
+
+    <select id="listCheckListByPatientIdList"
+            resultType="com.naiterui.ehp.bs.cms.modules.activity.dto.CheckListDTO">
+        select
+            max(c.upload_time) as uploadTime,
+            max(patient_id) as patientId,
+            GROUP_CONCAT(CONCAT(#{baseUrl}, pf.file_url) SEPARATOR '/')AS answerDetail,
+            c.id as checklistId
+        from checklist c
+                 left join phr_file pf on c.id = pf.business_id
+        where c.patient_id in
+        <foreach collection="patientIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by c.id
+        order by c.id desc;
+    </select>
+
+    <select id="listCheckListByPatientId" resultType="com.naiterui.ehp.bs.cms.modules.activity.dto.CheckListDTO">
+        select patient_id,upload_time
+        from checklist
+        where checklist_status > 0 and upload_time>=#{startTime} and #{endTime} >= upload_time and patient_id in
+        <foreach collection="patientIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getActivityDiseaseList" resultType="com.drstrong.health.common.vo.prescription.ActivityDiseaseVO">
+        select patient_uc_id as patientUcId,
+               created_at    as uploadTime
+        from activity_disease
+        where patient_uc_id = #{patientUcId}
+          and JSON_LENGTH(check_list_image_info) > 0
+          and activity_template_id = #{templateId}
+    </select>
+
+</mapper>

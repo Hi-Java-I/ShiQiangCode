@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionInstanceServicePolicyMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap"
+               type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceServicePolicyEntity">
+        <id column="id" property="id"/>
+        <result column="instance_sn" property="instanceSn"/>
+        <result column="service_package_code" property="servicePackageCode"/>
+        <result column="service_package_detail" property="servicePackageDetail"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="service_package_fee" property="servicePackageFee"/>
+        <result column="medicine_fee" property="medicineFee"/>
+        <result column="policy_fee" property="policyFee"/>
+        <result column="service_round_off_fee" property="serviceRoundOffFee"/>
+        <result column="doctor_self_set_fee" property="doctorSelfSetFee"/>
+        <result column="version" property="version"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, instance_sn, service_package_code, service_package_detail, service_package_fee, medicine_fee, policy_fee, service_round_off_fee, doctor_self_set_fee, version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+</mapper>

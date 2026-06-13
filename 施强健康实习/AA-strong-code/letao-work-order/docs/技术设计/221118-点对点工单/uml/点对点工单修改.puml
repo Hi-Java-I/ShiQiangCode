@@ -1,0 +1,24 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 工单修改处理
+
+:参数校验;
+:修改工单基本信息;
+:删除之前的工单部门信息;
+:新增最新的工单部门信息;
+:新增工单流程信息;
+
+partition #lightgreen 消息处理 {
+    if (工单超时或者工单已拒绝) then (是)
+        :将创建人的超时待办消息和拒绝待办消息都设置为“已完成”;
+    endif;
+
+    :删除原接收人的待办消息;
+    :给新的接收人发送待办消息;
+}
+stop
+
+@enduml

@@ -1,0 +1,74 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.20.169:8848
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.20.178:3306,192.168.20.178:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: strongEhp
+#    password: WgqciKVG
+#  jpa:
+#    show-sql: true
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.20.169:6379
+#    host: 192.168.20.169
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  data:
+#    mongodb:
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.20.178:27017,192.168.20.178:27018,192.168.20.178:27019/ehpEmr
+#
+#ehp:
+#  domain:
+#    ad: http://ad-dev.drstrong.cn
+#    tuijian: http://tuijian-dev.drstrong.cn
+#    ap: http://ap-dev.drstrong.cn
+#
+#file:
+#  base:
+#    prefix: ehp
+#    chat: chat
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#swagger:
+#  enabled: true
+#  title: 病历服务
+#  version: 1.0
+#  description: 病历服务接口文档
+#  base-package: com.naiterui.ehp.bs.emr.controller
+#  exclude-path: /ops/**, /error
+#  contact:
+#    name: 医疗服务研发部
+#
+#  ui-config:
+#    doc-expansion: none
+#server:
+#  port: 8989
+#
+#logging:
+#  config: classpath:log4j2-dev.xml
+#
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://filetest.drstrong.cn
+#      accessKey: tn-CwnT--UW1hAirRQrihKUxS5LNRBMV0Sr9d_cC
+#      secretKey: yRl_7EzwcDh2-A3Kz0Tw-crd1MtFl8gpRKMnEntk
+#      bucket: strong-health-test
+#    upload:
+#      oldServer: true
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

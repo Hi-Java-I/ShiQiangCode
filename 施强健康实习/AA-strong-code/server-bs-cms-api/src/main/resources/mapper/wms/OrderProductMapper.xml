@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.OrderProductMapper">
+    <select id="selectProductPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.OrderProductVO" fetchSize="2000">
+        select
+               o.id ,
+        o.order_sn,
+        oi.sku_name,
+        o.agency_id,
+        IFNULL(o.warehouse_id , o.pharmacy_id) as wpId,
+        oi.sale_price as productUnitPrice,
+        oi.quantity as productQuantity,
+        spi.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        spi.channel_trade_sn as paySerialNumber,
+        o.send_time,
+        o.order_status,
+        eov.invoice_num,
+        ps.number as skuCode,
+        o.returned
+        from e_order as o
+        join e_order_item as oi on oi.order_id = o.id
+        join service_pay_info as spi on IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+--         left JOIN e_order_invoice eov on eov.order_id = o.id and eov.type=1
+        left JOIN e_order_invoice eov on eov.order_sn = o.order_sn and eov.type=1
+        LEFT JOIN   p_sku ps ON oi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectReturnProductPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ReturnOrderProductVO">
+        SELECT
+        po.sales_sn,
+        o.order_sn,
+        poi.sku_name,
+        o.agency_id,
+        IFNULL( o.warehouse_id, o.pharmacy_id ) AS wpId,
+        poi.sale_price AS productUnitPrice,
+        poi.return_quantity AS returnQuantity,
+        poi.return_price as returnTotPrice,
+        poi.should_refund,
+        spi.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        spi.channel_trade_sn as paySerialNumber,
+        o.send_time,
+        o.order_status,
+        po.returned_at,
+        IFNULL(sri.changed_at,po.refund_at) refundAt ,
+        ps.number as skuCode,
+        po.sales_status
+        FROM
+        e_order AS o
+        JOIN service_pay_info AS spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        JOIN e_postsale_order AS po ON po.order_sn = o.order_sn
+        JOIN e_postsale_order_item AS poi on poi.sales_id = po.id
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = po.order_sn and sri.status = 2
+        LEFT JOIN   p_sku ps ON poi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectAllProduct" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.OrderProductVO">
+        select
+               o.id,
+        o.order_sn,
+        oi.sku_name,
+        o.agency_id,
+        IFNULL(o.warehouse_id , o.pharmacy_id) as wpId,
+        oi.sale_price as productUnitPrice,
+        oi.quantity as productQuantity,
+        spi.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        spi.channel_trade_sn as paySerialNumber,
+        o.send_time,
+        eov.invoice_num,
+        ps.number as skuCode,
+        o.order_status
+        from e_order as o
+        join e_order_item as oi on oi.order_id = o.id
+        join service_pay_info as spi on IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+--         left JOIN e_order_invoice eov on eov.order_id = o.id and eov.type=1
+        left JOIN e_order_invoice eov on eov.order_sn = o.order_sn and eov.type=1
+        LEFT JOIN   p_sku ps ON oi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectAllReturnDrug" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ReturnOrderProductVO">
+        SELECT
+        po.sales_sn,
+        o.order_sn,
+        poi.sku_name,
+        o.agency_id,
+        IFNULL( o.warehouse_id, o.pharmacy_id ) AS wpId,
+        poi.sale_price AS productUnitPrice,
+        poi.return_quantity AS returnQuantity,
+        poi.return_price as returnTotPrice,
+        poi.should_refund,
+        spi.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        spi.channel_trade_sn as paySerialNumber,
+        o.send_time,
+        o.order_status,
+        po.returned_at,
+        IFNULL(sri.changed_at,po.refund_at) refundAt ,
+        ps.number as skuCode,
+        po.sales_status
+        FROM
+        e_order AS o
+        JOIN service_pay_info AS spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        JOIN e_postsale_order AS po ON po.order_sn = o.order_sn
+        JOIN e_postsale_order_item AS poi on poi.sales_id = po.id
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = po.order_sn and sri.status = 2
+        LEFT JOIN   p_sku ps ON poi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+</mapper>

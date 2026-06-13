@@ -1,0 +1,24 @@
+## 测试环境
+#spring:
+#  profiles:
+#    active: test
+#  cloud:
+#    nacos:
+#      config:
+#        server-addr: 192.168.21.3:8848
+#        file-extension: yaml
+#
+#logging:
+#  config: classpath:log4j2-test.xml
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"
+#

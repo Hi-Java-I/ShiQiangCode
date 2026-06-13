@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.im.mapper.PatientPersonalDoctorMapper">
+
+    <update id="updateRelationBatch">
+        update patient_personal_doctor set flag = 1 where
+        <foreach collection="relationList" item="item" index="index">
+             (patient_id=#{item.patientId} and doctor_id=#{item.doctorId})
+            <if test="index!=relationList.size-1">
+             or
+            </if>
+        </foreach>
+    </update>
+    <update id="updateSendBlockBatch">
+        update patient_personal_doctor set flag = 2 where
+        <foreach collection="relationList" item="item" index="index">
+            (patient_id=#{item.patientId} and doctor_id=#{item.doctorId})
+            <if test="index!=relationList.size-1">
+                or
+            </if>
+        </foreach>
+    </update>
+</mapper>

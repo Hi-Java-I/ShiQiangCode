@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.third.party.push.getui.mapper.UserCidRelationMapper">
+
+    <update id="cleanCid">
+        update user_cid_relation
+        set user_cid = ''
+        where app_terminal_code = #{appTerminalCode}
+          and user_cid = #{cid}
+    </update>
+    <select id="selectUserCid"
+            resultType="com.drstrong.health.third.party.push.getui.entity.UserCidRelationEntity">
+        select *
+        from user_cid_relation
+        where app_terminal_code = #{appTerminalCode}
+          and user_id = #{userId}
+          and user_role = #{role}
+    </select>
+</mapper>

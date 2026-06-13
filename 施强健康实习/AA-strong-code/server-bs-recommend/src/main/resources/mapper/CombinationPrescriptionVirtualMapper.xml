@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.combination.CombinationPrescriptionVirtualMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionVirtualEntity">
+        <id column="id" property="id" />
+        <result column="virtual_combination_sn" property="virtualCombinationSn" />
+        <result column="combination_sn" property="combinationSn"/>
+        <result column="parent_instance_sn" property="parentInstanceSn" />
+        <result column="detail_info" property="detailInfo" />
+        <result column="diagnosis_info" property="diagnosisInfo" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, virtual_combination_sn, combination_sn, parent_instance_sn, detail_info, diagnosis_info,
+        version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+</mapper>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.ehp.PatientProfileMapper">
+
+    <select id="countExistingUserIds" resultType="java.lang.Long">
+        SELECT count(1) FROM patient_profile WHERE relation = 0 AND del_flag = 0
+    </select>
+
+<!--    考虑大数据量问题 做切流-->
+    <!-- 修改为支持分批处理的SQL -->
+    <update id="initPatientProfileBusiness">
+        UPDATE ${tableName} SET patient_profile_id = ${field} WHERE patient_profile_id = 0
+    </update>
+
+    <!-- 修改为支持分批处理的SQL -->
+    <update id="initPatientProfileBusinessBatch">
+        UPDATE ${tableName} SET patient_profile_id = ${field}
+        WHERE patient_profile_id = 0 AND id &gt; #{lastId}
+            ORDER BY id LIMIT #{batchSize}
+    </update>
+
+    <update id="initPatientProfileBusinessProfileId">
+        UPDATE ${tableName} SET changed_at = changed_at, patient_profile_id = ${field}
+        WHERE patient_profile_id = 0 and ${field} > 0
+         LIMIT #{batchSize}
+    </update>
+
+    <update id="initProfileIdWithoutChangedBy">
+        UPDATE ${tableName} SET patient_profile_id = ${field}
+        WHERE patient_profile_id = 0 and ${field} > 0
+            LIMIT #{batchSize}
+    </update>
+
+    <update id="initActivityProjectScaleRecordBatch">
+        UPDATE activity_project_scale_record a
+            INNER JOIN patient p ON a.patient_id = p.id
+            SET a.patient_profile_id = p.uc_user_id
+        WHERE a.patient_profile_id = 0
+            AND p.uc_user_id &gt; 0
+            AND a.id &gt; #{lastId}
+        ORDER BY a.id
+            LIMIT #{batchSize}
+    </update>
+
+    <update id="initActivityProjectScaleRecordProfileId" parameterType="int">
+        UPDATE activity_project_scale_record
+        SET changed_at = changed_at, patient_profile_id = CASE
+             WHEN EXISTS (
+                 SELECT 1 FROM patient
+                 WHERE patient.id = activity_project_scale_record.patient_id
+                   AND patient.uc_user_id > 0
+             ) THEN (
+                 SELECT uc_user_id FROM patient
+                 WHERE patient.id = activity_project_scale_record.patient_id
+                   AND patient.uc_user_id > 0
+             )
+             ELSE -1
+            END
+        WHERE patient_profile_id = 0
+        LIMIT #{batchSize}
+    </update>
+
+    <update id="initRemarkInfoBatch">
+        UPDATE remark_info
+        SET patient_profile_id = be_remark_uc_user_id
+        WHERE patient_profile_id = 0
+          AND be_remark_person_type = 1
+          AND id &gt; #{lastId}
+            ORDER BY id
+        LIMIT #{batchSize}
+    </update>
+
+    <update id="initRemarkInfoProfileId" parameterType="java.lang.Integer">
+        UPDATE remark_info
+        SET changed_at = changed_at, patient_profile_id = be_remark_uc_user_id
+        WHERE patient_profile_id = 0
+          AND be_remark_person_type = 1
+          and be_remark_uc_user_id > 0
+        LIMIT #{batchSize}
+    </update>
+    <update id="initActivityProjectScaleRecordProfileIdByIds">
+        UPDATE activity_project_scale_record
+        SET changed_at = changed_at, patient_profile_id =
+            CASE
+              WHEN EXISTS (
+                  SELECT 1 FROM patient
+                  WHERE patient.id = activity_project_scale_record.patient_id
+                    AND patient.uc_user_id > 0
+              ) THEN (
+                  SELECT uc_user_id FROM patient
+                  WHERE patient.id = activity_project_scale_record.patient_id
+                    AND patient.uc_user_id > 0
+              )
+              ELSE -1
+            END
+        WHERE id in
+        <foreach collection="toUpdateIds" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+    <update id="initProfileIdWithoutChangedByByIds">
+        UPDATE ${tableName} SET patient_profile_id = ${field}
+        WHERE id in
+        <foreach collection="toUpdateIds" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+    <update id="initPatientProfileBusinessProfileIdByIds">
+        UPDATE ${tableName} SET changed_at = changed_at, patient_profile_id = ${field}
+        WHERE id in
+        <foreach collection="toUpdateIds" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
+
+
+    <select id="selectBusinessIds" resultType="java.lang.Long">
+        SELECT id FROM ${tableName} WHERE patient_profile_id = 0 and ${field} > 0 limit #{maxSelectIdSize}
+    </select>
+
+    <select id="selectRemarkInfoBusinessIds" resultType="java.lang.Long">
+        SELECT id FROM remark_info
+        WHERE patient_profile_id = 0 AND be_remark_person_type = 1
+          AND be_remark_uc_user_id > 0 limit #{maxSelectIdSize}
+    </select>
+
+    <select id="selectUninitializedBusinessCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ${tableName} WHERE patient_profile_id = 0 and ${field} > 0
+    </select>
+
+    <select id="selectInitializedBusinessCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ${tableName} WHERE patient_profile_id != 0
+    </select>
+
+    <select id="selectMaxIdByTableName" resultType="java.lang.Long">
+        SELECT MAX(id) FROM ${tableName}
+    </select>
+
+    <select id="selectUninitializedActivityProjectScaleRecordCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM activity_project_scale_record a
+                                 JOIN patient p ON a.patient_id = p.id
+        WHERE a.patient_profile_id = 0
+    </select>
+
+    <select id="selectInitializedActivityProjectScaleRecordCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM activity_project_scale_record a
+                                 JOIN patient p ON a.patient_id = p.id
+        WHERE a.patient_profile_id != 0
+    </select>
+
+    <select id="selectUninitializedRemarkInfoCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM remark_info
+        WHERE patient_profile_id = 0 AND be_remark_person_type = 1
+          AND be_remark_uc_user_id > 0
+    </select>
+
+    <select id="selectInitializedRemarkInfoCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM remark_info
+        WHERE patient_profile_id != 0
+    </select>
+    <select id="countUninitializedBusiness" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ${tableName} WHERE patient_profile_id = 0 and ${field} > 0
+    </select>
+    <select id="countInitializedBusiness" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM ${tableName} WHERE patient_profile_id != 0 and ${field} > 0
+    </select>
+    <select id="countUninitializedRemarkInfo" resultType="java.lang.Integer" parameterType="java.lang.String">
+        SELECT COUNT(*) FROM remark_info
+        WHERE patient_profile_id = 0 AND be_remark_person_type = 1
+          AND be_remark_uc_user_id > 0
+    </select>
+    <select id="countInitializedRemarkInfo" resultType="java.lang.Integer" parameterType="java.lang.String">
+        SELECT COUNT(*) FROM remark_info
+        WHERE patient_profile_id != 0 AND be_remark_person_type = 1
+        AND be_remark_uc_user_id > 0
+    </select>
+
+</mapper>

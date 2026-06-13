@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.baseSales.mapper.BaseSalesImportMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.baseSales.entity.BaseSalesImportEntity">
+        <id column="id" property="id" />
+        <result column="erp_id" property="erpId" />
+        <result column="base_sales" property="baseSales" />
+        <result column="base_sales_type" property="baseSalesType" />
+        <result column="dept_code" property="deptCode" />
+        <result column="dept_name" property="deptName" />
+        <result column="excel_batch_id" property="excelBatchId" />
+        <result column="line_id" property="lineId" />
+        <result column="check_type" property="checkType" />
+        <result column="check_result" property="checkResult" />
+        <result column="import_result_type" property="importResultType" />
+        <result column="import_result" property="importResult" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, erp_id, base_sales, base_sales_type, dept_code, dept_name, excel_batch_id, line_id, check_type, check_result, import_result_type, import_result, changed_by, changed_at, created_by, created_at
+    </sql>
+
+    <insert id="insertImportList">
+        INSERT INTO base_sales_import
+        (erp_id,
+        base_sales,
+        base_sales_type,
+        dept_code,
+        dept_name,
+        excel_batch_id,
+        line_id,
+        check_type,
+        check_result,
+        created_by)
+        VALUES
+        <foreach collection="importList" item="vo" separator=",">
+            (#{vo.erpId},
+            #{vo.baseSales},
+            #{vo.baseSalesType},
+            #{vo.deptCode},
+            #{vo.deptName},
+            #{vo.excelBatchId},
+            #{vo.lineId},
+            #{vo.checkType},
+            #{vo.checkResult},
+            #{vo.operationId})
+        </foreach>
+    </insert>
+
+    <select id="getImportList" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.CheckBaseSalesVO">
+        SELECT
+        erp_id erpId,
+        base_sales baseSales,
+        base_sales_type baseSalesType,
+        dept_code deptCode,
+        dept_name deptName,
+        check_type checkType,
+        line_id lineId,
+        excel_batch_id excelBatchId
+        FROM base_sales_import
+        WHERE excel_batch_id = #{excelBatchId}
+        AND import_result_type = 2
+    </select>
+
+    <update id="updateImportResult">
+        <foreach collection="operateList" item="vo" separator=";">
+            UPDATE base_sales_import
+            SET
+            <if test="vo.importResult != null and vo.importResult != ''">
+                import_result = #{vo.importResult},
+            </if>
+            <if test="vo.importResultType != null and vo.importResultType != ''">
+                import_result_type = #{vo.importResultType},
+            </if>
+            changed_by =  #{vo.operationId}
+            WHERE excel_batch_id = #{vo.excelBatchId}
+            AND check_type = 1
+            AND line_id = #{vo.lineId}
+        </foreach>
+    </update>
+
+    <select id="getReturnList" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.CheckBaseSalesVO">
+        SELECT
+        line_id lineId,
+        erp_id erpId,
+        represent_name representName,
+        dept_name deptName,
+        doctor_id doctorId,
+        doctor_name doctorName,
+        doctor_phone doctorPhone,
+        excel_batch_id excelBatchId,
+        hospital_name hospitalName,
+        doctor_created_at doctorCreatedAt,
+        check_type checkType,
+        check_result checkResult,
+        import_result importResult,
+        error_result errorResult
+        FROM base_sales_import
+        WHERE excel_batch_id = #{excelBatchId}
+        ORDER BY line_id ASC
+    </select>
+
+</mapper>

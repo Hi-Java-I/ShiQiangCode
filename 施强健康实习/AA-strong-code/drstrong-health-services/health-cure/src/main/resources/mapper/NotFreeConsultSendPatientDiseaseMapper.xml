@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.NotFreeConsultSendPatientDiseaseMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.NotFreeConsultSendPatientDisease">
+        <id column="id" property="id" />
+        <result column="patient_disease_id" property="patientDiseaseId" />
+        <result column="consult_id" property="consultId" />
+        <result column="group_id" property="groupId" />
+        <result column="doctor_assistant_id" property="doctorAssistantId" />
+        <result column="send_status" property="sendStatus" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, patient_disease_id, consult_id, doctor_assistant_id, group_id, send_status, created_at, created_by, changed_at, changed_by
+    </sql>
+
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrCommonPrescriptionMapper">
+    <insert id="addChineseFrequency">
+        update chinese_custom_prescription set frequency = frequency + 1 where id = #{id}
+    </insert>
+
+    <update id="addFrequency">
+        update dr_common_prescription set frequency = frequency + 1 where id = #{id}
+    </update>
+
+    <select id="getCommonPrescriptonPage" resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescription">
+        SELECT
+            dcp.*
+        FROM dr_common_prescription dcp
+        <where>
+             <if test="id != null and id != ''">
+                 AND dcp.id = #{id}
+             </if>
+             <if test="doctorId != null and doctorId != ''">
+                 AND dcp.doctor_id = #{doctorId}
+             </if>
+             <if test="diagnosis != null and diagnosis != ''">
+                 AND dcp.diagnosis like CONCAT('%',#{diagnosis},'%')
+             </if>
+            <if test="type == 1">
+                AND dcp.prescription_id  = 0
+            </if>
+            <if test="type == 2">
+                AND dcp.prescription_id  != 0
+            </if>
+            <if test="prescriptonId != null and prescriptonId != ''">
+                AND dcp.prescription_id  = #{prescriptonId}
+            </if>
+        </where>
+        ORDER BY dcp.frequency DESC
+    </select>
+
+    <select id="getWesternDr"
+            parameterType="com.drstrong.health.common.vo.prescription.WesternCustomPrescriptionQueryVO"
+            resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescription">
+        SELECT
+            dcp.*
+        FROM dr_common_prescription dcp
+        LEFT JOIN dr_common_prescription_diagnosis dpd ON dcp.id = dpd.prescription_id
+        LEFT JOIN dr_common_prescription_detail dpde ON dcp.id = dpde.prescription_id
+        WHERE dcp.doctor_id= #{westernCustomPrescriptionQueryVO.doctorId}
+        <if test="westernCustomPrescriptionQueryVO.keyword != null and westernCustomPrescriptionQueryVO.keyword != ''">
+            AND (dcp.name LIKE CONCAT('%',#{westernCustomPrescriptionQueryVO.keyword},'%')
+            OR dpd.diagnosis_name LIKE CONCAT('%',#{westernCustomPrescriptionQueryVO.keyword},'%')
+            OR dpde.name LIKE CONCAT('%',#{westernCustomPrescriptionQueryVO.keyword},'%'))
+        </if>
+        GROUP BY dcp.id
+        ORDER BY changed_at DESC
+    </select>
+
+    <select id="getDr" resultType="com.naiterui.ehp.bs.recommend.bean.DrCommonPrescription">
+        SELECT
+        dcp.*
+        FROM dr_common_prescription dcp
+        LEFT JOIN dr_common_prescription_diagnosis dpd ON dcp.id = dpd.prescription_id
+        WHERE dcp.doctor_id= #{doctorId}
+        <if test="keyword != null and keyword != ''">
+            AND (dcp.name like CONCAT('%',#{keyword},'%')
+            OR dpd.diagnosis_name like CONCAT('%',#{keyword},'%')
+            OR dcp.group_name like CONCAT('%',#{keyword},'%'))
+        </if>
+        GROUP BY dcp.id
+        ORDER BY changed_at DESC
+    </select>
+</mapper>

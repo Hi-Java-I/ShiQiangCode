@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainancopy.HaiNanCopyRecommPrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainancopy.entity.HaiNanCopyRecommPrescription">
+        <id column="id" property="id" />
+        <result column="recommend_id" property="recommendId" />
+        <result column="prescription_photo_name" property="prescriptionPhotoName" />
+        <result column="prescription_photo_url" property="prescriptionPhotoUrl" />
+        <result column="type" property="type" />
+        <result column="created_at" property="createdAt" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, recommend_id, prescription_photo_name, prescription_photo_url, type, created_at, version
+    </sql>
+
+</mapper>

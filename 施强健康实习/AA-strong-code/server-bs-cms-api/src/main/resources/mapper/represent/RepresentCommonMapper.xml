@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.RepresentCommonMapper">
+    
+    <select id="selectIsAdmin" resultType="java.lang.Long">
+        SELECT id FROM assistant_admin WHERE erp_id = #{erpId} AND del_flag = 0
+    </select>
+    
+    <select id="selectSelfManagementDeptByParents" resultType="com.naiterui.ehp.bs.cms.modules.represent.po.BsUserManageDeptPO">
+        SELECT
+          dept_id,dept_parent_id
+        FROM
+        bs_user_manage_dept
+        WHERE del_flag = 0
+            AND dept_parent_id IN
+        <foreach collection="deptParentIds" item="deptParentId" open="(" separator="," close=")">
+            #{deptParentId}
+        </foreach>
+    </select>
+    
+    <select id="selectSelfManagementUser" resultType="java.lang.String">
+        SELECT
+        bui.erp_id
+        FROM
+        bs_user_info bui 
+        WHERE
+            bui.department_id IN
+        <foreach collection="deptIdSet" item="deptId" open="(" separator="," close=")">
+            #{deptId}
+        </foreach>
+           and bui.user_name LIKE CONCAT(CONCAT('%', #{userName}), '%')
+    </select>
+
+    <select id="getRepresentClient" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.ClientInfoDTO">
+        SELECT
+            bui.user_name representName,d.name clientName,d.id clientId,dh.name hospitalName
+        FROM
+            bs_user_doctor bud
+            JOIN doctor d ON bud.doctor_id = d.id
+            LEFT JOIN dr_hospital dh ON dh.id = d.hospital_id
+            JOIN bs_user_info bui ON bui.id = bud.business_id
+        WHERE 
+            bud.ud_status = 0
+            AND bui.id = #{representId}
+        ORDER BY bud.created_at
+    </select>
+    
+    <select id="searchRepresentInfoList" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.RepresentInfoDTO">
+        SELECT id representId,erp_id,user_name representName 
+        FROM bs_user_info 
+        WHERE
+            account_status = 0
+            <if test="key != null and key !=''">
+                AND (user_name LIKE CONCAT(CONCAT('%', #{key}), '%') OR erp_id = #{key})
+            </if>
+        ORDER BY erp_id
+    </select>
+
+    <select id="selectAllRepresent" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.BsUserInfoVO">
+        SELECT id representId,erp_id,user_name representName,uc_user_id FROM bs_user_info
+    </select>
+    
+    <select id="selectDeptReprsent" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.RepresentInfoDTO">
+        SELECT id representId,erp_id,user_name representName 
+          FROM bs_user_info 
+           WHERE 
+                department_id IN 
+            <foreach collection="deptIdList" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+            and account_status = 0
+    </select>
+
+    <select id="selectDeptHasRepresent" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.ChildDeptHasRespresent">
+        SELECT
+        bui.department_id deptId,bui.erp_id
+        FROM
+        bs_user_info bui
+        JOIN
+        bs_user_doctor bud ON bud.business_id = bui.id AND bud.ud_status = 0
+        WHERE
+        bui.account_status = 0 AND department_id IN
+        <foreach collection="deptIds" item="deptId" open="(" separator="," close=")">
+            #{deptId}
+        </foreach>
+          GROUP BY department_id 
+    </select>
+    
+    <update id="updateBsUserInfoList">
+        <foreach collection="list" item="l" separator=";">
+            UPDATE bs_user_info SET 
+            <if test="l.departmentId != null">
+                department_id = #{l.departmentId},
+            </if>
+            <if test ="l.titleId != null">
+                title_id = #{l.titleId},
+            </if>
+            created_at = now(),
+            changed_by = 'init'
+             WHERE erp_id = #{l.erpId} 
+        </foreach>
+    </update>
+
+    <update id="updateUserState">
+        UPDATE bs_user_info
+        SET account_status = 1,
+        changed_at = now(),
+        changed_by = 'system'
+        WHERE
+        account_status != 1
+        and erp_id IN
+        <foreach collection="list" open="(" item="uesrInfo" close=")" separator=",">
+            #{uesrInfo.erpId}
+        </foreach>
+    </update>
+</mapper>

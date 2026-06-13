@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ActivityProjectManageDao">
+
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.ActivityProjectManageEntity">
+        <id column="id" property="id" />
+        <result column="project_name" property="projectName" />
+        <result column="project_code" property="projectCode" />
+        <result column="project_status" property="projectStatus" />
+        <result column="project_img_url" property="projectImgUrl" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="org_ids" property="orgIds" />
+        <result column="department_ids" property="departmentIds" />
+        <result column="doctor_ids" property="doctorIds" />
+        <result column="scale_ids" property="scaleIds" typeHandler = "com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="doctor_qrcode" property="doctorQrcode" />
+        <result column="patient_qrcode" property="patientQrcode" />
+        <result column="version" property="version" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <select id="getActivityInfoByProjectIdAndOrgId" resultType="com.drstrong.health.user.vo.activity.ActivityInfoVO">
+        select m.id projectId,
+        m.project_name projectName,
+        m.project_code projectCode,
+        m.project_status projectStatus,
+        m.start_time startTime,
+        m.end_time endTime,
+        m.doctor_qrcode doctorQrcode,
+        m.patient_qrcode patientQrcode,
+        o.project_img_url projectImgUrl,
+        o.project_doctor_img_url projectDoctorImgUrl,
+        o.project_info_img_url projectInfoImgUrl,
+        o.project_doctor_register_img_url projectDoctorRegisterImgUrl
+        from activity_project_manage m
+        left join activity_project_org o on m.id = o.project_id
+        where m.id = #{projectId}
+        <if test="orgId != null">
+            and o.id = #{orgId}
+        </if>
+        <if test="orgId == null">
+            and o.org_type = 1
+        </if>
+        and m.del_flag = 0
+        and o.del_flag = 0
+    </select>
+</mapper>

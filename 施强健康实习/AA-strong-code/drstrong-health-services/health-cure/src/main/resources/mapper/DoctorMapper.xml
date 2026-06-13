@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.DoctorMapper">
+
+    <select id="getDoctorInfo" resultType="com.drstrong.health.cure.vo.reserve.ReserveBaseInfoVO">
+        SELECT
+            d.id as doctorId,
+            d.department_id as departmentId,
+	        d.hospital_id AS hospitalId,
+	        dh.NAME AS hospitalName,
+	        d.NAME AS doctorName,
+	        d.uc_user_id AS ucDoctorId,
+	        dd.NAME AS departmentName,
+	        d.consultation_time as consultationTime,
+			register_limit as registerLimit,
+			register_flag as registerFlag
+        FROM
+	        doctor d
+	    LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+	    LEFT JOIN dr_department dd ON d.department_id = dd.id
+        WHERE
+	    d.uc_user_id = #{ucDoctorId}
+    </select>
+    <select id="validDoctorList" resultType="com.drstrong.health.cure.vo.doctor.DoctorVO">
+		SELECT
+			d.id AS id,
+			d.STATUS AS authStatus,
+		    d.id as doctorId,
+			d.NAME AS NAME,
+			d.head_url AS headUrl,
+			d.title_id AS titleId,
+			d.expertise AS expertise,
+			d.hospital_id AS hospitalId,
+			dr_hospital.name AS hospitalName,
+			d.department_id AS departmentId,
+			d.STATUS AS authStatus,
+			dr_department.name AS departmentName,
+			dr.agency_id AS agencyId,
+            d.uc_user_id as ucDoctorId,
+			consultation_time as  consultationTime,
+		    d.register_flag
+		FROM
+			doctor d,
+			patient_personal_doctor r,
+			dr_record_relation dr,
+			dr_hospital,
+			dr_department
+		WHERE
+			r.relation_flag = 0
+		  AND r.uc_patient_id = #{ucPatientId}
+		  AND d.id = r.doctor_id
+		  AND d.account_status = 0
+		  AND d.id = dr.doctor_id
+		  and d.hospital_id=dr_hospital.id
+		  and d.department_id=dr_department.id
+		ORDER BY
+			r.create_at desc
+	</select>
+	<select id="getCountBd" resultType="com.drstrong.health.cure.entity.BsUserInfoEntity">
+			SELECT
+				bui.user_name,
+			       bui.uc_user_id
+			FROM
+				bs_user_doctor bud
+					JOIN bs_user_info bui ON bud.business_id = bui.id
+			WHERE
+				ud_status = 0
+			  AND doctor_id = #{doctorId} order by bud.created_by desc limit 1
+	</select>
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.assistant.dao.DaWorkOrderDataRecordDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.drstrong.health.assistant.entity.DaWorkOrderDataRecordEntity" id="daWorkOrderDataRecordMap">
+        <result property="id" column="id"/>
+        <result property="workOrderBusinessType" column="work_order_business_type"/>
+        <result property="workOrderEventName" column="work_order_event_name"/>
+        <result property="patientId" column="patient_id"/>
+        <result property="ucPatientId" column="uc_patient_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="ucDoctorId" column="uc_doctor_id"/>
+        <result property="businessId" column="business_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="workOrderStatus" column="work_order_status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="changedAt" column="changed_at"/>
+        <result property="changedBy" column="changed_by"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="version" column="version"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, work_order_business_type, work_order_event_name, patient_id ,uc_patient_id,doctor_id,uc_doctor_id,business_id,business_type,work_order_status,created_at,created_by,changed_at,changed_by,del_flag,version
+    </sql>
+    <update id="updateDelDateWorkOrderDataRecord">
+        UPDATE da_work_order_data_record
+        SET del_flag = 1
+        WHERE
+        work_order_business_type = #{workBusinessType}
+        AND del_flag = 0
+        AND DATE(created_at) = DATE(#{createdAt})
+        AND work_order_status = #{workOrderStatus}
+    </update>
+
+    <select id="findByTypeAndCreatedAt"
+            resultType="com.drstrong.health.assistant.entity.DaWorkOrderDataRecordEntity">
+        select
+        <include refid="Base_Column_List"/>
+        from da_work_order_data_record
+        where del_flag = 0
+        and DATE(created_at) = DATE(#{createdAt})
+        and work_order_status = 0
+        and work_order_business_type = #{workOrderBusinessType}
+    </select>
+
+
+</mapper>

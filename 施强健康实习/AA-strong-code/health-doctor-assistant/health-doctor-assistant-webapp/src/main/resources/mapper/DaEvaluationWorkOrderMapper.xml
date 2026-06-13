@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaEvaluationWorkOrderMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaEvaluationWorkOrder">
+        <id column="id" property="id" />
+        <result column="uc_doctor_assistant_id" property="ucDoctorAssistantId" />
+        <result column="assistant_name" property="assistantName" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="work_order_id" property="workOrderId" />
+        <result column="evaluation_id" property="evaluationId" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <result column="business_type" property="businessType" />
+        <result column="erp_id" property="erpId" />
+    </resultMap>
+    <select id="getDataAnalyseSumDTO" resultType="com.drstrong.health.assistant.dto.DataAnalyseSumDTO">
+        SELECT uc_doctor_assistant_id as ucDoctorAssistantId, count(distinct evaluation_id) as evaluationCount
+        FROM da_evaluation_work_order dewo
+        JOIN da_satisfaction_evaluation dse on dewo.evaluation_id = dse.id
+        WHERE dewo.del_flag = 0
+          AND dse.evaluate_status = 1
+          AND dse.evaluate_time BETWEEN #{timeFrom} AND #{timeTo}
+        GROUP BY dewo.uc_doctor_assistant_id;
+    </select>
+
+    <select id="selectByWorkOrderIds" resultType="com.drstrong.health.assistant.entity.DaEvaluationWorkOrder">
+        SELECT * FROM da_evaluation_work_order dewo
+        LEFT JOIN da_satisfaction_evaluation dse on dewo.evaluation_id = dse.id
+        WHERE del_flag = 0
+        AND dewo.work_order_id in
+        <foreach collection="collection" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="listByWorkOrderIds" resultType="com.drstrong.health.assistant.model.response.SatisfactionEvaluationResp">
+        SELECT
+        dewo.*,
+        dse.evaluate_result as evaluateResult,
+        dse.evaluate_time as evaluateTime,
+        dse.evaluate_status as evaluateStatus
+        FROM
+        da_evaluation_work_order dewo
+        LEFT JOIN da_satisfaction_evaluation dse ON dewo.evaluation_id = dse.id
+        WHERE
+        dewo.del_flag = 0
+        AND dewo.work_order_id in
+        <foreach collection="workOrderIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="list" resultType="com.drstrong.health.assistant.model.response.SatisfactionEvaluationResp">
+        SELECT
+        dewo.*,
+        dse.evaluate_result as evaluateResult,
+        dse.evaluate_time as evaluateTime,
+        dse.evaluate_status as evaluateStatus,
+        dse.patient_name as patientName
+        FROM
+        da_evaluation_work_order dewo
+        LEFT JOIN da_satisfaction_evaluation dse ON dewo.evaluation_id = dse.id
+        WHERE
+        dewo.del_flag = 0
+        <if test="req.workOrderIds != null and req.workOrderIds.size != 0">
+            AND dewo.work_order_id in
+            <foreach collection="req.workOrderIds" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="req.evaluateResults != null and req.evaluateResults.size != 0">
+            AND dse.evaluate_result in
+            <foreach collection="req.evaluateResults" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="req.ucDoctorAssistantId != null and req.ucDoctorAssistantId != ''">
+            AND dewo.uc_doctor_assistant_id = #{req.ucDoctorAssistantId}
+        </if>
+        <if test="req.evaluateStatus != null and req.evaluateStatus != ''">
+            AND dse.evaluate_status = #{req.evaluateStatus}
+        </if>
+        <if test="req.evaluateTimeState != null">
+            <![CDATA[ and dse.evaluate_time >= #{req.evaluateTimeState} ]]>
+        </if>
+        <if test="req.evaluateTimeEnd != null">
+            <![CDATA[ and dse.evaluate_time <= #{req.evaluateTimeEnd} ]]>
+        </if>
+    </select>
+    <select id="getUnsatisfiedCount" resultType="java.lang.Integer">
+        SELECT count(1)
+        from da_satisfaction_evaluation
+        where evaluate_status = 1
+          and evaluate_result IN (1, 2)
+          AND created_at >= #{startTime}
+          AND created_at <![CDATA[<=]]> #{endTime}
+    </select>
+
+    <select id="getSatisfiedCount" resultType="java.lang.Integer">
+        SELECT count(1)
+        from da_satisfaction_evaluation
+        where evaluate_status = 1
+          and evaluate_result IN (4, 5)
+          AND created_at >= #{startTime}
+          AND created_at <![CDATA[<=]]> #{endTime}
+    </select>
+
+    <select id="listByCreatedAt" resultType="com.drstrong.health.assistant.model.response.SatisfactionEvaluationResp">
+        SELECT DISTINCT
+        dse.id as evaluationId,
+        dse.evaluate_result as evaluateResult,
+        dse.evaluate_time as evaluateTime,
+        dse.evaluate_status as evaluateStatus,
+        dse.patient_name as patientName,
+        dse.uc_patient_id as ucPatientId,
+        MAX(dewo.uc_doctor_assistant_id) as ucDoctorAssistantId,
+        MAX(dewo.assistant_name) as assistantName,
+        MAX(dewo.work_order_id) as workOrderId,
+        MAX(dewo.erp_id) as erpId,
+        MAX(dewo.business_type) as businessType,
+        MAX(dewo.id) as id
+        FROM
+        da_satisfaction_evaluation dse
+        LEFT JOIN da_evaluation_work_order dewo ON dewo.evaluation_id = dse.id AND dewo.del_flag = 0
+        WHERE
+        dse.evaluate_status = 1
+        AND dse.evaluate_result IN
+        <foreach collection="evaluateResults" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND dse.created_at >= #{startTime}
+        AND dse.created_at <![CDATA[<=]]> #{endTime}
+        GROUP BY
+        dse.id,
+        dse.evaluate_result,
+        dse.evaluate_time,
+        dse.evaluate_status,
+        dse.patient_name,
+        dse.uc_patient_id
+    </select>
+
+</mapper>

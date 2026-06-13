@@ -1,0 +1,12 @@
+spring:
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+     config:
+       server-addr: 192.168.21.3:8848
+       namespace: dev
+       file-extension: properties
+
+logging:
+  config: classpath:log4j2-dev.xml

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.baseSales.mapper.AdsHuihuiBaseSalesDayStatMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.baseSales.entity.AdsHuihuiBaseSalesDayStatEntity">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="dept_id" property="deptId" />
+        <result column="sales_type" property="salesType" />
+        <result column="base_sales" property="baseSales" />
+        <result column="stat_date" property="statDate" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, dept_id, sales_type, base_sales, stat_date
+    </sql>
+
+    <select id="queryDateLockStatus" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.BaseSalesMonthLockStatusVO">
+        SELECT
+            date_format(stat_date, '%Y-%m') AS queryDate,
+            count(1) dateNum
+        FROM ads_huihui_base_sales_day_stat
+        WHERE sales_type = #{statType}
+          AND date_format(stat_date, '%Y-%m') = #{statDate}
+        GROUP BY queryDate
+    </select>
+
+    <select id="selectPersonalBaseSalesPage" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.BaseSalesVO">
+        SELECT
+            ahbsds.user_id AS erpId,
+            ahbsds.base_sales AS baseSales
+        FROM ads_huihui_base_sales_day_stat ahbsds
+        JOIN (
+            SELECT
+                user_id,
+                MAX(stat_date) AS stat_date
+            FROM ads_huihui_base_sales_day_stat
+            WHERE sales_type = #{dto.salesType}
+            AND stat_date BETWEEN #{dto.startDate} AND #{dto.endDate}
+            <if test="dto.erpIdList != null and dto.erpIdList.size != 0">
+                AND user_id IN
+                <foreach collection="dto.erpIdList" item="erpId" open="(" separator="," close=")">
+                    #{erpId}
+                </foreach>
+            </if>
+            GROUP BY user_id
+        ) temp
+            ON ahbsds.user_id = temp.user_id
+            AND ahbsds.stat_date = temp.stat_date
+        WHERE sales_type = #{dto.salesType}
+    </select>
+
+    <select id="selectPersonalBaseSalesList" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.BaseSalesVO">
+        SELECT
+            ahbsds.user_id AS erpId,
+            ahbsds.base_sales AS baseSales
+        FROM ads_huihui_base_sales_day_stat ahbsds
+        JOIN (
+            SELECT
+                user_id,
+                MAX(stat_date) AS stat_date
+            FROM ads_huihui_base_sales_day_stat
+            WHERE sales_type = #{dto.salesType}
+            AND stat_date BETWEEN #{dto.startDate} AND #{dto.endDate}
+            <if test="dto.erpIdList != null and dto.erpIdList.size != 0">
+                AND user_id IN
+                <foreach collection="dto.erpIdList" item="erpId" open="(" separator="," close=")">
+                    #{erpId}
+                </foreach>
+            </if>
+            GROUP BY user_id
+        ) temp
+            ON ahbsds.user_id = temp.user_id
+            AND ahbsds.stat_date = temp.stat_date
+        WHERE sales_type = #{dto.salesType}
+    </select>
+
+    <select id="selectLeaderBaseSalesPage" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.BaseSalesVO">
+        SELECT
+            ahbsds.user_id AS erpId,
+            ahbsds.dept_id AS deptId,
+            ahbsds.job_name AS jobName,
+            ahbsds.base_sales AS baseSales
+        FROM ads_huihui_base_sales_day_stat ahbsds
+        JOIN (
+            SELECT
+                user_id,
+                dept_id,
+                job_name,
+                MAX(stat_date) AS stat_date
+            FROM ads_huihui_base_sales_day_stat
+            WHERE sales_type = #{dto.salesType}
+            AND stat_date BETWEEN #{dto.startDate} AND #{dto.endDate}
+            <if test="dto.erpIdList != null and dto.erpIdList.size != 0">
+                AND user_id IN
+                <foreach collection="dto.erpIdList" item="erpId" open="(" separator="," close=")">
+                    #{erpId}
+                </foreach>
+            </if>
+            <if test="dto.deptIdList != null and dto.deptIdList.size != 0">
+                AND dept_id IN
+                <foreach collection="dto.deptIdList" item="deptId" open="(" separator="," close=")">
+                    #{deptId}
+                </foreach>
+            </if>
+            GROUP BY user_id,dept_id
+        ) temp
+            ON ahbsds.user_id = temp.user_id
+            AND ahbsds.dept_id = temp.dept_id
+            AND ahbsds.stat_date = temp.stat_date
+        WHERE sales_type = #{dto.salesType}
+    </select>
+
+    <select id="selectLeaderBaseSalesList" resultType="com.naiterui.ehp.bs.cms.modules.baseSales.vo.BaseSalesVO">
+        SELECT
+            ahbsds.user_id AS erpId,
+            ahbsds.dept_id AS deptId,
+            ahbsds.job_name AS jobName,
+            ahbsds.base_sales AS baseSales
+        FROM ads_huihui_base_sales_day_stat ahbsds
+        JOIN (
+            SELECT
+                user_id,
+                dept_id,
+                job_name,
+                MAX(stat_date) AS stat_date
+            FROM ads_huihui_base_sales_day_stat
+            WHERE sales_type = #{dto.salesType}
+            AND stat_date BETWEEN #{dto.startDate} AND #{dto.endDate}
+            <if test="dto.erpIdList != null and dto.erpIdList.size != 0">
+                AND user_id IN
+                <foreach collection="dto.erpIdList" item="erpId" open="(" separator="," close=")">
+                    #{erpId}
+                </foreach>
+            </if>
+            <if test="dto.deptIdList != null and dto.deptIdList.size != 0">
+                AND dept_id IN
+                <foreach collection="dto.deptIdList" item="deptId" open="(" separator="," close=")">
+                    #{deptId}
+                </foreach>
+            </if>
+            GROUP BY user_id,dept_id
+        ) temp
+            ON ahbsds.user_id = temp.user_id
+            AND ahbsds.dept_id = temp.dept_id
+            AND ahbsds.stat_date = temp.stat_date
+        WHERE sales_type = #{dto.salesType}
+    </select>
+
+</mapper>

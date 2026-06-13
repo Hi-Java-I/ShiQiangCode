@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.DataAnalyMapper">
+
+    <sql id="BaseColumn">
+      id, team_name, head_image, member_count, hospital_id, hospital_name, department_id, department_name, team_notice, created_at, created_by, changed_at, changed_by, is_deleted, version
+    </sql>
+
+
+
+    <select id="selectPatientCount" resultType="java.lang.Integer">
+            select sum(patient_cnt) patient_cnt  from data_analyse.ads_cms_patient_stat
+            where category=6 and stat_type =1  and stat_date >= left(#{date},10) and h_id=#{doctorId}
+            -- 2的话为当前月份
+            <if test="type == 1">
+              and  stat_date>=#{monthFirstDay}
+            </if>
+
+    </select>
+    <select id="selectRecommendCount" resultType="com.naiterui.ehp.bs.doctor.vo.DrTeamVO">
+
+        select sum(recom_cnt) recommendCount,sum(buy_recom_cnt) BuyRecommendCount from data_analyse.ads_cms_recom_stat
+        where category=4 and stat_type =1  and  stat_date >= left(#{date},10)  and h_id=#{doctorId}
+        -- 2的话为当前月份
+        <if test="type == 1">
+            and   stat_date>=#{monthFirstDay}
+        </if>
+    </select>
+    <select id="selectIterviewCount" resultType="java.lang.Integer">
+        select sum(interview_cnt) consultSessionCount  from data_analyse.ads_cms_interview_stat
+        where stat_type =1  and stat_date >= left(#{date},10)and doctor_id=#{doctorId}
+        -- 2的话为当前月份
+        <if test="type == 1">
+            and  stat_date>=#{monthFirstDay}
+        </if>
+    </select>
+
+
+    <select id="selectTeamData" resultType="com.naiterui.ehp.bs.doctor.vo.DrTeamVO">
+        SELECT
+        sum( recom_cnt ) recommendCount,
+        sum( buy_cnt ) BuyRecommendCount,
+        sum( consult_cnt ) consultSessionCount,
+        sum( recom_buy_cnt ) BuyRecommendedCount,
+        sum( patient_cnt ) patientCount,
+        Round(sum( sales ) /100,2) sales
+        FROM
+        `ads_huihui_team_month_stat`
+        where team_id=#{teamId}
+        -- 1的话为当前月份
+        <if test= "type == 1 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+        <if test= "type == 2 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+    </select>
+    <select id="selectTeamMemberData" resultType="com.naiterui.ehp.bs.doctor.vo.DrTeamMemberVO">
+        SELECT
+        sum( recom_cnt ) recommendCount,
+        sum( buy_cnt ) BuyRecommendCount,
+        sum( consult_cnt ) consultSessionCount,
+        sum( recom_buy_cnt ) BuyRecommendedCount,
+        sum( patient_cnt ) patientCount,
+        Round(sum( sales ) /100,2) sales
+        FROM
+        `ads_huihui_team_month_stat`
+        where team_id=#{teamId}
+        and doctor_id=#{memberId}
+        -- 2的话为当前月份
+        <if test= "type == 1 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+        <if test= "type == 2 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+    </select>
+    <select id="teamDataDoctorList" resultType="com.naiterui.ehp.bs.doctor.vo.DrTeamDataVO">
+        SELECT
+        doctor_name,
+        <if test="datatype == 1">
+            sum(recom_cnt)  count
+        </if>
+        <if test="datatype == 2">
+            sum(buy_cnt)  count
+        </if>
+        <if test="datatype == 3">
+            sum(consult_cnt)  count
+        </if>
+        <if test="datatype == 4">
+            sum(recom_buy_cnt)  count
+        </if>
+        <if test="datatype == 5">
+            sum(patient_cnt)  count
+        </if>
+        <if test="datatype == 6">
+            sum(Round(sales/100,2))  sales
+        </if>
+        FROM
+        `ads_huihui_team_month_stat`
+        where team_id=#{teamId}
+        -- 2的话为当前月份
+        <if test= "type == 1 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+        <if test= "type == 2 " >
+            and   left(stat_date,7) = #{date}
+        </if>
+        group By doctor_id
+    </select>
+
+    <select id="getRecommendCount" resultType="java.lang.Integer">
+        SELECT
+            recom_cnt
+        FROM
+            ads_cms_recom_stat
+        WHERE
+            category = 4
+          AND stat_type = 3
+          AND stat_date = #{monthFirstDay}
+          and h_id = #{doctorId}
+    </select>
+
+</mapper>

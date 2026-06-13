@@ -1,0 +1,53 @@
+@startuml
+'!theme toy
+footer "created by Mars"
+title 工单数据统计流程图
+
+|client| 工单统计服务
+|permissionClient| 权限客户端
+|permissionServer| 权限服务中心
+|orgServer| 组织服务中心
+
+
+
+|client|
+start
+:根据上下文获取登录用户;
+
+|permissionClient|
+:调用权限服务的获取用户数据权限接口;
+
+|permissionServer|
+:通过用户ID获取用户关联的角色列表\n(sp_user_role表);
+:根据用户关联的角色列表获取关联的数据函数值\n(sp_role_permission、sp_data_permission、data_function表);
+
+switch (数据函数值)
+case ( 1 )
+  :本部门;
+case ( 2 )
+  :本部门及以下子部门;
+case ( 3 )
+  :指定部门;
+case ( 11 )
+  :本人;
+case ( 12 )
+  :指定用户;
+endswitch
+
+|orgServer|
+:根据不同数据权限范围调用不同API接口获取对应用户ID或部门ID数据;
+
+|permissionServer|
+:返回指定范围的用户ID或部门ID列表;
+
+|permissionClient|
+:获取到指定范围的用户ID或部门ID列表;
+:将【获取到指定范围的用户ID或部门ID列表】设置到本地上下文中;
+
+|client|
+    :通过本地上下文获取到数据权限范围数据（用户ID或部门ID列表）;
+    :组装WHERE查询条件，拼装SQL语句;
+    :查询统计表，获取结果集数据;
+    :对结果集数据归并处理，计算得到统计结果数据;
+stop
+@enduml

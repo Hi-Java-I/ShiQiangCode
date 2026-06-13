@@ -1,0 +1,45 @@
+#spring:
+#  main:
+#    allow-bean-definition-overriding: true
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 192.168.21.202:8848
+#  data:
+#    mongodb:
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.213:27000/ehpIm?authSource=admin&authMechanism=SCRAM-SHA-1
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.21.202:6379
+#    host: 192.168.21.202
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#rocketmq:
+#  nameServer: 192.168.21.202:9876
+#  ## nameServer: 192.168.20.169:9876
+#  producer:
+#    group: imCallBack
+#
+#health:
+#  im-consumer:
+#    rocketmq:
+#      topic:
+#        im-file-topic: imFileTopic
+#        im-after-send-topic: imAfterSendTopic
+#        im-wechat-topic: imWechatTopic
+#      consumer-group:
+#        im-consumer-file: imConsumerFile
+#        im-consumer-after-send: imConsumerAfterSend
+#
+#logging:
+#  config: classpath:log4j2-test2.xml
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

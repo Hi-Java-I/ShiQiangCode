@@ -1,0 +1,19 @@
+server:
+  port: 9010
+spring:
+  application:
+    name: health-message
+  main:
+    allow-bean-definition-overriding: true
+app:
+  id: health-message
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,alarm,sms,hhjk.mysql,hhjk.rocketmq,hhjk.redis,hhjk.tccc,hhjk.mongo,hhjk.arthas
+    eagerLoad:
+      enabled: false
+healthlog:
+  enable: true
+

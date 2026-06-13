@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveySendAnswerMapper">
+
+	<select id="findBySurveySendIds" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.SurveySendAnswer">
+        SELECT
+	        t.id,
+	        t.survey_send_id,
+	        t.survey_id,
+	        t.survey_question_id,
+	        t.answer_order,
+	        t.answer_detail,
+	        t.answer_score
+        FROM dr_survey_send_answer t
+        <if test="surveySendIds !=null and surveySendIds.size != 0">
+            WHERE t.survey_send_id IN
+            <foreach collection="surveySendIds" item="surveySendId" open="(" separator="," close=")">
+                #{surveySendId}
+            </foreach>
+        </if>
+       	ORDER BY t.survey_question_id ASC
+    </select>
+    
+</mapper>

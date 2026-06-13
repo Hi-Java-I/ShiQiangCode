@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.im.mapper.DaGenerateOrderWhiteListMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.im.entity.DaGenerateOrderWhiteList">
+          <id column="id" property="id" />
+          <result column="doctor_id" property="doctorId" />
+          <result column="doctor_name" property="doctorName" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+          <result column="work_order_type" property="workOrderType" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, doctor_id, doctor_name, created_at, created_by, changed_at, changed_by, work_order_type
+    </sql>
+</mapper>

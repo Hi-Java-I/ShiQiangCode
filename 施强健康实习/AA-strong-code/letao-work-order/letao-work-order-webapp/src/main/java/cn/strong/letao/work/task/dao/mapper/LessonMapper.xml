@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.LessonMapper">
+
+    <select id="findTeacherLesson" resultType="cn.strong.letao.work.task.entity.TeacherLesson">
+        SELECT l.courseSingleId,
+               l.startTime,
+               l.endTime,
+               l.isEnd,
+               sub.subjectName,
+               l.classId
+        FROM mid_lesson l
+        LEFT JOIN mid_klass_subject sub ON l.classSubjId = sub.classSubjId
+        WHERE sub.isDeleted = 0
+          AND l.isDeleted = 0
+          AND l.teacherId = #{teacherId}
+          AND l.classId in
+            <foreach item="item" collection="classIds" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+          AND l.startTime >= #{startDate}
+          AND l.startTime &lt;= #{endDate}
+    </select>
+
+    <select id="findStudentLesson" resultType="cn.strong.letao.work.task.entity.StudentLesson">
+        SELECT l.courseSingleId,
+               l.startTime,
+               l.endTime,
+               l.isEnd,
+               sub.subjectName,
+               l.teacherName
+        FROM mid_lesson l
+        LEFT JOIN mid_klass_subject sub ON l.classSubjId = sub.classSubjId
+        WHERE sub.isDeleted = 0
+          AND l.isDeleted = 0
+          AND l.classId in
+            <foreach item="item" collection="classIds" separator="," open="(" close=")">
+                #{item}
+            </foreach>
+          AND l.startTime >= #{startDate}
+          AND l.startTime &lt;= #{endDate}
+    </select>
+
+    <select id="findTeacherLessonByCourseSingleId" resultType="cn.strong.letao.work.task.entity.TeacherLesson">
+        SELECT l.courseSingleId,
+               l.startTime,
+               l.endTime,
+               l.isEnd,
+               sub.subjectName,
+               l.classId,
+               l.schoolId
+          FROM mid_lesson l
+        LEFT JOIN mid_klass_subject sub ON l.classSubjId = sub.classSubjId
+         WHERE l.courseSingleId = #{courseSingleId}
+           AND sub.isDeleted = 0
+           AND l.isDeleted = 0
+    </select>
+
+    <select id="findStudentLessonByCourseSingleId" resultType="cn.strong.letao.work.task.entity.StudentLesson">
+        SELECT l.courseSingleId,
+               l.startTime,
+               l.endTime,
+               l.isEnd,
+               sub.subjectName,
+               l.teacherName,
+               l.schoolId
+          FROM mid_lesson l
+        LEFT JOIN mid_klass_subject sub ON l.classSubjId = sub.classSubjId
+         WHERE l.courseSingleId = #{courseSingleId}
+           AND sub.isDeleted = 0
+           AND l.isDeleted = 0
+    </select>
+
+</mapper>

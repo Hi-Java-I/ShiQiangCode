@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderItemPrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderItemPrescriptionDO">
+        <id column="id" property="id"/>
+        <result column="order_sn" property="orderSn"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="product_type" property="productType"/>
+        <result column="quantity" property="quantity"/>
+        <result column="business_type" property="businessType"/>
+        <result column="business_id" property="businessId"/>
+        <result column="business_sn" property="businessSn"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_sn,sku_code,product_type, quantity, business_type,business_id,business_sn,created_at, created_by, changed_at, changed_by, del_flag, version
+    </sql>
+
+    <select id="getSkuPrescriptionByPrescriptionSnList"
+            resultType="com.drstrong.health.order.model.dto.SkuPrescriptionDTO">
+        SELECT p.order_sn as orderSn,
+        i.sku_code as skuCode,
+        i.sku_id as skuId,
+        p.business_sn as prescriptionSn,
+        p.business_id as prescriptionId,
+        ROUND(i.pay_amount / 100, 2) as payAmount,
+        business_type as businessType
+        FROM oms_order_item_prescription p
+        LEFT JOIN oms_order_item i ON p.order_sn = i.order_sn AND i.sku_code = p.sku_code
+        WHERE i.del_flag = 0
+        AND p.del_flag = 0
+        AND business_sn IN
+        <foreach collection="PrescriptionSnList" item="sn" open="(" close=")" separator=",">
+            #{sn}
+        </foreach>
+    </select>
+
+    <select id="listReceiptedByInstanceSns" resultType="com.drstrong.health.order.model.vo.OrderReceiptedVO">
+        SELECT
+        ooip.order_sn AS orderSn,
+        ooip.business_sn AS instanceSn,
+        oo.receiver_time AS receiverTime,
+        oo.order_status AS orderStatus
+        FROM
+        oms_order_item_prescription ooip
+        LEFT JOIN oms_order oo ON ooip.order_sn = oo.order_sn
+        WHERE
+        ooip.business_sn IN
+        <foreach collection="instanceSns" item="sn" open="(" close=")" separator=",">
+            #{sn}
+        </foreach>
+        AND oo.order_status >= 4
+        AND oo.receiver_time > oo.delivery_time
+    </select>
+
+</mapper>

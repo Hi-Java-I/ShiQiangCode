@@ -1,0 +1,14 @@
+server:
+  port: 10000
+
+spring:
+  profiles:
+    active: dev
+    include: apollo
+  application:
+    name: health-gateway
+  main:
+    allow-bean-definition-overriding: true
+logging:
+  level:
+    com.alibaba.nacos.client: ERROR

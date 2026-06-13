@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.UcUserContractMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.UcUserContractEntity">
+        <result column="id" property="id"/>
+        <result column="template_code" property="templateCode"/>
+        <result column="contract_no" property="contractNo"/>
+        <result column="contract_url" property="contractUrl"/>
+        <result column="contract_status" property="contractStatus"/>
+        <result column="platform_type" property="platformType"/>
+        <result column="user_id" property="userId"/>
+        <result column="second_party" property="secondParty"/>
+        <result column="agency_id" property="agencyId"/>
+        <result column="first_party" property="firstParty"/>
+        <result column="signed_time" property="signedTime"/>
+        <result column="contract_effect_type" property="contractEffectType"/>
+        <result column="contract_effect_time" property="contractEffectTime"/>
+        <result column="contract_lose_effect_time" property="contractLoseEffectTime"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+                id,
+                template_code,
+                contract_no,
+                contract_url,
+                contract_status,
+                platform_type,
+                user_id,
+                second_party,
+                agency_id,
+                first_party,
+                signed_time,
+                contract_effect_type,
+                contract_effect_time,
+                contract_lose_effect_time,
+                created_by,
+                created_at,
+                changed_by,
+                changed_at,
+                del_flag
+    </sql>
+    <delete id="deleteByCreatedAt">
+        delete from uc_user_contract where created_by = #{createdAt};
+    </delete>
+    <update id="cancelContract">
+        update uc_user_contract set del_flag = 1
+        where del_flag = 0 and user_id = #{ucUserId} and template_code in
+        <foreach collection="templateCodes" item="templateCode" open="(" separator="," close=")">
+                #{templateCode}
+        </foreach>
+    </update>
+
+    <select id="pageContractList" resultType="com.drstrong.health.user.entity.QueryUserContractResultEntity">
+        select
+        uuc.id,
+        uuc.template_code,
+        uuc.contract_no,
+        d.id as doctorId,
+        d.name as doctorName,
+        d.career_type as careerType,
+        uuc.second_party,
+        uuc.first_party,
+        uuc.contract_status,
+        uuc.contract_effect_type,
+        uuc.contract_effect_time,
+        uuc.contract_lose_effect_time,
+        uuc.created_at,
+        uuc.agency_id
+        from uc_user_contract uuc left join doctor d on uuc.user_id = d.uc_user_id
+        where uuc.del_flag = 0
+        <if test="queryParam.careerType != null">
+            and d.career_type = #{queryParam.careerType}
+        </if>
+        <if test="queryParam.userId != null">
+            and d.id = #{queryParam.userId}
+        </if>
+        <if test="queryParam.doctorName != null and queryParam.doctorName != ''">
+            and d.name like "%"#{queryParam.doctorName}"%"
+        </if>
+        <if test="queryParam.agencyId != null">
+            and uuc.agency_id = #{queryParam.agencyId}
+        </if>
+        <if test="queryParam.templateCode != null and queryParam.templateCode != ''">
+            and uuc.template_code = #{queryParam.templateCode}
+        </if>
+        <if test="queryParam.contractStatus != null">
+            and uuc.contract_status = #{queryParam.contractStatus}
+        </if>
+        <if test="queryParam.createTimeFrom != null">
+            and uuc.created_at &gt;= #{queryParam.createTimeFrom}
+        </if>
+        <if test="queryParam.createTimeTo != null">
+            and uuc.created_at &lt;= #{queryParam.createTimeTo}
+        </if>
+        order by uuc.created_at desc
+    </select>
+
+    <select id="selectByCriteria" resultType="com.drstrong.health.user.entity.UcUserContractEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from uc_user_contract
+        where del_flag = 0
+        <if test="ucUserContractCriteria.userId != null">
+            and user_id = #{ucUserContractCriteria.userId}
+        </if>
+        <if test="ucUserContractCriteria.agencyId != null">
+            and agency_id = #{ucUserContractCriteria.agencyId}
+        </if>
+        <if test="ucUserContractCriteria.templateCode != null and ucUserContractCriteria.templateCode != ''">
+            and template_code = #{ucUserContractCriteria.templateCode}
+        </if>
+        <if test="ucUserContractCriteria.contractStatus != null">
+            and contract_status = #{ucUserContractCriteria.contractStatus}
+        </if>
+        <if test="ucUserContractCriteria.platformType != null">
+            and platform_type = #{ucUserContractCriteria.platformType}
+        </if>
+        <if test="ucUserContractCriteria.ucUserIds != null and ucUserContractCriteria.ucUserIds.size() > 0">
+            and user_id in
+            <foreach collection="ucUserContractCriteria.ucUserIds" item="ucUserId" open="(" separator="," close=")">
+                #{ucUserId}
+            </foreach>
+        </if>
+        <if test="ucUserContractCriteria.agencyIds != null and ucUserContractCriteria.agencyIds.size() > 0">
+            and agency_id in
+            <foreach collection="ucUserContractCriteria.agencyIds" item="agencyId" open="(" separator="," close=")">
+                #{agencyId}
+            </foreach>
+        </if>
+        <if test="ucUserContractCriteria.contractStatusList != null and ucUserContractCriteria.contractStatusList.size() > 0">
+            and contract_status in
+            <foreach collection="ucUserContractCriteria.contractStatusList" item="contractStatus" open="(" separator="," close=")">
+                #{contractStatus}
+            </foreach>
+        </if>
+        <if test="ucUserContractCriteria.templateCodeList != null and ucUserContractCriteria.templateCodeList.size() > 0">
+            and template_code in
+            <foreach collection="ucUserContractCriteria.templateCodeList" item="templateCode" open="(" separator="," close=")">
+                #{templateCode}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getContractDetailById"
+            resultType="com.drstrong.health.user.entity.QueryUserContractResultEntity">
+        select
+        d.id as doctorId,
+        d.name as doctorName,
+        uuc.id,
+        uuc.template_code,
+        uuc.contract_no,
+        uuc.contract_url,
+        uuc.contract_status,
+        uuc.platform_type,
+        d.career_type as careerType,
+        uuc.user_id,
+        uuc.second_party,
+        uuc.agency_id,
+        uuc.first_party,
+        uuc.signed_time,
+        uuc.contract_effect_type,
+        uuc.contract_effect_time,
+        uuc.contract_lose_effect_time,
+        uuc.created_by,
+        uuc.created_at,
+        uuc.changed_by,
+        uuc.changed_at,
+        uuc.del_flag
+        from uc_user_contract uuc left join doctor d on uuc.user_id = d.uc_user_id
+        where uuc.del_flag = 0
+        and uuc.id = #{contractId}
+    </select>
+
+</mapper>

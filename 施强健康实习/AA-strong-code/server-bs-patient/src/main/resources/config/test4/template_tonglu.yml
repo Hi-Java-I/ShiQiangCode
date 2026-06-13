@@ -1,0 +1,651 @@
+template2:
+  template[0]:
+    label: DRUG_REMIND
+    templateId: n8jfdaXuYnVb6I6RZ2dT9Dj7QYb0NBuIQDpVZoLTGrc
+    content[0]:
+      key: first
+      value: 您的服药时间到了，今天需要服用以下药品：
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DRUG_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 请遵医嘱
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看用药明细，调整提醒设置。
+      color: '#173177'
+  template[1]:
+    label: ALARM_CLOCK
+    templateId: wXsVAFgyVdqNB-urN-Fv7b8frlUEfSN6mKMVHgDBV4E
+    content[0]:
+      key: first
+      value: <DOCTOR_NAME>医生给您开具的药品已签收，我们根据医嘱处方为您生成了用药计划，会按时提醒您吃药
+      color:  '#173177'
+    content[1]:
+      key: keyword1
+      value: 请根据医嘱按时按量用药
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 尽量在第一天开始用药时开启计划
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击开启用药提醒，从现在开始为健康打卡！
+      color: '#173177'
+  template[2]:
+    label: REVISIT
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 当前用药周期即将结束
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 请根据自身健康状况合理安排复诊
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看相关处方
+      color: '#173177'
+  template[3]:
+    label: UNPAID
+    templateId: iWJiYhX75cK-WQZ4YyisaB-KkQLsjBF9-dg46tt09L8
+    content[0]:
+      key: first
+      value: 您好！医生开启了付费咨询，请支付咨询费后开始咨询医生吧~
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>医生
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 图文付费咨询
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <CONSULT_PRICE>元
+      color: '#173177'
+    content[4]:
+      key: remark
+      value: 立即升级服务，不用去医院排队挂号，足不出户即可发送图文、语音向医生咨询
+      color: '#173177'
+  template[4]:
+    label: OUTLINE
+    templateId: I5XtFLCtG0G-1mQhJLZx_VmEHUqwgJgafl2DCJUGHmY
+    content[0]:
+      key: first
+      value: <CONSULT_MSG>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <HOSPITAL_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <PATIENT_NAME>
+      color: '#173177'
+    content[4]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[5]:
+    label: MEDICALRECORD
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 您好！
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_FULL_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <CONTENT>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[6]:
+    label: REQUIRE_REPLY
+    templateId: CffYHh0CEhO4gNlyoWE5uZd7ASX5vP0zkbKD_7CO3sY
+    content[0]:
+      key: first
+      value: <DOCTOR_NAME>医生已经回复了您的求药申请
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <PROCESS_STATUS>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <PROCESS_TIME>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: <PROCESS_REMARK>
+      color: '#173177'
+  template[7]:
+    label: RECOM_INVALID
+    templateId: EHUFLzL2Q0RUDzhl0jvM2nUM5wYt-jAPYN4AmEPeZZc
+    content[0]:
+      key: first
+      value: 医生已经将处方作废
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <SERIAL_NUMBER>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: ￥<PRICE>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: <DOCTOR_NAME>医生为您开具的处方已被医生作废，<REMARK>。如果有需要请重新联系医生开具处方。
+      color: '#173177'
+  template[8]:
+    label: RECOM_EXPIRY_NOTICE
+    templateId: 9qch839dEwFLqVaggPq-aJhA27WRtwepltaOdGM3yCE
+    content[0]:
+      key: first
+      value: 医生为您开具的处方即将失效，点击去购买处方
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <PATIENT_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 药品清单见详情
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[9]:
+    label: RESERVE_SUCCESS
+    templateId: o3TRbP3ppnrqWBvlI1C2iU8OGX_kXNQ3ZwXOZycZuYY
+    content[0]:
+      key: first
+      value: 您好，您的预约已通过
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <RESERVE_ID>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <MOBILE>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <RESERVE_DATE>
+      color: '#173177'
+    content[4]:
+      key: keyword4
+      value: <RESERVE_STATUS>
+      color: '#173177'
+    content[5]:
+      key: remark
+      value: 您当前的预约已通过，我们会线下和您取得联系,请您耐心等待
+      color: '#173177'
+  template[10]:
+    label: ORDER_DELIVERY
+    templateId: utl8H93f6Ty6Uxgx4UF2EigXYJl8T1LINbONeaW5bQ4
+    content[0]:
+      key: first
+      value: 尊敬的<userName>用户，您购买的订单已经发货啦，正快马加班向您飞奔而去
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <orderSn>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <time>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <logisticseCompany>
+      color: '#173177'
+    content[4]:
+      key: keyword4
+      value: <deliveryId>
+      color: '#173177'
+    content[5]:
+      key: remark
+      value: 签收宝贝时请开箱验收哦,如有问题请第一时间拍照并联系在线客服,感谢您的支持.便捷查询物流,戳这里->
+      color: '#173177'
+  template[11]:
+    label: ORDER_NO_BUY
+    templateId: U5VUBSaTM7CHe2SmsSQoMYmL6QcG62JczIvn1nJGTGw
+    content[0]:
+      key: first
+      value: 您还有未支付的订单，订单即将被取消,点击去支付
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <orderSn>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <time>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: 点击去支付
+      color: '#173177'
+  template[12]:
+    label: DOCTOR_DETAIL
+    templateId: CqBABEddodQvsM5wNa5QpMDSYFBAyEv0fOb3bLN6FYY
+    content[0]:
+      key: first
+      value: 尊敬的<userName>,医生已经更改个人信息，请及时查看
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <time>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <hospitalName>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: 医生个人公告或出诊时间发生变更
+      color: '#173177'
+    content[4]:
+      key: trmark
+      value: 请及时查看
+      color: '#173177'
+  template[13]:
+    label: RECOM_INFO
+    templateId: DC2P-0eoyn6sjt3DcHia6rBIwRKBEw2TKDBXG65iQ_A
+    content[0]:
+      key: first
+      value: 您的处方已经开具成功，请及时购买
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <PATIENT_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <RECOM_TIME>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <DEPARTMENT>
+      color: '#173177'
+    content[4]:
+      key: keyword4
+      value: <HOSPITAL>
+      color: '#173177'
+    content[5]:
+      key: remark
+      value: 点击查看处方详情进行购买
+      color: '#173177'
+  template[14]:
+    label: CASE_INFO
+    templateId: wjlfYzqO7KiBiIYJyS3HyViCcQm0Ffytjhncd6M9W1M
+    content[0]:
+      key: first
+      value: <DOCTOR_NAME>医生为您添加添加了一份病历，请及时查看
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: 见病历详情
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 见病历详情
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: 见病历详情
+      color: '#173177'
+    content[4]:
+      key: keyword4
+      value: 见病历详情
+      color: '#173177'
+    content[5]:
+      key: keyword5
+      value: 见病历详情
+      color: '#173177'
+    content[6]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[15]:
+    label: SURVEY_MESSAGE
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 邀请您填写下面的问卷，将病情变化反馈给医生
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 为了更好了解您的病情变化，请填写随访量表
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[16]:
+    label: GUIDE_MESSAGE
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 您提交的随访问卷已经被医生回复，点击查看详情
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <CONTENT>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+
+  template[17]:
+    label: OTHERS_PAYMENT_SUCCESS
+    templateId: iWJiYhX75cK-WQZ4YyisaB-KkQLsjBF9-dg46tt09L8
+    content[0]:
+      key: first
+      value: <PAY_USER_NAME>已于<PAY_TIME>成功支付了您发起的代付订单；如果发生退款，钱将退还到好友的微信账户里
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <PAY_USER_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <SERVICE_TYPE>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <AMOUNT>
+      color: '#173177'
+  template[18]:
+    label: RE_CONSULT_REMIND_SURVEY
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 距离您上次问诊已经过了一段时间，请及时线上联系医生复诊
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 快到您的复诊时间了！请及时联系我进行线上复诊
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[19]:
+    label: CHECKLIST
+    templateId: XHMueEAhSF2t_dZqfuvPyR8Ol-ORz73YIQndElIqKBI
+    content[0]:
+      key: first
+      value: 邀请您上传实时检查单，将病情变化反馈给医生
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: 您好！为了帮助了解您的病情变化，请您上传实时检查单
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[20]:
+    label: APPOINTMENT_CANCELLATION
+    templateId: PnElaI2mDqOjwgVKDB2Nmm0jPGdagqkzwnUncCaJ9v8
+    content[0]:
+      key: first
+      value: 您预约的<DOCTOR_NAME>医生的线下问诊已取消。若有问题，可联系在线客服
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: 线下挂号
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <RESERVE_DATE>
+      color: '#173177'
+    content[3]:
+      key: keyword3
+      value: <CANCEL_REASON>
+      color: '#173177'
+  template[21]:
+    label: BIND_DOCTOR
+    templateId: a4WSh_oq9W2GRXKxUi4Qs3u_bmz_7ga0c9zo9Gf3yLw
+    content[0]:
+      key: first
+      value: 请先完善个人档案信息后，与我沟通咨询
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <time>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击完善个人档案信息
+      color: '#173177'
+  template[22]:
+    label: OFFLINE_CASE
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 邀请您上传线下病历，便于医⽣了解您的治疗情况
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <content>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[23]:
+    label: BIND_DOCTOR_PAGE
+    templateId: a4WSh_oq9W2GRXKxUi4Qs3u_bmz_7ga0c9zo9Gf3yLw
+    content[0]:
+      key: first
+      value: 请先完善个人档案信息后，与我沟通咨询
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <time>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击卡片与我沟通咨询
+      color: '#173177'
+  template[24]:
+    label: RESERVE_3H_DOCTOR_ADVICE_REMIND
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorAdviceContent>
+      color: '#173177'
+  template[25]:
+    label: REMINDER_TEMPLATE
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <remindContent>
+      color: '#173177'
+  template[26]:
+    label: OFFLINE_CASE_NEW
+    templateId: ybzTppVzbjTEmmoY4k5hGHYuWT3FwuteHlyTRbNPEoc
+    content[0]:
+      key: first
+      value: 邀请您上传线下病历，便于医⽣了解您的治疗情况
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <content>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[27]:
+    label: RESERVE_3H_DOCTOR_ADVICE_REMIND_NEW
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorAdviceContent>
+      color: '#173177'
+  template[28]:
+    label: REMINDER_TEMPLATE_NEW
+    templateId: GfCY2h0Ppm6EHRnqCOkeDdR47chW5Ps-0Crosh2e7jM
+    content[0]:
+      key: first
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <remindContent>
+      color: '#173177'
+  template[29]:
+    label: RESERVATION_CANCELLATION
+    templateId: PnElaI2mDqOjwgVKDB2Nmm0jPGdagqkzwnUncCaJ9v8
+    content[0]:
+      key: keyword1
+      value: 复诊预约
+      color: '#173177'
+    content[1]:
+      key: keyword2
+      value: <reserveDate>
+      color: '#173177'
+    content[2]:
+      key: keyword3
+      value: <content>
+      color: '#173177'
+  template[30]:
+    label: APPLICATION_RESULT
+    templateId: CffYHh0CEhO4gNlyoWE5uZd7ASX5vP0zkbKD_7CO3sY
+    content[0]:
+      key: keyword1
+      value: <content>
+      color: '#173177'
+    content[1]:
+      key: keyword2
+      value: <reserveDate>
+      color: '#173177'
+  template[31]:
+    label: RESERVATION_SUCCESSFUL
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: keyword1
+      value: <content>
+      color: '#173177'
+    content[1]:
+      key: keyword2
+      value: <reserveDate>
+      color: '#173177'
+  template[32]:
+    label: FOLLOW_UP_REMINDER
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 您的复诊日期即将到期，请及时复诊
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <content>
+      color: '#173177'
+    content[3]:
+      key: remark
+      value: 点击查看详情
+      color: '#173177'
+  template[33]:
+    label: MEDICAL_ADVICE_REMINDER
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: first
+      value: 为顺利复诊，请及时预约医院门诊号源
+      color: '#173177'
+    content[1]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[2]:
+      key: keyword2
+      value: <content>
+      color: '#173177'
+  template[34]:
+    label: SCALE_NOT_FILL_REMINDER
+    templateId: Zhd91cUNFOjp-BkntDEYHxUjkJCG4TkyS_AW7kAPMDk
+    content[0]:
+      key: keyword1
+      value: <doctorName>
+      color: '#173177'
+    content[1]:
+      key: keyword2
+      value: <content>
+      color: '#173177'

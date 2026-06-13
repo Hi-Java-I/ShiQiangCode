@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.StandardDictMapper">
+    <select id="getAll" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.StandardDictVO">
+        select code,name from standard_dict
+    </select>
+    <select id="getNameByCode" resultType="java.lang.String">
+        select name from standard_dict where code =#{nationCode}
+    </select>
+</mapper>

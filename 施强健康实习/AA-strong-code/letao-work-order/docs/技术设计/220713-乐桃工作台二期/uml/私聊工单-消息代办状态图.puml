@@ -1,0 +1,71 @@
+@startuml
+!theme toy
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单-消息代办状态图
+
+<style>
+stateDiagram {
+  HorizontalAlignment center
+  LineColor Gray
+  arrow {
+    FontSize 13
+    LineColor Blue
+  }
+}
+</style>
+
+hide empty description
+state  "<color #white>1. BD回复患者私聊超时</color>"  as bd_reply_timeout #9b51e0
+state "<color #white>2. BD处理【回复工单】未超时</color>" as bd_deal_work_order_normal #990033
+state "<color #white>3. BD处理【回复工单】超时</color>" as bd_deal_work_order_timeout #663300
+state "<color #white>4. 医助处理【跟进工单】</color>" as as_deal_work_order_normal #0099CC
+state "<color #white>5. 换绑BD</color>" as change_bd #999933
+state "<color #white>6. BD管理处理【跟进工单】</color>" as bd_manager_deal_work_order #f2994a
+
+
+state BD {
+   state "创建\n【BD回复工单】" as bdWo : <color #red>        待处理</color>
+   state "更新\n【BD回复工单】" as bd_work_order_finish : <color #red>        已完成</color>
+   state "更新\n【BD回复工单】" as bd_work_order_invalid : <color #red>         已失效</color>
+   state "生成\n【BD回复工单】待办" as bd_work_order_todo : <color #00CC00>          待处理</color>
+   state "更新\n【BD回复工单】待办" as bd_work_order_todo_finish : <color #00CC00>           已处理</color>
+   bd_reply_timeout -down[#9b51e0]-> bdWo: #<color #9b51e0>1.1 创建</color>
+   bdWo -[#9b51e0]-> bd_work_order_todo: #<color #9b51e0>1.2 生成</color>
+   bd_deal_work_order_normal -down[#990033]-> bd_work_order_finish: #<color #990033>2.1 完成</color>
+   bd_work_order_finish -[#990033]-> bd_work_order_todo_finish: #<color #990033>2.2 通知</color>
+   as_deal_work_order_normal -[#0099CC,dashed]-> bd_work_order_invalid: #<color #0099CC>4.2.1 失效</color>
+   bd_work_order_invalid -[#0099CC]-> bd_work_order_todo_finish: #<color #0099CC>4.2.2 通知</color>
+
+   change_bd -[#999933,dashed]-> bd_work_order_invalid: #<color #999933>5.1.1 失效</color>
+   bd_work_order_invalid -[#999933,dashed]-> bd_work_order_todo_finish: #<color #999933>5.1.2 通知</color>
+}
+
+state 医助 {
+    state "创建\n【医助待办工单】" as assist_work_order : <color #red>          待处理</color>
+    state "生成\n【医助待办工单】待办" as assist_manager_work_order_todo : <color #00CC00>              待处理</color>
+    state "更新\n【医助待办工单】" as assist_manager_work_finish : <color #red>          已完成</color>
+    state "更新\n【医助待办工单】" as assist_manager_work_invalid : <color #red>           已失效</color>
+    state "更新\n【医助待办工单】待办" as assist_manager_work_todo_finish : <color #00CC00>             已处理</color>
+    bd_deal_work_order_timeout -down[#663300]-> assist_work_order: #<color #663300>3.1.1 创建</color>
+    assist_work_order -[#663300]-> assist_manager_work_order_todo: #<color #663300>3.1.2 生成</color>
+
+    as_deal_work_order_normal -down[#0099CC]-> assist_manager_work_finish: #<color #0099CC>4.1.1 完成</color>
+    assist_manager_work_finish -[#0099CC]-> assist_manager_work_todo_finish: #<color #0099CC>4.1.2 通知</color>
+    bd_work_order_finish -[#990033,dashed]-> assist_manager_work_invalid: #<color #990033>2.3.1 失效</color>
+    assist_manager_work_invalid -[#990033,dashed]-> assist_manager_work_todo_finish: #<color #990033>2.3.2 通知</color>
+    change_bd -left[#999933,dashed]-> assist_work_order: #<color #999933>5.2.1 创建</color>
+    assist_work_order -[#999933,dashed]-> assist_manager_work_order_todo: #<color #999933>5.2.1 生成</color>
+}
+
+state BD管理 {
+    state "创建\n【BD管理抄送工单】" as bd_manager_work_order : <color #red>             待处理</color>
+    state "更新\n【BD管理抄送工单】" as bd_manager_work_order_finish : <color #red>            已完成</color>
+    state "生成\n【BD管理抄送工单】待办" as bd_manager_work_order_todo : <color #00CC00>                待处理</color>
+    state "更新\n【BD管理抄送工单】待办" as bd_manager_work_order_todo_finish : <color #00CC00>                已处理</color>
+    bd_deal_work_order_timeout -down[#663300]-> bd_manager_work_order: #<color #663300>3.2.1 创建</color>
+    bd_manager_work_order -[#663300]-> bd_manager_work_order_todo: #<color #663300>3.2.2 生成</color>
+    bd_manager_deal_work_order -down[#f2994a]-> bd_manager_work_order_finish: #<color #f2994a>6.1 完成</color>
+    bd_manager_work_order_finish -[#f2994a]-> bd_manager_work_order_todo_finish: #<color #f2994a>6.2 通知</color>
+}
+
+@enduml

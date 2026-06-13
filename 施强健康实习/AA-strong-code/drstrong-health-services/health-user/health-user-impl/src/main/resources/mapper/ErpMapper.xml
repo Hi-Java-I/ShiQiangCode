@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ErpDao">
+
+
+    <select id="selectManagementDeptIdSet" resultType="java.lang.Long">
+        SELECT
+        dept_id
+        FROM
+        bs_user_manage_dept
+        WHERE del_flag = 0
+        <if test="mDept.erpId != null">
+            AND erp_id = #{mDept.erpId}
+        </if>
+        <if test="mDept.deptId != null">
+            AND dept_id = #{mDept.deptId}
+        </if>
+        <if test="mDept.deptParentId != null">
+            AND dept_parent_id = #{mDept.deptParentId}
+        </if>
+        <if test="mDept.deptDirectlyUnderStatus != null">
+            AND dept_directly_under_status = #{mDept.deptDirectlyUnderStatus}
+        </if>
+    </select>
+</mapper>

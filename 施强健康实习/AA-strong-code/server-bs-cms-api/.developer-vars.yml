@@ -1,0 +1,19 @@
+variables:
+  # business name, developer define
+  BUSINESS_NAME: 'huihui'
+  # project name, developer define
+  APP_NAME: 'server-bs-cms-api'
+  # Jar/War path, developer define
+  TARGET_PATH: 'target/server-bs-cms-api.jar'
+  # nacos app service name
+  NACOS_SERVICE_NAME: 'server-bs-cms-api'
+  # jvm args, developer define
+  JVM_OPTS_DEV169: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=public -Dspring.cloud.nacos.config.server-addr=192.168.20.169:8848 -Dapollo.meta=http://10.43.133.174:8080 -Dapollo.configService=http://10.43.133.174:8080 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'
+  JVM_OPTS_TESTING1: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=public -Dspring.cloud.nacos.config.server-addr=192.168.21.3:8848 -Dapollo.meta=http://10.43.81.208:8080 -Dapollo.configService=http://10.43.81.208:8080 -Dapollo.env=TESTING1 -Dspring.profiles.active=test -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'
+  JVM_OPTS_TESTING2: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=public -Dspring.cloud.nacos.config.server-addr=192.168.21.202:8848 -Dspring.profiles.active=test2 -Dapollo.meta=http://10.43.149.19:8080 -Dapollo.configService=http://10.43.149.19:8080 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'
+  JVM_OPTS_TESTING3: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=public -Dspring.cloud.nacos.config.server-addr=192.168.21.121:8848 -Dspring.profiles.active=test3 -Dapollo.meta=http://10.43.253.17:8080 -Dapollo.configService=http://10.43.253.17:8080 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'
+  JVM_OPTS_TESTING4: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=testing-4 -Dspring.cloud.nacos.config.server-addr=10.247.214.153:8848 -Dspring.cloud.nacos.discovery.serverAddr=10.247.214.153:8848  -Dapollo.meta=http://10.247.178.104:8080 -Dapollo.configService=http://10.247.178.104:8080 -Dapollo.env=TESTING4 -Dspring.cloud.nacos.discovery.namespace=testing-4 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v} -Dspring.profiles.active=test4'
+  JVM_OPTS_TESTING: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=testing-4 -Dspring.cloud.nacos.config.server-addr=10.247.214.153:8848 -Dspring.cloud.nacos.discovery.serverAddr=10.247.214.153:8848  -Dapollo.meta=http://10.247.178.104:8080 -Dapollo.configService=http://10.247.178.104:8080 -Dapollo.env=TESTING4 -Dspring.cloud.nacos.discovery.namespace=testing-4 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v} -Dspring.profiles.active=test4'
+  JVM_OPTS_PRE: '-Xmx512m -Xms512m -Xss512k -Dspring.cloud.nacos.config.namespace=1736d936-4744-4ba1-8495-99b3594e1de6 -Dspring.cloud.nacos.config.server-addr=192.168.1.5:8848 -Dspring.profiles.active=pre
+  -Dapollo.meta=http://10.247.202.131:8080 -Dapollo.configService=http://10.247.202.131:8080 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'
+  JVM_OPTS_PROD: '-Xmx2048m -Xms2048m -Xss512k -Dspring.cloud.nacos.config.namespace=public -Dspring.cloud.nacos.config.server-addr=192.168.1.5:8848 -Dspring.cloud.nacos.discovery.namespace=$(NACOS_NS) -Dspring.profiles.active=product -Dapollo.meta=http://10.247.80.169:8080 -Dapollo.configService=http://10.247.80.169:8080 -Denv=${v}  -Dspring.cloud.nacos.discovery.metadata.env=${v}'

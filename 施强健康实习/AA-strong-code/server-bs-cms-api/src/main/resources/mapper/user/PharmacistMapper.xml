@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.PharmacistMapper">
+    <select id="getAllSelect" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.SelectPharmacistVO">
+        select id, name, phone
+        from pharmacist
+    </select>
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.PharmacistVO">
+        select * from pharmacist
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

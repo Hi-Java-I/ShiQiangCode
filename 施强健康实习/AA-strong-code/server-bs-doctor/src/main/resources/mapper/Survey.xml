@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.SurveyMapper">
+
+    <sql id="BaseColumn">
+      id, team_name, head_image, member_count, hospital_id, hospital_name, department_id, department_name, team_notice, created_at, created_by, changed_at, changed_by, is_deleted, version
+    </sql>
+    <select id="getSurveyByDepartmentAndKeyword" resultType="com.naiterui.ehp.bs.doctor.vo.survey.SurveyVO">
+       select s.id id, s.name name, s.url url
+       from dr_survey s where s.id in
+       (select survey_id
+       from dr_survey_department where
+                department_id = #{departmentId} ) and s.available = 1
+        <if test= "departmentId != null and departmentId !=' '">
+            and s.name like concat('%',#{keyword},'%')
+        </if>
+
+    </select>
+
+
+</mapper>

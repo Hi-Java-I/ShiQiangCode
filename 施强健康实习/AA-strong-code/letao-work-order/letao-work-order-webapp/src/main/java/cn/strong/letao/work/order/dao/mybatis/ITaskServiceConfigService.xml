@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.order.dao.mybatis.WorkorderProcessMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.order.model.WorkorderProcess">
+        <id column="id" property="id" />
+        <result column="workorder_id" property="workorderId" />
+        <result column="workorder_type" property="workorderType" />
+        <result column="process_title" property="processTitle" />
+        <result column="process_event_type" property="processEventType" />
+        <result column="process_state" property="processState" />
+        <result column="user_info" property="userInfo" />
+        <result column="content" property="content" />
+        <result column="created_on" property="createdOn" />
+        <result column="created_by" property="createdBy" />
+        <result column="modified_on" property="modifiedOn" />
+        <result column="modified_by" property="modifiedBy" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, workorder_id, workorder_type, process_title, process_event_type, process_state, user_info, content, created_on, created_by, modified_on, modified_by, is_deleted
+    </sql>
+
+</mapper>

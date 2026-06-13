@@ -1,0 +1,580 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="3135px" preserveAspectRatio="none" style="width:1205px;height:3135px;background:#F5F5F5;" version="1.1" viewBox="0 0 1205 3135" width="1205px" zoomAndPan="magnify"><defs><filter height="1" id="b38sdmdez2m6h0" width="1" x="0" y="0"><feFlood flood-color="#FF0000" result="flood"/><feComposite in="SourceGraphic" in2="flood" operator="over"/></filter></defs><g><rect fill="#F5F5F5" height="26.4883" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="108" x="544.5" y="10"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="98" x="549.5" y="28.5352">私聊工单时序图</text><rect fill="#DDDDDD" height="3071.4414" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:0.5;" width="64" x="79" y="43.4883"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="52" x="85" y="56.0566">茴茴健康</text><rect fill="#DDDDDD" height="3071.4414" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:0.5;" width="379" x="609" y="43.4883"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="65" x="766" y="56.0566">乐桃工作台</text><rect fill="#000000" height="268.1738" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="150.2871"/><rect fill="#000000" height="100.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="479.3926"/><rect fill="#000000" height="145.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="946.4297"/><rect fill="#000000" height="130.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1247.9141"/><rect fill="#000000" height="245.1738" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1529.709"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1846.5039"/><rect fill="#000000" height="389.416" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="2585.7148"/><rect fill="#000000" height="95.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="221.9082"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="667.2559"/><rect fill="#000000" height="178.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="798.1875"/><rect fill="#000000" height="128.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="321.5" y="2267.9199"/><rect fill="#000000" height="90.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="388.5" y="1468.0879"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="439.5" y="2585.7148"/><rect fill="#000000" height="100.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="479.3926"/><rect fill="#000000" height="71.6211" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="726.5664"/><rect fill="#000000" height="117.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="917.1191"/><rect fill="#000000" height="130.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1247.9141"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1500.3984"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1654.9512"/><rect fill="#000000" height="247.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1744.8828"/><rect fill="#000000" height="169.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2096.3672"/><rect fill="#000000" height="115.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="648" y="2366.8516"/><rect fill="#000000" height="115.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="648" y="2366.8516"/><rect fill="#000000" height="86.6211" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2669.3359"/><rect fill="#000000" height="151.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2801.5781"/><rect fill="#000000" height="146.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="551.0137"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="854.8086"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1005.7402"/><rect fill="#000000" height="180.8633" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1348.8457"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1654.9512"/><rect fill="#000000" height="122.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1812.1934"/><rect fill="#000000" height="164.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2172.9883"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2396.1621"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2669.3359"/><rect fill="#000000" height="86.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2830.8887"/><rect fill="#FDF2D0" height="88.9316" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="213.5" x="73" y="279.2188"/><rect fill="#FDF2D0" height="2107.6328" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1145" x="43" y="425.4609"/><rect fill="#D9E7D6" height="272.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="813.1875"/><rect fill="#D9E7D6" height="1383.4219" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1125" x="53" y="1142.6719"/><rect fill="#DDE8FA" height="825.4531" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1091" x="63" y="1166.9824"/><rect fill="#DFD5E6" height="118.2422" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="1574.0195"/><rect fill="#DFD5E6" height="279.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="1706.2617"/><rect fill="#DDE8FA" height="426.0371" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="935" x="233" y="2049.7461"/><rect fill="#FDF2D0" height="428.0371" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1110" x="63" y="2547.0938"/><rect fill="#D9E7D6" height="118.2422" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="2630.7148"/><rect fill="#D9E7D6" height="205.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1090" x="73" y="2762.957"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="22" x2="22" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="111" x2="111" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="262.5" x2="262.5" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="326.5" x2="326.5" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="393.5" x2="393.5" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="444.5" x2="444.5" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="648" x2="648" y1="118.9766" y2="3035.4414"/><line style="stroke:#454645;stroke-width:0.5;stroke-dasharray:5.0,5.0;" x1="949" x2="949" y1="118.9766" y2="3035.4414"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="5" y="116.0234">患者</text><ellipse cx="22" cy="50.9883" fill="#454645" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M22,58.9883 L22,85.9883 M9,66.9883 L35,66.9883 M22,85.9883 L9,100.9883 M22,85.9883 L35,100.9883 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="5" y="3047.9766">患者</text><ellipse cx="22" cy="3059.4297" fill="#454645" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M22,3067.4297 L22,3094.4297 M9,3075.4297 L35,3075.4297 M22,3094.4297 L9,3109.4297 M22,3094.4297 L35,3109.4297 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="56" x="83" y="87.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="42" x="90" y="108.0234">医助端</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="56" x="83" y="3034.4414"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="42" x="90" y="3054.9766">医助端</text><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="18" x="251" y="116.0234">BD</text><ellipse cx="263" cy="50.9883" fill="#FF0033" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M263,58.9883 L263,85.9883 M250,66.9883 L276,66.9883 M263,85.9883 L250,100.9883 M263,85.9883 L276,100.9883 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="18" x="251" y="3047.9766">BD</text><ellipse cx="263" cy="3059.4297" fill="#FF0033" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M263,3067.4297 L263,3094.4297 M250,3075.4297 L276,3075.4297 M263,3094.4297 L250,3109.4297 M263,3094.4297 L276,3109.4297 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="74" x="286.5" y="116.0234">BD直属领导</text><ellipse cx="326.5" cy="50.9883" fill="#996633" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M326.5,58.9883 L326.5,85.9883 M313.5,66.9883 L339.5,66.9883 M326.5,85.9883 L313.5,100.9883 M326.5,85.9883 L339.5,100.9883 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="74" x="286.5" y="3047.9766">BD直属领导</text><ellipse cx="326.5" cy="3059.4297" fill="#996633" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M326.5,3067.4297 L326.5,3094.4297 M313.5,3075.4297 L339.5,3075.4297 M326.5,3094.4297 L313.5,3109.4297 M326.5,3094.4297 L339.5,3109.4297 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="376.5" y="116.0234">医助</text><ellipse cx="393.5" cy="50.9883" fill="#339933" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M393.5,58.9883 L393.5,85.9883 M380.5,66.9883 L406.5,66.9883 M393.5,85.9883 L380.5,100.9883 M393.5,85.9883 L406.5,100.9883 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="28" x="376.5" y="3047.9766">医助</text><ellipse cx="393.5" cy="3059.4297" fill="#339933" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M393.5,3067.4297 L393.5,3094.4297 M380.5,3075.4297 L406.5,3075.4297 M393.5,3094.4297 L380.5,3109.4297 M393.5,3094.4297 L406.5,3109.4297 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="42" x="420.5" y="116.0234">管理员</text><ellipse cx="444.5" cy="50.9883" fill="#336633" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M444.5,58.9883 L444.5,85.9883 M431.5,66.9883 L457.5,66.9883 M444.5,85.9883 L431.5,100.9883 M444.5,85.9883 L457.5,100.9883 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><text fill="#454645" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="42" x="420.5" y="3047.9766">管理员</text><ellipse cx="444.5" cy="3059.4297" fill="#336633" rx="8" ry="8" style="stroke:#454645;stroke-width:0.5;"/><path d="M444.5,3067.4297 L444.5,3094.4297 M431.5,3075.4297 L457.5,3075.4297 M444.5,3094.4297 L431.5,3109.4297 M444.5,3094.4297 L457.5,3109.4297 " fill="none" style="stroke:#454645;stroke-width:0.5;"/><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="613" y="87.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="620" y="108.0234">工单系统</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="613" y="3034.4414"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="620" y="3054.9766">工单系统</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="914" y="87.4883"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="921" y="108.0234">消息系统</text><rect fill="#FF6F61" height="30.4883" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.5;" width="70" x="914" y="3034.4414"/><text fill="#FFFFFF" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="921" y="3054.9766">消息系统</text><rect fill="#000000" height="268.1738" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="150.2871"/><rect fill="#000000" height="100.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="479.3926"/><rect fill="#000000" height="145.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="946.4297"/><rect fill="#000000" height="130.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1247.9141"/><rect fill="#000000" height="245.1738" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1529.709"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="1846.5039"/><rect fill="#000000" height="389.416" style="stroke:#454645;stroke-width:1.0;" width="10" x="106" y="2585.7148"/><rect fill="#000000" height="95.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="221.9082"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="667.2559"/><rect fill="#000000" height="178.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="258" y="798.1875"/><rect fill="#000000" height="128.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="321.5" y="2267.9199"/><rect fill="#000000" height="90.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="388.5" y="1468.0879"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="439.5" y="2585.7148"/><rect fill="#000000" height="100.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="479.3926"/><rect fill="#000000" height="71.6211" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="726.5664"/><rect fill="#000000" height="117.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="917.1191"/><rect fill="#000000" height="130.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1247.9141"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1500.3984"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1654.9512"/><rect fill="#000000" height="247.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="1744.8828"/><rect fill="#000000" height="169.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2096.3672"/><rect fill="#000000" height="115.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="648" y="2366.8516"/><rect fill="#000000" height="115.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="648" y="2366.8516"/><rect fill="#000000" height="86.6211" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2669.3359"/><rect fill="#000000" height="151.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="643" y="2801.5781"/><rect fill="#000000" height="146.2422" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="551.0137"/><rect fill="#000000" height="30" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="854.8086"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1005.7402"/><rect fill="#000000" height="180.8633" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1348.8457"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1654.9512"/><rect fill="#000000" height="122.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="1812.1934"/><rect fill="#000000" height="164.5527" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2172.9883"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2396.1621"/><rect fill="#000000" height="29.3105" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2669.3359"/><rect fill="#000000" height="86.9316" style="stroke:#454645;stroke-width:1.0;" width="10" x="944" y="2830.8887"/><polygon fill="#454645" points="94,146.2871,104,150.2871,94,154.2871,98,150.2871" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="22" x2="100" y1="150.2871" y2="150.2871"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="9" x="29" y="145.5449">1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="42" y="145.5449">发起私聊</text><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="179.5977" y2="179.5977"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="179.5977" y2="192.5977"/><line style="stroke:#454645;stroke-width:1.0;" x1="117" x2="158" y1="192.5977" y2="192.5977"/><polygon fill="#454645" points="127,188.5977,117,192.5977,127,196.5977,123,192.5977" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="174.8555">2.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43" x="148" y="174.8555">选择BD</text><polygon fill="#454645" points="246,217.9082,256,221.9082,246,225.9082,250,221.9082" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="252" y1="221.9082" y2="221.9082"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="217.166">2.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43" x="148" y="217.166">接入BD</text><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="251.2188" y2="251.2188"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="251.2188" y2="264.2188"/><line style="stroke:#454645;stroke-width:1.0;" x1="117" x2="158" y1="264.2188" y2="264.2188"/><polygon fill="#454645" points="127,260.2188,117,264.2188,127,268.2188,123,264.2188" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="9" x="123" y="246.4766">3</text><text fill="#FFFFFF" filter="url(#b38sdmdez2m6h0)" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="136" y="246.4766">定时轮询</text><path d="M76.5,279.2188 L183,279.2188 L183,286.5293 L173,296.5293 L73,296.5293 L73,282.7188 A3.5,3.5 0 0 1 76.5,279.2188 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="88.9316" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="213.5" x="73" y="279.2188"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="65" x="88" y="292.7871">规定时间内</text><polygon fill="#454645" points="127,313.8398,117,317.8398,127,321.8398,123,317.8398" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="262" y1="317.8398" y2="317.8398"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="133" y="313.0977">4.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="158" y="313.0977">回复问题</text><ellipse cx="115.5" cy="359.4004" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="347.1504" y2="347.1504"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="347.1504" y2="360.1504"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="158" y1="360.1504" y2="360.1504"/><polygon fill="#454645" points="131,356.1504,121,360.1504,131,364.1504,127,360.1504" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="342.4082">4.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="148" y="342.4082">流程结束</text><rect fill="#EEEEEE" height="3" rx="3.5" ry="3.5" style="stroke:#EEEEEE;stroke-width:1.0;" width="1198" x="0" y="395.8057"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="395.8057" y2="395.8057"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="398.8057" y2="398.8057"/><rect fill="#EEEEEE" height="23.3105" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="70" x="564" y="385.1504"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="52" x="570" y="401.7188">无需工单</text><path d="M46.5,425.4609 L172,425.4609 L172,448.082 L162,458.082 L43,458.082 L43,428.9609 A3.5,3.5 0 0 1 46.5,425.4609 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="2107.6328" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1145" x="43" y="425.4609"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="65" x="58" y="439.0293">超时未处理</text><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="84" x="58" y="454.3398">&lt;&lt;BD工单&gt;&gt;</text><polygon fill="#454645" points="631,475.3926,641,479.3926,631,483.3926,635,479.3926" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="479.3926" y2="479.3926"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="474.6504">5.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="104" x="148" y="474.6504">发起【回复工单】</text><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="508.7031" y2="508.7031"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="508.7031" y2="521.7031"/><line style="stroke:#454645;stroke-width:1.0;" x1="654" x2="695" y1="521.7031" y2="521.7031"/><polygon fill="#454645" points="664,517.7031,654,521.7031,664,525.7031,660,521.7031" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="660" y="503.9609">5.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="104" x="685" y="503.9609">创建【回复工单】</text><polygon fill="#454645" points="932,547.0137,942,551.0137,932,555.0137,936,551.0137" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="938" y1="551.0137" y2="551.0137"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="660" y="546.2715">5.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="186" x="685" y="546.2715">发送【回复工单】提醒代办给BD</text><polygon fill="#454645" points="122,576.3242,112,580.3242,122,584.3242,118,580.3242" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="647" y1="580.3242" y2="580.3242"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="128" y="575.582">5.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="153" y="575.582">【回复工单】创建成功</text><line style="stroke:#454645;stroke-width:1.0;" x1="954" x2="996" y1="624.9453" y2="624.9453"/><line style="stroke:#454645;stroke-width:1.0;" x1="996" x2="996" y1="624.9453" y2="637.9453"/><line style="stroke:#454645;stroke-width:1.0;" x1="955" x2="996" y1="637.9453" y2="637.9453"/><polygon fill="#454645" points="965,633.9453,955,637.9453,965,641.9453,961,637.9453" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="961" y="612.5479">5.5</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="986" y="604.8926">生成【回复工单】提醒代办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="986" y="620.2031">状态为</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="1025" y="620.2031">待处理</text><polygon fill="#454645" points="279,663.2559,269,667.2559,279,671.2559,275,667.2559" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="273" x2="943" y1="667.2559" y2="667.2559"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="285" y="662.5137">5.6</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="310" y="662.5137">收到【回复工单】提醒代办</text><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="755.877" y2="755.877"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="755.877" y2="768.877"/><line style="stroke:#454645;stroke-width:1.0;" x1="654" x2="695" y1="768.877" y2="768.877"/><polygon fill="#454645" points="664,764.877,654,768.877,664,772.877,660,768.877" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="9" x="660" y="751.1348">6</text><text fill="#FFFFFF" filter="url(#b38sdmdez2m6h0)" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="673" y="751.1348">定时轮询</text><path d="M76.5,813.1875 L183,813.1875 L183,820.498 L173,830.498 L73,830.498 L73,816.6875 A3.5,3.5 0 0 1 76.5,813.1875 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="272.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="813.1875"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="65" x="88" y="826.7559">规定时间内</text><polygon fill="#454645" points="932,850.8086,942,854.8086,932,858.8086,936,854.8086" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="268" x2="938" y1="854.8086" y2="854.8086"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="275" y="850.0664">7.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="300" y="850.0664">查看【回复工单】提醒代办</text><path d="M180,838.998 L180,856.998 A3.5,3.5 0 0 0 183.5,860.498 L249.5,860.498 A3.5,3.5 0 0 0 253,856.998 L253,845.498 L243,835.498 L183.5,835.498 A3.5,3.5 0 0 0 180,838.998 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><path d="M243,835.498 L243,843.748 A1.75,1.75 0 0 0 244.75,845.498 L253,845.498 L243,835.498 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="186" y="853.0664">可选步骤</text><polygon fill="#454645" points="631,913.1191,641,917.1191,631,921.1191,635,917.1191" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="268" x2="637" y1="917.1191" y2="917.1191"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="275" y="912.377">7.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="104" x="300" y="912.377">查看【回复工单】</text><polygon fill="#454645" points="127,942.4297,117,946.4297,127,950.4297,123,946.4297" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="257" y1="946.4297" y2="946.4297"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="133" y="941.6875">8.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="78" x="158" y="941.6875">回复患者问题</text><polygon fill="#454645" points="631,1001.7402,641,1005.7402,631,1009.7402,635,1005.7402" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="1005.7402" y2="1005.7402"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="1000.998">8.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="148" y="1000.998">更新【回复工单】状态</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="278" y="1000.998">处理完成</text><polygon fill="#454645" points="937,1031.0508,947,1035.0508,937,1039.0508,941,1035.0508" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="648" x2="943" y1="1035.0508" y2="1035.0508"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="655" y="1030.3086">8.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="680" y="1030.3086">更新【回复工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="862" y="1030.3086">已处理</text><ellipse cx="115.5" cy="1076.6113" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="1064.3613" y2="1064.3613"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="1064.3613" y2="1077.3613"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="158" y1="1077.3613" y2="1077.3613"/><polygon fill="#454645" points="131,1073.3613,121,1077.3613,131,1081.3613,127,1077.3613" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="1059.6191">8.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="148" y="1059.6191">流程结束</text><rect fill="#EEEEEE" height="3" rx="3.5" ry="3.5" style="stroke:#EEEEEE;stroke-width:1.0;" width="1198" x="0" y="1113.0166"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="1113.0166" y2="1113.0166"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="1116.0166" y2="1116.0166"/><rect fill="#EEEEEE" height="23.3105" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="62" x="568" y="1102.3613"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="44" x="574" y="1118.9297">BD工单</text><path d="M56.5,1142.6719 L163,1142.6719 L163,1149.9824 L153,1159.9824 L53,1159.9824 L53,1146.1719 A3.5,3.5 0 0 1 56.5,1142.6719 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="1383.4219" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1125" x="53" y="1142.6719"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="65" x="68" y="1156.2402">超时未处理</text><path d="M66.5,1166.9824 L226,1166.9824 L226,1174.293 L216,1184.293 L63,1184.293 L63,1170.4824 A3.5,3.5 0 0 1 66.5,1166.9824 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="825.4531" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1091" x="63" y="1166.9824"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="118" x="78" y="1180.5508">&lt;&lt;医助跟进工单&gt;&gt;</text><polygon fill="#454645" points="127,1243.9141,117,1247.9141,127,1251.9141,123,1247.9141" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="642" y1="1247.9141" y2="1247.9141"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="133" y="1243.1719">9.1</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="488" x="158" y="1243.1719">生成超时时间，调用HTTP接口通知【茴茴医助端】工单升级，创建【医助跟进工单】</text><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="1277.2246" y2="1277.2246"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="1277.2246" y2="1290.2246"/><line style="stroke:#454645;stroke-width:1.0;" x1="117" x2="158" y1="1290.2246" y2="1290.2246"/><polygon fill="#454645" points="127,1286.2246,117,1290.2246,127,1294.2246,123,1290.2246" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="1272.4824">9.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="148" y="1272.4824">选择医助</text><polygon fill="#454645" points="631,1315.5352,641,1319.5352,631,1323.5352,635,1319.5352" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="1319.5352" y2="1319.5352"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="123" y="1314.793">9.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="148" y="1314.793">创建医助【跟进工单】</text><polygon fill="#454645" points="932,1344.8457,942,1348.8457,932,1352.8457,936,1348.8457" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="938" y1="1348.8457" y2="1348.8457"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="660" y="1344.1035">9.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="195" x="685" y="1344.1035">发送【跟进工单】提醒代办给医助</text><polygon fill="#454645" points="122,1374.1563,112,1378.1563,122,1382.1563,118,1378.1563" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="647" y1="1378.1563" y2="1378.1563"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="128" y="1373.4141">9.5</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="153" y="1373.4141">【跟进工单】创建成功</text><line style="stroke:#454645;stroke-width:1.0;" x1="954" x2="996" y1="1422.7773" y2="1422.7773"/><line style="stroke:#454645;stroke-width:1.0;" x1="996" x2="996" y1="1422.7773" y2="1435.7773"/><line style="stroke:#454645;stroke-width:1.0;" x1="955" x2="996" y1="1435.7773" y2="1435.7773"/><polygon fill="#454645" points="965,1431.7773,955,1435.7773,965,1439.7773,961,1435.7773" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="21" x="961" y="1410.3799">9.6</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="986" y="1402.7246">生成【跟进工单】提醒代办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="986" y="1418.0352">状态为</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="1025" y="1418.0352">待处理</text><polygon fill="#454645" points="409.5,1464.0879,399.5,1468.0879,409.5,1472.0879,405.5,1468.0879" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="403.5" x2="943" y1="1468.0879" y2="1468.0879"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="415.5" y="1463.3457">10.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="449.5" y="1463.3457">收到【跟进工单】提醒代办</text><path d="M310,1452.2773 L310,1470.2773 A3.5,3.5 0 0 0 313.5,1473.7773 L379.5,1473.7773 A3.5,3.5 0 0 0 383,1470.2773 L383,1458.7773 L373,1448.7773 L313.5,1448.7773 A3.5,3.5 0 0 0 310,1452.2773 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><path d="M373,1448.7773 L373,1457.0273 A1.75,1.75 0 0 0 374.75,1458.7773 L383,1458.7773 L373,1448.7773 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="316" y="1466.3457">可选步骤</text><polygon fill="#454645" points="932,1496.3984,942,1500.3984,932,1504.3984,936,1500.3984" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="398.5" x2="938" y1="1500.3984" y2="1500.3984"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="405.5" y="1495.6563">10.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="439.5" y="1495.6563">查看【跟进工单】提醒代办</text><polygon fill="#454645" points="636,1525.709,646,1529.709,636,1533.709,640,1529.709" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="398.5" x2="642" y1="1529.709" y2="1529.709"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="405.5" y="1524.9668">10.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="439.5" y="1524.9668">查看【跟进工单】内容</text><polygon fill="#454645" points="127,1555.0195,117,1559.0195,127,1563.0195,123,1559.0195" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="392.5" y1="1559.0195" y2="1559.0195"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="133" y="1554.2773">11.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="78" x="167" y="1554.2773">回复患者问题</text><path d="M76.5,1574.0195 L201,1574.0195 L201,1581.3301 L191,1591.3301 L73,1591.3301 L73,1577.5195 A3.5,3.5 0 0 1 76.5,1574.0195 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="118.2422" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="1574.0195"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="83" x="88" y="1587.5879">BD已回复患者</text><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="1612.6406" y2="1612.6406"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="1612.6406" y2="1625.6406"/><line style="stroke:#454645;stroke-width:1.0;" x1="117" x2="158" y1="1625.6406" y2="1625.6406"/><polygon fill="#454645" points="127,1621.6406,117,1625.6406,127,1629.6406,123,1625.6406" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="123" y="1607.8984">11.2.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="82" x="169" y="1607.8984">BD已回复患者</text><polygon fill="#454645" points="631,1650.9512,641,1654.9512,631,1658.9512,635,1654.9512" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="1654.9512" y2="1654.9512"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="123" y="1650.209">11.2.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="143" x="169" y="1650.209">更新【跟进工单】状态为</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="312" y="1650.209">已失效</text><polygon fill="#454645" points="937,1680.2617,947,1684.2617,937,1688.2617,941,1684.2617" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="648" x2="943" y1="1684.2617" y2="1684.2617"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="655" y="1679.5195">11.2.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="701" y="1679.5195">更新【跟进工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="883" y="1679.5195">已处理</text><path d="M76.5,1706.2617 L201,1706.2617 L201,1713.5723 L191,1723.5723 L73,1723.5723 L73,1709.7617 A3.5,3.5 0 0 1 76.5,1706.2617 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="279.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="1706.2617"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="83" x="88" y="1719.8301">BD未回复患者</text><polygon fill="#454645" points="631,1740.8828,641,1744.8828,631,1748.8828,635,1744.8828" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="1744.8828" y2="1744.8828"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="123" y="1740.1406">11.3.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="143" x="169" y="1740.1406">更新【跟进工单】状态为</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="312" y="1740.1406">处理完成</text><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="700" y1="1799.1934" y2="1799.1934"/><line style="stroke:#454645;stroke-width:1.0;" x1="700" x2="700" y1="1799.1934" y2="1812.1934"/><line style="stroke:#454645;stroke-width:1.0;" x1="659" x2="700" y1="1812.1934" y2="1812.1934"/><polygon fill="#454645" points="669,1808.1934,659,1812.1934,669,1816.1934,665,1812.1934" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="665" y="1794.4512">11.3.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="711" y="1794.4512">更新原【回复工单】状态为</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="867" y="1794.4512">已失效</text><polygon fill="#454645" points="127,1842.5039,117,1846.5039,127,1850.5039,123,1846.5039" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="642" y1="1846.5039" y2="1846.5039"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="133" y="1841.7617">11.3.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="228" x="179" y="1841.7617">调用HTTP接口通知【跟进工单】状态为</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="407" y="1841.7617">已失效</text><polygon fill="#454645" points="932,1901.8145,942,1905.8145,932,1909.8145,936,1905.8145" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="938" y1="1905.8145" y2="1905.8145"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="660" y="1901.0723">11.3.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="706" y="1901.0723">更新【回复工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="888" y="1901.0723">已处理</text><polygon fill="#454645" points="937,1931.125,947,1935.125,937,1939.125,941,1935.125" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="943" y1="1935.125" y2="1935.125"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="660" y="1930.3828">11.3.5</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="706" y="1930.3828">更新【跟进工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="888" y="1930.3828">已处理</text><ellipse cx="652.5" cy="1976.6855" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="1964.4355" y2="1964.4355"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="1964.4355" y2="1977.4355"/><line style="stroke:#454645;stroke-width:1.0;" x1="658" x2="695" y1="1977.4355" y2="1977.4355"/><polygon fill="#454645" points="668,1973.4355,658,1977.4355,668,1981.4355,664,1977.4355" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="42" x="660" y="1959.6934">11.3.6</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="706" y="1959.6934">流程结束</text><rect fill="#EEEEEE" height="3" rx="3.5" ry="3.5" style="stroke:#EEEEEE;stroke-width:1.0;" width="1198" x="0" y="2020.0908"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="2020.0908" y2="2020.0908"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="2023.0908" y2="2023.0908"/><rect fill="#EEEEEE" height="23.3105" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="96" x="551" y="2009.4355"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="78" x="557" y="2026.0039">医助跟进工单</text><path d="M236.5,2049.7461 L440,2049.7461 L440,2057.0566 L430,2067.0566 L233,2067.0566 L233,2053.2461 A3.5,3.5 0 0 1 236.5,2049.7461 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="426.0371" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="935" x="233" y="2049.7461"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="162" x="248" y="2063.3145">&lt;&lt;BD直属领导抄送工单&gt;&gt;</text><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="2130.6777" y2="2130.6777"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="2130.6777" y2="2143.6777"/><line style="stroke:#454645;stroke-width:1.0;" x1="654" x2="695" y1="2143.6777" y2="2143.6777"/><polygon fill="#454645" points="664,2139.6777,654,2143.6777,664,2147.6777,660,2143.6777" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2125.9355">12.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="173" x="694" y="2125.9355">创建BD直属领导【抄送工单】</text><polygon fill="#454645" points="932,2168.9883,942,2172.9883,932,2176.9883,936,2172.9883" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="938" y1="2172.9883" y2="2172.9883"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2168.2461">12.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="238" x="694" y="2168.2461">发送【抄送工单】提醒代办给BD直属领导</text><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="2207.2988" y2="2207.2988"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="2207.2988" y2="2220.2988"/><line style="stroke:#454645;stroke-width:1.0;" x1="648" x2="695" y1="2220.2988" y2="2220.2988"/><polygon fill="#454645" points="658,2216.2988,648,2220.2988,658,2224.2988,654,2220.2988" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2202.5566">12.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="694" y="2202.5566">【抄送工单】创建成功</text><line style="stroke:#454645;stroke-width:1.0;" x1="959" x2="1001" y1="2259.9199" y2="2259.9199"/><line style="stroke:#454645;stroke-width:1.0;" x1="1001" x2="1001" y1="2259.9199" y2="2272.9199"/><line style="stroke:#454645;stroke-width:1.0;" x1="960" x2="1001" y1="2272.9199" y2="2272.9199"/><polygon fill="#454645" points="970,2268.9199,960,2272.9199,970,2276.9199,966,2272.9199" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="966" y="2247.5225">12.5</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="1000" y="2239.8672">生成【抄送工单】提醒代办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="1000" y="2255.1777">状态为</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="1039" y="2255.1777">待处理</text><polygon fill="#454645" points="342.5,2301.2305,332.5,2305.2305,342.5,2309.2305,338.5,2305.2305" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="336.5" x2="943" y1="2305.2305" y2="2305.2305"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="348.5" y="2300.4883">13.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="382.5" y="2300.4883">收到【抄送工单】提醒代办</text><path d="M243,2289.4199 L243,2307.4199 A3.5,3.5 0 0 0 246.5,2310.9199 L312.5,2310.9199 A3.5,3.5 0 0 0 316,2307.4199 L316,2295.9199 L306,2285.9199 L246.5,2285.9199 A3.5,3.5 0 0 0 243,2289.4199 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><path d="M306,2285.9199 L306,2294.1699 A1.75,1.75 0 0 0 307.75,2295.9199 L316,2295.9199 L306,2285.9199 " fill="#90EE90" style="stroke:#181818;stroke-width:1.0;"/><text fill="#454645" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="249" y="2303.4883">可选步骤</text><polygon fill="#454645" points="937,2333.541,947,2337.541,937,2341.541,941,2337.541" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;stroke-dasharray:2.0,2.0;" x1="331.5" x2="943" y1="2337.541" y2="2337.541"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="338.5" y="2332.7988">13.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="372.5" y="2332.7988">查看【抄送工单】提醒代办</text><polygon fill="#454645" points="636,2362.8516,646,2366.8516,636,2370.8516,640,2366.8516" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="331.5" x2="642" y1="2366.8516" y2="2366.8516"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="338.5" y="2362.1094">14.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="372.5" y="2362.1094">查看【抄送工单】内容</text><polygon fill="#454645" points="636,2392.1621,646,2396.1621,636,2400.1621,640,2396.1621" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="326.5" x2="642" y1="2396.1621" y2="2396.1621"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="333.5" y="2391.4199">14.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="143" x="367.5" y="2391.4199">确认【抄送工单】状态为</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26" x="510.5" y="2391.4199">完成</text><polygon fill="#454645" points="937,2421.4727,947,2425.4727,937,2429.4727,941,2425.4727" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="658" x2="943" y1="2425.4727" y2="2425.4727"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="665" y="2420.7305">14.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="699" y="2420.7305">更新【抄送工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="881" y="2420.7305">已处理</text><ellipse cx="657.5" cy="2467.0332" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="658" x2="700" y1="2454.7832" y2="2454.7832"/><line style="stroke:#454645;stroke-width:1.0;" x1="700" x2="700" y1="2454.7832" y2="2467.7832"/><line style="stroke:#454645;stroke-width:1.0;" x1="663" x2="700" y1="2467.7832" y2="2467.7832"/><polygon fill="#454645" points="673,2463.7832,663,2467.7832,673,2471.7832,669,2467.7832" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="665" y="2450.041">14.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="699" y="2450.041">流程结束</text><rect fill="#EEEEEE" height="3" rx="3.5" ry="3.5" style="stroke:#EEEEEE;stroke-width:1.0;" width="1198" x="0" y="2503.4385"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="2503.4385" y2="2503.4385"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="2506.4385" y2="2506.4385"/><rect fill="#EEEEEE" height="23.3105" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="140" x="529" y="2492.7832"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="122" x="535" y="2509.3516">BD直属领导抄送工单</text><path d="M66.5,2547.0938 L178,2547.0938 L178,2554.4043 L168,2564.4043 L63,2564.4043 L63,2550.5938 A3.5,3.5 0 0 1 66.5,2547.0938 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="428.0371" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1110" x="63" y="2547.0938"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="70" x="78" y="2560.6621">医生换绑BD</text><polygon fill="#454645" points="127,2581.7148,117,2585.7148,127,2589.7148,123,2585.7148" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="438.5" y1="2585.7148" y2="2585.7148"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="133" y="2580.9727">15.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43" x="167" y="2580.9727">换绑BD</text><path d="M76.5,2630.7148 L253,2630.7148 L253,2638.0254 L243,2648.0254 L73,2648.0254 L73,2634.2148 A3.5,3.5 0 0 1 76.5,2630.7148 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="118.2422" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="921" x="73" y="2630.7148"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="135" x="88" y="2644.2832">已生成BD【回复工单】</text><polygon fill="#454645" points="631,2665.3359,641,2669.3359,631,2673.3359,635,2669.3359" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="2669.3359" y2="2669.3359"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="123" y="2664.5938">16.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="157" y="2664.5938">更新【回复工单】状态</text><text fill="#FF0000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="287" y="2664.5938">已失效</text><polygon fill="#454645" points="937,2694.6465,947,2698.6465,937,2702.6465,941,2698.6465" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="943" y1="2698.6465" y2="2698.6465"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2693.9043">16.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182" x="694" y="2693.9043">更新【回复工单】提醒代办状态</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="876" y="2693.9043">已处理</text><ellipse cx="652.5" cy="2740.207" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="695" y1="2727.957" y2="2727.957"/><line style="stroke:#454645;stroke-width:1.0;" x1="695" x2="695" y1="2727.957" y2="2740.957"/><line style="stroke:#454645;stroke-width:1.0;" x1="658" x2="695" y1="2740.957" y2="2740.957"/><polygon fill="#454645" points="668,2736.957,658,2740.957,668,2744.957,664,2740.957" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2723.2148">16.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="694" y="2723.2148">流程结束</text><path d="M76.5,2762.957 L261,2762.957 L261,2770.2676 L251,2780.2676 L73,2780.2676 L73,2766.457 A3.5,3.5 0 0 1 76.5,2762.957 " fill="#FFD700" style="stroke:#454645;stroke-width:1.5;"/><rect fill="none" height="205.1738" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="1090" x="73" y="2762.957"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="143" x="88" y="2776.5254">未生成医助【跟进工单】</text><polygon fill="#454645" points="631,2797.5781,641,2801.5781,631,2805.5781,635,2801.5781" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="637" y1="2801.5781" y2="2801.5781"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="123" y="2796.8359">17.1</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="157" y="2796.8359">创建医助【跟进工单】</text><polygon fill="#454645" points="932,2826.8887,942,2830.8887,932,2834.8887,936,2830.8887" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="653" x2="938" y1="2830.8887" y2="2830.8887"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="660" y="2826.1465">17.2</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="195" x="694" y="2826.1465">发送【跟进工单】提醒代办给医助</text><line style="stroke:#454645;stroke-width:1.0;" x1="954" x2="996" y1="2875.5098" y2="2875.5098"/><line style="stroke:#454645;stroke-width:1.0;" x1="996" x2="996" y1="2875.5098" y2="2888.5098"/><line style="stroke:#454645;stroke-width:1.0;" x1="955" x2="996" y1="2888.5098" y2="2888.5098"/><polygon fill="#454645" points="965,2884.5098,955,2888.5098,965,2892.5098,961,2888.5098" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="961" y="2863.1123">17.3</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="156" x="995" y="2855.457">生成【跟进工单】提醒代办</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="995" y="2870.7676">状态为</text><text fill="#00CC00" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39" x="1034" y="2870.7676">待处理</text><polygon fill="#454645" points="127,2913.8203,117,2917.8203,127,2921.8203,123,2917.8203" style="stroke:#454645;stroke-width:1.0;"/><line style="stroke:#454645;stroke-width:1.0;" x1="121" x2="642" y1="2917.8203" y2="2917.8203"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="133" y="2913.0781">17.4</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="130" x="167" y="2913.0781">【跟进工单】创建成功</text><ellipse cx="109.5" cy="2964.3809" fill="none" rx="4" ry="4" style="stroke:#454645;stroke-width:1.5;"/><line style="stroke:#454645;stroke-width:1.0;" x1="116" x2="158" y1="2952.1309" y2="2952.1309"/><line style="stroke:#454645;stroke-width:1.0;" x1="158" x2="158" y1="2952.1309" y2="2965.1309"/><line style="stroke:#454645;stroke-width:1.0;" x1="115" x2="158" y1="2965.1309" y2="2965.1309"/><polygon fill="#454645" points="125,2961.1309,115,2965.1309,125,2969.1309,121,2965.1309" style="stroke:#454645;stroke-width:1.0;"/><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="30" x="123" y="2947.3887">17.5</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52" x="157" y="2947.3887">流程结束</text><rect fill="#EEEEEE" height="3" rx="3.5" ry="3.5" style="stroke:#EEEEEE;stroke-width:1.0;" width="1198" x="0" y="3002.7861"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="3002.7861" y2="3002.7861"/><line style="stroke:#454645;stroke-width:0.5;" x1="0" x2="1198" y1="3005.7861" y2="3005.7861"/><rect fill="#EEEEEE" height="23.3105" rx="3.5" ry="3.5" style="stroke:#454645;stroke-width:1.0;" width="88" x="555" y="2992.1309"/><text fill="#454645" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="70" x="561" y="3008.6992">医生换绑BD</text><rect fill="#F5F5F5" height="11.7773" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="173" x="512" y="3115.9297"/><text fill="#888888" font-family="sans-serif" font-size="10" lengthAdjust="spacing" textLength="173" x="512" y="3125.5977">created by wangfeng1@cnstrong.cn</text><!--MD5=[cbb739b6ed8b3dba6040ab6277dc58bb]
+@startuml
+'hide footbox
+!theme toy
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单时序图
+skinparam backgroundColor #f5f5f5
+'skinparam handwritten true
+'skinparam sequenceDiagramSizeRatio 0.8
+
+actor "患者" as patient
+box "茴茴健康"
+participant "医助端" as im
+end box
+
+actor "BD" as bd #FF0033
+actor "BD直属领导" as leader #996633
+actor "医助" as assistant #339933
+actor "管理员" as admin #336633
+
+
+box "乐桃工作台"
+participant "工单系统" as workorder
+participant "消息系统" as message
+end box
+'activate patient #black
+
+autonumber 1
+patient -> im : 发起私聊
+activate im #black
+
+autonumber 2.1
+im -> im : 选择BD
+im -> bd : 接入BD
+activate bd #black
+
+autonumber 3
+im -> im : <back:#red><color #ffffff>定时轮询</color></back>
+group#gold #fdf2d0 规定时间内
+    autonumber 4.1
+    bd -> im : 回复问题
+    deactivate bd
+    im ->o im : 流程结束
+end
+== 无需工单 ==
+deactivate im
+
+group#gold #fdf2d0 超时未处理\n<<BD工单>>
+    autonumber 5.1
+    im -> workorder : 发起【回复工单】
+    activate im #black
+    activate workorder #black
+    workorder -> workorder : 创建【回复工单】
+    workorder -> message : 发送【回复工单】提醒代办给BD
+    activate message #black
+    workorder -> im: 【回复工单】创建成功
+    deactivate workorder
+    deactivate im
+    message -> message : 生成【回复工单】提醒代办\n状态为<color #00CC00>待处理</color>
+    bd <- - message : 收到【回复工单】提醒代办
+    activate bd #black
+    deactivate message
+    deactivate bd
+
+
+
+
+
+
+    workorder -[hidden]-> im
+    activate workorder #black
+    autonumber 6
+    workorder -> workorder : <back:#red><color #ffffff>定时轮询</color></back>
+    workorder -[hidden]-> im
+    deactivate workorder
+
+    autonumber 7.1
+    group#gold #d9e7d6 规定时间内
+
+        activate bd #black
+        bd - -> message : 查看【回复工单】提醒代办
+        note left: 可选步骤
+        activate message #black
+        deactivate message
+        bd - -> workorder : 查看【回复工单】
+
+        activate workorder #black
+
+        autonumber 8.1
+        bd -> im : 回复患者问题
+        activate im #black
+        deactivate bd
+
+'        im -> im : 确认工单处理完成
+        im -> workorder : 更新【回复工单】状态<color #red>处理完成</color>
+        activate message #black
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate workorder
+        deactivate message
+        im ->o im: 流程结束
+
+    end
+    deactivate im
+    == BD工单 ==
+
+    group#gold #d9e7d6 超时未处理
+        autonumber 3.6
+
+        group#gold #dde8fa <<医助跟进工单>>
+
+
+            im  -[hidden]->  im
+            autonumber 9.1
+            workorder -> im : <color #red>生成超时时间，调用HTTP接口通知【茴茴医助端】工单升级，创建【医助跟进工单】</color>
+            activate workorder #black
+            activate im #black
+
+            im -> im : 选择医助
+            im -> workorder : 创建医助【跟进工单】
+
+            workorder -> message : 发送【跟进工单】提醒代办给医助
+            activate message #black
+            workorder -> im: 【跟进工单】创建成功
+            deactivate im
+            deactivate workorder
+            message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            autonumber 10.1
+            assistant <- - message : 收到【跟进工单】提醒代办
+            note left: 可选步骤
+            activate assistant #black
+
+            assistant - -> message : 查看【跟进工单】提醒代办
+            activate workorder #black
+            assistant - -> workorder : 查看【跟进工单】内容
+            deactivate message
+            deactivate workorder
+
+            autonumber 11.1
+            activate im #black
+            assistant -> im : 回复患者问题
+            deactivate assistant
+            autonumber 11.2.1
+            group#gold #dfd5e6 BD已回复患者
+                im -> im: BD已回复患者
+                im -> workorder : 更新【跟进工单】状态为<color #red>已失效</color>
+
+                activate workorder #black
+                activate message #black
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+                deactivate message
+                deactivate workorder
+
+            end
+
+            autonumber 11.3.1
+            group#gold #dfd5e6 BD未回复患者
+
+                im -> workorder : 更新【跟进工单】状态为<color #red>处理完成</color>
+                activate workorder #black
+                deactivate im
+                workorder -> workorder: 更新原【回复工单】状态为<color #red>已失效</color>
+                activate message #black
+                workorder -> im: 调用HTTP接口通知【跟进工单】状态为<color #red>已失效</color>
+                activate im #black
+                deactivate im
+                workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+
+                deactivate message
+                workorder ->o workorder: 流程结束
+            end
+            deactivate workorder
+'            deactivate im
+        end
+
+        == 医助跟进工单 ==
+        deactivate workorder
+
+
+        group#gold #dde8fa <<BD直属领导抄送工单>>
+            autonumber 12.1
+            workorder -[hidden]-> workorder
+            activate workorder #black
+            workorder -> workorder : 创建BD直属领导【抄送工单】
+            workorder -> message : 发送【抄送工单】提醒代办给BD直属领导
+            activate message #black
+            workorder -> workorder: 【抄送工单】创建成功
+
+            deactivate im
+            message -> message : 生成【抄送工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            deactivate workorder
+            autonumber 13.1
+            activate leader #black
+            leader <- - message : 收到【抄送工单】提醒代办
+            note left: 可选步骤
+            leader - -> message : 查看【抄送工单】提醒代办
+            deactivate message
+            autonumber 14.1
+            leader -> workorder : 查看【抄送工单】内容
+            activate workorder #black
+            activate workorder #black
+            leader -> workorder: 确认【抄送工单】状态为<color #red>完成</color>
+            deactivate leader
+            activate message #black
+            workorder -> message : 更新【抄送工单】提醒代办状态<color #00CC00>已处理</color>
+            deactivate message
+            workorder ->o workorder: 流程结束
+
+        end
+        deactivate workorder
+        deactivate workorder
+        == BD直属领导抄送工单 ==
+    end
+end
+group#gold #fdf2d0 医生换绑BD
+    autonumber 15.1
+    admin -> im : 换绑BD
+    activate admin #black
+    activate im #black
+    deactivate admin
+    autonumber 16.1
+    group#gold #d9e7d6 已生成BD【回复工单】
+
+        im -> workorder : 更新【回复工单】状态<color #red>已失效</color>
+        activate workorder #black
+        activate message #black
+
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate message
+        workorder ->o workorder : 流程结束
+    end
+    deactivate workorder
+    autonumber 17.1
+    group#gold #d9e7d6 未生成医助【跟进工单】
+
+        im -> workorder : 创建医助【跟进工单】
+        activate workorder #black
+        workorder -> message : 发送【跟进工单】提醒代办给医助
+        activate message #black
+
+        message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+        workorder -> im: 【跟进工单】创建成功
+        deactivate message
+        im ->o im : 流程结束
+        deactivate workorder
+    end
+
+    deactivate im
+end
+== 医生换绑BD ==
+
+@enduml
+
+@startuml
+skinparam BackgroundColor DDDDDD
+skinparam shadowing false
+skinparam RoundCorner 7
+skinparam ArrowColor 454645
+skinparam FontColor 454645
+skinparam SequenceLifeLineBorderColor 454645
+skinparam SequenceGroupHeaderFontColor 454645
+skinparam SequenceGroupFontColor 454645
+skinparam SequenceGroupBorderColor 454645
+skinparam SequenceGroupBorderThickness 1
+
+skinparam sequenceDivider {
+    BorderColor 454645
+    BorderThickness 1
+    FontColor 454645
+}
+
+skinparam participant {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor White
+    BorderThickness 1.5
+}
+
+skinparam database {
+    BackgroundColor 98DDDE
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam entity {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam note {
+    BackgroundColor LightGreen
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1
+}
+
+skinparam actor {
+    BackgroundColor 454645
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam boundary {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam control {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam collections {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1.5
+}
+
+skinparam queue {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor FFF
+    BorderThickness 1.5
+}
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单时序图
+skinparam backgroundColor #f5f5f5
+
+actor "患者" as patient
+box "茴茴健康"
+participant "医助端" as im
+end box
+
+actor "BD" as bd #FF0033
+actor "BD直属领导" as leader #996633
+actor "医助" as assistant #339933
+actor "管理员" as admin #336633
+
+
+box "乐桃工作台"
+participant "工单系统" as workorder
+participant "消息系统" as message
+end box
+
+autonumber 1
+patient -> im : 发起私聊
+activate im #black
+
+autonumber 2.1
+im -> im : 选择BD
+im -> bd : 接入BD
+activate bd #black
+
+autonumber 3
+im -> im : <back:#red><color #ffffff>定时轮询</color></back>
+group#gold #fdf2d0 规定时间内
+    autonumber 4.1
+    bd -> im : 回复问题
+    deactivate bd
+    im ->o im : 流程结束
+end
+== 无需工单 ==
+deactivate im
+
+group#gold #fdf2d0 超时未处理\n<<BD工单>>
+    autonumber 5.1
+    im -> workorder : 发起【回复工单】
+    activate im #black
+    activate workorder #black
+    workorder -> workorder : 创建【回复工单】
+    workorder -> message : 发送【回复工单】提醒代办给BD
+    activate message #black
+    workorder -> im: 【回复工单】创建成功
+    deactivate workorder
+    deactivate im
+    message -> message : 生成【回复工单】提醒代办\n状态为<color #00CC00>待处理</color>
+    bd <- - message : 收到【回复工单】提醒代办
+    activate bd #black
+    deactivate message
+    deactivate bd
+
+
+
+
+
+
+    workorder -[hidden]-> im
+    activate workorder #black
+    autonumber 6
+    workorder -> workorder : <back:#red><color #ffffff>定时轮询</color></back>
+    workorder -[hidden]-> im
+    deactivate workorder
+
+    autonumber 7.1
+    group#gold #d9e7d6 规定时间内
+
+        activate bd #black
+        bd - -> message : 查看【回复工单】提醒代办
+        note left: 可选步骤
+        activate message #black
+        deactivate message
+        bd - -> workorder : 查看【回复工单】
+
+        activate workorder #black
+
+        autonumber 8.1
+        bd -> im : 回复患者问题
+        activate im #black
+        deactivate bd
+
+        im -> workorder : 更新【回复工单】状态<color #red>处理完成</color>
+        activate message #black
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate workorder
+        deactivate message
+        im ->o im: 流程结束
+
+    end
+    deactivate im
+    == BD工单 ==
+
+    group#gold #d9e7d6 超时未处理
+        autonumber 3.6
+
+        group#gold #dde8fa <<医助跟进工单>>
+
+
+            im  -[hidden]->  im
+            autonumber 9.1
+            workorder -> im : <color #red>生成超时时间，调用HTTP接口通知【茴茴医助端】工单升级，创建【医助跟进工单】</color>
+            activate workorder #black
+            activate im #black
+
+            im -> im : 选择医助
+            im -> workorder : 创建医助【跟进工单】
+
+            workorder -> message : 发送【跟进工单】提醒代办给医助
+            activate message #black
+            workorder -> im: 【跟进工单】创建成功
+            deactivate im
+            deactivate workorder
+            message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            autonumber 10.1
+            assistant <- - message : 收到【跟进工单】提醒代办
+            note left: 可选步骤
+            activate assistant #black
+
+            assistant - -> message : 查看【跟进工单】提醒代办
+            activate workorder #black
+            assistant - -> workorder : 查看【跟进工单】内容
+            deactivate message
+            deactivate workorder
+
+            autonumber 11.1
+            activate im #black
+            assistant -> im : 回复患者问题
+            deactivate assistant
+            autonumber 11.2.1
+            group#gold #dfd5e6 BD已回复患者
+                im -> im: BD已回复患者
+                im -> workorder : 更新【跟进工单】状态为<color #red>已失效</color>
+
+                activate workorder #black
+                activate message #black
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+                deactivate message
+                deactivate workorder
+
+            end
+
+            autonumber 11.3.1
+            group#gold #dfd5e6 BD未回复患者
+
+                im -> workorder : 更新【跟进工单】状态为<color #red>处理完成</color>
+                activate workorder #black
+                deactivate im
+                workorder -> workorder: 更新原【回复工单】状态为<color #red>已失效</color>
+                activate message #black
+                workorder -> im: 调用HTTP接口通知【跟进工单】状态为<color #red>已失效</color>
+                activate im #black
+                deactivate im
+                workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+
+                deactivate message
+                workorder ->o workorder: 流程结束
+            end
+            deactivate workorder
+        end
+
+        == 医助跟进工单 ==
+        deactivate workorder
+
+
+        group#gold #dde8fa <<BD直属领导抄送工单>>
+            autonumber 12.1
+            workorder -[hidden]-> workorder
+            activate workorder #black
+            workorder -> workorder : 创建BD直属领导【抄送工单】
+            workorder -> message : 发送【抄送工单】提醒代办给BD直属领导
+            activate message #black
+            workorder -> workorder: 【抄送工单】创建成功
+
+            deactivate im
+            message -> message : 生成【抄送工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            deactivate workorder
+            autonumber 13.1
+            activate leader #black
+            leader <- - message : 收到【抄送工单】提醒代办
+            note left: 可选步骤
+            leader - -> message : 查看【抄送工单】提醒代办
+            deactivate message
+            autonumber 14.1
+            leader -> workorder : 查看【抄送工单】内容
+            activate workorder #black
+            activate workorder #black
+            leader -> workorder: 确认【抄送工单】状态为<color #red>完成</color>
+            deactivate leader
+            activate message #black
+            workorder -> message : 更新【抄送工单】提醒代办状态<color #00CC00>已处理</color>
+            deactivate message
+            workorder ->o workorder: 流程结束
+
+        end
+        deactivate workorder
+        deactivate workorder
+        == BD直属领导抄送工单 ==
+    end
+end
+group#gold #fdf2d0 医生换绑BD
+    autonumber 15.1
+    admin -> im : 换绑BD
+    activate admin #black
+    activate im #black
+    deactivate admin
+    autonumber 16.1
+    group#gold #d9e7d6 已生成BD【回复工单】
+
+        im -> workorder : 更新【回复工单】状态<color #red>已失效</color>
+        activate workorder #black
+        activate message #black
+
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate message
+        workorder ->o workorder : 流程结束
+    end
+    deactivate workorder
+    autonumber 17.1
+    group#gold #d9e7d6 未生成医助【跟进工单】
+
+        im -> workorder : 创建医助【跟进工单】
+        activate workorder #black
+        workorder -> message : 发送【跟进工单】提醒代办给医助
+        activate message #black
+
+        message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+        workorder -> im: 【跟进工单】创建成功
+        deactivate message
+        im ->o im : 流程结束
+        deactivate workorder
+    end
+
+    deactivate im
+end
+== 医生换绑BD ==
+
+@enduml
+
+PlantUML version 1.2022.6(Wed Jun 22 01:34:49 CST 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: zh
+Country: CN
+--></g></svg>

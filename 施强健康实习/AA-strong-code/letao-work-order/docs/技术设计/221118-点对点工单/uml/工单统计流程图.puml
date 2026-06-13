@@ -1,0 +1,192 @@
+@startuml
+'!theme toy
+
+footer "created by zhangzhixing@cnstrong.cn"
+title 点对点工单事件处理
+
+participant "前端" as front
+participant "工单系统" as workorder
+
+
+group#gold #edebdd 1. 工单创建
+front -> workorder : 1. 前端发送【工单创建】请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 发送【工单创建】请求
+<code>
+{
+  "eventName": "p2pCreateOrUpdateEvent",
+  "workOrderId": "<工单id，编辑工单时有值>"
+  "title": "<工单标题>",
+  "businessType": "20",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "belongUserId": "<接收人的用户ID>",
+  "startTime": "工单开始时间，格式：yyyy-MM-dd hh:mm:ss",
+  "timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",
+  "remark": "<工单备注>",
+  "extraInfo": {
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>"
+      }
+    ],
+    "needVoucher": "<是否需要上传凭证，true:是; false:否;>"
+  },
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单基本信息新增或修改，\n工单状态为“待处理”
+workorder -> workorder: 3. 工单部门信息新增或修改
+workorder -> workorder: 4. 工单过程信息新增
+workorder -> workorder: 5. 给接收人发送待办消息
+workorder -> front: 6. 返回工单ID
+deactivate workorder
+deactivate front
+
+end group
+
+group#gold #edebdd 2. 工单处理
+
+front -> workorder: 1. 用户点击“认领”，\n前端发送【工单处理】请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 前端发送工单认领请求
+<code>
+{
+  "eventName": "p2pConfirmEvent",
+  "workOrderId": "<工单ID>"
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单校验
+workorder -> workorder: 3. 工单基本信息中的状态改为“处理中”
+workorder -> workorder: 4. 工单过程信息写入
+workorder -> front: 5. 返回工单ID
+deactivate workorder
+deactivate front
+end group
+
+group#gold #edebdd 3. 工单拒绝
+
+front -> workorder: 1. 用户点击“拒绝”，\n前端发送工单拒绝请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 前端发送工单拒绝请求
+<code>
+{
+  "eventName": "p2pDenyEvent",
+  "workOrderId": "<工单ID>"
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单校验
+workorder -> workorder: 3. 工单基本信息中的状态改为“已拒绝”
+workorder -> workorder: 4. 工单过程信息写入
+workorder -> workorder: 5. 给接收人发送待办消息
+workorder -> front: 6. 返回工单ID
+deactivate workorder
+deactivate front
+end group
+
+group#gold #edebdd 4. 工单完成
+
+front -> workorder: 1. 前端发送【工单完成】请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 前端发送工单完成请求
+<code>
+{
+  "eventName": "p2pCompleteEvent",
+  "workOrderId": "<工单id>",
+  "content": {
+    "remark": "<备注信息>"
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>"
+      }
+    ]
+  }
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单校验：\n如果创建工单需要上传凭证，则校验是否有备注信息和附件
+workorder -> workorder: 3. 工单基本信息中的状态改为“已完成”
+workorder -> workorder: 4. 工单过程信息写入
+workorder -> front: 5. 返回工单ID
+deactivate workorder
+deactivate front
+end group
+
+group#gold #edebdd 5. 工单删除
+
+front -> workorder: 1. 前端发送【工单删除】请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 前端发送工单删除请求
+<code>
+{
+  "eventName": "p2pDeleteEvent",
+  "workOrderId": "<工单id>"
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单校验
+workorder -> workorder: 3. 工单基本信息进行逻辑删除
+workorder -> front: 4. 返回成功或失败
+deactivate workorder
+deactivate front
+end group
+
+group#gold #edebdd 6. 工单撤回
+
+front -> workorder: 1. 前端发送【工单撤回】请求
+activate front #lightgreen
+activate workorder #lightgreen
+
+rnote left #d9e7d6
+// 1. 前端发送工单撤回请求
+<code>
+{
+  "eventName": "p2pRevokeEvent",
+  "workOrderId": "<工单id>"
+}
+</code>
+end note
+
+workorder -> workorder: 2. 工单校验
+workorder -> workorder: 3. 工单基本信息中的状态改为“已撤回”
+workorder -> front: 4. 返回工单ID
+deactivate workorder
+deactivate front
+end group
+
+group#gold #edebdd 7. 工单超时
+
+activate workorder #lightgreen
+workorder -> workorder: 1. 系统定时任务触发（每分钟执行一次）
+workorder -> workorder: 2. 获取工单超时时间小于当前时间且未完成的工单列表
+workorder -> workorder: 3. 设置这些工单基本信息中的子状态改为“已过期”
+deactivate workorder
+end group
+
+
+@enduml

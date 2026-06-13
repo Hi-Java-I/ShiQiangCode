@@ -1,0 +1,133 @@
+server:
+  port: 9000
+spring:
+  application:
+    name: health-event-center
+  main:
+    allow-bean-definition-overriding: true
+  jackson:
+    #日期格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      #格式化输出
+      indent_output: true
+      #忽略无法转换的对象
+      fail_on_empty_beans: false
+    deserialization:
+      #允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+    parser:
+      #允许出现特殊字符和转义符
+      allow_unquoted_control_chars: true
+      #允许出现单引号
+      allow_single_quotes: true
+app:
+  id: health-event-center
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.rocketmq,hhjk.mysql,hhjk.redis_container_db5,hhjk.health-event-center-common,hhjk.log,hhjk.log4j2-spring,kafka,hhjk.arthas
+    eagerLoad:
+      enabled: false
+#因为Feign调用默认的超时时间为一分钟，一分钟接口不能返回就会抛出异常
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 10000
+        readTimeout: 60000
+
+hystrix:
+  threadpoll:
+    default:
+      coreSize: 100
+
+serverless:
+  function:
+    enable: false  # 是否对接函数工作流，推荐使用启动参数控制，这里默认为false就行
+    servlet:
+      path: /health-event-center  #  servlet 访问前缀，推荐使用服务名称
+    feign:
+      url:
+        '{
+        "com.drstrong.health.eventcenter.feign.assistant.AssistantFeignClient": "http://apitest.drstrong.cn/health-assistant",
+        "com.drstrong.health.eventcenter.feign.b2c.B2cFeignClient": "http://apitest.drstrong.cn/health-b2c",
+        "com.drstrong.health.eventcenter.feign.consumer.ConsumerFeignClient": "http://apitest.drstrong.cn/health-im-consumer",
+        "com.drstrong.health.eventcenter.feign.cure.CureFeignClient": "http://apitest.drstrong.cn/health-cure",
+        "com.drstrong.health.eventcenter.feign.doctor.DoctorFeignClient": "http://apitest.drstrong.cn/health-doctor",
+        "com.drstrong.health.eventcenter.feign.doctorAssistant.DoctorAssistantFeignClient": "http://apitest.drstrong.cn/health-doctor-assistant",
+        "com.drstrong.health.eventcenter.feign.followup.FollowupFeignClient": "http://apitest.drstrong.cn/health-followup",
+        "com.drstrong.health.eventcenter.feign.im.ImFeignClient": "http://apitest.drstrong.cn/health-im",
+        "com.drstrong.health.eventcenter.feign.log.LogFeignClient": "http://apitest.drstrong.cn/health-log",
+        "com.drstrong.health.eventcenter.feign.message.MessageFeignClient": "http://apitest.drstrong.cn/health-message",
+        "com.drstrong.health.eventcenter.feign.patient.PatientFeignClient": "http://apitest.drstrong.cn/health-patient",
+        "com.drstrong.health.eventcenter.feign.recommend.RecommendFeignClient": "http://apitest.drstrong.cn/health-recommend"
+        }'
+    source:
+      check:
+        enable: true  # 是否开启请求来源校验
+        urlWhiteList:  # 请求来源校验的 url 白名单，记得添加健康检查的 url
+          - "/ping"
+
+healthlog:
+  enable: true
+
+#server:
+#  port: 9000
+#spring:
+#  application:
+#    name: health-event-center
+#  cloud:
+#    inetutils:
+#      preferredNetworks: [ '192.168' ]
+#    nacos:
+#      config:
+#        server-addr: 192.168.21.3:8848 #nacos注册中心地址
+#        group: ${spring.application.name} #分组ID，这里使用spring.application.name的值
+#        file-extension: properties
+#        refresh-enabled: true
+#        shared-configs:
+#          - data-id: config.properties # 通用配置
+#            group: ${spring.cloud.nacos.config.group}
+#            refresh: true
+#          - data-id: cache.properties # 缓存配置
+#            group: ${spring.cloud.nacos.config.group}
+#            refresh: false
+#          - data-id: mq.properties # MQ配置
+#            group: ${spring.cloud.nacos.config.group}
+#            refresh: false
+#          - data-id: db.properties # 数据库配置
+#            group: ${spring.cloud.nacos.config.group}
+#            refresh: false
+#      discovery:
+#        server-addr: ${spring.cloud.nacos.config.server-addr}
+#        service: ${spring.application.name}
+#
+##因为Feign调用默认的超时时间为一分钟，一分钟接口不能返回就会抛出异常
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"
+#  metrics:
+#    tags:
+#      application: ${spring.application.name}
+#
+#strong:
+#  swagger:
+#    enable: true
+#    base-package: com.drstrong.health.eventcenter

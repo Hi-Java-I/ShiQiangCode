@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.agency.mapper.AgencyMapper">
+
+    <select id="agencyList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.AgencyVO">
+        SELECT t.id,t.name,pw.name relatedWarehouse,t.physical_hospital physicalHospital,t.physical_hospital_address physicalHospitalAddress
+        FROM cms_record_agency t JOIN p_warehouse pw ON pw.agency_id = t.id
+    </select>
+    <select id="getRecordDoctorNum" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.AgencyVO">
+        SELECT drr.agency_id id,COUNT(d.id) recordDoctorNum FROM doctor d JOIN dr_record_relation drr ON drr.doctor_id = d.id
+        WHERE d.status = 1 AND d.record_status = 2 GROUP BY drr.agency_id
+    </select>
+    <select id="getPharmacyList" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyVO">
+        select id,name from p_pharmacy where status = 0
+    </select>
+    <select id="getRelatedWarehouse" resultType="string">
+        select name from p_warehouse where agency_id = #{id}
+    </select>
+    <select id="getPharmacyListByAgencyId" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyVO">
+        SELECT pp.id,pp.name FROM p_pharmacy pp JOIN cms_agency_pharmacy cap ON cap.pharmacy_id = pp.id
+        WHERE cap.agency_id = #{id}
+        AND cap.invalid = 0 AND pp.status = 0
+    </select>
+    <select id="getAgencyPharmacyList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.AgencyVO">
+        SELECT cap.agency_id id, pp.name FROM p_pharmacy pp JOIN cms_agency_pharmacy cap ON cap.pharmacy_id = pp.id
+        WHERE cap.invalid = 0 AND pp.status = 0
+    </select>
+    <select id="getAgencyById" resultType="java.lang.Long">
+        select id from cms_record_agency where id = #{id}
+    </select>
+    <select id="getPharmacyIdListByAgencyId" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.AgencyPharmacyVO">
+        select agency_id agencyId, pharmacy_id pharmacyId, invalid, version from cms_agency_pharmacy where agency_id = #{id}
+    </select>
+    <update id="updateAgencyPharmacyBatch">
+        <foreach collection="list" item="l" separator=";">
+            update cms_agency_pharmacy set invalid = #{l.invalid}, version = #{l.version} + 1, changed_at = #{l.changedAt}, changed_by = #{l.changedBy}
+            where agency_id = #{l.agencyId} and pharmacy_id = #{l.pharmacyId} and version = #{l.version}
+        </foreach>
+    </update>
+    <insert id="insertAgencyPharmacyBatch">
+        INSERT INTO cms_agency_pharmacy (agency_id, pharmacy_id, created_at, created_by, changed_at, changed_by) VALUES
+        <foreach collection="pharmacyIdList" item="pharmacyId" separator=",">
+            (#{agencyId}, #{pharmacyId}, #{nowTime}, #{userName}, #{nowTime}, #{userName})
+        </foreach>
+    </insert>
+    <insert id="insertAgencyPharmacyGoodsBatch">
+        INSERT INTO cms_agency_pharmacy_goods (agency_id, pharmacy_id, sku_id, status, created_at, created_by, changed_at, changed_by) VALUES
+        <foreach collection="skuIdList" item="skuId" separator=",">
+            (#{agencyId}, #{pharmacyId}, #{skuId}, 0, #{nowTime}, #{userName}, #{nowTime}, #{userName})
+        </foreach>
+    </insert>
+    <select id="pharmacyList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.HospitalPharmacyVO">
+        SELECT pp.id pharmacyId,pp.name pharmacyName FROM cms_agency_pharmacy cap JOIN p_pharmacy pp ON pp.id = cap.pharmacy_id
+        WHERE cap.invalid = 0 AND cap.agency_id = #{id}
+    </select>
+    <select id="pharmacyOnShelfList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.HospitalPharmacyVO">
+        SELECT pharmacy_id pharmacyId,COUNT(1) onShelfNum FROM p_pharmacy_goods
+        WHERE pharmacy_id IN
+        <foreach collection="pharmacyIdList" separator="," item="pharmacyId" close=")" open="(">
+            #{pharmacyId}
+        </foreach>
+        AND STATUS = 0 GROUP BY pharmacy_id
+    </select>
+    <select id="pharmacyOffShelfList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.HospitalPharmacyVO">
+        SELECT pharmacy_id pharmacyId,COUNT(1) offShelfNum FROM cms_agency_pharmacy_goods
+        WHERE agency_id = #{id} AND pharmacy_id IN
+        <foreach collection="pharmacyIdList" separator="," item="pharmacyId" close=")" open="(">
+            #{pharmacyId}
+        </foreach>
+        AND STATUS = 1 AND invalid = 0 GROUP BY pharmacy_id
+    </select>
+    <select id="pharmacyOffGoodsList" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.PharmacySkuVO">
+        SELECT a.sku_id skuId, s.number skuNumber, s.name skuName,s.packing_spec packingSpec, m.production_enterprise productionEnterprise
+        FROM cms_agency_pharmacy_goods a JOIN p_sku s ON s.id = a.sku_id JOIN p_medicine m ON s.product_id = m.product_id
+        WHERE a.agency_id = #{id} AND a.pharmacy_id = #{pharmacyId} AND a.status = 1 AND a.invalid = 0
+    </select>
+    <select id="pharmacyGoodsSearch" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.PharmacySkuVO">
+        SELECT a.sku_id skuId, s.number skuNumber, s.name skuName,s.packing_spec packingSpec, m.production_enterprise productionEnterprise
+        FROM p_pharmacy_goods a JOIN p_sku s ON s.id = a.sku_id JOIN p_medicine m ON s.product_id = m.product_id
+        WHERE a.pharmacy_id = #{pharmacyId} AND a.status = 0 AND s.name LIKE CONCAT('%',#{keyword},'%')
+    </select>
+    <select id="getPharmacyGoodsByStatus" resultType="java.lang.Long">
+        select sku_id from cms_agency_pharmacy_goods
+        where agency_id = #{id} and pharmacy_id = #{pharmacyId} and invalid = 0
+        and status = #{status}
+    </select>
+    <update id="updatePharmacyGoodsBatch">
+        update cms_agency_pharmacy_goods set status = #{status}, changed_at = #{nowTime}, changed_by = #{userName}, version = version + 1
+        where agency_id = #{id} and pharmacy_id = #{pharmacyId} and sku_id in
+        <foreach collection="skuIdList" open="(" item="skuId" close=")" separator=",">
+            #{skuId}
+        </foreach>
+    </update>
+    <select id="getSkuIdListByPharmacyId" resultType="java.lang.Long">
+        SELECT sku_id FROM p_pharmacy_goods WHERE pharmacy_id = #{pharmacyId}
+    </select>
+    <select id="getSkuIdListByAgencyIdAndPharmacyId" resultType="java.lang.Long">
+        SELECT sku_id FROM cms_agency_pharmacy_goods WHERE agency_id = #{id} AND pharmacy_id = #{pharmacyId}
+    </select>
+
+    <select id="agencyListQuery" resultType="com.naiterui.ehp.bs.cms.modules.agency.vo.AgencyVO">
+        select *
+        from cms_record_agency
+    </select>
+</mapper>

@@ -1,0 +1,46 @@
+@startuml
+!include F:\gitee\C4-PlantUML\mirror\C4_Container.puml
+!define DEVICONS F:\gitee\plantuml-icon-font-sprites\mirror\devicons
+!include DEVICONS/java.puml
+!include DEVICONS/nginx.puml
+!include DEVICONS/redis.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/webplatform.puml
+
+!define FA5 F:\gitee\plantuml-icon-font-sprites\mirror\font-awesome-5
+!include FA5/weixin.puml
+
+
+System_Boundary(c1, "基础平台系统") {
+    Container(userOrgCenter, "用户组织中心", "", "提供用户、组织信息", $sprite="java")
+    Container(msgCenter, "消息中心", "", "提供消息保存、查询服务", $sprite="java")
+    Container(taskSystem, "任务中心", "", "提供任务相关API", $sprite="java")
+}
+
+System_Boundary(c2, "值日值周系统") {
+    Person(user, "前端服务", "前端客户端")
+    Container(scheduleSystem, "值日值周后端服务", "", "提供排班与任务管理、查询功能", $sprite="java")
+}
+
+System_Boundary(c3, "乐课网系统") {
+    Container(deyu, "德育", "", "德育评价服务", $sprite="java")
+    Container(zongping, "综评", "", "综合评价服务", $sprite="java")
+}
+
+Rel(deyu, scheduleSystem, "调用", "https")
+Rel_Back(deyu, scheduleSystem, "调用", "https")
+'Rel(scheduleSystem, deyu, "调用", "https")
+
+Rel(zongping, scheduleSystem, "调用", "https")
+Rel_Back(zongping, scheduleSystem, "调用", "https")
+'Rel(scheduleSystem, zongping, "调用", "https")
+
+Rel(scheduleSystem, taskSystem, "调用", "https")
+Rel(taskSystem, msgCenter, "调用", "https")
+Rel(scheduleSystem, userOrgCenter, "调用", "https")
+
+Rel_R(user, scheduleSystem, "调用", "https")
+
+Rel_D(user, msgCenter, "调用", "https")
+
+@enduml

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.DrBusinessSwitchMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.DrBusinessSwitch">
+          <id column="id" property="id" />
+          <result column="doctor_id" property="doctorId" />
+          <result column="uc_doctor_id" property="ucDoctorId" />
+          <result column="busniess_type" property="busniessType" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, doctor_id, uc_doctor_id, pharmacy_remark_status, busniess_type, created_at, created_by, changed_at, changed_by
+    </sql>
+    <update id="modifyEvaluationFlag">
+        update dr_business_switch set switch_status =#{status}
+        where doctor_id =#{doctorId} and busniess_type =3
+    </update>
+</mapper>

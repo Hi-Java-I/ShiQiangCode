@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.SkuMapper">
+    <insert id="insertHistory"  parameterType="com.naiterui.ehp.bp.bo.b2c.cms.CmsSkuBO" useGeneratedKeys="true" keyProperty="historyId">
+        INSERT INTO     p_sku_history
+        (   sku_id,        sale_price,        created_at,        created_by,
+            changed_at,        changed_by  )
+        VALUES
+               ( #{skuBO.id},  #{skuBO.salePrice},   NOW(),  'system', NOW(),   'system'  )
+    </insert>
+    <select id="getSkuByProductId" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuVO">
+        SELECT ps.*
+        FROM p_sku ps
+        WHERE ps.product_id = #{productId}
+    </select>
+    <select id="getSkuById" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuVO">
+        SELECT ps.*
+        FROM p_sku ps
+        WHERE ps.id = #{skuId}
+    </select>
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ProductSkuVO">
+    	SELECT t.*,
+    		p.common_name as commonName,
+    		p.brand_name as brandName, 
+    		c.name as categoryName
+    	FROM p_sku t 
+    		JOIN p_product p on t.product_id = p.id
+    		JOIN p_product_category pc on p.id = pc.product_id
+    		JOIN p_category c on pc.category_id = c.id
+        <if test="pharmacyId != null and pharmacyType == 0">
+            JOIN p_warehouse_goods pwg on t.id = pwg.sku_id AND t.product_id = pwg.product_id
+            JOIN p_warehouse pw on pwg.warehouse_id = pw.id
+        </if>
+        <if test="pharmacyId != null and pharmacyType == 1">
+            JOIN p_pharmacy_goods ppg on t.id = ppg.sku_id AND t.product_id = ppg.product_id
+            JOIN p_pharmacy pp on ppg.pharmacy_id = pp.id
+        </if>
+    	<where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY t.changed_at DESC
+    </select>
+    <select id="getskuNumber" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuVO">
+        select   id ,code number
+        from chinese_medicine  where id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="updateStatus">
+    	update p_sku set `status` = #{status} where id = #{skuId}
+    </update>
+    
+    <update id="updateSalePrice">
+    	update p_sku set sale_price = #{salePrice}, changed_at = NOW() where id = #{skuId}
+    </update>
+
+    <select id="getMedicineWarehouseNameList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineSkuVO">
+        SELECT DISTINCT s.id skuId,pw.name FROM p_sku s
+        JOIN p_warehouse_goods pwg ON s.id = pwg.sku_id
+        JOIN p_warehouse pw ON pw.id = pwg.warehouse_id
+        WHERE s.id in
+        <foreach collection="skuIdSet" item="skuId" open="(" separator="," close=")">
+            #{skuId}
+        </foreach>
+    </select>
+
+    <select id="getMedicinePharmacyNameList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineSkuVO">
+        SELECT DISTINCT s.id skuId,pw.name FROM p_sku s
+        JOIN p_pharmacy_goods phg ON s.id = phg.sku_id
+        JOIN p_pharmacy pw ON pw.id = phg.pharmacy_id
+        WHERE s.id in
+        <foreach collection="skuIdSet" item="skuId" open="(" separator="," close=")">
+            #{skuId}
+        </foreach>
+    </select>
+</mapper>

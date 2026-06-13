@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.report.mapper.ExportRecommendAndOrderDayReportMapper">
+	<select id="chineseSalesFee" resultType="long">
+		 SELECT SUM(total_amount) FROM e_order eo
+		 	JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+		 WHERE
+		 DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+		 AND eo.pay_status = 1 AND eo.cancel_reason = 0 AND recom_type = 2
+	</select>
+	
+	<select id="salesFee" resultType="long">
+		 SELECT SUM(total_amount) FROM e_order eo
+		 	JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+		 WHERE
+		 DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+		 AND eo.pay_status = 1 AND eo.cancel_reason = 0
+	</select>
+	
+	<select id="monthSalesFee" resultType="long">
+		 SELECT SUM(total_amount) FROM e_order eo
+		 	JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+		 WHERE
+		 DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+		 AND eo.pay_status = 1 AND eo.cancel_reason = 0
+	</select>
+	
+	<select id="totalSalesFee" resultType="long">
+		 SELECT SUM(total_amount) FROM e_order eo
+		 	JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+		 WHERE
+		 	eo.pay_status = 1 AND eo.cancel_reason = 0
+	</select>
+
+    <select id="selectSpecialFee" resultType="com.naiterui.ehp.bs.cms.modules.report.vo.RecordDayInfoVO">
+        SELECT
+            a2.dsales daySpecialFee,
+            b2.mSpecialSales monthSpecialFee,
+            b3.mCommonSales monthCommonFee,
+            c2.asales historySpecialSale,
+            d2.monthChineseSalesFee,
+            e2.monthChineseDoctorNum,
+            f2.monthDoctorNum
+        FROM
+            (
+                SELECT
+                    1 AS cjoin,
+                    dsales
+                FROM
+                    (
+                        SELECT
+                            ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) dsales
+                        FROM
+                            e_order eo
+                            JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                            JOIN e_order_item eoi ON eoi.order_id = eo.id
+                        WHERE
+                            DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{day}
+                            AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                            AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2) 
+                    ) a
+            ) a2
+            LEFT JOIN (
+                          SELECT
+                              1 AS cjoin,
+                              mSpecialSales
+                          FROM
+                              (
+                                  SELECT
+                                      ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) mSpecialSales
+                                  FROM
+                                      e_order eo
+                                      JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                                      JOIN e_order_item eoi ON eoi.order_id = eo.id
+                                  WHERE
+                                      DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+                                      AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                                      AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2)
+                              ) b
+                      ) b2 ON a2.cjoin = b2.cjoin
+             LEFT JOIN (
+                          SELECT
+                              1 AS cjoin,
+                              mCommonSales
+                          FROM
+                              (
+                                  SELECT
+                                      ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) mCommonSales
+                                  FROM
+                                      e_order eo
+                                      JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                                      JOIN e_order_item eoi ON eoi.order_id = eo.id
+                                  WHERE
+                                      DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+                                      AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                                      AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 1)
+                              ) b
+                      ) b3 ON a2.cjoin = b3.cjoin
+                LEFT JOIN (
+                              SELECT
+                                  1 AS cjoin,
+                                  SUM( msales ) asales
+                              FROM
+                                  (
+                                      SELECT
+                                          ROUND( SUM( eoi.quantity * eoi.sale_price ) / 100, 2 ) msales
+                                      FROM
+                                          e_order eo
+                                          JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                                          JOIN e_order_item eoi ON eoi.order_id = eo.id
+                                      WHERE
+                                           eo.pay_status = 1 AND eo.cancel_reason = 0
+                                           AND eoi.product_id IN (SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2) UNION ALL
+                                      SELECT
+                                          ROUND( SUM( eo.total_amount ) / 100, 2 ) msales
+                                      FROM
+                                          e_order eo
+                                          JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                                      WHERE
+                                           eo.pay_status = 1 AND eo.cancel_reason = 0
+                                          AND eo.recom_type = 2
+                                  ) b
+                          ) c2 ON c2.cjoin = b2.cjoin
+                  LEFT JOIN
+                  (
+                    SELECT
+                        1 AS cjoin,
+                        ROUND( SUM( eo.total_amount ) / 100, 2 ) monthChineseSalesFee
+                    FROM
+                        e_order eo
+                        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    WHERE
+                        DATE_FORMAT( spi.pay_time, '%Y-%m' ) = #{month}
+                        AND eo.pay_status = 1
+                        AND eo.cancel_reason = 0
+                        AND eo.recom_type = 2
+                    ) d2 ON d2.cjoin = b2.cjoin
+                LEFT JOIN
+                (
+                    SELECT
+                        1 AS cjoin,
+                        count( DISTINCT dmr.doctor_id ) monthChineseDoctorNum
+                    FROM
+                        dr_medication_recom dmr
+                        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                    WHERE
+                        DATE_FORMAT( ral.changed_at, '%Y-%m' ) = #{month}
+                        AND recom_type = 2
+                ) e2 ON e2.cjoin = b2.cjoin
+                LEFT JOIN
+                (
+                    SELECT
+                        1 AS cjoin,
+                        count( DISTINCT dmr.doctor_id ) monthDoctorNum
+                    FROM
+                        dr_medication_recom dmr
+                        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                    WHERE
+                        DATE_FORMAT( ral.changed_at, '%Y-%m' ) = #{month}
+                ) f2 ON f2.cjoin = b2.cjoin
+    </select>
+</mapper>

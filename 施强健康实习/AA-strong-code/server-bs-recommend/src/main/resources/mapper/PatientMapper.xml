@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PatientMapper">
+
+    <select id="getPatientAgencyId" resultType="int">
+        select agency_id from patient where id = #{patientId}
+    </select>
+
+    <select id="filterUcIds" resultType="java.lang.Long">
+        select p.uc_user_id as id
+        from patient p
+        where ((p.name is not null and p.name != '' and (p.name like concat('%', #{patientSearchKey}, '%')
+        or p.nick_name like concat('%', #{patientSearchKey}, '%')
+        or p.phone = #{patientSearchKey}
+        or p.first_name_pinyin like concat('%', #{patientSearchKey}, '%')
+        or p.full_name_pinyin like concat('%', #{patientSearchKey}, '%')))
+        or ((p.name is null or p.name = '') and ( p.nick_name like concat('%', #{patientSearchKey}, '%') or p.phone = #{patientSearchKey})))
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            and p.uc_user_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        UNION ALL
+        select dpr.uc_patient_id as id
+        from dr_patient_remarkname dpr
+        where dpr.uc_doctor_id = #{ucDoctorId} and
+        dpr.remark_name like concat('%', #{patientSearchKey}, '%')
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            and dpr.uc_patient_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+
+    </select>
+
+    <select id="filterUcIdsV2" resultType="java.lang.Long">
+        select p.uc_patient_id as id
+        from patient_profile p
+        where
+           p.patient_profile_name like concat('%', #{patientProfileSearchKey}, '%')
+        or p.phone = #{patientProfileSearchKey}
+        or p.first_name_pinyin like concat('%', #{patientProfileSearchKey}, '%')
+        or p.full_name_pinyin like concat('%', #{patientProfileSearchKey}, '%')
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            and p.uc_patient_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        UNION ALL
+        select dpr.uc_patient_id as id
+        from dr_patient_remarkname dpr
+        where dpr.uc_doctor_id = #{ucDoctorId} and
+        dpr.remark_name like concat('%', #{patientProfileSearchKey}, '%')
+        <if test="ucPatientIds != null and ucPatientIds.size() > 0">
+            and dpr.uc_patient_id in
+            <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+</mapper>

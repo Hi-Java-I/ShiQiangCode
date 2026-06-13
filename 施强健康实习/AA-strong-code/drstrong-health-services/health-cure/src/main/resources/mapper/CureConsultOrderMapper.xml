@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.CureConsultOrderMapper">
+
+    <select id="listConsultOrder" resultType="com.drstrong.health.cure.vo.consult.ConsultOrderListVO"  parameterType="com.drstrong.health.cure.dto.ConsultOrderQueryDTO">
+        SELECT
+        c.id consult_id,
+        c.free,
+        c.doctor_id,
+        c.patient_id user_id,
+        c.created_at,
+        c.consult_status as order_status,
+        d.`name` doctor_name ,
+        IFNULL(p.`name`,p.nick_name) user_name,
+        p.agency_id,
+
+        o.id,
+        o.order_no,
+        o.should_pay_amount,
+        o.discount_amount,
+
+        pay.pay_time,
+        pay.`status` pay_status,
+        pay.channel_trade_sn trade_sn,
+        consult_source,
+        creator_type
+        FROM cure_consult as c
+        LEFT JOIN cure_consult_order as o ON c.id = o.consult_id and order_type = 0
+        LEFT JOIN service_pay_info as pay ON pay.order_sn = o.order_no
+        LEFT JOIN doctor as d ON d.uc_user_id = c.doctor_id
+        LEFT JOIN patient as p ON p.uc_user_id = c.patient_id and p.uc_user_id > 0
+        <where>
+            <if test="queryDTO.orderNo != null and queryDTO.orderNo != ''">
+                and o.order_no = #{queryDTO.orderNo}
+            </if>
+            <if test="queryDTO.userId != null and queryDTO.userId != ''">
+                and c.patient_id = #{queryDTO.userId}
+            </if>
+            <if test="queryDTO.agencyId != null and queryDTO.agencyId != ''">
+                and p.agency_id = #{queryDTO.agencyId}
+            </if>
+            <if test="queryDTO.orderStatus != null and queryDTO.orderStatus != '' or queryDTO.orderStatus == '0'.toString()">
+                <choose>
+                    <when test="queryDTO.orderStatus == '5'.toString()">
+                        and c.consult_status in (3,4)
+                    </when>
+                    <otherwise>
+                        and c.consult_status = #{queryDTO.orderStatus}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="queryDTO.payStatus != null and queryDTO.payStatus != '' or queryDTO.payStatus == '0'.toString()">
+                and pay.status = #{queryDTO.payStatus}
+            </if>
+            <if test="queryDTO.tradeSn != null and queryDTO.tradeSn != ''">
+                and pay.channel_trade_sn = #{queryDTO.tradeSn}
+            </if>
+            <if test="queryDTO.consultSource != null and queryDTO.consultSource != ''">
+                and c.consult_source = #{queryDTO.consultSource}
+            </if>
+            <if test="queryDTO.creatorType != null and queryDTO.creatorType != ''">
+                and c.creator_type = #{queryDTO.creatorType}
+            </if>
+            <if test="queryDTO.createTimeNotNUllFlag != null and queryDTO.createTimeNotNUllFlag != ''">
+                and c.created_at BETWEEN #{queryDTO.createdStartTime} and #{queryDTO.createdEndTime}
+            </if>
+            <if test="queryDTO.payTimeNotNUllFlag != null and queryDTO.payTimeNotNUllFlag != ''">
+                and pay.pay_time BETWEEN #{queryDTO.payStartTime} and #{queryDTO.payEndTime}
+            </if>
+        </where>
+        ORDER BY c.id desc
+    </select>
+
+</mapper>

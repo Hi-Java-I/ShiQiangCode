@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.im.mapper.PatientMapper">
+
+    <select id="getUcId" resultType="com.drstrong.health.im.domain.entity.Patient">
+        select id, uc_user_id from patient where id = 100076449
+    </select>
+
+    <select id="filterUcIds" resultType="java.lang.Long">
+        select p.uc_user_id
+        from patient p
+        left join dr_patient_remarkname dpr on p.id = dpr.patient_id and dpr.uc_doctor_id = #{ucDoctorId}
+        where p.uc_user_id in
+        <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and ((p.name is not null and p.name != '' and (p.name like concat('%', #{patientSearchKey}, '%')
+        or p.nick_name like concat('%', #{patientSearchKey}, '%')
+        or dpr.remark_name like concat('%', #{patientSearchKey}, '%')
+        or p.phone = #{patientSearchKey}
+        or p.first_name_pinyin like concat('%', #{patientSearchKey}, '%')
+        or p.full_name_pinyin like concat('%', #{patientSearchKey}, '%')))
+        or ((p.name is null or p.name = '') and ( p.nick_name like concat('%', #{patientSearchKey}, '%') or p.phone = #{patientSearchKey})))
+    </select>
+
+    <select id="getPatientRemarkname" resultType="com.naiterui.ehp.bp.domain.DrPatientRemarkname">
+        select
+        uc_patient_id
+        ,remark_name
+        from dr_patient_remarkname
+        where uc_doctor_id = #{ucDoctorId}
+        and uc_patient_id in
+        <foreach collection="ucPatientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+
+    </select>
+
+
+</mapper>

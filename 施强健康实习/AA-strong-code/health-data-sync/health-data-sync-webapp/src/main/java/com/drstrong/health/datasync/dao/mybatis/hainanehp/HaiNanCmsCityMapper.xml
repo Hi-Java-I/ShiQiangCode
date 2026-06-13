@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainanehp.HaiNanCmsCityMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainanehp.entity.HaiNanCmsCity">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="full_name" property="fullName" />
+        <result column="type" property="type" />
+        <result column="parent_id" property="parentId" />
+        <result column="available" property="available" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="version" property="version" />
+        <result column="parent_name" property="parentName" />
+        <result column="municipality" property="municipality" />
+        <result column="weight" property="weight" />
+        <result column="hot" property="hot" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, name, full_name, type, parent_id, available, created_by, created_at, changed_by, changed_at, version, parent_name, municipality, weight, hot
+    </sql>
+
+</mapper>

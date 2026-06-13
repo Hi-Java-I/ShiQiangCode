@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.InnerMapper">
+    <select id="selectAuthorizeAssistantInfo" resultType="com.naiterui.ehp.bp.bo.im.group.GroupMembers">
+        SELECT
+            6 AS mType,bui.id AS mId,bui.user_name AS mName
+        FROM
+            doctor d
+            JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+            JOIN bs_user_info bui ON bud.business_id = bui.id
+        WHERE
+            d.id = #{doctorId}
+            AND bui.account_status = 0
+            AND bud.ud_status = 0
+            AND d.authorize_status = 1
+            ORDER BY bud.created_at DESC
+            LIMIT 1
+    </select>
+
+
+    <select id="selectAuthorizeAssistantInfoByUserCenter" resultType="com.naiterui.ehp.bs.patient.vo.BsUserInfoVO">
+        SELECT
+            6 AS mType,bui.id AS mId,bui.user_name AS mName, bui.uc_user_id AS ucUserId, bui.erp_id AS erpId
+        FROM
+            doctor d
+            JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+            JOIN bs_user_info bui ON bud.business_id = bui.id
+        WHERE
+            d.id = #{doctorId}
+            AND bui.account_status = 0
+            AND bud.ud_status = 0
+            AND d.authorize_status = 1
+            ORDER BY bud.created_at DESC
+            LIMIT 1
+    </select>
+    
+    <select id="selectAuthorizeAssistantInfoWithoutStatus" resultType="com.naiterui.ehp.bp.bo.im.group.GroupMembers">
+        SELECT
+            6 AS mType,bui.id AS mId,bui.user_name AS mName
+        FROM
+            doctor d
+            JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+            JOIN bs_user_info bui ON bud.business_id = bui.id
+        WHERE
+            d.id = #{doctorId}
+            AND bui.account_status = 0
+            AND bud.ud_status = 0
+    </select>
+    
+    <select id="selectAuthorizeAssistantInfos" resultType="com.naiterui.ehp.bp.bo.im.group.GroupMembers">
+        SELECT
+            6 AS mType,bui.id AS mId,bui.user_name AS mName,d.id AS createTime
+        FROM
+            doctor d
+            JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+            JOIN bs_user_info bui ON bud.business_id = bui.id
+        WHERE
+            d.id IN
+            <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            AND bui.account_status = 0
+            AND bud.ud_status = 0
+            AND d.authorize_status = 1
+    </select>
+    
+    <select id="getAssistentDoctorIds" resultType="java.lang.Long">
+        SELECT bud.doctor_id
+        FROM
+            bs_user_info bui
+            JOIN bs_user_doctor bud ON bui.id = bud.doctor_id
+        WHERE bui.id = #{assistentId} AND bui.account_status=0 AND bud.ud_status=0
+
+    </select>
+
+    <select id="selectUserIdByErpId" parameterType="string" resultType="long">
+        SELECT id FROM bs_user_info WHERE account_status=0 AND erp_id=#{erpId} LIMIT 1
+    </select>
+
+    <select id="selectByUcUserId" parameterType="long" resultType="com.naiterui.ehp.bs.patient.vo.BsUserInfoVO">
+        SELECT id as mId ,user_name as mName  FROM bs_user_info WHERE account_status=0 AND uc_user_id=#{ucUserId} LIMIT 1
+    </select>
+    <select id="getBoundDoctorByBdId" resultType="java.lang.Long">
+        select
+             doctor_id
+        from bs_user_doctor
+        where ud_status = 0 and  business_id = #{bdId}
+    </select>
+    <select id="getBoundDoctorByPatientIds" resultType="com.naiterui.ehp.bp.domain.pool.PatientPoolVO">
+        select
+        patient_id,
+        count(1) as boundDoctorNum
+        from patient_personal_doctor
+        where patient_id in
+        <foreach collection="patientIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        group by patient_id
+    </select>
+
+    <select id="getDoctorBindBdBaseInfo" resultType="com.naiterui.ehp.bs.patient.vo.BdGroupMemberInfoVO">
+        SELECT
+            bui.user_name,
+            bui.uc_user_id
+        FROM
+            bs_user_doctor bud
+                JOIN bs_user_info bui ON bud.business_id = bui.id
+        WHERE
+            ud_status = 0
+          AND doctor_id = #{doctorId} order by bud.created_by desc limit 1
+    </select>
+</mapper>

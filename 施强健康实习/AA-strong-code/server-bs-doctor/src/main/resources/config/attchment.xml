@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<attchment>
+
+	<!-- 用户图像 -->
+	<att id="1" name="user.photo" uri="/photo/{userId}/"/>
+
+	<!-- 用户工作证件图 -->
+	<att id="2" name="user.emcard" uri="/emcard/{userId}/"/>
+
+	<!-- 用户职业资格证图 -->
+	<att id="3" name="user.vocatecer" uri="/vocatecer/{userId}/"/>
+
+	<!-- 用户图像 -->
+	<att id="4" name="user.head" uri="/head/{userId}/"/>
+
+	<!-- 用户个人图 -->
+	<!-- 诊疗记录图片 userId：  doctorId_patientId_毫秒值-->
+	<att id="5" name="user.record.img" uri="/record/{userId}/"/>
+
+	<!-- 诊疗记录图片 userId：  reportId毫秒值-->
+	<att id="6" name="user.reportId" uri="/report/{userId}/"/>
+
+	<!-- 用户身份证照片 -->
+	<att id="8" name="user.idCard" uri="/idCard/{userId}/"/>
+
+	<!-- 用户职称证书照片 -->
+	<att id="9" name="user.titleCertificate" uri="/titleCertificate/{userId}/"/>
+	<!-- 医师资格证 -->
+	<att id="10" name="user.certificateLicence" uri="/certificateLicence/{userId}/"/>
+</attchment>

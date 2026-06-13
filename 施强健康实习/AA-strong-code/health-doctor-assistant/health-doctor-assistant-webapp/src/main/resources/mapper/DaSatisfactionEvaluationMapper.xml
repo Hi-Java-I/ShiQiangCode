@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaSatisfactionEvaluationMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaSatisfactionEvaluation">
+        <id column="id" property="id"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="evaluate_status" property="evaluateStatus"/>
+        <result column="evaluate_result" property="evaluateResult"/>
+        <result column="evaluate_time" property="evaluateTime"/>
+        <result column="begin_time" property="beginTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+    </resultMap>
+
+    <resultMap id="EvaluationVOMap" type="com.drstrong.health.assistant.model.response.SatisfactionEvaluationVO">
+        <id column="id" property="id"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="evaluate_status" property="evaluateStatus"/>
+        <result column="evaluate_result" property="evaluateResult"/>
+        <result column="evaluate_time" property="evaluateTime"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="assistant_name" property="assistantNames"/>
+        <!--        注意ofType写List中的类    -->
+        <collection property="workOrderList" ofType="com.drstrong.health.assistant.model.response.EffectiveWorkVO">
+<!--            <id column="dog_id" property="id" />-->
+            <id column="work_order_id" property="workOrderId" />
+            <result column="doctor_patient_group_id" property="doctorPatientGroupId" />
+            <result column="assistant_patient_group_id" property="assistantPatientGroupId" />
+        </collection>
+    </resultMap>
+
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id
+        , patient_name, uc_patient_id, evaluate_status, evaluate_result, evaluate_time, begin_time, end_time, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="page" resultType="com.drstrong.health.assistant.model.response.SatisfactionEvaluationVO">
+        SELECT
+        se.id AS id,
+        GROUP_CONCAT(DISTINCT ew.work_order_id) AS workOrderIds,
+        GROUP_CONCAT(DISTINCT ew.assistant_name) AS assistantNames,
+        se.uc_patient_id AS ucPatientId,
+        se.patient_name AS patientName,
+        se.evaluate_status AS evaluateStatus,
+        se.evaluate_result AS evaluateResult,
+        MAX(se.created_at) AS createdAt,
+        MAX(se.evaluate_time) AS evaluateTime
+        FROM
+        da_satisfaction_evaluation se
+        JOIN da_evaluation_work_order ew ON ew.evaluation_id = se.id and ew.del_flag = 0
+        <where>
+            <if test="request.workOrderId != null || request.assistantName != null || request.ucDoctorAssistantId != null">
+                AND se.id in (SELECT evaluation_id FROM da_satisfaction_evaluation
+                <where>
+                    <if test="request.workOrderId != null and request.workOrderId != ''">
+                        AND work_order_id = #{request.workOrderId}
+                    </if>
+                    <if test="request.assistantName != null and request.assistantName != ''">
+                        AND assistant_name like CONCAT('%',#{request.assistantName},'%') escape '/'
+                    </if>
+                    <if test="request.ucDoctorAssistantId != null and request.ucDoctorAssistantId != ''">
+                        AND uc_doctor_assistant_id = #{request.ucDoctorAssistantId}
+                    </if>
+                </where>
+                )
+            </if>
+            <if test="request.id != null and request.id != ''">
+                and se.id = #{request.id}
+            </if>
+            <if test="request.ucPatientId != null and request.ucPatientId != ''">
+                and se.uc_patient_id = #{request.ucPatientId}
+            </if>
+            <if test="request.patientName != null and request.patientName != ''">
+                and se.patient_name like CONCAT('%',#{request.patientName},'%') escape '/'
+            </if>
+            <if test="request.evaluateStatus != null">
+                and se.evaluate_status = #{request.evaluateStatus}
+            </if>
+            <if test="request.evaluateResult != null">
+                and se.evaluate_result = #{request.evaluateResult}
+            </if>
+            <if test="request.createdAtStart != null and request.createdAtEnd != null">
+               and se.created_at between   #{request.createdAtStart} and #{request.createdAtEnd}
+            </if>
+            <if test="request.evaluateTimeStartStr != null and request.evaluateTimeEndStr != null">
+                and se.evaluate_time between  #{request.evaluateTimeStartStr} and #{request.evaluateTimeEndStr}
+            </if>
+        </where>
+        GROUP BY se.id
+        <if test="request.sortFieldName != null and request.sortFieldName != ''">
+            <choose>
+                <when test="request.sortFieldName == 'evaluateTime'">
+                    ORDER BY evaluateTime
+                </when>
+                <when test="request.sortFieldName == 'createdAt'">
+                    ORDER BY createdAt
+                </when>
+                <otherwise>
+                    ORDER BY id
+                </otherwise>
+            </choose>
+            <if test="request.sortType != null and request.sortType == 2">
+                DESC
+            </if>
+        </if>
+    </select>
+
+
+</mapper>

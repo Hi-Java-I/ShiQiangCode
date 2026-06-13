@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.cure.ConsultFeeConfigMapper">
+
+    <!-- 插入咨询费配置：包含所有非自增字段 -->
+    <insert id="batchInsertConsultFeeConfig"
+            parameterType="java.util.List"
+            useGeneratedKeys="true"
+            keyProperty="id"
+            keyColumn="id">
+        INSERT INTO consult_fee_config (uc_doctor_id,
+        uc_patient_id,
+        service_type,
+        charge,
+        times,
+        duration,
+        config_status,
+        created_by,
+        changed_by)
+        VALUES
+        <foreach collection="list" item="entity" separator=",">
+            (
+            #{entity.ucDoctorId},
+            #{entity.ucPatientId},
+            #{entity.serviceType},
+            #{entity.charge},
+            #{entity.times},
+            #{entity.duration},
+            #{entity.configStatus},
+            #{entity.createdBy},
+            #{entity.changedBy}
+            )
+        </foreach>
+    </insert>
+
+    <update id="batchUpdateConsultFeeConfigByIds">
+        UPDATE consult_fee_config
+        SET
+        charge = #{request.charge},
+        times = #{request.times},
+        duration = #{request.duration},
+        changed_by = #{request.operatorId}
+        WHERE service_type = #{request.serviceType} and
+        id IN
+        <foreach collection="request.consultFeeConfigIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND del_flag = 0
+    </update>
+</mapper>

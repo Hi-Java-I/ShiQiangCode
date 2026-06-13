@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.inventory.mapper.PharmacyInventoryMapper">
+
+    <select id="getNotPutStorageInventory"
+            resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.PharmacyInventoryVO">
+        select ppg.goods_id      as number,
+               ps.name           as skuName,
+               ps.id             as skuId,
+               eo.recom_type     as recomType,
+               ps.number         as skuCode,
+               sum(eoi.quantity) as notPutStorageInventory
+        from p_pharmacy_goods ppg
+                 left join e_order_item eoi on eoi.sku_id = ppg.sku_id
+                 left join e_order eo on eo.id = eoi.order_id
+                 left join p_sku ps on ps.id = eoi.sku_id
+        where eo.created_at > #{time}
+          and eo.order_status in (1, 2, 3, 4)
+          and ppg.status = 0
+          and ppg.pharmacy_id = #{pharmacyId}
+        GROUP BY ps.id
+    </select>
+
+    <select id="getNotPutStorageInventoryList"
+            resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.PharmacyInventoryExcelVO">
+        select ppg.goods_id      as number,
+               ps.name           as skuName,
+               ps.id             as skuId,
+               eo.recom_type     as recomType,
+               ps.number         as skuCode,
+               sum(eoi.quantity) as notPutStorageInventory
+        from p_pharmacy_goods ppg
+                 left join e_order_item eoi on eoi.sku_id = ppg.sku_id
+                 left join e_order eo on eo.id = eoi.order_id
+                 left join p_sku ps on ps.id = eoi.sku_id
+        where eo.created_at > #{time}
+          and eo.order_status in (1, 2, 3, 4)
+          and ppg.status = 0
+          and ppg.pharmacy_id = #{pharmacyId}
+        GROUP BY ps.id
+    </select>
+
+    <select id="querySkuPackageNumInfo" resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.SkuPackageInfo">
+        select
+        pse.sku_id as skuId,
+        pse.package_num as count
+        from p_sku_extend pse
+        where pse.is_package = 1
+        and pse.del_flag = 0
+        and pse.sku_id in
+        <foreach collection="skuIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="queryHealthSkuPackageNumInfo" resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.SkuPackageInfo">
+        select
+        ppas.sku_id as skuId,
+        ppas.package_num as count
+        from p_product_apply_sku ppas
+        where ppas.is_package = 1
+        and ppas.sku_id in
+        <foreach collection="skuIds" item="item" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
+
+
+</mapper>

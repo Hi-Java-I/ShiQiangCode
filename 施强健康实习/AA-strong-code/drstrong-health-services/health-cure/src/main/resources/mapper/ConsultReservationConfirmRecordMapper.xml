@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.ConsultReservationConfirmRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.ConsultReservationConfirmRecord">
+        <id column="id" property="id" />
+        <result column="consult_reservation_info_id" property="consultReservationInfoId" />
+        <result column="confirm_time" property="confirmTime" />
+        <result column="source_confirm_time" property="sourceConfirmTime" />
+        <result column="confirmer_role" property="confirmerRole" />
+        <result column="confirmer_uc_id" property="confirmerUcId" />
+        <result column="version" property="version" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, consult_reservation_info_id, confirm_time, source_confirm_time, confirmer_role, confirmer_uc_id, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+</mapper>

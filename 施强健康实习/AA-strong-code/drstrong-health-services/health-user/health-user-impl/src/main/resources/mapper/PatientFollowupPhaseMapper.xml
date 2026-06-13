@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.PatientFollowupPhaseMapper">
+
+
+    <select id="queryPatienIdByCondition" resultType="com.drstrong.health.user.dto.PatientFollowDTO">
+        SELECT
+             uc_doctor_id, uc_patient_id
+        FROM
+             patient_followup_phase
+        where
+            del_flag = 0
+            and fill_in_type = 1
+        <if test="projectId != null">
+            and project_id = #{projectId}
+        </if>
+        <if test="observationGroupId != null">
+            and observation_group_id = #{observationGroupId}
+        </if>
+        GROUP BY
+             uc_doctor_id, uc_patient_id
+        HAVING
+               SUM(phase_status = #{status}) = #{phaseCount};
+    </select>
+
+</mapper>
+

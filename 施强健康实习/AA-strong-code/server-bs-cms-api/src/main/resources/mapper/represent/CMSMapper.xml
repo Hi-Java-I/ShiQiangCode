@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.CMSMapper">
+    <update id="updateUserDept">
+        UPDATE user SET dept_id = #{deptId},changed_by = #{userId},changed_at=NOW() WHERE erp_id = #{erpId}
+    </update>
+    
+    <update id="selectUserDept">
+        SELECT dept_id FROM user WHERE erp_id = #{erpId} LIMIT 1
+    </update>
+    
+    <select id="getDept" resultType="com.naiterui.ehp.bs.cms.modules.sys.entity.Dept">
+        select id, parent_id, name
+        from dept
+        where 
+        del_flag = 0
+        AND id IN 
+        <foreach collection="deptIdList" item="deptId" open="(" separator="," close=")">
+            #{deptId}
+        </foreach>
+        order by order_num
+    </select>
+    
+    <insert id="saveDeptNameList">
+        INSERT INTO dept(parent_id, name, created_at, created_by) VALUES 
+        <foreach collection="deptNameList" item="deptName" separator=",">
+            (0, #{deptName},NOW(),'system')
+        </foreach>
+    </insert>
+
+
+    <update id="deleteRepresentManagementDept">
+        UPDATE bs_user_manage_dept SET del_flag = 1,changed_by = #{userId},changed_at=NOW()
+        WHERE
+        del_flag = 0
+        <if test="erpId != null">
+            AND erp_id = #{erpId} 
+        </if>
+        AND dept_id IN
+        <foreach collection="removeOldDept" item="deptId" open="(" separator="," close=")">
+            #{deptId}
+        </foreach>
+    </update>
+    
+    <update id="deleteAllRepresentManagementDept">
+        UPDATE bs_user_manage_dept SET del_flag = 1,changed_by = #{userId},changed_at=NOW()
+        WHERE
+        del_flag = 0 AND erp_id = #{erpId} 
+    </update>
+    
+    <update id="updateRepresentManagementDeptParentId">
+        UPDATE bs_user_manage_dept SET dept_parent_id = #{deptParentId},changed_by = #{userId},changed_at=NOW()
+        WHERE
+        del_flag = 0 AND dept_id = #{deptId} 
+    </update>
+
+    <insert id="insertRepresentManagementDept">
+        INSERT INTO
+        bs_user_manage_dept(erp_id,dept_id,dept_parent_id,dept_directly_under_status,created_at,created_by)
+        VALUES
+        <foreach collection="depts" item="dept" separator=",">
+            (#{erpId},#{dept.id},#{dept.parentId},#{dept.deptDirectlyUnderStatus},now(),#{userId})
+        </foreach>
+    </insert>
+    
+    <insert id="insertRepresentManagementDeptMany">
+        INSERT INTO
+        bs_user_manage_dept(erp_id,dept_id,dept_parent_id,dept_directly_under_status,created_at,created_by)
+        VALUES
+        <foreach collection="bsUserManageDeptList" item="dept" separator=",">
+            (#{dept.erpId},#{dept.deptId},#{dept.deptParentId},#{dept.deptDirectlyUnderStatus},now(),'system')
+        </foreach>
+    </insert>
+
+    <select id="selectManagementDeptIdSet" resultType="java.lang.Long">
+        SELECT
+        dept_id
+        FROM
+        bs_user_manage_dept
+        WHERE del_flag = 0
+        <if test="mDept.erpId != null">
+            AND erp_id = #{mDept.erpId}
+        </if>
+        <if test="mDept.deptId != null">
+            AND dept_id = #{mDept.deptId}
+        </if>
+        <if test="mDept.deptParentId != null">
+            AND dept_parent_id = #{mDept.deptParentId}
+        </if>
+        <if test="mDept.deptDirectlyUnderStatus != null">
+            AND dept_directly_under_status = #{mDept.deptDirectlyUnderStatus}
+        </if>
+    </select>
+    
+    <select id="selectManagementDept" resultType="com.naiterui.ehp.bs.cms.modules.sys.entity.Dept">
+        SELECT
+            d.id,d.parent_id,d.order_num,d.name
+        FROM
+            bs_user_manage_dept bumd
+            JOIN dept d ON bumd.dept_id = d.id
+        WHERE
+            bumd.del_flag = 0
+            AND bumd.erp_id = #{mDept.erpId}
+    </select>
+    
+    <select id="setAllRepresentManagementDept" resultType="com.naiterui.ehp.bs.cms.modules.represent.po.BsUserManageDeptPO">
+        SELECT
+            bumd.erp_id,bumd.dept_id
+        FROM
+            bs_user_manage_dept bumd
+        WHERE
+            bumd.del_flag = 0
+    </select>
+
+    <select id="selectAllUserTitle" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.UserTitle">
+        SELECT id,title_name,management_flag FROM bs_user_title WHERE del_flag= 0 ORDER BY order_num
+    </select>
+    
+    <select id="saveRepresentDeptHistory">
+        INSERT INTO user_dept_history(erp_id,dept_id,created_at,created_by) VALUES(#{po.erpId},#{po.deptId},NOW(),#{po.createdBy});
+    </select>
+</mapper>

@@ -1,0 +1,12 @@
+# 开发环境
+spring:
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      config:
+        server-addr: 192.168.20.169:8848
+        file-extension: yaml
+
+logging:
+  config: classpath:log4j2-dev.xml

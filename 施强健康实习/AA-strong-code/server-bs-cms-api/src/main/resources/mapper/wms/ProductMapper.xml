@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.ProductMapper">
+
+    <select id="getMedicineCategoryNameList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineCategoryVO">
+        SELECT DISTINCT p.id productId,pcn.name FROM p_product p
+        JOIN p_medicine_category pmc ON p.id = pmc.product_id
+        JOIN p_category pcn ON pcn.id = pmc.category_id
+        WHERE pmc.invalid = 0 and p.id in
+        <foreach collection="productIdSet" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+    <select id="getMedicineWarehouseNameList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineCategoryVO">
+        SELECT DISTINCT p.id productId,pw.name FROM p_product p
+        JOIN p_warehouse_goods pwg ON p.id = pwg.product_id
+        JOIN p_warehouse pw ON pw.id = pwg.warehouse_id
+        WHERE p.id in
+        <foreach collection="productIdSet" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+    <select id="getMedicinePharmacyNameList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.MedicineCategoryVO">
+        SELECT DISTINCT p.id productId,pp.name FROM p_product p
+        JOIN p_pharmacy_goods ppg ON p.id = ppg.product_id
+        JOIN p_pharmacy pp ON pp.id = ppg.pharmacy_id
+        WHERE ppg.status = 0 and p.id in
+        <foreach collection="productIdSet" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ProductVO">
+        SELECT
+        DISTINCT
+        t.*,
+        pc.name as classification_name,
+        pm.medicine_attribute_id
+        FROM
+        p_product t
+        left join p_classification pc on t.classification_id = pc.id
+        left join p_medicine pm ON pm.product_id = t.id
+        <if test="categoryId != null">
+            left join p_medicine_category pmc on t.id = pmc.product_id
+        </if>
+        <if test="pharmacyId != null and pharmacyType == 0">
+            left join p_warehouse_goods pwg on t.id = pwg.product_id
+            left join p_warehouse pw on pwg.warehouse_id = pw.id
+        </if>
+        <if test="pharmacyId != null and pharmacyType == 1">
+            left join p_pharmacy_goods ppg on t.id = ppg.product_id
+            left join p_pharmacy pp on ppg.pharmacy_id = pp.id
+        </if>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getById" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ProductVO">
+        select *
+        from p_product
+        where id = #{productId}
+    </select>
+
+    <select id="getAllProduct" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.ProductExcelVO">
+        SELECT
+        DISTINCT
+        t.*,
+        pc.name as classification_name,
+        pm.medicine_attribute_id,
+        ps.number as skuNumber,
+        ps.name as skuName,
+        ps.id as skuId
+        FROM
+        p_product t
+        left join p_classification pc on t.classification_id = pc.id
+        left join p_medicine pm ON pm.product_id = t.id
+        left join p_sku ps on ps.product_id = t.id
+        <if test="categoryId != null">
+            left join p_medicine_category pmc on t.id = pmc.product_id
+        </if>
+        <if test="pharmacyId != null and pharmacyType == 0">
+            left join p_warehouse_goods pwg on t.id = pwg.product_id
+            left join p_warehouse pw on pwg.warehouse_id = pw.id
+        </if>
+        <if test="pharmacyId != null and pharmacyType == 1">
+            left join p_pharmacy_goods ppg on t.id = ppg.product_id
+            left join p_pharmacy pp on ppg.pharmacy_id = pp.id
+        </if>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

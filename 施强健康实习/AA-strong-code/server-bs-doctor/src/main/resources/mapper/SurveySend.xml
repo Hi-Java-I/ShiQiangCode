@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.SurveySendMapper">
+
+
+    <select id="personalList" resultType="com.naiterui.ehp.bs.doctor.vo.survey.SurveyListVO">
+        SELECT
+        distinct
+        dss.id,
+        ds.NAME surveyName,
+        ifnull(patient.name,patient.nick_name) patientName,
+        dss.doctor_id,
+        doctor.name doctorName,
+        dss.business_id,
+        bs_user_info.user_name assistantName,
+        dss.uc_assistant_id,
+        writing_at,
+        send_at,
+        survey_score,
+        dss.survey_id,
+        if(uu.real_name!= '', uu.real_name, uu.nickname) sendName,
+        dss.survey_source,
+        dss.survey_shape,
+        dss.submit_person_type,
+        if(dss.submit_person_type=1 and dss.submit_person_id=0, dss.uc_patient_id, dss.submit_person_id) submitPersonId
+        FROM
+        dr_survey_send dss
+        JOIN dr_survey ds ON dss.survey_id = ds.id
+        LEFT JOIN patient ON dss.patient_id = patient.id
+        left join doctor  on (dss.uc_doctor_id != 0 and dss.uc_doctor_id =doctor.uc_user_id)
+        left join bs_user_info on dss.business_id =bs_user_info.id
+        left join uc_user uu on dss.uc_assistant_id = uu.id
+	where
+        dss.patient_id = #{surveyListDTO.patientId}
+        <if test="surveyListDTO.doctorId != null">
+            and (dss.uc_doctor_id = #{surveyListDTO.doctorId} or dss.uc_doctor_id = 0)
+        </if>
+        <if test="surveyListDTO.status == 1">
+            and writing_at is not null
+        </if>
+        <if test="surveyListDTO.status == 2">
+            and writing_at is  null
+        </if>
+        <foreach collection="surveyShapeList" separator="," open=" and dss.survey_shape in (" item="shape" close=")">
+            #{shape}
+        </foreach>
+        order by send_at desc
+
+    </select>
+    <select id="getPatientId" resultType="java.lang.Long">
+        select id from patient where  uc_user_id = #{patientId}  order by agency_id desc limit 1
+    </select>
+    <select id="getGaugeList" resultType="java.lang.Integer">
+        select count(1) from dr_survey_send ds
+        where ds.recom_id = #{recomId} and ds.on_line = #{onLine}
+    </select>
+
+    <select id="getListByPatientAndDoctorAndSurveySendState" resultType="com.naiterui.ehp.bs.doctor.vo.survey.SurveyCommonVO">
+        SELECT
+        dss.id,
+        dss.survey_id,
+        dss.plan_id,
+        dp.NAME planName,
+        dss.survey_name,
+        dss.plan_number,
+        dss.survey_score,
+        dss.send_at,
+        dss.writing_at,
+        dss.guide_at,
+        dss.business_id,
+        dss.uc_assistant_id,
+        dss.patient_profile_id,
+        dss.uc_doctor_id,
+        dss.uc_patient_id,
+        dss.activity_flag,
+        dss.status patientStatus,
+        ds.url,
+        dss.survey_source,
+        dss.survey_shape,
+        dss.submit_person_type,
+        if(dss.submit_person_type=1 and dss.submit_person_id=0, dss.uc_patient_id, dss.submit_person_id) submit_person_id,
+        dss.send_person_id,
+        dss.send_person_type
+        FROM
+        dr_survey_send dss
+        LEFT JOIN dr_survey ds ON dss.survey_id = ds.id
+        LEFT JOIN dr_plan dp ON dss.plan_id = dp.id
+        WHERE
+        dss.uc_patient_id = #{surveyListDTO.patientId}
+        <if test="surveySendStateList!=null">
+          <foreach collection="surveySendStateList" separator="," open="and dss.status in (" item="status" close=")">
+            #{status}
+          </foreach>
+        </if>
+        <if test="surveyListDTO.doctorId!=null">
+            and (dss.uc_doctor_id = #{surveyListDTO.doctorId} or dss.uc_doctor_id = 0)
+        </if>
+        <foreach collection="surveyShapeList" separator="," open=" and dss.survey_shape in (" item="shape" close=")">
+            #{shape}
+        </foreach>
+        order by dss.send_at desc
+    </select>
+
+    <select id="getListByPatientAndDoctorAndSurveySendStateAndPatientProfileIds" resultType="com.naiterui.ehp.bs.doctor.vo.survey.SurveyCommonVO">
+        SELECT
+        dss.id,
+        dss.survey_id,
+        dss.plan_id,
+        dp.NAME planName,
+        dss.survey_name,
+        dss.plan_number,
+        dss.survey_score,
+        dss.send_at,
+        dss.writing_at,
+        dss.patient_profile_id,
+        dss.guide_at,
+        dss.business_id,
+        dss.uc_assistant_id,
+        dss.uc_doctor_id,
+        dss.uc_patient_id,
+        dss.activity_flag,
+        dss.status patientStatus,
+        ds.url,
+        dss.survey_source,
+        dss.survey_shape,
+        dss.submit_person_type,
+        if(dss.submit_person_type=1 and dss.submit_person_id=0, dss.uc_patient_id, dss.submit_person_id) submit_person_id,
+        dss.send_person_id,
+        dss.send_person_type,
+        dss.doctor_id
+        FROM
+        dr_survey_send dss
+        LEFT JOIN dr_survey ds ON dss.survey_id = ds.id
+        LEFT JOIN dr_plan dp ON dss.plan_id = dp.id
+        WHERE
+        dss.uc_patient_id = #{surveyListDTO.patientId}
+        <if test="surveySendStateList!=null">
+            <foreach collection="surveySendStateList" separator="," open="and dss.status in (" item="status" close=")">
+                #{status}
+            </foreach>
+        </if>
+        <if test="surveyListDTO.doctorId!=null">
+            and (dss.uc_doctor_id = #{surveyListDTO.doctorId} or dss.uc_doctor_id = 0)
+        </if>
+        <foreach collection="surveyShapeList" separator="," open=" and dss.survey_shape in (" item="shape" close=")">
+            #{shape}
+        </foreach>
+        <if test="patientProfileIds != null and !patientProfileIds.isEmpty()">
+            <foreach collection="patientProfileIds" separator="," open=" and dss.patient_profile_id in (" item="patientProfileId" close=")">
+                #{patientProfileId}
+            </foreach>
+        </if>
+        order by dss.send_at desc
+    </select>
+
+
+
+    <select id="getSendNameByBusinessId" resultType="java.lang.String">
+        SELECT bui.user_name sendName
+        FROM bs_user_info bui
+        WHERE bui.id=#{businessId}
+    </select>
+
+    <select id="getListById" resultType="com.naiterui.ehp.bs.doctor.vo.survey.SurveyCommonVO">
+        SELECT
+        dss.id,
+        dss.survey_id,
+        dss.plan_id,
+        dp.NAME planName,
+        dss.survey_name,
+        dss.plan_number,
+        dss.survey_score,
+        dss.send_at,
+        dss.writing_at,
+        dss.guide_at,
+        dss.business_id,
+        dss.uc_assistant_id,
+        dss.uc_doctor_id,
+        dss.activity_flag,
+        dss.status patientStatus,
+        ds.url,
+        dss.survey_source,
+        dss.survey_shape,
+        dss.submit_person_type,
+        if(dss.submit_person_type=1 and dss.submit_person_id=0, dss.uc_patient_id, dss.submit_person_id) submit_person_id,
+        dss.send_person_id,
+        dss.send_person_type
+        FROM
+        dr_survey_send dss
+        LEFT JOIN dr_survey ds ON dss.survey_id = ds.id
+        LEFT JOIN dr_plan dp ON dss.plan_id = dp.id
+        WHERE dss.id = #{id}
+    </select>
+</mapper>

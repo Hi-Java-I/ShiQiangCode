@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.emr.mapper.ChecklistMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistDetailVO">
+        <result column="checklist_type" property="checklistType" />
+        <collection property="items"
+                    ofType="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistItemVO">
+            <result column="id" property="itemId" />
+            <result column="checklist_item" property="itemName" />
+            <result column="required_flag" property="requiredFlag" />
+            <result column="item_unit" property="itemUnit" />
+            <result column="checklist_item_type" property="itemType" />
+            <collection property="options"
+                        ofType="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistItemOptionVO">
+                <result column="item_option" property="optionContent" />
+            </collection>
+        </collection>
+    </resultMap>
+    <!--<select id="checklistItemInit" resultType="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistDetailVO">
+        select * from checklist_item
+    </select>-->
+     <select id="checklistItemInit" resultMap="BaseResultMap">
+         SELECT
+             checklist_type,
+             ci.id,
+             checklist_item,
+             required_flag,
+             checklist_item_type,
+             item_unit,
+             cip.item_option
+         FROM
+             checklist_item ci
+                 left join check_item_opition cip on ci.id= cip.checklist_item_id
+         where ci .delete_flag=0
+         <if test="checklistIds!=null and checklistIds.size > 0">
+             and ci.checklist_type IN
+             <foreach item="item" index="index" collection="checklistIds" open="(" separator="," close=")">
+                 #{item}
+             </foreach>
+         </if>
+         ORDER BY
+             checklist_type,
+             ci.sort,
+             cip.sort
+     </select>
+    <select id="getChecklistId" resultType="java.lang.Integer" parameterType="java.lang.Long">
+            SELECT
+                checklist_type
+            from
+                checklist join
+                checklist_item_value on checklist.id =checklist_item_value.checklist_id
+           where checklist.delete_flag=0 and
+                 checklist_id = #{checklistId}
+    </select>
+    <select id="getChecklistListVO" resultType="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistListVO"
+            parameterType="com.naiterui.ehp.bs.emr.dto.ChecklistListDTO">
+        SELECT
+            c.id checklistId,
+            c.uc_patient_id,
+            c.patient_profile_id,
+            ccd.da_plan_id adPlanId,
+            ccd.activity_name clinicalName,
+            c.uc_patient_id patientId,
+            c.patient_name,
+            c.checklist_status,
+            c.upload_time,
+            c.edit_time,
+            c.edit_name,
+            c.checklist_status formStatus,
+            c.created_at
+        from checklist c
+                 LEFT JOIN checklist_clinical_detail ccd ON c.id= ccd.checklist_id
+        where c.delete_flag=0
+        and c.checklist_status !=0
+        <if test="adPlanId != null and adPlanId != ''" >
+          and ccd.da_plan_id= #{adPlanId}
+        </if>
+        <if test="checklistId != null and checklistId != ''" >
+          and c.id = #{checklistId}
+        </if>
+        <if test="clinicalName != null and clinicalName != ''" >
+          and activity_name like  concat('%', #{clinicalName}, '%')
+        </if>
+        <if test="patientId != null and patientId != ''" >
+          and c.uc_patient_id = #{patientId}
+        </if>
+        <if test="recommendType != null " >
+          and c.recommend_type= #{recommendType}
+        </if>
+        <if test="editStartTime != null and editStartTime != ''" >
+          and left(c.upload_time,10) between #{editStartTime} and #{editEndTime}
+        </if>
+        <if test="uploadStartTime != null and uploadStartTime != ''" >
+          and left(c.edit_time,10) between #{uploadStartTime} and #{uploadEndTime}
+        </if>
+        <if test="patientName != null and patientName != ''" >
+            and c.patient_name like  concat('%',#{patientName},'%')
+        </if>
+        <if test="formStatus != null and formStatus != ''" >
+            and c.checklist_status =#{formStatus}
+        </if>
+        <if test="patientProfileIds != null and patientProfileIds.size() > 0">
+            and c.patient_profile_id in
+            <foreach collection="patientProfileIds" open="(" separator="," close=")" item="patientProfileId">
+                #{patientProfileId}
+            </foreach>
+        </if>
+            order by c.upload_time desc
+
+    </select>
+    <select id="selectAllType" resultType="java.lang.Integer">
+        SELECT
+            checklist_type
+        from
+            checklist_item
+    </select>
+    <select id="getChecklistPage" resultType="com.naiterui.ehp.bs.emr.vo.checklist.ChecklistCommonVO">
+        SELECT
+            c.id,
+            c.patient_profile_id,
+            c.uc_patient_id,
+            c.edit_time,
+            c.edit_name,
+            c.upload_time,
+            c.recommend_id,
+            c.serial_number,
+            c.checklist_status,
+            c.doctor_id,
+            c.uc_doctor_id
+        FROM
+            checklist c
+            LEFT JOIN phr_file f ON f.business_id = c.id
+        WHERE
+            c.uc_patient_id = #{healthArchivesParam.ucPatientId}
+            <if test="healthArchivesParam.associatedPrescription == false">
+                and (c.serial_number = '')
+            </if>
+            <if test="healthArchivesParam.uploadType != null">
+                and c.upload_type = #{healthArchivesParam.uploadType}
+            </if>
+            <if test="healthArchivesParam.ucDoctorId != null">
+                and c.uc_doctor_id = #{healthArchivesParam.ucDoctorId}
+            </if>
+            <if test="healthArchivesParam.doctorId != null">
+                and c.doctor_id = #{healthArchivesParam.doctorId}
+            </if>
+        GROUP BY
+            c.id
+        HAVING
+            sum(IF( f.file_url IS NULL, 0, 1 )) > 0
+        ORDER BY
+            c.upload_time DESC
+    </select>
+
+
+</mapper>

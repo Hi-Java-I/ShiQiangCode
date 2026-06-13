@@ -1,0 +1,110 @@
+#spring:
+#  cloud:
+#    nacos:
+#      discovery:
+#        server-addr: 192.168.21.202:8848
+#  datasource:
+#    dynamic:
+#      datasource:
+#        master:
+#          username: strongEhp
+#          password: WgqciKVG
+#          url: jdbc:mysql:replication://192.168.20.178:3306,192.168.20.178:3306/cms?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false&allowMultiQueries=true
+#          driver-class-name: com.mysql.jdbc.Driver
+#        ehp:
+#          username: strongEhp
+#          password: WgqciKVG
+#          url: jdbc:mysql:replication://192.168.20.178:3306,192.168.20.178:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false&allowMultiQueries=true
+#          driver-class-name: com.mysql.jdbc.Driver
+#        analyse:
+#          username: strongEhp
+#          password: WgqciKVG
+#          url: jdbc:mysql:replication://192.168.20.178:3306,192.168.20.178:3306/data_analyse?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#          driver-class-name: com.mysql.jdbc.Driver
+#
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.20.169:6379
+#    host: 192.168.20.169
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#ehp:
+#  temppath: /${file.base.prefix}/images/static/sku/
+#  tempsalepath: /${file.base.prefix}/images/static/postsale/
+#  gmpath: /usr/local/GraphicsMagick-1.3.23/bin
+#  domain:
+#    ad: http://ad-dev.drstrong.cn
+#    emr: http://apidev.drstrong.cn/health-emr
+#    b2c: http://b2capi-dev.drstrong.cn
+#    tuijian: http://apidev.drstrong.cn/health-recommend
+#    img: ${strong.storage.config.domain}
+#    ds: http://dsapi-dev.drstrong.cn
+#    im: http://ai-dev.drstrong.cn
+#    asd: http://assistant-dev.drstrong.cn
+#file:
+#  base:
+#    prefix: ehp
+#  # 各业务 文件url 前缀 , 此前逻辑通过 cms.dict 表 读取以下前缀
+#  url:
+#    prefix:
+#      base: http://img.drstrong.cn
+#      postsale: ${file.url.prefix.base}/postsale/
+#      sku: ${file.url.prefix.base}/s/
+#      doctor: ${file.url.prefix.base}/doctor/images
+#    # @URL 和 @NewURL 注解 通过此配置拼接文件前缀返回前端
+#    read-prefix:
+#      base: ${strong.storage.config.domain}
+#      postsale: ${file.url.read-prefix.base}/postsale/
+#      sku: ${file.url.read-prefix.base}/s/
+#      doctor: ${file.url.read-prefix.base}/doctor/images
+#jwt:
+#  secret: fadsjkdfsajkhdfsa
+#crm:
+#  baseUrl: http://192.168.20.2:9188
+#rocketmq:
+#  name-server: 192.168.20.169:9876
+#  producer:
+#    retry-times-when-send-failed: 3
+#    send-message-timeout: 30000
+#    group: gid-cms-producer-dev
+#  consumer:
+#    group: gid-cms-consumer-dev
+#
+#bs:
+#  doctor:
+#    rocketmq:
+#      topic:
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order
+#swagger:
+#  enabled: true
+#  title: CMS
+#  version: 1.0
+#  description: CMS服务接口文档
+#  base-path: /**
+#  exclude-path: /error
+#  contact:
+#    name: 医疗服务研发部
+#
+## 七牛云图片上传配置项
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://filetest.drstrong.cn
+#      accessKey: tn-CwnT--UW1hAirRQrihKUxS5LNRBMV0Sr9d_cC
+#      secretKey: yRl_7EzwcDh2-A3Kz0Tw-crd1MtFl8gpRKMnEntk
+#      bucket: strong-health-test
+#    upload:
+#      oldServer: true
+#
+#mybatis-plugin:
+#  encrypt:
+#    enable: true
+#    encryptKey: 8ce87b8aa3463f4561635f66991592aa
+
+#
+## 合作医院远程调用的 url
+#cooperation:
+#  hospital:
+#    feign:
+#      url: https://apidev.drstrong.cn/health-cooperation-hospital

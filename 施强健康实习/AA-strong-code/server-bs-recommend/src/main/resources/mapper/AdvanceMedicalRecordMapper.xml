@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.AdvanceMedicalRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.AdvanceMedicalRecord">
+        <id column="id" property="id" />
+        <result column="accompany_patients_record_id" property="accompanyPatientsRecordId" />
+        <result column="scale_result_id" property="scaleResultId" />
+        <result column="medical_record_type" property="medicalRecordType" />
+        <result column="prescription_param" property="prescriptionParam" />
+        <result column="action_event_content" property="actionEventContent" />
+        <result column="record_state" property="recordState" />
+        <result column="information_state" property="informationState" />
+        <result column="uc_doctor_id" property="ucDoctorId"/>
+        <result column="audit_time" property="auditTime" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, medical_record_type, scale_result_id, prescription_param, action_event_content, record_state, information_state, uc_doctor_id, version, created_by, created_at, changed_by, changed_at, del_flag, audit_time
+    </sql>
+
+    <select id="getByIdAndDoctorId" resultType="com.naiterui.ehp.bs.recommend.bean.AdvanceMedicalRecord">
+        SELECT * FROM advance_medical_record amr
+        LEFT JOIN bd_accompany_patients_record apr ON apr.id = amr.accompany_patients_record_id
+        <where>
+            amr.id = #{id} AND apr.doctor_id = #{doctorId}
+        </where>
+    </select>
+
+</mapper>

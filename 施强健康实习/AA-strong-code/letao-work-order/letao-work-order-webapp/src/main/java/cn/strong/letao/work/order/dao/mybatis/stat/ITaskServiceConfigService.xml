@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.order.dao.mybatis.stat.WorkOrderDurationDayWeekMonthStatMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.order.model.stat.WorkOrderDurationDayWeekMonthStat">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="user_type" property="userType" />
+        <result column="section_id" property="sectionId" />
+        <result column="section_name" property="sectionName" />
+        <result column="work_order_cnt" property="workOrderCnt" />
+        <result column="stat_type" property="statType" />
+        <result column="stat_date" property="statDate" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, user_type, section_id, section_name, work_order_cnt, stat_type, stat_date
+    </sql>
+
+</mapper>

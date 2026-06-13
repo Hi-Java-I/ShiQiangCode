@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionBusinessRelationMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionBusinessRelation">
+        <id column="id" property="id" />
+        <result column="business_type" property="businessType" />
+        <result column="business_code" property="businessCode" />
+        <result column="relation_business_type" property="relationBusinessType" />
+        <result column="relation_business_code" property="relationBusinessCode" />
+        <result column="relation_num" property="relationNum" />
+        <result column="usage_dosage" property="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <insert id="batchInsert">
+        INSERT INTO prescription_business_relation (business_type, business_code, relation_business_type,
+        relation_business_code, relation_num)
+        VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.businessType}, #{item.businessCode}, #{item.relationBusinessType}, #{item.relationBusinessCode},
+            #{item.relationNum})
+        </foreach>
+    </insert>
+
+    <select id="queryRelationPrescription" resultMap="relationPrescriptionBOMap">
+        SELECT
+            p.prescription_sn prescriptionSn,
+            p.prescription_name prescriptionName,
+            p.efficient_status efficientStatus,
+            p.use_state useState,
+            br.business_code recommendPrescriptionSn,
+            pr.id recommendPrescriptionId,
+            br.relation_num relationNum,
+            p.usage_dosage usageDosage,
+            pi.prescription_taboo_info taboo,
+            pi.dosage_type dosageType
+        FROM
+            prescription p
+            JOIN chinese_prescription_info pi ON pi.prescription_sn = p.prescription_sn AND pi.del_flag = 0
+            JOIN prescription_business_relation br ON p.prescription_sn = br.relation_business_code
+            JOIN prescription_recom pr ON pr.prescription_sn = br.business_code
+            AND br.business_type = 4
+            AND br.relation_business_type = 1
+            AND br.del_flag = 0
+        <where>
+            br.business_code = #{prescription_sn}
+        </where>
+    </select>
+
+
+    <select id="getByBusinessCodesAndRelationBusinessTypes" resultMap="BaseResultMap">
+        select * from prescription_business_relation r
+        <where>
+            r.del_flag = 0 and r.business_type = 1 and r.business_code in
+            <foreach collection="businessCodes" item="businessCode" open="(" separator="," close=")">
+                #{businessCode}
+            </foreach>
+            and r.relation_business_type in
+            <foreach collection="relationBusinessTypes" item="relationBusinessType" open="(" separator="," close=")">
+                #{relationBusinessType}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getPrescriptionBusinessRelationList" resultMap="BaseResultMap">
+        select * from prescription_business_relation r
+        <where>
+            r.del_flag = 0 and r.business_code in
+            <foreach collection="businessCodeList" item="businessCode" open="(" separator="," close=")">
+                #{businessCode}
+            </foreach>
+            and business_type =#{businessType}
+        </where>
+    </select>
+
+    <select id="listBusinessRelationByIds" resultMap="BaseResultMap">
+        select * from prescription_business_relation r
+        <where>
+            r.del_flag = 0 and r.id in
+            <foreach collection="relationIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+    <select id="getPrescriptionJumpDetails" resultType="com.drstrong.health.common.response.prescription.PrescriptionJumpDetailsResponse">
+        SELECT instance_id, instance_type, parent_sn,patient_id
+        FROM prescription_instance_relation
+        WHERE instance_id IN
+        <foreach item="id" collection="instanceIds" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </select>
+
+    <resultMap id="relationPrescriptionBOMap" type="com.naiterui.ehp.bs.recommend.bo.RelationPrescriptionBO">
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="efficientStatus" column="efficientStatus"/>
+        <result property="useState" column="useState"/>
+        <result property="recommendPrescriptionSn" column="recommendPrescriptionSn"/>
+        <result property="recommendPrescriptionId" column="recommendPrescriptionId"/>
+        <result property="relationNum" column="relationNum"/>
+        <result property="usageDosage" column="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="taboo" column="taboo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="dosageType" column="dosageType"/>
+    </resultMap>
+
+    <select id="pageQueryPatientPrescription"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceRelation">
+        SELECT instance_sn,
+               patient_profile_id,
+               uc_doctor_id,
+               uc_patient_id,
+               buy_state,
+               created_at
+        FROM prescription_instance_relation
+        where uc_patient_id = #{patientUcId}
+          and uc_doctor_id = #{doctorUcId}
+          and instance_id = -1
+        <if test="patientProfileIds != null and patientProfileIds.size() > 0">
+            and patient_profile_id in
+            <foreach collection="patientProfileIds" open="(" separator="," close=")" item="patientProfileId">
+                #{patientProfileId}
+            </foreach>
+        </if>
+        order by id desc
+    </select>
+
+
+</mapper>

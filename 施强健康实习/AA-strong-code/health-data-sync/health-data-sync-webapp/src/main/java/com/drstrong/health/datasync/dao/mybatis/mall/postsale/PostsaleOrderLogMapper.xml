@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.mall.postsale.PostsaleOrderLogMapper">
+
+    <update id="batchUpdateByIds">
+        UPDATE mall_postsale_order_log AS oi
+        INNER JOIN mall_postsale_order AS o
+        ON oi.postsale_id = o.id
+        SET oi.postsale_sn = o.postsale_sn
+        WHERE oi.id IN
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </update>
+
+</mapper>

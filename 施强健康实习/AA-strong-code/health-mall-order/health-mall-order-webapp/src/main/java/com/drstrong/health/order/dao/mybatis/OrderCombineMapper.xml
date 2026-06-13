@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderCombineMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderCombineDO">
+        <id column="id" property="id" />
+        <result column="order_sn" property="orderSn" />
+        <result column="b2c_order_id" property="b2cOrderId" />
+        <result column="b2c_order_sn" property="b2cOrderSn" />
+        <result column="mall_order_id" property="mallOrderId" />
+        <result column="mall_order_sn" property="mallOrderSn" />
+        <result column="order_status" property="orderStatus" />
+        <result column="pay_total_amount" property="payTotalAmount" />
+        <result column="delivery_amount" property="deliveryAmount" />
+        <result column="store_id" property="storeId" />
+        <result column="user_id" property="userId" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_sn, b2c_order_id,b2c_order_sn, mall_order_id,mall_order_sn, order_status, pay_total_amount, delivery_amount,store_id, user_id, created_at, created_by, changed_at, changed_by, del_flag,version
+    </sql>
+
+
+    <select id="pageByQuery" resultType="com.drstrong.health.order.model.entity.OrderCombineDO">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        from
+        oms_order_combine
+        <where>
+            <if test="orderCombineOrderQuery.orderSn != null and orderCombineOrderQuery.orderSn != ''">
+                AND order_sn = #{orderCombineOrderQuery.orderSn}
+            </if>
+            <if test="orderCombineOrderQuery.userId != null">
+                AND user_id = #{orderCombineOrderQuery.userId}
+            </if>
+            <if test="orderCombineOrderQuery.orderStatus != null">
+                AND order_status = #{orderCombineOrderQuery.orderStatus}
+            </if>
+            AND del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        </where>
+        ORDER BY id DESC
+    </select>
+    <select id="selectByOrderSn" resultType="com.drstrong.health.order.model.entity.OrderCombineDO">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        from
+        oms_order_combine
+        where
+        order_sn = #{orderSn}
+        limit 1;
+    </select>
+    <select id="countByUserIdAndStatus" resultType="java.lang.Long">
+        SELECT
+        count(1)
+        from
+        oms_order_combine
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="orderStatus != null">
+                AND order_status = #{orderStatus}
+            </if>
+            AND del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        </where>
+    </select>
+    <select id="selectByOrderSnAndUserId" resultType="com.drstrong.health.order.model.entity.OrderCombineDO">
+        SELECT
+        <include refid="Base_Column_List"></include>
+        from
+        oms_order_combine
+        where
+        order_sn = #{orderSn}
+        and user_id = #{userId}
+        limit 1;
+    </select>
+    <select id="selectOrderSnByB2cOrderSn" resultType="java.lang.String">
+        SELECT
+        order_sn
+        from
+        oms_order_combine
+        where
+        b2c_order_sn = #{b2cOrderSn}
+        limit 1;
+    </select>
+
+</mapper>

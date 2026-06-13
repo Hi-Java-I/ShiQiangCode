@@ -1,0 +1,26 @@
+package cn.strong.letao.work.order.utils;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
+/**
+ * @description: 异常工具类（输出异常日志）
+ * @author: Mars
+ * @date: 2021/9/8 16:40
+ */
+public class ExceptionUtil {
+    private ExceptionUtil() {
+    }
+
+    public static String getStackTrace(Throwable e) {
+        try (StringWriter sw = new StringWriter(); PrintWriter pw = new PrintWriter(sw)) {
+            e.printStackTrace(pw);
+            pw.flush();
+            sw.flush();
+            return sw.toString();
+        } catch (IOException ex) {
+            return ex.getMessage();
+        }
+    }
+}

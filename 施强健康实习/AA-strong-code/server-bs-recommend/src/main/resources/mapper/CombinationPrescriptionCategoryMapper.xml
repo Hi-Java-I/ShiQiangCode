@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.combination.CombinationPrescriptionCategoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.combination.CombinationPrescriptionCategoryEntity">
+            <id property="id" column="id" />
+            <result property="classificationType" column="classification_type" />
+            <result property="businessId" column="business_id" />
+            <result property="associationId" column="association_id" />
+            <result property="sort" column="sort" />
+            <result property="bannerUrl" column="banner_url" />
+            <result property="bannerJumpLink" column="banner_jump_link" />
+            <result property="bannerJumpLinkBd" column="banner_jump_link_bd" />
+            <result property="version" column="version" />
+            <result property="createdBy" column="created_by"/>
+            <result property="createdAt" column="created_at" />
+            <result property="changedBy" column="changed_by" />
+            <result property="changedAt" column="changed_at" />
+            <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,classification_type,business_id,
+        association_id,sort,banner_url,banner_jump_link,banner_jump_link_bd,version,created_by,
+        created_at,changed_by,changed_at,
+        del_flag
+    </sql>
+</mapper>

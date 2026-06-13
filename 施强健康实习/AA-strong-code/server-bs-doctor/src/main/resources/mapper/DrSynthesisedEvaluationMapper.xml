@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.DrSynthesisedEvaluationMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.doctor.domain.SynthesisedEvaluation">
+        <id column="id" property="id" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="bd_uc_id" property="bdUcId" />
+        <result column="da_uc_id" property="daUcId" />
+        <result column="evaluation_score_info" property="evaluationScoreInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="statistics_date" property="statisticsDate" />
+        <result column="evaluation_record_type" property="evaluationRecordType" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, doctor_id, uc_doctor_id, bd_uc_id, da_uc_id, evaluation_score_info, statistics_date, evaluation_record_type, created_at, created_by, changed_at, changed_by, del_flag, version
+    </sql>
+
+    <select id="getSynthesisedEvaluation" resultType="com.drstrong.health.common.vo.evaluation.SynthesisedEvaluationVO">
+        SELECT
+           d.name doctorName,
+           e.evaluation_record_type evaluationRecordType,
+           json_extract(e.evaluation_score_info,'$.patientEvaluationScore') patientEvaluationScore,
+           json_extract(e.evaluation_score_info,'$.bdEvaluationScore') bdEvaluationScore,
+           json_extract(e.evaluation_score_info,'$.daEvaluationScore') daEvaluationScore,
+           json_extract(e.evaluation_score_info,'$.platformEvaluationScore') platformEvaluationScore,
+           json_extract(e.evaluation_score_info,'$.synthesisedEvaluationScore') synthesisedEvaluationScore,
+           e.statistics_date statisticsDate,
+           DATE_FORMAT(e.statistics_date, '%Y-%m') evaluationMonth,
+           e.da_uc_id daUcId,
+           e.bd_uc_id bdUcId,
+           e.created_at createdAt,
+           i.user_name as bdUserName,
+           a.real_name as daUserName
+        FROM dr_synthesised_evaluation e
+        LEFT JOIN doctor d on d.id = e.doctor_id
+        LEFT JOIN bs_user_info i on i.uc_user_id = e.bd_uc_id and i.uc_user_id > 0
+        LEFT JOIN da_doctor_assistant a on a.uc_user_id = e.da_uc_id and a.uc_user_id > 0
+        <where>
+            e.del_flag = 0
+            <if test="request.evaluationRecordType != null">
+                and e.evaluation_record_type = #{request.evaluationRecordType}
+            </if>
+            <if test="request.doctorName != null and request.doctorName !=''">
+                and d.name LIKE CONCAT('%', #{request.doctorName}, '%')
+            </if>
+            <if test="request.statisticsDate != null">
+                and YEAR(e.statistics_date) = YEAR(#{request.statisticsDate})
+                and MONTH(e.statistics_date) = MONTH(#{request.statisticsDate})
+            </if>
+            <if test="request.bdUserName != null and request.bdUserName != ''">
+                and i.user_name LIKE CONCAT('%', #{request.bdUserName}, '%')
+            </if>
+            <if test="request.daUserName != null and request.daUserName != ''">
+                and a.real_name LIKE CONCAT('%', #{request.daUserName}, '%')
+            </if>
+            <if test="request.ucDoctorId != null">
+                and e.uc_doctor_id = #{request.ucDoctorId}
+            </if>
+        </where>
+    </select>
+
+</mapper>

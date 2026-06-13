@@ -1,0 +1,20 @@
+package com.drstrong.health.datasync.service.ehp.impl;
+
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.drstrong.health.datasync.dao.mybatis.ehp.DrLoginMapper;
+import com.drstrong.health.datasync.model.ehp.entity.DrLogin;
+import com.drstrong.health.datasync.service.ehp.DrLoginService;
+import org.springframework.stereotype.Service;
+
+/**
+ * <p>
+ *  服务实现类
+ * </p>
+ *
+ * @author mybatis plus generator
+ * @since 2022-11-14
+ */
+@Service
+public class DrLoginServiceImpl extends ServiceImpl<DrLoginMapper, DrLogin> implements DrLoginService {
+
+}

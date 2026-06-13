@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.HealthColumnEntityMapper">
+
+    <select id="getHealthColumnList" resultType="com.drstrong.health.common.vo.PatientHealthColumnVO">
+        select phc.id,
+               phc.title,
+               phc.image,
+               phc.link_url,
+               phc.label_info,
+               phc.created_at
+        from doctor d
+                 join patient_health_column phc
+        where d.uc_user_id = #{ucUserId}
+          and phc.del_flag = 0
+          and phc.type = 1
+          and d.department_id member of (phc.department_info)
+        order by sort desc
+        limit 3
+    </select>
+
+</mapper>

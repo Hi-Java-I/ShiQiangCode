@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.DataAnalyMapper">
+
+    <sql id="BaseColumn">
+      id, team_name, head_image, member_count, hospital_id, hospital_name, department_id, department_name, team_notice, created_at, created_by, changed_at, changed_by, is_deleted, version
+    </sql>
+
+
+    <select id="selectPatientCount" resultType="java.lang.Integer">
+        select sum(patient_cnt) patient_cnt from data_analyse.ads_cms_patient_stat
+        where category=6 and stat_type =1 and stat_date >= left(#{date},10) and h_id=#{doctorId}
+        -- 2的话为当前月份
+        <if test="type == 1">
+            and stat_date>=#{monthFirstDay}
+        </if>
+
+    </select>
+    <select id="selectRecommendCount" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.DrTeamVO">
+        select sum(recom_cnt) recommendCount,sum(buy_recom_cnt) bugCount from ads_cms_recom_stat
+        where category=4 and stat_type =1  and  stat_date >= left(#{date},10)  and h_id=#{doctorId}
+    </select>
+    <select id="selectIterviewCount" resultType="java.lang.Integer">
+        select
+	( acss.hl_sales + acss.cn_sales + acss.us_sales ) total
+	from  ads_cms_sales_stat_new acss
+     WHERE
+	 acss.category = 4
+	AND acss.stat_type = 1
+	and acss.stat_date BETWEEN '2021-11-01' and '2021-11-21'
+	and acss.h_id = #{doctorId}
+	and  stat_date >= left(#{date},10)
+
+    </select>
+    <select id="selectSales" resultType="java.math.BigDecimal">
+        select
+	sum(acss.hl_sales + acss.cn_sales + acss.us_sales+acss.sp_sales)
+	from  ads_cms_sales_stat_new acss
+   WHERE
+	 acss.category = 4
+	AND acss.stat_type = 1
+	and acss.stat_date BETWEEN #{startDate} and #{endDate}
+	and acss.h_id = #{doctorId}
+	and stat_date >= left(#{date},10)
+    </select>
+
+
+</mapper>

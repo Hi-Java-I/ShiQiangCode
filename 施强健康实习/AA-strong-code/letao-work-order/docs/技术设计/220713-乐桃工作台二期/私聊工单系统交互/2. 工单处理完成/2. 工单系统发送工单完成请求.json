@@ -1,0 +1,10 @@
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}

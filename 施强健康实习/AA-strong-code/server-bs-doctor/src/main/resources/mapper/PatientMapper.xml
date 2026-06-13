@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.PatientMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.Patient">
+        <id column="id" property="id" />
+        <result column="party_user_id" property="partyUserId" />
+        <result column="open_id" property="openId" />
+        <result column="union_id" property="unionId" />
+        <result column="app_open_id" property="appOpenId" />
+        <result column="name" property="name" />
+        <result column="status" property="status" />
+        <result column="gender" property="gender" />
+        <result column="age" property="age" />
+        <result column="city_id" property="cityId" />
+        <result column="phone" property="phone" />
+        <result column="token" property="token" />
+        <result column="height" property="height" />
+        <result column="weight" property="weight" />
+        <result column="created_at" property="createAt" />
+        <result column="head_url" property="headUrl" />
+        <result column="account_status" property="accountStatus" />
+        <result column="nick_name" property="nickName" />
+        <result column="marital_status" property="maritalStatus" />
+        <result column="recom_doctor" property="recomDoctor" />
+        <result column="old_id" property="oldId" />
+        <result column="label_type" property="labelType" />
+        <result column="regist_source" property="registSource" />
+        <result column="cancel" property="cancel" />
+        <result column="cancel_at" property="cancelAt" />
+        <result column="type" property="type" />
+        <result column="first_case_tag" property="firstCaseTag" />
+        <result column="device_sn" property="deviceSN" />
+        <result column="model" property="model" />
+        <result column="ip" property="ip" />
+        <result column="login_addr" property="loginAddr" />
+        <result column="id_card" property="idCard" />
+        <result column="birthday" property="birthday" />
+        <result column="changed_at" property="changedAt" />
+        <result column="agency_id" property="agencyId" />
+        <result column="uc_user_id" property="ucUserId" />
+        <result column="encrypt_mobile" property="encryptMobile" />
+        <result column="encrypt_id_card" property="encryptIdCard" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, party_user_id, open_id, union_id, app_open_id, name, status, gender, age, city_id, phone, token, height, weight, create_at, head_url, account_status, nick_name, marital_status, recom_doctor, old_id, label_type, regist_source, cancel, cancel_at, type, first_case_tag, model, ip, login_addr, id_card, birthday, changed_at, agency_id, uc_user_id, encrypt_mobile, encrypt_id_card
+    </sql>
+
+    <select id="getPatientIdsByDoctorId" resultType="java.lang.Long">
+        SELECT patient_id
+        FROM dr_patient_remarkname
+        WHERE doctor_id = #{doctorId}
+        <if test="name != null and name != ''">
+            AND remark_name LIKE CONCAT('%', #{name}, '%')
+        </if>
+
+        UNION
+
+        SELECT ppd.patient_id
+        FROM patient_personal_doctor ppd
+        WHERE ppd.doctor_id = #{doctorId}
+            AND ppd.relation_flag = 0
+            AND NOT EXISTS (
+                SELECT 1
+                FROM dr_patient_remarkname rn
+                WHERE rn.doctor_id = #{doctorId}
+                    AND rn.patient_id = ppd.patient_id
+                    AND rn.remark_name != ''
+            )
+        <if test="name != null and name != ''">
+            AND EXISTS (
+            SELECT 1
+            FROM patient p
+            WHERE p.id = ppd.patient_id
+                AND (p.name LIKE CONCAT('%', #{name}, '%')
+                    OR (p.nick_name LIKE CONCAT('%', #{name}, '%')
+                        AND (p.name = '' OR p.name IS NULL)))
+            )
+        </if>
+    </select>
+
+    <select id="getPatientDetailsByIds" resultType="com.naiterui.ehp.bs.doctor.vo.PatientNameVO">
+        SELECT
+            p.id,
+            p.name,
+            p.nick_name AS nickname,
+            CASE
+                WHEN p.head_url IS NULL OR p.head_url = '/0' THEN ''
+                ELSE p.head_url
+            END AS headUrl,
+            COALESCE(rn.remark_name, '') AS remarkName
+        FROM patient p
+        LEFT JOIN dr_patient_remarkname rn
+            ON rn.doctor_id = #{doctorId}
+            AND rn.patient_id = p.id
+        WHERE p.id IN
+            <foreach item="id" collection="patientIdList" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+    </select>
+
+
+</mapper>

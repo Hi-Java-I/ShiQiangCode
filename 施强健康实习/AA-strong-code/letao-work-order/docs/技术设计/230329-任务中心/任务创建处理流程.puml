@@ -1,0 +1,58 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+participant TaskController
+participant TaskEventContext
+participant TaskCreateProcessor
+participant TaskEditParamCheck
+participant OrgServiceBaseChecker
+participant RoleChecker
+participant StateChecker
+participant TaskCreateStateComponent
+participant TaskCreateComponent
+
+TaskController -> TaskController: 创建一个TaskCreateAO应用实例（包含请求参数和请求头参数）
+TaskController -> TaskEventContext: 获取TaskCreateProcessor并调用其doProcess方法
+TaskEventContext -> TaskCreateProcessor: 获取TaskCreateProcessor
+
+TaskCreateProcessor -> TaskEditParamCheck: 调用TaskEditParamCheck的execute方法
+TaskEditParamCheck -> TaskEditParamCheck: 对请求参数校验
+TaskCreateProcessor <-- TaskEditParamCheck: 返回
+
+TaskCreateProcessor -> OrgServiceBaseChecker: 调用OrgServiceBaseChecker的execute方法
+OrgServiceBaseChecker -> OrgServiceBaseChecker: 服务入驻校验
+TaskCreateProcessor <-- OrgServiceBaseChecker: 返回
+
+TaskCreateProcessor -> RoleChecker: 调用RoleChecker的execute方法
+RoleChecker -> RoleChecker: 用户权限校验
+TaskCreateProcessor <-- RoleChecker: 返回
+
+TaskCreateProcessor -> StateChecker: 调用StateChecker的execute方法
+StateChecker -> StateChecker: 任务操作前置状态校验
+TaskCreateProcessor <-- StateChecker: 返回
+
+TaskCreateProcessor -> TaskCreateStateComponent: 调用TaskCreateStateComponent的execute方法
+TaskCreateStateComponent -> TaskCreateStateComponent: 任务创建后的状态设置
+TaskCreateProcessor <-- TaskCreateStateComponent: 返回
+
+TaskCreateProcessor -> TaskCreateComponent: 调用TaskCreateComponent的execute方法
+TaskCreateComponent -> TaskCreateComponent: 任务创建事件核心处理
+TaskCreateComponent -> TaskCreateComponent: 发布任务创建事件
+
+group 监听任务创建事件
+TaskCreateComponent -> MsgSubScriber: 监听到任务创建事件
+MsgSubScriber -> MsgSubScriber: 任务消息处理
+
+TaskCreateComponent -> TaskCompleteProgressSubScriber: 监听到任务创建事件
+TaskCompleteProgressSubScriber -> TaskCompleteProgressSubScriber: 父级任务完成进度计算
+end
+
+TaskCreateProcessor <-- TaskCreateComponent: 返回
+
+TaskController <-- TaskCreateProcessor: 返回
+
+
+
+@enduml

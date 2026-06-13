@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveyDepartmentMapper">
+
+    <insert id="insertSurveyDepartment" useGeneratedKeys="true" keyProperty="id" parameterType="com.naiterui.ehp.bs.cms.modules.survey.entity.SurveyDepartment">
+        insert into dr_survey_department(survey_id,department_id,created_at) values(#{department.surveyId},#{department.departmentId},#{department.createdAt})
+    </insert>
+    
+    <insert id="insertBatch">
+    	insert into dr_survey_department(survey_id,department_id,created_at) values
+    	<foreach collection="surveyDepartments" item="department" open="(" separator="),(" close=")">
+            #{department.surveyId},#{department.departmentId},#{department.createdAt}
+        </foreach>
+    </insert>
+    
+    <delete id="deleteBySurveyId">
+        delete from dr_survey_department where survey_id=#{surveyId}
+    </delete>
+    
+    <select id="getDepartmentsBySurveyIds" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SurveyDepartmentVO">
+        SELECT
+        	d.id id,
+        	d.name name,
+        	t.survey_id
+        FROM
+        	dr_survey_department t
+        	LEFT JOIN dr_department d ON t.department_id = d.id
+        <if test="surveyIds !=null and surveyIds.size != 0">
+            WHERE t.survey_id IN
+            <foreach collection="surveyIds" item="surveyId" open="(" separator="," close=")">
+                #{surveyId}
+            </foreach>
+        </if>
+    </select>
+    
+</mapper>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderShopCartMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.dao.mysql.OrderShopCartDO">
+        <result column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="business_id" property="businessId"/>
+        <result column="business_type" property="businessType"/>
+        <result column="by_count" property="byCount"/>
+        <result column="version" property="version"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+                id,
+                user_id,
+                business_id,
+                business_type,
+                by_count,
+                version,
+                created_at,
+                created_by,
+                changed_at,
+                changed_by,
+                del_flag
+    </sql>
+
+    <update id="updateDelFlag">
+        update oms_order_shop_cart
+        set changed_at = now(),del_flag = #{code},version = version + 1
+        where user_id = #{userId} and id in
+        <foreach collection="shopCartIdList" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateDelFlagByRecomId">
+        update oms_order_shop_cart
+        set changed_at = now(),
+            del_flag   = 1,
+            version    = version + 1
+        where business_id = #{recomId} and del_flag = 0
+    </update>
+
+    <update id="updateDelFlagByPrescription">
+        update oms_order_shop_cart
+        set changed_at = now(),del_flag = #{code},version = version + 1
+        where business_id in
+        <foreach collection="prescriptionIds" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <insert id="batchInsert" parameterType="com.drstrong.health.order.dao.mysql.OrderShopCartDO">
+        INSERT INTO oms_order_shop_cart (
+        user_id,
+        business_id,
+        business_type,
+        by_count,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by,
+        expire_at,
+        store_id
+        )
+        values
+        <foreach collection="items" separator="," item="item">
+            (
+            #{item.userId},
+            #{item.businessId},
+            #{item.businessType},
+            #{item.byCount},
+            #{item.createdAt},
+            #{item.createdBy},
+            #{item.changedAt},
+            #{item.changedBy},
+            #{item.expireAt},
+            #{item.storeId}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getCartInfo" resultMap="BaseResultMap">
+        SELECT * FROM oms_order_shop_cart
+        WHERE user_id = #{cartInfoRequest.userId}
+        AND del_flag = 0
+        <if test="cartInfoRequest.businessInfoList != null and cartInfoRequest.businessInfoList.size() > 0">
+            AND (
+            <foreach collection="cartInfoRequest.businessInfoList" item="info" separator=" OR ">
+                (business_id = #{info.businessId}
+                AND business_type = #{info.businessType})
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <select id="selectCartList" resultType="com.drstrong.health.order.dao.mysql.OrderShopCartDO">
+        select id,
+        user_id,
+        business_id,
+        business_type,
+        by_count,
+        version,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by,
+        del_flag
+        FROM oms_order_shop_cart
+        where business_type = #{prescriptionType}
+        and business_id in
+        <foreach collection="prescriptionIdList" item="businessId" separator="," open="(" close=")">
+            #{businessId}
+        </foreach>
+    </select>
+
+    <select id="queryUserCanByItem" resultType="com.drstrong.health.order.dao.mysql.OrderShopCartDO">
+        select id,
+        user_id,
+        business_id,
+        business_type,
+        by_count,
+        version,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by,
+        del_flag
+        FROM oms_order_shop_cart
+        where
+        user_id = #{userId} and id in
+        <foreach collection="cartIds" item="cartId" separator="," open="(" close=")">
+            #{cartId}
+        </foreach>
+    </select>
+
+
+</mapper>

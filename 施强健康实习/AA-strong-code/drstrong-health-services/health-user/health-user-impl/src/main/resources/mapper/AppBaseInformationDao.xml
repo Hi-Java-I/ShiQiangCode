@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.AppBaseInformationDao">
+
+
+    <update id="updateStatus">
+        update app_base_information
+        set app_enabled_status = #{appManageUpdateStatusRequest.appEnabledStatus}
+        where id = #{appManageUpdateStatusRequest.appId}
+    </update>
+</mapper>

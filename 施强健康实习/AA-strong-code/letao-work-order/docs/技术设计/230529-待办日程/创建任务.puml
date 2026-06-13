@@ -1,0 +1,29 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 创建任务
+
+:参数校验;
+
+partition #palegreen 校验处理链 {
+    :原前置校验;
+    group 配置校验
+    :为具有url-content-map的任务
+             添加路由键值映射;
+    :任务拓展信息增加基础路由参数;
+    end group
+}
+
+partition #gold 核心处理 {
+    :原处理流程;
+}
+
+partition #pink 后置处理 {
+    :原后置处理;
+}
+
+stop
+
+@enduml

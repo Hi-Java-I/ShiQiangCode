@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.SalesTiledMapper">
+     <select id="selectRepreDoctorRelationPage" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+             SELECT
+              bui.department_id,bui.user_name representName,dh.name unitName,d.id doctorId,d.name doctorName,dh.city_id
+             FROM
+             doctor d
+             LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+             LEFT JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+             LEFT JOIN bs_user_info bui ON bud.business_id = bui.id
+             <where>
+                 ${ew.sqlSegment}
+             </where>
+         ORDER BY doctorId
+     </select>
+    
+     <select id="selectRepreDoctorRelation" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+             SELECT
+              bui.department_id,bui.user_name representName,dh.name unitName,d.id doctorId,d.name doctorName,dh.city_id
+             FROM
+             doctor d
+             LEFT JOIN dr_hospital dh ON d.hospital_id = dh.id
+             LEFT JOIN bs_user_doctor bud ON d.id = bud.doctor_id
+             LEFT JOIN bs_user_info bui ON bud.business_id = bui.id
+             <where>
+                 ${ew.sqlSegment}
+             </where>
+         ORDER BY doctorId
+     </select>
+    
+    <select id="selectRangeDataPage" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+        SELECT
+        doctor_id,
+        recordStatusStr,
+        recordedTime,
+        buyConversionRate,
+        newBindPatientNum,
+        allRecomNum,
+        buyRecomNum,
+        allBingingPatientNum
+        FROM
+        (
+        SELECT a.doctor_id,
+        DATE_FORMAT(a.changed_at, '%Y-%m-%d') recordedTime,
+        IFNULL(newBindNum, 0) newBindPatientNum,
+        IFNULL(recomNum, 0) allRecomNum,
+        IFNULL(bugRecomNum,0) buyRecomNum,
+        IFNULL(allPatientNum,0) allBingingPatientNum,
+        IF(recordStatus=2 OR recordStatus=6,'是','否') recordStatusStr,
+        concat(IF(recomNum IS NULL OR bugRecomNum IS NULL,0,ROUND(bugRecomNum/recomNum, 2 ) * 100),'%') buyConversionRate
+        FROM
+        (
+        SELECT
+        dt.id doctor_id,
+        rui.changed_at,
+        dt.status,
+        rui.status recordStatus
+        FROM
+        doctor dt
+        LEFT JOIN record_user_info rui ON dt.id = rui.user_id
+        WHERE
+        dt.id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) a
+        LEFT JOIN
+        (
+        SELECT
+        doctor_id,
+        count(patient_id) newBindNum
+        FROM
+        patient_personal_doctor
+        WHERE
+        doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND create_at >= #{dateGte}
+            AND create_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND relation_flag = 0
+        GROUP BY doctor_id) b ON a.doctor_id = b.doctor_id
+        LEFT JOIN
+        (
+        SELECT
+        m.doctor_id,
+        count(l.id) recomNum
+        FROM
+        dr_medication_recom m
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        WHERE
+        m.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND l.changed_at >= #{dateGte}
+            AND l.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND l.STATUS = 1
+        GROUP BY
+        m.doctor_id
+        ) c ON a.doctor_id = c.doctor_id
+
+        LEFT JOIN
+        (
+        select doctor_id,sum(bugRecomNum) bugRecomNum from
+        (
+        SELECT
+        t.doctor_id,
+        count(DISTINCT t.recom_id) bugRecomNum
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        WHERE
+        t.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND t.created_at >= #{dateGte}
+            AND t.created_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND o.pay_status = 1
+        AND o.cancel_reason = 0
+        GROUP BY
+        t.doctor_id
+        union all
+        SELECT
+        doctor_id,
+        COUNT(DISTINCT recom_id) bugRecomNum
+        FROM
+        e_order
+        WHERE
+        doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND created_at >= #{dateGte}
+            AND created_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND pay_status = 1 AND recom_type = 2
+        AND cancel_reason = 0
+        GROUP BY
+        doctor_id
+        ) t group by t.doctor_id
+        ) d ON a.doctor_id = d.doctor_id
+        LEFT JOIN
+        (
+        SELECT
+        doctor_id,
+        count(patient_id) allPatientNum
+        FROM
+        patient_personal_doctor
+        WHERE
+        relation_flag = 0
+        AND doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY
+        doctor_id
+        ) e ON a.doctor_id =  e.doctor_id
+        ) al
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY doctor_id
+    </select>
+    
+    <select id="selectRangeData" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+        SELECT
+        doctor_id,
+        recordStatusStr,
+        recordedTime,
+        buyConversionRate,
+        newBindPatientNum,
+        allRecomNum,
+        buyRecomNum,
+        allBingingPatientNum
+        FROM
+        (
+        SELECT a.doctor_id,
+        DATE_FORMAT(a.changed_at, '%Y-%m-%d') recordedTime,
+        IFNULL(newBindNum, 0) newBindPatientNum,
+        IFNULL(recomNum, 0) allRecomNum,
+        IFNULL(bugRecomNum,0) buyRecomNum,
+        IFNULL(allPatientNum,0) allBingingPatientNum,
+        IF(recordStatus=2 OR recordStatus=6,'是','否') recordStatusStr,
+        concat(IF(recomNum IS NULL OR bugRecomNum IS NULL,0,ROUND(bugRecomNum/recomNum, 2 ) * 100),'%') buyConversionRate
+        FROM
+        (
+        SELECT
+        dt.id doctor_id,
+        rui.changed_at,
+        dt.status,
+        rui.status recordStatus
+        FROM
+        doctor dt
+        LEFT JOIN record_user_info rui ON dt.id = rui.user_id
+        WHERE
+        dt.id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) a
+        LEFT JOIN
+        (
+        SELECT
+        doctor_id,
+        count(patient_id) newBindNum
+        FROM
+        patient_personal_doctor
+        WHERE
+        doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND create_at >= #{dateGte}
+            AND create_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND relation_flag = 0
+        GROUP BY doctor_id) b ON a.doctor_id = b.doctor_id
+        LEFT JOIN
+        (
+        SELECT
+        m.doctor_id,
+        count(l.id) recomNum
+        FROM
+        dr_medication_recom m
+        JOIN recom_audit_log l ON l.recom_id = m.id
+        WHERE
+        m.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND l.changed_at >= #{dateGte}
+            AND l.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND l.STATUS = 1
+        GROUP BY
+        m.doctor_id
+        ) c ON a.doctor_id = c.doctor_id
+
+        LEFT JOIN
+        (
+        select doctor_id,sum(bugRecomNum) bugRecomNum from
+        (
+        SELECT
+        t.doctor_id,
+        count(DISTINCT t.recom_id) bugRecomNum
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        WHERE
+        t.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND t.created_at >= #{dateGte}
+            AND t.created_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND o.pay_status = 1  
+        AND o.cancel_reason = 0
+        GROUP BY
+        t.doctor_id
+        union all
+        SELECT
+        doctor_id,
+        COUNT(DISTINCT recom_id) bugRecomNum
+        FROM
+        e_order
+        WHERE
+        doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND created_at >= #{dateGte}
+            AND created_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND pay_status = 1 AND recom_type = 2
+        AND cancel_reason = 0
+        GROUP BY
+        doctor_id
+        ) t group by t.doctor_id
+        ) d ON a.doctor_id = d.doctor_id
+        LEFT JOIN
+        (
+        SELECT
+        doctor_id,
+        count(patient_id) allPatientNum
+        FROM
+        patient_personal_doctor
+        WHERE
+        relation_flag = 0
+        AND doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY
+        doctor_id
+        ) e ON a.doctor_id =  e.doctor_id
+        ) al
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY doctor_id
+    </select>
+
+    <select id="selectThirdPartData" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+        SELECT
+        doctor_id,interviewNum,allFollowUpNum,interviewSales,buyRecomSales,currentPeriodFollowUpNum
+        FROM (
+        SELECT
+        a.doctor_id,
+        IFNULL(b.interviewNum,0) interviewNum,
+        IFNULL(c.interviewSales,0) interviewSales,
+        IFNULL(f.sales,0) buyRecomSales,
+        IFNULL(g.currentPeriodFollowUpNum,0) currentPeriodFollowUpNum,
+        IFNULL(h.referNum,0) allFollowUpNum
+        FROM
+        (
+        SELECT
+        id doctor_id
+        FROM
+        doctor
+        WHERE
+        id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) a
+        LEFT JOIN
+        (SELECT
+        cs.doctor_id,
+        count(cs.id) interviewNum
+        FROM
+        consult_session cs
+        WHERE
+        cs.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND cs.start_time >= #{dateGte}
+            AND cs.start_time <![CDATA[<]]> #{dateLte}
+        </if>
+        GROUP BY cs.doctor_id) b ON b.doctor_id = a.doctor_id
+
+        LEFT JOIN
+        (SELECT
+        cs.doctor_id,
+        ROUND(SUM(dmco.price ) / 100, 2) interviewSales
+        FROM
+        consult_session cs
+        JOIN
+        dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+        WHERE
+        cs.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND dmco.changed_at >= #{dateGte}
+            AND dmco.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND dmco.pay_status = 2
+        GROUP BY cs.doctor_id) c ON c.doctor_id = a.doctor_id
+        LEFT JOIN
+        (
+        select doctor_id,sum(sales) sales from
+        (
+        SELECT
+        eoi.doctor_id,
+        ROUND(SUM(eoi.quantity * eoi.sale_price) / 100, 2) sales
+        FROM
+        e_order_item eoi
+        JOIN e_order eo ON eoi.order_id = eo.id
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        WHERE
+        eoi.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND spi.pay_time >= #{dateGte}
+            AND spi.pay_time <![CDATA[<]]> #{dateLte}
+        </if>
+        AND eo.pay_status = 1
+        AND eo.cancel_reason = 0
+        GROUP BY eoi.doctor_id
+        union all
+        SELECT
+        eo.doctor_id,
+        ROUND(SUM(eo.real_pay) / 100, 2) sales
+        FROM
+        e_order eo
+        JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        WHERE
+        eo.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND spi.pay_time >= #{dateGte}
+            AND spi.pay_time <![CDATA[<]]> #{dateLte}
+        </if>
+        AND eo.pay_status = 1 and eo.recom_type = 2
+        AND eo.cancel_reason = 0
+        GROUP BY eo.doctor_id
+        ) t group by t.doctor_id
+        ) f ON f.doctor_id = a.doctor_id
+        LEFT JOIN (
+        SELECT
+        a.doctor_id,
+        count( a.patient_id ) - count( DISTINCT ( a.patient_id ) )
+        <if test="dateGte != '' and dateLte != ''">
+            + count( DISTINCT (b.patient_id) )
+        </if>
+        currentPeriodFollowUpNum
+        FROM
+        ( SELECT doctor_id, patient_id FROM dr_medication_recom
+        WHERE status = 1 
+        <if test="dateGte != '' and dateLte != ''">
+           AND created_at >= #{dateGte} AND created_at <![CDATA[<]]> #{dateLte}
+        </if>
+        ) a
+        LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM dr_medication_recom
+        WHERE status = 1
+        <if test="dateGte != ''">
+            AND created_at <![CDATA[<]]> #{dateGte}
+        </if>
+        ) b ON a.doctor_id = b.doctor_id AND a.patient_id = b.patient_id
+        GROUP BY
+        doctor_id
+        ) g ON g.doctor_id = a.doctor_id
+        LEFT JOIN (
+        SELECT
+        a.doctor_id,
+        count( a.patient_id ) - count( DISTINCT ( a.patient_id ) )
+        <if test="dateGte != '' and dateLte != ''">
+            + count( DISTINCT (b.patient_id) )
+        </if>
+        referNum
+        FROM
+        ( SELECT doctor_id, patient_id FROM consult_session
+        <if test="dateGte != '' and dateLte != ''">
+            WHERE
+            start_time >= #{dateGte} AND start_time <![CDATA[<]]> #{dateLte}
+        </if>
+        ) a
+        LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM consult_session
+        <if test="dateGte != ''">
+            WHERE start_time <![CDATA[<]]> #{dateGte}
+        </if>
+        ) b ON a.doctor_id = b.doctor_id AND a.patient_id = b.patient_id
+        GROUP BY
+        doctor_id
+        ) h ON h.doctor_id = a.doctor_id
+        ) dl
+    </select>
+
+    <select id="selectFourthPartData" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+        SELECT
+        a.doctor_id,
+        IFNULL(d.allRecomSales,0) allRecomSales
+        FROM
+        (SELECT
+        dt.id doctor_id
+        FROM
+        doctor dt
+        WHERE
+        dt.id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) a
+        LEFT JOIN
+        (
+        select doctor_id,sum(allSales) allRecomSales from
+        (
+        SELECT
+        dmr.doctor_id,
+        ROUND(sum(dmrd.quantity * dmrd.sale_price) / 100, 2)                            allSales
+        FROM
+        dr_medication_recom dmr
+        JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        WHERE
+        dmrd.prescription_type = 0 and
+        dmr.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND ral.changed_at >= #{dateGte}
+            AND ral.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND ral.STATUS = 1 AND recom_type = 1
+        GROUP BY dmr.doctor_id
+        union all
+        SELECT
+        dmr.doctor_id,
+        ROUND(SUM(dmr.prescription_amount) / 100, 2)                            allSales
+        FROM
+        dr_medication_recom dmr
+        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        WHERE
+        dmr.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND ral.changed_at >= #{dateGte}
+            AND ral.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND ral.STATUS = 1 AND recom_type = 2
+        GROUP BY dmr.doctor_id
+        ) t group by t.doctor_id
+        ) d ON a.doctor_id = d.doctor_id
+    </select>
+    
+    <select id="selectFifthPartData" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.vo.SalesTiledVO">
+        SELECT doctor_id,notBuyRecomSales,notBuyRecomNum,notBuyMedicationUnitPrice,firstOrderTime 
+        FROM  (
+        SELECT
+        dd.doctor_id,
+        IFNULL(f.notBuySales,0) notBuyRecomSales,
+        IFNULL(f.notBuyRecomNum,0) notBuyRecomNum,
+        IFNULL(notBuyUnitSales,0) notBuyMedicationUnitPrice,
+        g.firstOrderTime
+        FROM
+        (
+        SELECT
+        id doctor_id
+        FROM
+        doctor
+        WHERE
+        id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ) dd
+
+        LEFT JOIN
+
+        (SELECT
+        e.doctor_id                                       doctor_id,
+        IFNULL(notBuySales, 0)                            notBuySales,
+        IFNULL(notBuyRecomNum, 0)                         notBuyRecomNum,
+        IFNULL(ROUND(notBuySales / notBuyRecomNum, 2), 0) notBuyUnitSales
+        FROM
+        (
+        select doctor_id,sum(notBuySales) notBuySales,sum(notBuyRecomNum) notBuyRecomNum from
+        (
+        SELECT
+        dmr.doctor_id,
+        ROUND(sum(dmrd.quantity * dmrd.sale_price) / 100, 2) notBuySales,
+        count(DISTINCT (dmr.id))                             notBuyRecomNum
+        FROM
+        dr_medication_recom dmr
+        JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        WHERE
+        dmrd.prescription_type = 0 and
+        dmr.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND ral.changed_at >= #{dateGte}
+            AND ral.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND ral.STATUS = 1 AND recom_type = 1
+        AND dmr.status IN (0,2,4)
+        GROUP BY
+        dmr.doctor_id
+        union all
+        SELECT
+        dmr.doctor_id,
+        ROUND(SUM(dmr.prescription_amount) / 100, 2) notBuySales,
+        COUNT(dmr.id)                             notBuyRecomNum
+        FROM
+        dr_medication_recom dmr
+        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        WHERE
+        dmr.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="dateGte != '' and dateLte != ''">
+            AND ral.changed_at >= #{dateGte}
+            AND ral.changed_at <![CDATA[<]]> #{dateLte}
+        </if>
+        AND ral.STATUS = 1
+        AND dmr.status IN (0,2,4) and dmr.recom_type = 2
+        GROUP BY
+        dmr.doctor_id
+        ) t group by t.doctor_id
+        ) e) f ON dd.doctor_id = f.doctor_id
+
+        LEFT JOIN
+        (SELECT
+        t.doctor_id,
+        DATE_FORMAT(MIN(spi.pay_time), '%Y-%m-%d') firstOrderTime
+        FROM
+        e_order_item t
+        JOIN e_order o ON t.order_id = o.id
+        JOIN service_pay_info spi ON IF(o.order_sn LIKE '%-%',left(o.order_sn,char_length(o.order_sn)-3),o.order_sn) = spi.order_sn
+        WHERE
+        t.doctor_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND o.pay_status = 1
+        AND o.cancel_reason = 0
+        GROUP BY t.doctor_id) g ON dd.doctor_id = g.doctor_id
+        ) gl
+    </select>
+</mapper>

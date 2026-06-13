@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveyOptionMapper">
+
+    <select id="selectBySurveyId" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.SurveyOption">
+        SELECT
+        	t.id,
+        	t.survey_question_id,
+        	t.option_order,
+        	t.option_content,
+        	t.option_score
+        FROM
+        	dr_survey_option t
+        WHERE
+        	t.survey_id = #{surveyId}
+        ORDER BY t.option_order ASC
+    </select>
+
+</mapper>

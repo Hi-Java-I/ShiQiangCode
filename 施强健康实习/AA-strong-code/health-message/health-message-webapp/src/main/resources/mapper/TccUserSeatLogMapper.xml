@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.message.tccc.mapper.TccUserSeatLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.message.tccc.entity.TccUserSeatLog">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="seatErpId" column="seat_erp_id" jdbcType="VARCHAR"/>
+            <result property="ucUserId" column="uc_user_id" jdbcType="BIGINT"/>
+            <result property="mobile" column="mobile" jdbcType="VARCHAR"/>
+            <result property="userName" column="user_name" jdbcType="VARCHAR"/>
+            <result property="seatType" column="seat_type" jdbcType="TINYINT"/>
+            <result property="operateType" column="operate_type" jdbcType="TINYINT"/>
+            <result property="isSuccess" column="is_success" jdbcType="TINYINT"/>
+            <result property="resMessage" column="res_message" jdbcType="VARCHAR"/>
+            <result property="createdBy" column="created_by" jdbcType="BIGINT"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="modifiedBy" column="modified_by" jdbcType="BIGINT"/>
+            <result property="modifiedOn" column="modified_on" jdbcType="TIMESTAMP"/>
+            <result property="changedAt" column="changed_at" jdbcType="TIMESTAMP"/>
+            <result property="isDeleted" column="is_deleted" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,seat_erp_id,uc_user_id,
+        mobile,user_name,seat_type,
+        operate_type,is_success,res_message,
+        created_by,created_at,modified_by,
+        modified_on,changed_at,is_deleted
+    </sql>
+</mapper>

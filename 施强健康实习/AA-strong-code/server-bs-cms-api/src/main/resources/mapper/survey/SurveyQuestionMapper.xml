@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveyQuestionMapper">
+
+    <select id="selectBySurveyId" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SurveyQuestionVO">
+        SELECT
+        	t.id,
+        	t.question_name,
+        	t.question_type,
+        	t.auto_score_start,
+        	t.auto_score_end
+        FROM
+        	dr_survey_question t
+        WHERE
+        	t.survey_id = #{surveyId}
+        ORDER BY t.id ASC
+    </select>
+
+</mapper>

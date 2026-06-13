@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PrescriptionEffectivenessExtraMapper">
+
+
+    <select id="repairHistoryCountRangePage" resultType="com.naiterui.ehp.bs.recommend.dto.PrescriptionEffectivenessExtraDTO">
+        select i.parent_sn tmpParentSn,
+               e.*
+        from prescription_effectiveness_extra e
+                 left join prescription_instance_relation i on i.instance_sn = e.serial_number
+        where (i.parent_sn is not null and i.parent_sn !='')
+          and e.parent_sn = e.serial_number
+        limit #{batchSize}
+    </select>
+
+</mapper>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.BsUserDoctorDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.BsUserDoctorEntity">
+        <id column="id" property="id" />
+        <result column="business_id" property="businessId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="ud_status" property="udStatus" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, business_id, doctor_id, ud_status, created_at, created_by, changed_by, changed_at
+    </sql>
+
+    <select id="selectByDoctorIdAndUdStatus" resultType="com.drstrong.health.user.entity.BsUserDoctorEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_doctor
+        where doctor_id = #{doctorId}
+        and ud_status = #{udStatus}
+        limit 1;
+    </select>
+
+    <select id="selectByDoctorIdListAndUdStatus" resultType="com.drstrong.health.user.entity.BsUserDoctorEntity">
+        select
+        <include refid="Base_Column_List"></include>
+        from bs_user_doctor
+        where doctor_id in
+        <foreach item="doctorId" collection="doctorIdList" separator="," open="(" close=")" index="">
+            #{doctorId}
+        </foreach>
+        and ud_status = #{udStatus}
+    </select>
+
+    <select id="queryBdInfoByDoctorIdListAndUdStatus" resultType="com.drstrong.health.user.vo.BsUserDoctorVO">
+        select
+            ud.id as id,
+            ud.business_id as businessId,
+            ui.erp_id as erpId,
+            ui.uc_user_id as bdUcId,
+            ud.ud_status as udStatus,
+            ud.doctor_id as doctorId
+        from bs_user_doctor ud
+        join bs_user_info ui on ui.id = ud.business_id
+        where ud.doctor_id in
+        <foreach item="doctorId" collection="doctorIdList" separator="," open="(" close=")" index="">
+            #{doctorId}
+        </foreach>
+        and ud.ud_status = #{udStatus}
+    </select>
+
+</mapper>

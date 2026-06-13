@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.DoctorDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.DoctorEntity">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="name" property="name"/>
+        <result column="gender" property="gender"/>
+        <result column="phone" property="phone"/>
+        <result column="status" property="status"/>
+        <result column="title_id" property="titleId"/>
+        <result column="department_id" property="departmentId"/>
+        <result column="custom_department" property="customDepartment"/>
+        <result column="hospital_id" property="hospitalId"/>
+        <result column="hospital_name" property="hospitalName"/>
+        <result column="introduction" property="introduction"/>
+        <result column="expertise" property="expertise"/>
+        <result column="notice" property="notice"/>
+        <result column="consultation_baymax" property="consultationBaymax"/>
+        <result column="consultation_time" property="consultationTime"/>
+        <result column="outpatien_on" property="outpatienOn"/>
+        <result column="account_status" property="accountStatus"/>
+        <result column="head_url" property="headUrl"/>
+        <result column="city_id" property="cityId"/>
+        <result column="recomm_code" property="recommCode"/>
+        <result column="old_id" property="oldId"/>
+        <result column="old_user_id" property="oldUserId"/>
+        <result column="old_parent_id" property="oldParentId"/>
+        <result column="type" property="type"/>
+        <result column="partner_id" property="partnerId"/>
+        <result column="seal_image_origin" property="sealImageOrigin"/>
+        <result column="seal_image" property="sealImage"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="label_type" property="labelType"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="submit_audit_time" property="submitAuditTime"/>
+        <result column="id_no" property="idNo"/>
+        <result column="cert_no" property="certNo"/>
+        <result column="record_status" property="recordStatus"/>
+        <result column="is_public" property="isPublic"/>
+        <result column="authorize_status" property="authorizeStatus"/>
+        <result column="prac_type" property="pracType"/>
+        <result column="uc_user_id" property="ucUserId"/>
+        <result column="encrypt_mobile" property="encryptMobile"/>
+        <result column="register_flag" property="registerFlag"/>
+        <result column="register_limit" property="registerLimit"/>
+        <result column="is_cancel" property="isCancel"/>
+        <result column="nation_medical_code" property="nationMedicalCode"/>
+        <result column="notice_changed_time" property="noticeChangedTime"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, `name`, gender, phone, status, title_id, department_id, custom_department, hospital_id, hospital_name, introduction, expertise, notice, consultation_baymax, consultation_time, outpatien_on, account_status, head_url, city_id, recomm_code, old_id, old_user_id, old_parent_id, type, partner_id, seal_image_origin, seal_image, created_at, changed_at, label_type, created_by, changed_by, submit_audit_time, id_no, cert_no, record_status, is_public, authorize_status, prac_type, uc_user_id, encrypt_mobile, register_flag, register_limit, is_cancel,nation_medical_code, notice_changed_time, career_type ,qr_code,common_config_item
+    </sql>
+    <select id="selectByUcUserId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from doctor
+        where uc_user_id = #{ucUserId}
+        limit 1
+    </select>
+    <select id="selectByUcUserIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from doctor
+        where uc_user_id in
+        <foreach collection="ucUserIdList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from doctor
+        where id in
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getList" resultType="com.drstrong.health.user.controller.dataInitialization.DoctorDTO">
+        select
+        id, phone
+        from doctor
+        where encrypt_mobile = ''
+        limit 20000
+    </select>
+    <select id="selectUcUserIDsByIds" resultType="java.lang.Long">
+        select
+        uc_user_id
+        from doctor
+        where id in
+        <foreach collection="doctorIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectDoctorIdByIdCard"
+            resultType="com.drstrong.health.user.dto.response.DoctorIdCardResponse">
+        select d.uc_user_id as ucDoctorId, dl.number as idCard
+        from doctor d
+        left join dr_licence dl on d.id = dl.doctor_id
+        where dl.number in
+        <foreach collection="idCardList" item="idCard" open="(" separator="," close=")">
+        #{idCard}
+        </foreach>
+    </select>
+    <select id="selectDoctorSimpleUserInfoByUcUserId"
+            resultType="com.drstrong.health.user.dto.response.DoctorSimpleUserInfoResponse">
+        select d.id as doctorId, d.uc_user_id as ucDoctorId, dl.number as idCard, d.name as name, d.head_url as headUrl
+        from doctor d
+        left join dr_licence dl on d.id = dl.doctor_id
+        where d.uc_user_id in
+        <foreach collection="ucUserIdList" item="ucUserId" open="(" separator="," close=")">
+            #{ucUserId}
+        </foreach>
+        and dl.type= 4
+    </select>
+    <select id="getBankCardInfo" resultType="com.drstrong.health.user.dto.BankCardInfoDTO">
+        SELECT
+            d.NAME AS doctorName,
+            dl.number AS doctorIdCard,
+            bc.NAME AS NAME,
+            bc.bank_card_num AS bankCardNum,
+            bc.branch AS branch,
+            bc.bank_name AS bankName,
+            bc.card_type AS cardType
+        FROM
+            doctor d
+            LEFT JOIN bank_card bc ON d.id = bc.user_id and bc.user_type = 1
+            LEFT JOIN dr_licence dl ON d.id = dl.doctor_id AND dl.type = 4
+        where d.id = #{doctorId}
+        limit 1;
+    </select>
+
+    <update id="resetUcUserData">
+        update doctor set uc_user_id = 0
+    </update>
+
+    <update id="updateUcUserIdByUcUser">
+        UPDATE doctor d
+        SET uc_user_id = IFNULL((SELECT uc_user_id FROM dr_login dl WHERE dl.id = d.user_id), 0)
+        WHERE uc_user_id = 0;
+    </update>
+
+    <select id="selectCMSDoctorSimpleUserInfoByUcUserIds"
+            resultType="com.drstrong.health.user.dto.response.activity.ActivityCMSDoctorResponse">
+        select
+            id as id,
+            uc_user_id as ucUserId,
+            name as name,
+            hospital_id as hospitalId,
+            hospital_name as hospitalName,
+            phone as phone,
+            record_status as status
+        from doctor
+        where uc_user_id in
+        <foreach collection="ucUserIdList" item="ucUserId" open="(" separator="," close=")">
+            #{ucUserId}
+        </foreach>
+    </select>
+
+    <select id="selectBatchByCursor" resultMap="BaseResultMap">
+        SELECT id, name,changed_at
+        FROM doctor
+        WHERE id &gt; #{lastId}
+        AND (first_name_pinyin IS NULL OR first_name_pinyin = ''
+            OR full_name_pinyin IS NULL OR full_name_pinyin = '')
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="batchUpdatePinyin">
+        <foreach collection="doctors" item="doc" separator=";">
+            UPDATE doctor
+            SET first_name_pinyin = #{doc.firstNamePinyin},
+            full_name_pinyin = #{doc.fullNamePinyin},
+            changed_at = #{doc.changedAt}
+            WHERE id = #{doc.id}
+        </foreach>
+    </update>
+
+    <select id="queryDoctorByContent"
+            resultType="com.drstrong.health.user.dto.response.activity.ActivityCMSDoctorResponse">
+        select
+        id,
+        uc_user_id,
+        name,
+        head_url
+        from doctor
+        where type = 0
+        and (
+            name like concat('%',#{content},'%')
+            or first_name_pinyin like concat('%',#{content},'%')
+            or id like concat('%',#{content},'%')
+        )
+
+    </select>
+</mapper>

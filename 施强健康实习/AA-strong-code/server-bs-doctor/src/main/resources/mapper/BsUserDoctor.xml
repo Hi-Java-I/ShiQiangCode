@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.BsUserDoctorMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.doctor.domain.BsUserDoctor">
+        <id column="id" property="id"/>
+        <result column="business_id" property="business_id"/>
+        <result column="doctor_id" property="doctor_id"/>
+        <result column="ud_status" property="ud_status"/>
+        <result column="created_at" property="created_at"/>
+        <result column="created_by" property="created_by"/>
+        <result column="changed_at" property="changed_at"/>
+        <result column="changed_by" property="changed_by"/>
+    </resultMap>
+
+    <select id="getMyDoctorIds" resultType="java.lang.Long">
+        select doctor_id from bs_user_doctor where business_id = #{businessId} and ud_status = 0
+    </select>
+
+    <select id="getByDoctorId" resultMap="BaseResultMap">
+        select * from bs_user_doctor where doctor_id = #{doctorId} and ud_status = 0
+    </select>
+    <select id="getUcAssistantIdByDoctorId" resultType="java.lang.Long">
+        select bui.uc_user_id from bs_user_doctor bud
+        join bs_user_info bui on bud.business_id = bui.id
+        where bud.doctor_id = #{doctorId} and bud.ud_status = 0
+    </select>
+
+    <select id="getDoctorBindBdByDoctorId" resultType="com.naiterui.ehp.bs.doctor.vo.InnerBindBdInfoVO">
+        select
+            bui.uc_user_id as bdUcUserId,
+            bui.user_name as bdName,
+            bui.id as bdId
+        from bs_user_doctor bud
+        join bs_user_info bui on bud.business_id = bui.id
+        where bud.doctor_id = #{doctorId}
+        and bud.ud_status = 0
+    </select>
+
+    <select id="getDoctorBindBdByDoctorIds" resultType="com.naiterui.ehp.bs.doctor.vo.InnerBindBdInfoVO">
+        select
+               d.id as doctorId,
+               d.uc_user_id as ucDoctorId,
+               bui.id as bdId,
+               bui.uc_user_id as bdUcUserId
+        from doctor d
+        join bs_user_doctor bud on d.id = bud.doctor_id
+        join bs_user_info bui on bud.business_id = bui.id
+        where d.id in
+        <foreach collection="doctorIds" item="doctorId" separator="," open="(" close=")">
+            #{doctorId}
+        </foreach>
+        and bud.ud_status = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.ehp.PProductMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.ehp.entity.PProduct">
+        <id column="id" property="id" />
+        <result column="number" property="number" />
+        <result column="type" property="type" />
+        <result column="name" property="name" />
+        <result column="pinyin" property="pinyin" />
+        <result column="common_name" property="commonName" />
+        <result column="brand_name" property="brandName" />
+        <result column="classification_id" property="classificationId" />
+        <result column="relation_sku" property="relationSku" />
+        <result column="data_integrity" property="dataIntegrity" />
+        <result column="nmpa_type" property="nmpaType" />
+        <result column="approval_number" property="approvalNumber" />
+        <result column="production_enterprise" property="productionEnterprise" />
+        <result column="valid" property="valid" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, number, type, name, pinyin, common_name, brand_name, classification_id, relation_sku, data_integrity, nmpa_type, approval_number, production_enterprise, valid, created_at, created_by, changed_by, changed_at, version
+    </sql>
+
+</mapper>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.activity.mapper.ActivityTemplateRelationMapper">
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.activity.ActivityTemplateRelation">
+          <id column="id" property="id" />
+          <result column="activity_template_id" property="activityTemplateId" />
+          <result column="activity_type" property="activityType" />
+          <result column="relation_id" property="relationId" />
+          <result column="created_at" property="createdAt" />
+          <result column="created_by" property="createdBy" />
+          <result column="changed_at" property="changedAt" />
+          <result column="changed_by" property="changedBy" />
+    </resultMap>
+    <sql id="BaseColumn">
+      id, activity_template_id, activity_type, relation_id, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="getConflictRelationIds" resultType="java.lang.Long">
+        SELECT
+            atr.relation_id
+        FROM
+            activity_template_relation atr
+        JOIN activity_template a ON a.id = atr.activity_template_id
+        WHERE
+            (( a.begin_time <![CDATA[>=]]> #{beginTime} AND a.begin_time <![CDATA[<=]]> #{endTime} )
+        OR ( a.begin_time <![CDATA[<=]]> #{beginTime} AND a.end_time <![CDATA[>=]]> #{endTime} )
+        OR ( a.end_time <![CDATA[>=]]> #{beginTime} AND a.end_time <![CDATA[<=]]> #{endTime} ))
+        AND a.template_status = 0
+        AND atr.relation_type= #{relationType}
+        AND atr.relation_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND NOW() NOT BETWEEN a.begin_time AND a.end_time
+        <if test="id != null">
+            AND atr.activity_template_id != #{id}
+        </if>
+    </select>
+
+    <select id="getUnderwayActivityReleationIds" resultType="java.lang.Long">
+        SELECT
+            atr.relation_id
+        FROM
+            activity_template_relation atr
+            JOIN activity_template a ON a.id = atr.activity_template_id
+        <where>
+            <if test="id != null">
+                AND atr.activity_template_id != #{id}
+            </if>
+            AND NOW() BETWEEN a.begin_time AND a.end_time AND atr.relation_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getUnderwayActivity" resultType="java.lang.Long">
+        SELECT DISTINCT
+            atr.relation_id
+        FROM
+            activity_template_relation atr
+        JOIN activity_template a ON a.id = atr.activity_template_id
+        <where>
+            <if test="id != null">
+                AND atr.activity_template_id != #{id}
+            </if>
+            AND
+                (( a.begin_time <![CDATA[>=]]> #{beginTime} AND a.begin_time <![CDATA[<=]]> #{endTime}) OR
+                ( a.begin_time <![CDATA[<=]]> #{beginTime} AND a.end_time <![CDATA[>=]]> #{endTime} ) OR
+                ( a.end_time <![CDATA[>=]]> #{beginTime} AND a.end_time <![CDATA[<=]]> #{endTime}))
+            AND NOW() <![CDATA[<]]> a.end_time
+            AND a.template_status = 0
+            AND atr.relation_type= #{relationType}
+            AND atr.relation_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getActivityTemplateId" resultType="java.lang.Long">
+        SELECT
+            a.id
+        FROM
+            activity_template_relation atr
+        JOIN
+            activity_template a ON a.id = atr.activity_template_id
+        <where>
+            NOW() BETWEEN a.begin_time AND a.end_time AND atr.relation_id = #{prescriptionId}
+        </where>
+    </select>
+
+</mapper>

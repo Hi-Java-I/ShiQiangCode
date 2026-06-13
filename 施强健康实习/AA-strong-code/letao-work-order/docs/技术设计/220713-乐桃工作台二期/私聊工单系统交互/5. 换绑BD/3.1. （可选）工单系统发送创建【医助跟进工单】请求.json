@@ -1,0 +1,7 @@
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}

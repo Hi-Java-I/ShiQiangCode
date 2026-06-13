@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<attchment>
+	<att id="0" name="user.head" uri="/r/head/{communityId}/"/>
+	<att id="1" name="user.reservation_file" uri="/reservation/{reservationId}/"/>
+	<att id="2" name="user.insurance" uri="/insurance/"/>
+</attchment>

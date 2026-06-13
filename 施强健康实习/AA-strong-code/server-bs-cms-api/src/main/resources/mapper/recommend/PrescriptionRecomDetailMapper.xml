@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.PrescriptionRecomDetailMapper">
+
+    <insert id="insertBatch">
+        insert into
+        prescription_recom_detail(recom_type,agency_id,prescription_recom_id,medicine_id,medicine_code,medicine_name,medicine_num,medicine_cycle,
+        medicine_cycle_unit,medicine_grams,created_at,created_by,changed_at,changed_by,version,invalid, usages_json)
+        values
+        <foreach collection="list" item="t" open="" close="" separator=",">
+            (#{t.recomType},#{t.agencyId},#{t.prescriptionRecomId},#{t.medicineId},#{t.medicineCode},#{t.medicineName},#{t.medicineNum},#{t.medicineCycle},
+            #{t.medicineCycleUnit},#{t.medicineGrams},#{t.createdAt},#{t.createdBy},#{t.changedAt},#{t.changedBy},0,0, #{t.usagesJson})
+        </foreach>
+
+    </insert>
+    <delete id="deleteByRecomIds">
+        delete from prescription_recom_detail where prescription_recom_id in
+        <foreach collection="recomIds" separator="," open="(" close=")" item="recomId">
+            #{recomId}
+        </foreach>
+    </delete>
+    <delete id="deleteByPrescriptionRecomId">
+        delete from prescription_recom_detail where prescription_recom_id = #{prescriptionRecomId}
+    </delete>
+    <delete id="logicDeleteByPrescriptionRecomId">
+        update prescription_recom_detail set delete_flag = 1 ,changed_at = #{changedAt}, changed_by = #{changedBy} where prescription_recom_id = #{prescriptionRecomId}
+    </delete>
+    <delete id="deleteByMedicineId">
+        delete from prescription_recom_detail where medicine_id = #{medicineId}
+    </delete>
+    <select id="selectByRecomIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDetail">
+        select
+        a.*
+        from prescription_recom_detail a
+        where a.prescription_recom_id in
+        <foreach collection="recomIds" separator="," open="(" close=")" item="recomId">
+            #{recomId}
+        </foreach>
+        and a.delete_flag = 0
+    </select>
+    <select id="selectByRecomId"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDetail">
+        select
+            a.id,
+            a.effective,
+            a.medicine_id,
+            a.medicine_code,
+            a.medicine_name,
+            a.medicine_num,
+            a.medicine_cycle,
+            a.medicine_cycle_unit,
+            a.medicine_grams,
+            a.usages_json,
+            a.effective
+        from prescription_recom_detail a
+        where a.prescription_recom_id = #{recomId}
+        and a.delete_flag = 0
+    </select>
+    <select id="selectCountByRecomIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.RecomNum">
+        select
+        prescription_recom_id recomId,
+            count(1) num
+        from prescription_recom_detail
+        where prescription_recom_id in
+        <foreach collection="recomIds" separator="," open="(" close=")" item="recomId">
+            #{recomId}
+        </foreach>
+        and delete_flag = 0
+        group by prescription_recom_id
+    </select>
+    <select id="selectRecomIdByMedicineId" resultType="java.lang.Long">
+        select prescription_recom_id from prescription_recom_detail where recom_type = 1 and medicine_id = #{medicineId} and delete_flag = 0
+    </select>
+    <select id="selectAll"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecomDetail">
+        select * from prescription_recom_detail where delete_flag = 0
+    </select>
+    <select id="selectMedicineIdByEffective" resultType="java.lang.Long">
+        SELECT distinct a.prescription_recom_id FROM ehp.prescription_recom_detail a WHERE  a.effective = 0 AND recom_type=2 and delete_flag = 0
+    </select>
+    <select id="queryRecommendPrescriptionRelationPrescription"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionBusinessRelation">
+        SELECT
+        br.*
+        FROM
+        prescription p
+        JOIN chinese_prescription_info pi ON pi.prescription_sn = p.prescription_sn
+        JOIN prescription_business_relation br ON p.prescription_sn = br.relation_business_code
+        JOIN prescription_recom pr ON pr.prescription_sn = br.business_code and pr.del_flag = 0
+        AND br.business_type = 4
+        AND br.relation_business_type = 1
+        AND br.del_flag = 0
+        <where>
+            br.business_code = #{prescription_sn}
+        </where>
+    </select>
+
+    <update id="updateStatus">
+        update prescription_recom_detail set invalid = #{status} where prescription_recom_id = #{id} and delete_flag = 0
+    </update>
+
+    <update id="updateMedicineIdByMedicineId">
+        update prescription_recom_detail
+        set medicine_id = #{medicineId},
+            medicine_code = #{medicineCode},
+            medicine_name = #{medicineName},
+            medicine_num = #{medicineNum},
+            medicine_cycle = #{medicineCycle},
+            medicine_cycle_unit = #{medicineCycleUnit}
+        where medicine_id = #{originalMedicineId}
+        and delete_flag = 0
+    </update>
+    <update id="updateEffectiveByMedicineIdAndAgencyId">
+        UPDATE ehp.prescription_recom_detail SET effective = #{effective}
+        WHERE
+        (medicine_id, agency_id) IN
+        <foreach item="item" collection="request" open="(" separator="," close=")">
+            (#{item.oldMedicineId},#{item.agencyId})
+        </foreach>
+        and delete_flag = 0
+    </update>
+    <insert id="updateEffective">
+        update prescription_recom_detail set effective = #{effective} where id = #{id} and delete_flag = 0
+    </insert>
+
+
+</mapper>

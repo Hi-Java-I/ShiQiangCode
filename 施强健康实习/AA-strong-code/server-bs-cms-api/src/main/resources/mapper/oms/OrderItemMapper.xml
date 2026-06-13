@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.OrderItemMapper">
+    <select id="getByOrderId" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderItemVO">
+        select t.*,  ROUND(t.quantity* t.sale_price / 100,2) saleCount, ps.number sku_number,ps.packing_spec specification
+        from e_order_item t
+                 left join p_sku ps on t.sku_id = ps.id
+        where t.order_id = #{orderId}
+    </select>
+    <select id="getRecomIds" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderItemVO">
+        select id productId,serial_number recomNumber from dr_health_prescription
+        where send_state = 1 and id in
+        <trim prefix="(" suffix=")">
+            <foreach collection="ids" index="index" item="id" separator=",">
+                #{id}
+            </foreach>
+        </trim>
+
+    </select>
+</mapper>

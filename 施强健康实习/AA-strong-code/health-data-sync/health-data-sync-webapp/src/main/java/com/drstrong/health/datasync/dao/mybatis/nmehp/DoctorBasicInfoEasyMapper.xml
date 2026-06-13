@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.nmehp.DoctorBasicInfoEasyMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.nmehp.entity.DoctorBasicInfoEasy">
+        <id column="id" property="id" />
+        <result column="doc_dept_code" property="docDeptCode" />
+        <result column="doc_dept_name" property="docDeptName" />
+        <result column="doc_name" property="docName" />
+        <result column="in_doc_code" property="inDocCode" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="created_at" property="createdAt" />
+        <result column="updated_at" property="updatedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="update_by" property="updateBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, doc_dept_code, doc_dept_name, doc_name, in_doc_code, doctor_id, created_at, updated_at, created_by, update_by
+    </sql>
+
+</mapper>

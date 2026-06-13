@@ -1,0 +1,22 @@
+#server:
+#  port: 10030
+#
+#spring:
+#  profiles:
+#    active: test
+#    include: apollo
+#  application:
+#    name: health-file
+
+app:
+  id: health-file
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.health-file-common,hhjk.health-file-nacos,hhjk.arthas
+    eagerLoad:
+      enabled: true
+
+sleuth-plugin:
+  enabled: false

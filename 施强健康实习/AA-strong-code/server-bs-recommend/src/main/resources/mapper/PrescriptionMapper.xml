@@ -1,0 +1,958 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionEntity">
+        <id column="id" property="id"/>
+        <result column="prescription_sn" property="prescriptionSn"/>
+        <result column="prescription_name" property="prescriptionName"/>
+        <result column="prescription_number" property="prescriptionNumber"/>
+        <result column="agency_id" property="agencyId"/>
+        <result column="prescription_type" property="prescriptionType"/>
+        <result column="prescription_business_type" property="prescriptionBusinessType"/>
+        <result column="usage_dosage" property="usageDosage"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="source_uc_id" property="sourceUcId"/>
+        <result column="efficient_status" property="efficientStatus"/>
+        <result column="frequency" property="frequency"/>
+        <result column="use_state" property="useState"/>
+        <result column="first_use" property="firstUse"/>
+        <result column="first_use_time" property="firstUseTime"/>
+        <result column="last_use_time" property="lastUseTime"/>
+        <result column="suggest_weight" property="suggestWeight"/>
+        <result column="zb_product_code" property="zbProductCode"/>
+        <result column="sku_show_state" property="skuShowState"/>
+        <result column="version" property="version"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="front_category_info" property="frontCategoryInfo"
+                typeHandler="com.drstrong.health.product.handler.mybatis.LongListTypeHandler"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, prescription_sn, prescription_number, prescription_name, agency_id, prescription_type, prescription_business_type, zb_product_code, usage_dosage, source_type, source_uc_id, efficient_status, frequency, use_state, first_use, first_use_time, last_use_time, suggest_weight, sku_show_state, version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+    <update id="associationById">
+        update prescription set associated_business_id = #{associationId} where id = #{prescriptionId}
+    </update>
+
+    <sql id="queryByParam">
+        SELECT
+        DISTINCT
+        p.id id,
+        p.prescription_sn prescriptionSn,
+        p.prescription_number prescriptionNumber,
+        p.prescription_name prescriptionName,
+        p.agency_id agencyId,
+        p.prescription_type prescriptionType,
+        p.prescription_business_type prescriptionBusinessType,
+        p.usage_dosage usageDosage,
+        p.source_type sourceType,
+        p.source_uc_id sourceUcId,
+        p.suggest_weight suggestWeight,
+        p.efficient_status efficientStatus,
+        p.frequency frequency,
+        p.use_state useState,
+        p.first_use firstUse,
+        p.associated_business_id associatedBusinessId,
+        p.zb_product_code zbProductCode,
+        p.created_at createAt,
+        p.self_recommend_doctor_info selfRecommendDoctorIds,
+        CASE WHEN EXISTS (SELECT 1 FROM prescription_business_relation br
+        WHERE br.business_code = p.prescription_sn AND br.relation_business_type IN (4, 5, 6, 7) AND br.del_flag = 0
+        ) THEN 1 ELSE 0 END AS relationUnionDrug
+        FROM prescription p
+        JOIN chinese_prescription_info cp on p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.del_flag = 0
+            <if test="request.id != null">
+                AND p.id = #{request.id}
+            </if>
+            <if test="request.prescriptionSn != null and request.prescriptionSn != ''">
+                AND p.prescription_sn  LIKE CONCAT('%',#{request.prescriptionSn},'%')
+            </if>
+            <if test="request.prescriptionNumber != null and request.prescriptionNumber != ''">
+                AND p.prescription_number = #{request.prescriptionNumber}
+            </if>
+            <if test="request.prescriptionType != null">
+                AND p.prescription_type = #{request.prescriptionType}
+            </if>
+            <if test="request.prescriptionBusinessType != null">
+                AND p.prescription_business_type = #{request.prescriptionBusinessType}
+            </if>
+            <if test="request.prescriptionName != '' and request.prescriptionName !=null">
+                AND p.prescription_name LIKE CONCAT('%',#{request.prescriptionName},'%')
+            </if>
+            <if test="request.sourceType != null">
+                AND p.source_type = #{request.sourceType}
+            </if>
+            <if test="request.agencyId != null">
+                AND p.agency_id = #{request.agencyId}
+            </if>
+            <if test="request.efficientStatus != null">
+                AND p.efficient_status = #{request.efficientStatus}
+            </if>
+            <if test="request.useState != null">
+                AND p.use_state = #{request.useState}
+            </if>
+            <if test="request.diagnosisName != '' and request.diagnosisName !=null">
+                AND pd.diagnosis_name LIKE CONCAT('%',#{request.diagnosisName},'%')
+            </if>
+            <if test="request.zbProductCode != '' and request.zbProductCode !=null">
+                AND p.zb_product_code = #{request.zbProductCode}
+            </if>
+            <if test="request.prescriptionSnList != null">
+                and p.prescription_sn  in
+                <foreach collection="request.prescriptionSnList" open="(" separator="," close=")" item="sn">
+                    #{sn}
+                </foreach>
+            </if>
+            <if test="request.relationUnionDrug != null">
+                <if test="request.relationUnionDrug == 1">
+                    AND EXISTS (
+                    SELECT 1 FROM prescription_union_use_drug br
+                    WHERE br.business_code = p.prescription_sn AND br.business_type = 1 AND br.del_flag = 0
+                    )
+                </if>
+                <if test="request.relationUnionDrug == 0">
+                    AND NOT EXISTS (
+                    SELECT 1 FROM prescription_union_use_drug br
+                    WHERE br.business_code = p.prescription_sn AND br.business_type = 1 AND br.del_flag = 0
+                    )
+                </if>
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </sql>
+
+    <select id="queryPage" resultMap="prescriptionVOResultMap">
+        <include refid="queryByParam"></include>
+    </select>
+
+    <select id="queryList" resultMap="prescriptionVOResultMap">
+        <include refid="queryByParam"></include>
+    </select>
+
+    <resultMap id="queryPagePrescriptionVOMap" type="com.drstrong.health.common.vo.prescription.QueryPagePrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="frequency" column="frequency"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="createTime" column="createTime"/>
+        <result property="price" column="price"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="usageDosage" column="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="selfRecommendDoctorUcId" column="selfRecommendDoctorUcId" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <select id="queryPrescription" resultMap="queryPagePrescriptionVOMap">
+        select
+        p.id as id,
+        p.prescription_sn as prescriptionSn,
+        p.prescription_name as prescriptionName,
+        p.source_type as sourceType,
+        p.source_uc_id as sourceUcId,
+        p.suggest_weight as suggestWeight,
+        p.frequency as frequency,
+        p.usage_dosage as usageDosage,
+        p.self_recommend_doctor_info as selfRecommendDoctorUcId,
+        p.created_at as createTime,
+        cpi.base_frequency_num as baseFrequencyNum,
+        cpi.efficacy as efficacy,
+        cpi.dosage_type as dosageType,
+        cpi.doctor_use_num as doctorUseNum,
+        cpi.price as price
+        FROM prescription p
+        JOIN chinese_prescription_info cpi on p.prescription_sn = cpi.prescription_sn AND cpi.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        where p.del_flag = 0
+        AND p.use_state = 1
+        AND p.efficient_status = 1
+        <if test="req.key != '' and req.key !=null">
+            AND (
+            p.prescription_name LIKE CONCAT('%',#{req.key},'%') OR
+            p.prescription_number LIKE CONCAT('%',#{req.key},'%') OR
+            cpi.efficacy LIKE CONCAT('%',#{req.key},'%') OR
+            pd.diagnosis_name LIKE CONCAT('%',#{req.key},'%')
+            )
+        </if>
+        AND (
+            p.source_type = 1
+            OR (p.source_type = 3 AND (p.source_uc_id = #{req.ucDoctorId} or #{req.ucDoctorId} MEMBER OF (p.self_recommend_doctor_info)))
+            <if test="req.cooperationXdfSnWhitelist != null and !req.cooperationXdfSnWhitelist.isEmpty()">
+                OR (p.source_type = 3 AND (p.prescription_sn in
+                    <foreach open="(" separator="," close=")" item="prescriptionSn"  collection="req.cooperationXdfSnWhitelist">
+                        #{prescriptionSn}
+                    </foreach>
+                ))
+            </if>
+        )
+        AND p.agency_id = #{req.agencyId}
+        <if test="req.categoryId != '' and req.categoryId !=null">
+            AND #{req.categoryId} MEMBER OF (p.front_category_info)
+        </if>
+        GROUP BY p.id
+    </select>
+
+    <select id="queryPrescriptionV2" resultMap="queryPagePrescriptionVOMap">
+        select
+        p.id as id,
+        p.prescription_sn as prescriptionSn,
+        p.prescription_name as prescriptionName,
+        p.source_type as sourceType,
+        p.source_uc_id as sourceUcId,
+        p.suggest_weight as suggestWeight,
+        p.frequency as frequency,
+        p.usage_dosage as usageDosage,
+        p.self_recommend_doctor_info as selfRecommendDoctorUcId,
+        p.created_at as createTime,
+        cpi.base_frequency_num as baseFrequencyNum,
+        cpi.efficacy as efficacy,
+        cpi.dosage_type as dosageType,
+        cpi.doctor_use_num as doctorUseNum,
+        cpi.price as price
+        FROM prescription p
+        JOIN chinese_prescription_info cpi on p.prescription_sn = cpi.prescription_sn
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        where p.del_flag = 0
+        AND p.use_state = 1
+        AND p.efficient_status = 1
+        <if test="req.key != '' and req.key !=null">
+            AND (
+            p.prescription_name LIKE CONCAT('%',#{req.key},'%') OR
+            p.prescription_number LIKE CONCAT('%',#{req.key},'%') OR
+            cpi.efficacy LIKE CONCAT('%',#{req.key},'%') OR
+            pd.diagnosis_name LIKE CONCAT('%',#{req.key},'%')
+            )
+        </if>
+        AND (
+            p.source_type = 1
+            OR (p.source_type = 3 AND (p.source_uc_id = #{req.ucDoctorId} or #{req.ucDoctorId} MEMBER OF (p.self_recommend_doctor_info)))
+            <if test="req.cooperationXdfSnWhitelist != null and !req.cooperationXdfSnWhitelist.isEmpty()">
+                OR (p.source_type = 3 AND (p.prescription_sn in
+                <foreach open="(" separator="," close=")" item="prescriptionSn"  collection="req.cooperationXdfSnWhitelist">
+                    #{prescriptionSn}
+                </foreach>
+                ))
+            </if>
+        )
+        AND p.agency_id = #{req.agencyId}
+        <if test="req.categoryId != '' and req.categoryId !=null">
+            AND #{req.categoryId} MEMBER OF (p.front_category_info)
+        </if>
+        GROUP BY p.id
+        ORDER BY p.suggest_weight DESC, p.last_use_time DESC;
+    </select>
+
+
+    <select id="queryProtocolPrescriptionList" resultMap="prescriptionSimpleVOResultMap">
+        SELECT
+            p.id id,
+            p.prescription_sn prescriptionSn,
+            p.prescription_number prescriptionNumber,
+            p.prescription_name prescriptionName,
+            p.agency_id agencyId,
+            p.prescription_type prescriptionType,
+            p.prescription_business_type prescriptionBusinessType,
+            p.source_type sourceType,
+            p.source_uc_id sourceUcId,
+            p.efficient_status efficientStatus,
+            p.usage_dosage usageDosage,
+            p.use_state useState,
+            p.suggest_weight suggestWeight,
+            p.frequency frequency,
+            p.first_use firstUse,
+            p.first_use_time firstUseTime,
+            cp.base_frequency_num baseFrequencyNum,
+            cp.efficacy efficacy,
+            cp.dosage_type dosageType,
+            cp.doctor_use_num doctorUseNum,
+            cp.price price,
+            p.self_recommend_doctor_info as selfRecommendDoctorUcId
+        FROM prescription p
+        JOIN chinese_prescription_info cp on p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.del_flag = 0
+            AND p.use_state = 1
+            AND p.efficient_status = 1
+            <if test="request.queryType ==2">
+                AND (
+                p.source_type = 1
+                OR (p.source_type = 3 AND (p.source_uc_id = #{request.sourceUcId} or #{request.sourceUcId} MEMBER OF
+                (p.self_recommend_doctor_info)))
+                )
+            </if>
+            <if test="request.prescriptionType != null">
+                AND p.prescription_type = #{request.prescriptionType}
+            </if>
+            <if test="request.prescriptionBusinessType != null">
+                AND p.prescription_business_type = #{request.prescriptionBusinessType}
+            </if>
+            <if test="request.agencyId != null">
+                AND p.agency_id = #{request.agencyId}
+            </if>
+            <if test="request.combinationContent != '' and request.combinationContent !=null">
+                AND (
+                    p.prescription_name LIKE CONCAT('%',#{request.combinationContent},'%') OR
+                    p.prescription_number LIKE CONCAT('%',#{request.combinationContent},'%') OR
+                    cp.efficacy LIKE CONCAT('%',#{request.combinationContent},'%') OR
+                    pd.diagnosis_name LIKE CONCAT('%',#{request.combinationContent},'%')
+                )
+            </if>
+            <if test="request.diagnoses != null">
+                AND(
+                <foreach collection="request.diagnoses" open="(" separator="OR" close=")" item="diagnosis">
+                    pd.diagnosis_type = #{diagnosis.diagnosisType} AND pd.diagnosis_id = #{diagnosis.diagnosisId}
+                </foreach>
+                )
+            </if>
+            <if test="request.ucDoctorIdList != null and request.queryWithinPermissions">
+                and p.source_type = 3 and p.source_uc_id in
+                <foreach collection="request.ucDoctorIdList" open="(" separator="," close=")" item="ucDoctorId">
+                    #{ucDoctorId}
+                </foreach>
+            </if>
+        </where>
+        GROUP BY p.prescription_sn
+        ORDER BY
+        <if test="request.sourceUcId != null">
+            CASE WHEN  p.source_type = 3 and p.source_uc_id = #{request.sourceUcId} THEN 0
+            WHEN  p.source_type = 3 and (
+            JSON_VALID(p.self_recommend_doctor_info)
+            AND JSON_CONTAINS(p.self_recommend_doctor_info, CAST(#{request.sourceUcId} AS JSON))
+            ) THEN 1
+            ELSE 2 END,
+        </if>
+        <if test="request.diagnoses != null">
+            FIELD(pd.diagnosis_id,
+            <foreach collection="request.diagnoses" item="diagnosis" open="" separator="," close="),">
+                #{diagnosis.diagnosisId}
+            </foreach>
+        </if>
+        p.suggest_weight DESC
+    </select>
+
+    <resultMap id="queryRecommendProtocolPrescriptionResultMap" type="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="name" column="name"/>
+        <result property="frequency" column="frequency"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="prescriptionType" column="prescriptionType"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="firstUseTime" column="firstUseTime"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="recomReason" column="recomReason"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="price" column="price"/>
+        <result property="usageDosage" column="usageDosage"/>
+        <result property="selfRecommendDoctorUcId" column="selfRecommendDoctorUcId" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <resultMap id="protocolPrescriptionMap" type="com.drstrong.health.common.dto.prescription.ProtocolPrescriptionDTO">
+        <result property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="baseFrequencyNum" column="baseFrequencyNum"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="usageDosage" column="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="selfRecommendDoctorInfoIds" column="selfRecommendDoctorInfoIds" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="recomReason" column="recomReason"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="price" column="price"/>
+    </resultMap>
+
+    <select id="recommendedList" resultMap="protocolPrescriptionMap">
+        SELECT
+        distinct p.id as id,
+        p.prescription_sn as prescriptionSn,
+        p.prescription_name as prescriptionName,
+        p.source_type as sourceType,
+        p.frequency as baseFrequencyNum,
+        p.suggest_weight as suggestWeight,
+        p.source_uc_id as sourceUcId ,
+        p.usage_dosage as usageDosage,
+        p.self_recommend_doctor_info as selfRecommendDoctorInfoIds,
+        cpi.recom_reason as recomReason,
+        cpi.efficacy as efficacy,
+        cpi.price as price
+        FROM prescription p
+        JOIN chinese_prescription_info cpi ON cpi.prescription_sn = p.prescription_sn AND cpi.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd ON pd.prescription_sn = p.prescription_sn AND pd.del_flag = 0
+        WHERE p.prescription_type = 2
+        AND p.use_state = 1
+        AND p.prescription_business_type = 1
+        AND p.efficient_status = 1
+        AND p.del_flag = 0
+        <if test="request.ucDoctorId != null and request.prescriptionSnList == null">
+            AND ( p.source_type = 1 OR (p.source_type = 3 AND (p.source_uc_id = #{request.ucDoctorId} or
+            #{request.ucDoctorId} MEMBER OF (p.self_recommend_doctor_info))))
+        </if>
+        <if test="request.agencyId != null">
+            AND p.agency_id =#{request.agencyId}
+        </if>
+        <if test="request.diagnosisIdList != null and request.prescriptionSnList == null">
+            AND pd.diagnosis_id IN
+            <foreach collection="request.diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                #{diagnosisId}
+            </foreach>
+        </if>
+        <if test="request.prescriptionSnList != null and request.prescriptionSnList.size > 0 ">
+            AND p.prescription_sn IN
+            <foreach collection="request.prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                #{prescriptionSn}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="queryRecommendProtocolPrescription" resultMap="queryRecommendProtocolPrescriptionResultMap">
+        SELECT
+            DISTINCT
+            p.id id,
+            p.prescription_sn prescriptionSn,
+            p.prescription_name name,
+            p.frequency + cp.base_frequency_num frequency,
+            p.source_type sourceType,
+            p.source_uc_id sourceUcId,
+            p.prescription_type prescriptionType,
+            p.prescription_business_type prescriptionBusinessType,
+            p.first_use_time firstUseTime,
+            p.last_use_time as lastUseTime,
+            p.suggest_weight suggestWeight,
+            cp.recom_reason recomReason,
+            cp.efficacy efficacy,
+            cp.price price,
+            p.usage_dosage usageDosage,
+            p.self_recommend_doctor_info as selfRecommendDoctorUcId
+        FROM prescription p
+        JOIN chinese_prescription_info cp ON p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd ON p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.prescription_type = 2
+            AND p.use_state = 1
+            AND p.prescription_business_type = 1
+            AND p.efficient_status = 1
+            AND p.del_flag = 0
+            AND ( p.source_type = 1
+            OR (p.source_type = 3 AND (p.source_uc_id = #{ucDoctorId} OR #{ucDoctorId} MEMBER OF (p.self_recommend_doctor_info))))
+            <if test="diagnosisIdList != null">
+                AND pd.diagnosis_id IN
+                <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                    #{diagnosisId}
+                </foreach>
+            </if>
+            <if test="agencyIdList != null">
+                AND p.agency_id IN
+                <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                    #{agencyId}
+                </foreach>
+            </if>
+            ORDER BY
+            <if test="ucDoctorId != null">
+                CASE WHEN p.source_uc_id = #{ucDoctorId} THEN 0 ELSE 1 END,
+            </if>
+            <if test="diagnosisIdList != null">
+                FIELD(pd.diagnosis_id,
+                <foreach collection="diagnosisIdList" item="diagnosisId" open="" separator="," close="),">
+                    #{diagnosisId}
+                </foreach>
+            </if>
+            p.suggest_weight DESC
+        </where>
+    </select>
+
+    <select id="queryRecommendProtocolPrescriptionV3" resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.RecommendPrescriptionVO">
+        SELECT
+        p.id id,
+        GROUP_CONCAT(pd.diagnosis_id) AS diagnosisIds,
+        p.prescription_sn prescriptionSn,
+        p.prescription_name name,
+        p.frequency + cp.base_frequency_num frequency,
+        p.source_type sourceType,
+        p.source_uc_id sourceUcId,
+        p.prescription_type prescriptionType,
+        p.prescription_business_type prescriptionBusinessType,
+        p.first_use_time firstUseTime,
+        p.last_use_time as lastUseTime,
+        p.suggest_weight suggestWeight,
+        p.self_recommend_doctor_info as selfRecommendDoctorInfo,
+        cp.recom_reason recomReason,
+        cp.efficacy efficacy,
+        cp.price price,
+        p.usage_dosage usageDosage
+        FROM prescription p
+        JOIN chinese_prescription_info cp ON p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd ON p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.prescription_type = 2
+            AND p.use_state = 1
+            AND p.prescription_business_type = 1
+            AND p.efficient_status = 1
+            AND p.del_flag = 0
+            <if test="diagnosisIdList != null">
+                AND pd.diagnosis_id IN
+                <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                    #{diagnosisId}
+                </foreach>
+            </if>
+            <if test="agencyIdList != null">
+                AND p.agency_id IN
+                <foreach collection="agencyIdList" item="agencyId" open="(" separator="," close=")">
+                    #{agencyId}
+                </foreach>
+            </if>
+        </where>
+        group by p.id
+    </select>
+
+    <select id="queryPrescriptionCount" resultType="java.lang.Integer">
+        SELECT
+            count(distinct p.prescription_sn) num
+        FROM prescription p
+        JOIN chinese_prescription_info cp on p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.del_flag = 0
+            AND p.use_state = 1
+            AND p.efficient_status = 1
+            <if test="request.prescriptionType != null">
+                AND p.prescription_type = #{request.prescriptionType}
+            </if>
+            <if test="request.prescriptionBusinessType != null">
+                AND p.prescription_business_type = #{request.prescriptionBusinessType}
+            </if>
+            <if test="request.agencyId != null">
+                AND p.agency_id = #{request.agencyId}
+            </if>
+            <if test="request.diagnoses != null and request.diagnoses.size > 0">
+                AND
+                (
+                    <foreach collection="request.diagnoses" open="(" separator="OR" close=")" item="diagnosis">
+                        pd.diagnosis_type = #{diagnosis.diagnosisType} AND pd.diagnosis_id = #{diagnosis.diagnosisId}
+                    </foreach>
+                )
+            </if>
+        </where>
+    </select>
+    <select id="queryByAgreementRequest"
+            resultType="com.drstrong.health.common.response.prescription.AgreementPrescriptionResponse">
+        SELECT
+        r.id as businessId,
+        r.serial_number as prescriptionSn,
+        r.doctor_id as doctorId,
+        r.prescription_amount as prescriptionAmount,
+        r.posts_num as postsNum,
+        p.prescription_name as prescriptionName,
+        ir.instance_num as instanceNum,
+        r.dosage_type as dosageType,
+        p.zb_product_code as zbProductCode,
+        p.prescription_number as prescriptionCode
+        FROM dr_medication_recom r
+        JOIN prescription_instance_relation ir ON  ir.instance_id = r.id AND ir.instance_business_type = 1
+        join prescription p on ir.prescription_sn = p.prescription_sn
+        <where>
+            p.del_flag = 0
+            <if test="request.prescriptionNumber != null and request.prescriptionNumber != ''">
+                AND p.prescription_number = #{request.prescriptionNumber}
+            </if>
+            <if test="request.zbProductCode != null and request.zbProductCode != ''">
+                AND p.zb_product_code = #{request.zbProductCode}
+            </if>
+            <if test="request.prescriptionName != null and request.prescriptionName != ''">
+                AND p.prescription_name LIKE CONCAT('%',#{request.prescriptionName},'%')
+            </if>
+            <if test="request.prescriptionSnList != null and request.prescriptionSnList.size > 0">
+                AND r.serial_number IN
+                <foreach collection="request.prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                    #{prescriptionSn}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="queryFirstUsedPrescription"
+            resultType="com.drstrong.health.common.vo.prescription.PrescriptionVO">
+        SELECT p.id                         id,
+               p.prescription_sn            prescriptionSn,
+               p.prescription_number        prescriptionNumber,
+               p.prescription_name          prescriptionName,
+               p.agency_id                  agencyId,
+               p.prescription_type          prescriptionType,
+               p.prescription_business_type prescriptionBusinessType,
+               p.usage_dosage               usageDosage,
+               p.source_type                sourceType,
+               p.source_uc_id               sourceUcId,
+               p.efficient_status           efficientStatus,
+               p.frequency                  frequency,
+               p.use_state                  useState,
+               p.first_use                  firstUse,
+               p.associated_business_id     associatedBusinessId,
+               p.zb_product_code            zbProductCode
+        FROM prescription p
+        WHERE p.first_use_time > NOW() - INTERVAL 4 HOUR
+    </select>
+
+    <select id="queryPrescriptionPriceBySnList" resultType="com.drstrong.health.common.vo.prescription.PrescriptionSimpleVO">
+        SELECT
+            p.id id,
+            p.prescription_sn prescriptionSn,
+            p.prescription_name prescriptionName,
+            cp.price price,
+            p.use_state useState
+        FROM prescription p
+        JOIN chinese_prescription_info cp ON p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        <if test="prescriptionSnList != null and prescriptionSnList.size > 0">
+            AND p.prescription_sn IN
+            <foreach collection="prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                #{prescriptionSn}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="queryPrescriptionInfoByPrescriptionSns" resultMap="prescriptionVOResultMap">
+        SELECT
+            p.id id,
+            p.prescription_sn prescriptionSn,
+            p.prescription_name prescriptionName,
+            p.use_state useState,
+            p.usage_dosage usageDosage,
+            p.efficient_status efficientStatus,
+            cp.prescription_taboo_info taboo,
+            cp.dosage_type dosageType,
+            ps.sku_type skuType,
+            ps.sku_code skuCode,
+            ps.sku_name skuName,
+            ps.sku_num skuNum
+        FROM prescription p
+        LEFT JOIN prescription_sku_detail ps ON p.prescription_sn = ps.prescription_sn AND ps.del_flag = 0
+        LEFT JOIN chinese_prescription_info cp ON p.prescription_sn = cp.prescription_sn AND cp.del_flag = 0
+        <where>
+            p.del_flag = 0
+            <if test="prescriptionSnList != null and prescriptionSnList.size > 0">
+                AND p.prescription_sn IN
+                <foreach collection="prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                    #{prescriptionSn}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <select id="queryBySourceTypeAndSourceUcId" resultType="java.lang.String">
+        SELECT distinct prescription_sn
+        FROM prescription
+        WHERE source_type = #{sourceType}
+          AND (source_uc_id = #{sourceUcId} or
+               JSON_CONTAINS(self_recommend_doctor_info, CAST(#{sourceUcId} AS JSON), '$'))
+          AND del_flag = 0
+        order by created_at desc
+    </select>
+    <select id="prescriptionRecommendSkuCodeInfoList" resultType="com.drstrong.health.finance.model.response.policy.PlatformPolicyListResponse">
+        SELECT
+        p.prescription_sn as skuCode,
+        p.prescription_name as skuName,
+        p.policy_type as skuType,
+
+        CASE
+        WHEN p.efficient_status = 1 AND p.use_state = 1 THEN 1
+        ELSE 2
+        END as skuStatusCode,
+
+        CASE
+        WHEN p.efficient_status = 1 AND p.use_state = 1 THEN '已上架'
+        ELSE '已下架'
+        END AS skuStatusValue
+        FROM prescription p
+        where
+        p.del_flag = 0
+        /*and pr.invalid = 0 and pr.effective = 1 and pr.audit_status = 1*/
+        <if test="request.skuSearchKey != null and request.skuSearchKey !=''">
+            and (p.prescription_name LIKE CONCAT('%', #{request.skuSearchKey}, '%') or p.prescription_sn LIKE CONCAT('%', #{request.skuSearchKey}, '%') )
+        </if>
+        <if test="request.skuStatusCode != null">
+            and CASE
+            WHEN p.efficient_status = 1 AND p.use_state = 1 THEN 1
+            ELSE 2
+            END = #{request.skuStatusCode}
+        </if>
+        <if test="request.agencyId != null">
+            and p.agency_id = #{request.agencyId}
+        </if>
+        <if test="request.skuTypeCode != null">
+            and p.policy_type = #{request.skuTypeCode}
+        </if>
+        <if test="request.skuCodeList != null and request.skuCodeList.size() != 0">
+            and p.prescription_sn in
+            <foreach collection="request.skuCodeList" item="sn" open="(" separator="," close=")">
+                #{sn}
+            </foreach>
+        </if>
+    </select>
+    <select id="getBaseInfoBySkuCodeList" resultType="com.drstrong.health.finance.model.response.policy.PlatformPolicyListResponse">
+        SELECT
+        p.prescription_sn as skuCode,
+        p.prescription_name as skuName,
+        p.policy_type as skuType,
+        p.source_uc_id as ownerId,
+
+        CASE
+        WHEN p.efficient_status = 1 AND p.use_state = 1 THEN 1
+        ELSE 2
+        END as skuStatusCode,
+
+        CASE
+        WHEN p.efficient_status = 1 AND p.use_state = 1 THEN '已上架'
+        ELSE '已下架'
+        END AS skuStatusValue
+        FROM prescription p
+        where
+        p.prescription_sn in
+        <foreach collection="skuCodeList" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+    </select>
+    <select id="selectListBySnLikeKey" resultMap="protocolPrescriptionVOMap">
+        select
+        p.id as id,
+        p.prescription_sn as prescriptionSn,
+        p.prescription_name as prescriptionName,
+        p.source_type as sourceType,
+        p.frequency as frequency,
+        cpi.base_frequency_num as baseFrequencyNum,
+        cpi.doctor_use_num as doctorUseNum,
+        cpi.dosage_type as dosageType,
+        p.self_recommend_doctor_info as selfRecommendDoctorUcId,
+        cpi.efficacy as efficacy,
+        cpi.price as price,
+        p.source_uc_id as sourceUcId,
+        p.suggest_weight as suggestWeight,
+        p.created_at as createTime,
+        p.usage_dosage as usageDosage
+        FROM prescription p
+        JOIN chinese_prescription_info cpi on p.prescription_sn = cpi.prescription_sn
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        where p.del_flag = 0
+        AND p.use_state = 1
+        AND p.efficient_status = 1
+        <if test="skuCodeList != null and skuCodeList.size > 0">
+            AND p.prescription_sn IN
+            <foreach item="skuCode" collection="skuCodeList" open="(" separator="," close=")">
+                #{skuCode}
+            </foreach>
+        </if>
+        <if test="keyStr != '' and keyStr != null">
+            AND (
+            p.prescription_name LIKE CONCAT('%', #{keyStr}, '%') OR
+            p.prescription_number LIKE CONCAT('%', #{keyStr}, '%') OR
+            cpi.efficacy LIKE CONCAT('%', #{keyStr}, '%') OR
+            pd.diagnosis_name LIKE CONCAT('%', #{keyStr}, '%')
+            )
+        </if>
+        AND p.agency_id = #{agencyId}
+        GROUP BY p.id
+    </select>
+    <select id="simpleQueryPrescription" resultMap="queryPagePrescriptionVOMap"
+            parameterType="com.drstrong.health.common.request.prescription.QueryPrescriptionReq">
+        select
+        p.id as id,
+        p.prescription_sn as prescriptionSn,
+        p.prescription_name as prescriptionName,
+        p.source_type as sourceType,
+        p.source_uc_id as sourceUcId,
+        p.suggest_weight as suggestWeight,
+        p.frequency as frequency,
+        p.usage_dosage as usageDosage,
+        p.self_recommend_doctor_info as selfRecommendDoctorUcId,
+        p.created_at as createTime,
+        cpi.base_frequency_num as baseFrequencyNum,
+        cpi.efficacy as efficacy,
+        cpi.dosage_type as dosageType,
+        cpi.doctor_use_num as doctorUseNum,
+        cpi.price as price
+        FROM prescription p
+        JOIN chinese_prescription_info cpi on p.prescription_sn = cpi.prescription_sn
+        LEFT JOIN prescription_diagnosis pd on p.prescription_sn = pd.prescription_sn AND pd.del_flag = 0
+        where p.del_flag = 0
+        AND p.use_state = 1
+        AND p.efficient_status = 1
+        <if test="req.key != '' and req.key !=null">
+            AND p.prescription_name LIKE CONCAT('%',#{req.key},'%')
+        </if>
+        <if test="req.agencyId !=null">
+            AND p.agency_id = #{req.agencyId}
+        </if>
+        GROUP BY p.id
+        ORDER BY p.suggest_weight DESC, p.last_use_time DESC;
+    </select>
+
+    <resultMap id="protocolPrescriptionVOMap" type="com.drstrong.health.common.vo.recom.ProtocolPrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="frequency" column="frequency"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="createTime" column="createTime"/>
+        <result property="price" column="price"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="usageDosage" column="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="selfRecommendDoctorUcId" column="selfRecommendDoctorUcId" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+
+    <resultMap id="prescriptionVOResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionNumber" column="prescriptionNumber"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="agencyId" column="agencyId"/>
+        <result property="prescriptionType" column="prescriptionType"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="efficientStatus" column="efficientStatus"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="frequency" column="frequency"/>
+        <result property="useState" column="useState"/>
+        <result property="firstUse" column="firstUse"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="associatedBusinessId" column="associatedBusinessId"/>
+        <result property="zbProductCode" column="zbProductCode"/>
+        <result property="createdAt" column="createAt"/>
+        <result property="relationUnionDrug" column="relationUnionDrug"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="oneselfVisibleFlag" column="oneselfVisibleFlag"/>
+        <result property="usageDosage" column="usageDosage"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="taboo" column="taboo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="selfRecommendDoctorIds" column="selfRecommendDoctorIds" typeHandler="com.naiterui.ehp.bs.recommend.handler.LongListTypeHandler"/>
+        <collection property="chinesePrescriptionInfo" resultMap="chinesePrescriptionInfoResultMap"/>
+        <collection property="prescriptionDiagnosisList" resultMap="prescriptionDiagnosisResultMap"/>
+        <collection property="prescriptionSkuList" resultMap="prescriptionSkuResultMap"/>
+    </resultMap>
+
+    <resultMap id="chinesePrescriptionInfoResultMap" type="com.drstrong.health.common.vo.prescription.ChinesePrescriptionInfoVO">
+        <result property="prescriptionSn" column="cpPrescriptionSn"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="prescriptionTabooInfo" column="prescriptionTabooInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="recomReason" column="recomReason"/>
+        <result property="sourceRemark" column="sourceRemark"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="baseFrequencyNum" column="baseFrequencyNum"/>
+        <result property="imageUrl" column="imageUrl"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="price" column="price"/>
+        <result property="dosagesShowState" column="dosagesShowState"/>
+        <result property="efficientShowState" column="efficientShowState"/>
+        <result property="bibliography" column="bibliography" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <resultMap id="prescriptionDiagnosisResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionDiagnosisVO">
+        <result property="prescriptionSn" column="pdPrescriptionSn"/>
+        <result property="diagnosisType" column="diagnosisType"/>
+        <result property="diagnosisId" column="diagnosisId"/>
+        <result property="diagnosisName" column="diagnosisName"/>
+        <result property="diagnosisCode" column="diagnosisCode"/>
+    </resultMap>
+
+    <resultMap id="prescriptionSkuResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionSkuVO">
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="skuState" column="skuState"/>
+        <result property="skuType" column="skuType"/>
+        <result property="skuCode" column="skuCode"/>
+        <result property="skuName" column="skuName"/>
+        <result property="skuNum" column="skuNum"/>
+    </resultMap>
+
+    <resultMap id="prescriptionSimpleVOResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionSimpleVO">
+        <id property="id" column="id"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionNumber" column="prescriptionNumber"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="agencyId" column="agencyId"/>
+        <result property="prescriptionType" column="prescriptionType"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="efficientStatus" column="efficientStatus"/>
+        <result property="frequency" column="frequency"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="price" column="price"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="useState" column="useState"/>
+        <result property="firstUse" column="firstUse"/>
+        <result property="firstUseTime" column="firstUseTime"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="usageDosage" column="usageDosage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="selfRecommendDoctorUcId" column="selfRecommendDoctorUcId" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <update id="batchUpdateCategoryById">
+        UPDATE
+        prescription
+        SET
+        front_category_info =
+        <choose>
+            <!-- 如果 categoryIds 不为空，则将其转换为 JSON 数组 -->
+            <when test="categoryIds != null and categoryIds.size() > 0">
+                JSON_ARRAY(
+                <foreach collection="categoryIds" item="id" separator=",">
+                    #{id}
+                </foreach>
+                )
+            </when>
+            <!-- 如果为空，则将 front_category_info 设为 '[]' -->
+            <otherwise>
+                '[]'
+            </otherwise>
+        </choose>
+        WHERE id = #{id}
+    </update>
+
+    <select id="queryPrescriptionVOBySnList" resultMap="prescriptionVOResultMap">
+        SELECT
+        p.id id,
+        p.prescription_sn prescriptionSn,
+        p.prescription_number prescriptionNumber,
+        p.prescription_name prescriptionName,
+        p.source_type sourceType,
+        p.source_uc_id sourceUcId,
+        p.self_recommend_doctor_info selfRecommendDoctorIds,
+        p.usage_dosage usageDosage,
+        p.frequency frequency,
+        p.oneself_visible_flag oneselfVisibleFlag,
+        p.efficient_status efficientStatus,
+        p.use_state useState
+        FROM prescription p
+        <where>
+            p.del_flag = 0
+            <if test="prescriptionSnList != null and prescriptionSnList.size > 0">
+                AND p.prescription_sn IN
+                <foreach collection="prescriptionSnList" item="prescriptionSn" open="(" separator="," close=")">
+                    #{prescriptionSn}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaWarningTipDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaWarningTipEntity">
+        <id column="id" property="id" />
+        <result column="warning_type" property="warningType" />
+        <result column="warning_business_id" property="warningBusinessId" />
+        <result column="warning_header" property="warningHeader" />
+        <result column="warning_content" property="warningContent" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, warning_type, warning_business_id, tip_uc_user_id, warning_header, warning_content, delete_flag, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <select id="warningTipQueryPage" resultType="com.drstrong.health.assistant.model.response.warningTip.WarningTipVO">
+        select
+        warning_type as warningType,
+        created_at as warningTime,
+        warning_business_id as warningBusinessId,
+        warning_header as warningHeader,
+        warning_content as warningContent
+        from
+        da_warning_tip
+        where delete_flag = 0
+        <if test="request.startTime != null">
+            <![CDATA[ and created_at >= #{request.startTime} ]]>
+        </if>
+        <if test="request.endTime != null">
+            <![CDATA[ and created_at <= #{request.endTime} ]]>
+        </if>
+        <if test="request.warningType != null and request.warningType != ''">
+            and warning_type = #{request.warningType}
+        </if>
+        order by id desc
+    </select>
+
+</mapper>

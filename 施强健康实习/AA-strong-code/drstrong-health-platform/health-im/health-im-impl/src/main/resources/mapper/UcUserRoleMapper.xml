@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.im.mapper.UcUserRoleMapper">
+
+    <select id="getCommonIds" resultType="java.lang.Long">
+        select d.uc_user_id from doctor d left join bs_user_info b on d.uc_user_id = b.uc_user_id where b.uc_user_id != 0
+    </select>
+    <select id="getRepairUserId" resultType="java.lang.Long">
+        SELECT
+            user_id
+        FROM
+            ( SELECT user_id, count( 1 ) num FROM uc_user_role GROUP BY user_id HAVING num > 1 ) t
+    </select>
+</mapper>

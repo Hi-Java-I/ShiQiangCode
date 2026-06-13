@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.EfEvaluationMapper">
+    <update id="batchUpdate">
+        update ehp.ef_evaluation
+        set audit_status =1,audit_time=now()
+        where
+        audit_status = 0 and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    <update id="updateInitEvaluationLimit">
+        <foreach collection="list" separator=";" item="i" index="index">
+            update ehp.ef_evaluation
+            set evaluate_time=#{i.changedAt},
+            evaluator_id=changed_by,
+            <if test="type ==1">
+                evaluator_type =3
+            </if>
+            <if test="type ==2">
+                evaluator_type =2
+            </if>
+            where changed_by in
+            <if test="type ==1">
+                (select uc_user_id from da_doctor_assistant)
+            </if>
+            <if test="type ==2">
+                (select uc_user_id from patient )
+            </if>
+            and id=#{i.id}
+        </foreach>
+    </update>
+    <update id="batchUpdateOldId">
+        <foreach collection="list" separator=";" item="i" index="index">
+            UPDATE ehp.ef_evaluation
+            SET
+            <if test="i.doctorId != null">
+                doctor_id = #{i.doctorId},
+            </if>
+            <if test="i.doctorName != null">
+                doctor_name =#{i.doctorName},
+            </if>
+            <if test="i.patientId != null">
+                patient_id = #{i.patientId},
+            </if>
+            <if test="i.patientName != null">
+                patient_name= #{i.patientName},
+            </if>
+            <if test="i.evaluatorType != null">
+                evaluator_type =#{i.evaluatorType},
+            </if>
+            <if test="i.evaluatorId != null">
+                evaluator_id= #{i.evaluatorId},
+            </if>
+            <if test="i.evaluateTime != null">
+                evaluate_time=#{i.evaluateTime},
+            </if>
+            version = 0
+            WHERE
+            id = #{i.id}
+        </foreach>
+    </update>
+
+    <update id="updateAuditEfEvaluation">
+        <if test="evaluationUpdateDTO.evaluationIdList!=null and evaluationUpdateDTO.evaluationIdList.size() > 0">
+            update ehp.ef_evaluation
+            set
+            <if test="evaluationUpdateDTO.auditStatus == 1">
+                audit_status = 1,
+            </if>
+            <if test="evaluationUpdateDTO.auditStatus == 2">
+                audit_status = 2,
+            </if>
+            audit_id = #{evaluationUpdateDTO.operatorId},
+            audit_time=#{evaluationUpdateDTO.date},
+            changed_at=#{evaluationUpdateDTO.date},
+            changed_by = #{evaluationUpdateDTO.operatorId}
+            where evaluate_status = 1 and audit_status = 0
+            <foreach collection="evaluationUpdateDTO.evaluationIdList" open="and id in (" separator="," close=")"
+                     item="id">
+                #{id}
+            </foreach>
+        </if>
+    </update>
+
+    <update id="updateChosenEfEvaluation">
+        <if test="evaluationUpdateDTO.evaluationIdList!=null and evaluationUpdateDTO.evaluationIdList.size() > 0">
+            update ehp.ef_evaluation
+            set
+            <if test="evaluationUpdateDTO.chosenStatus == 1">
+                chosen_status = 1,
+            </if>
+            chosen_id = #{evaluationUpdateDTO.operatorId},
+            chosen_time=#{evaluationUpdateDTO.date},
+            changed_at=#{evaluationUpdateDTO.date},
+            changed_by = #{evaluationUpdateDTO.operatorId}
+            where evaluate_status = 1 and audit_status = 1 and chosen_status = 0
+            <foreach collection="evaluationUpdateDTO.evaluationIdList" open="and id in (" separator="," close=")"
+                     item="id">
+                #{id}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchAutoUpdate">
+        update ehp.ef_evaluation
+        set content='到期系统默认自动好评',score =5.0,evaluate_status =1,evaluate_time=now(),evaluator_type =1,audit_status =1,audit_time=now()
+        where
+        evaluate_status = 0
+        and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    <update id="handleEvaluationAgencyId">
+        UPDATE
+        ef_evaluation e,
+        cure_consult c
+        SET e.agency_id = c.agency_id
+        WHERE
+        e.business_id = c.id
+        and e.agency_id != c.agency_id
+    </update>
+
+    <select id="getSizeLimit" resultType="java.lang.Long">
+        SELECT id
+        FROM ehp.ef_evaluation
+        WHERE audit_status = 0
+          and evaluate_status = 1
+          and content =''
+          and score > 3
+          and evaluate_time &lt; #{localDateTime} limit 5000
+    </select>
+    <select id="getSizeLimitFail" resultType="java.lang.Long">
+        select id from ehp.ef_evaluation
+        where audit_status =1
+        and id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getAuditIds" resultType="java.lang.Long">
+        select id from ehp.ef_evaluation
+        where
+        <foreach collection="list" open="(" separator="or" close=")" item="i" index="index">
+            id=#{i}
+        </foreach>
+        and audit_status = 0
+        and evaluate_status = 1
+    </select>
+    <select id="selectChosenIds" resultType="java.lang.Long">
+        select id from ehp.ef_evaluation
+        where
+        <foreach collection="list" open="(" separator="or" close=")" item="i" index="index">
+            id=#{i}
+        </foreach>
+        and chosen_status = 0
+    </select>
+
+    <select id="getEvaluateNumberByIdList" resultType="java.lang.Integer">
+        select count(1)
+        from ehp.ef_evaluation
+        where evaluate_status = 1
+        <foreach collection="list" open="and id in (" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getasdAssitstant" resultType="java.lang.Long">
+        select uc_user_id
+        from ehp.da_doctor_assistant
+    </select>
+    <select id="getUnInit" resultType="com.naiterui.ehp.bs.cms.modules.oms.entity.EfEvaluation">
+        select *
+        from ehp.ef_evaluation
+        where doctor_id = 0 and patient_id = 0 limit 5000
+    </select>
+    <select id="selectEvaluationCount" resultType="java.lang.Integer">
+        select count(*)
+        from ehp.ef_evaluation
+    </select>
+    <select id="getAutoSizeLimit" resultType="java.lang.Long" parameterType="java.time.LocalDateTime">
+        SELECT id
+        FROM ehp.ef_evaluation
+        WHERE evaluate_status = 0
+          and created_at &lt; #{localDateTime} limit 5000
+    </select>
+    <select id="getAutoSizeLimitSuccess" resultType="java.lang.Long">
+        select id from ehp.ef_evaluation
+        where evaluator_type =1 and evaluate_status =1
+        and id in
+        <foreach collection="ids" item="id" open="("  close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getEvaluationInfosByConsultIds" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.InitEvaluationTempReceiveVO">
+        select
+        cc.id consultId,
+        d.id doctorId,
+        cc.doctor_id ucDoctorId,
+        cc.old_patient_id patientId,
+        cc.patient_id ucPatientId,
+        d.name doctorName,
+        p.name patientName,
+        p.nick_name patientNickName
+        from cure_consult cc
+        left join doctor d on cc.doctor_id = d.uc_user_id
+        left join patient p on cc.old_patient_id = p.id
+        where cc.patient_id > 0 and cc.doctor_id > 0 and cc.old_patient_id > 0
+        and cc.id in
+        <foreach collection="consultIds" item="consultId" open="(" separator="," close=")">
+            #{consultId}
+        </foreach>
+
+    </select>
+
+</mapper>

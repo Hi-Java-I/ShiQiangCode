@@ -1,0 +1,35 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+title 级联更新处理
+start
+
+partition #palegreen 任务处理业务链 {
+    :任务状态数据库更新;
+    :任务状态缓存更新;
+}
+:传递任务更新的状态;
+partition #gold 级联更新公共处理 {
+    :获取级联更新类型;
+    if (不更新(默认)) then (yes)
+    :结束;
+    else (no)
+        :发送异步消息;
+        group #palegreen (消费)
+        repeat
+          :缓存查询全部同级任务状态;
+          if (同级任务状态=本任务状态) then (no)
+          break
+          else (yes)
+          :获取对应任务状态处理业务链节点;
+          :更新父任务状态;
+          end if
+        repeat while()
+        end group
+    endif
+}
+
+
+stop
+
+@enduml

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.CureServicePackOrderMapper">
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.CureServicePackOrderVO">
+        SELECT
+            aa.*,
+            CASE WHEN aa.order_status = 1
+                    AND aa.expired_date > CURRENT_TIMESTAMP THEN
+                    1 ELSE 0
+                END AS current_status
+        FROM
+            cure_service_pack_order AS aa
+        <where>
+         ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

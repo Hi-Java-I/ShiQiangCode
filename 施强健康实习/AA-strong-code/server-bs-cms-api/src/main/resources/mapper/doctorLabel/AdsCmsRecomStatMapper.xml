@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.AdsCmsRecomStatMapper">
+
+
+    <select id="getDoctorConRate"
+            resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorConRateDTO">
+         select
+            h_id as doctorId,
+            con_rate
+        from
+            ads_cms_recom_stat
+        where
+            category = 4 and stat_type = 3 and stat_date = #{statDate} and con_rate <![CDATA[ <= ]]> #{conRate}
+    </select>
+    <select id="getIncreaseDoctorIds" resultType="java.lang.Long">
+        select distinct h_id from ads_cms_recom_stat
+        where category = 4 and stat_type = 1 and recom_cnt > 0
+        and DATE(stat_date) between #{stat15daysBefore} and  #{statDate}
+    </select>
+    <select id="getGunnerDoctorInfos" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorGunnerDTO">
+        select h_id as doctorId, unit_price as unitPrice from ads_cms_recom_stat
+        where category = 4 and stat_type = 3 and unit_price >= 200000
+        and stat_date = #{statDate}
+    </select>
+</mapper>

@@ -1,0 +1,81 @@
+template:
+  template[0]:
+    label: OUTLINE
+    templateId: Yucr_aLWgUPJPm9T471YL8VL1vmGC0dEa_RH71O7SUM
+    content[0]:
+      key: thing2
+      value: <CONSULT_MSG>
+      color: '#173177'
+    content[1]:
+      key: name3
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: thing4
+      value: 点击进入小程序查看详情
+      color: '#173177'
+  template[1]:
+    label: RECOM_INFO
+    templateId: r31A0mdJS1w-vb51rxKK1VgFWpO6WSIqTkcR86Q2bPg
+    content[0]:
+      key: name2
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[1]:
+      key: thing3
+      value: <RECOM_TYPE>
+      color: '#173177'
+    content[2]:
+      key: amount4
+      value: <PRICE>
+      color: '#173177'
+    content[3]:
+      key: thing6
+      value: <REMARK>
+      color: '#173177'
+  template[2]:
+    label: ORDER_NO_BUY
+    templateId: 70GwjYQ9-QpuToHYBRtmXU1UgQIRVBiE-Km26FqbN2E
+    content[0]:
+      key: amount3
+      value: <PRICE>
+      color: '#173177'
+    content[1]:
+      key: thing4
+      value: 订单已生成，请您尽快支付
+      color: '#173177'
+  template[3]:
+    label: APPOINTMENT_CANCELLATION
+    templateId: _Pv_YcNWbjO0oIkLg6jsMfnarR2RnhLWFqXCJMVNeLQ
+    content[0]:
+      key: thing2
+      value: 复诊预约
+      color: '#173177'
+    content[1]:
+      key: thing7
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[2]:
+      key: phrase3
+      value: 已取消
+      color: '#173177'
+    content[3]:
+      key: thing6
+      value: 若有问题，请联系在线客服。
+      color: '#173177'
+  template[4]:
+    label: NEW_RECOM_EXPIRY_NOTICE
+    templateId: r31A0mdJS1w-vb51rxKK1W_9P4kWj54QW-K54K04TxQ
+    content[0]:
+      key: name2
+      value: <DOCTOR_NAME>
+      color: '#173177'
+    content[1]:
+      key: amount4
+      value: <PRICE>
+      color: '#173177'
+    content[2]:
+      key: thing6
+      value: <REMARK>
+      color: '#173177'
+

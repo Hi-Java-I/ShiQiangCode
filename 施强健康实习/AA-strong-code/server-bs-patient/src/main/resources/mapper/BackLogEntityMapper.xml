@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.BackLogEntityMapper">
+
+    <select id="queryBacklogList" resultType="com.drstrong.health.common.response.doctorassistant.PatientBacklogVO">
+        <include refid="queryBacklogList"></include>
+    </select>
+
+    <select id="pageQueryBacklog" resultType="com.drstrong.health.common.response.doctorassistant.PatientBacklogVO">
+        <include refid="queryBacklogList"></include>
+    </select>
+
+    <sql id="queryBacklogList">
+        select
+        id,
+        uc_owner_id,
+        business_type,
+        backlog_title,
+        patient_profile_id,
+        backlog_status,
+        backlog_content,
+        business_id,
+        remark,
+        expired_time,
+        complete_time,
+        created_at
+        from patient_backlog
+        where del_flag = 0
+        <if test="queryPatientBacklogReq.patientUcId != null ">
+            and uc_owner_id = #{queryPatientBacklogReq.patientUcId}
+        </if>
+        <if test="queryPatientBacklogReq.patientUcIdList != null and queryPatientBacklogReq.patientUcIdList.size() > 0">
+            and uc_owner_id in
+            <foreach collection="queryPatientBacklogReq.patientUcIdList" item="ucId" open="(" separator="," close=")">
+                #{ucId}
+            </foreach>
+        </if>
+        <if test="queryPatientBacklogReq.backlogStatus != null ">
+            and backlog_status = #{queryPatientBacklogReq.backlogStatus}
+        </if>
+        <if test="queryPatientBacklogReq.backlogBusinessType != null">
+            and business_type = #{queryPatientBacklogReq.backlogBusinessType}
+        </if>
+        <if test="queryPatientBacklogReq.backlogBusinessTypeList != null and queryPatientBacklogReq.backlogBusinessTypeList.size() > 0">
+            and business_type in
+            <foreach collection="queryPatientBacklogReq.backlogBusinessTypeList" item="type" open="(" separator=","
+                     close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="queryPatientBacklogReq.searchStartTime != null and queryPatientBacklogReq.searchEndTime != null">
+            <choose>
+                <when test="queryPatientBacklogReq.backlogStatus == null">
+                    and created_at between #{queryPatientBacklogReq.searchStartTime} AND #{queryPatientBacklogReq.searchEndTime}
+                </when>
+                <otherwise>
+                    <if test="queryPatientBacklogReq.backlogStatus == 0">
+                        and #{queryPatientBacklogReq.searchEndTime} >= created_at
+                    </if>
+                    <if test="queryPatientBacklogReq.backlogStatus == 1">
+                        and complete_time between #{queryPatientBacklogReq.searchStartTime} and
+                        #{queryPatientBacklogReq.searchEndTime}
+                    </if>
+                    <if test="queryPatientBacklogReq.backlogStatus == 2">
+                        and expired_time between #{queryPatientBacklogReq.searchStartTime} and
+                        #{queryPatientBacklogReq.searchEndTime}
+                    </if>
+                </otherwise>
+            </choose>
+        </if>
+        ORDER BY created_at desc
+    </sql>
+
+</mapper>

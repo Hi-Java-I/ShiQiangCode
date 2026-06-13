@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.OrderConsultMapper">
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderConsultVO">
+        SELECT
+        cs.id,
+        dmco.order_sn,
+        pt.id userId,
+        IFNULL(pt.name,pt.nick_name) userName,
+        d.name doctorName,
+        spi.channel_trade_sn,
+        pt.agency_id,
+        IFNULL(cr.NAME, "桐庐施强互联网医院") AS agencyName,
+        ROUND(dmco.price / 100, 2 ) consultPrice,
+        dmco.pay_status,
+        dmco.status,
+        dmco.created_at orderTime,
+        spi.pay_time payTime
+        FROM
+        consult_session cs
+          JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+          JOIN patient pt ON pt.id=cs.patient_id
+        LEFT JOIN service_pay_info spi ON spi.order_sn=dmco.order_sn
+          JOIN doctor d ON cs.doctor_id=d.id
+          JOIN cms_record_agency cr ON cr.id = pt.agency_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by  dmco.created_at desc
+    </select>
+    
+    <select id="selectAllOrderConsult" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderConsultExcelVO" fetchSize="5000">
+        SELECT
+            cs.id,
+            dmco.order_sn,
+            pt.id userId,
+            IFNULL(pt.name,pt.nick_name) userName,
+            d.name doctorName,
+            spi.channel_trade_sn,
+            pt.agency_id,
+            IFNULL(cr.NAME, "桐庐施强互联网医院") AS agencyName,
+            ROUND(dmco.price / 100, 2 ) consultPrice,
+            dmco.pay_status,
+            dmco.status,
+            dmco.created_at orderTime,
+            spi.pay_time payTime
+        FROM
+            consult_session cs
+            JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id
+            JOIN patient pt ON pt.id=cs.patient_id
+        LEFT   JOIN service_pay_info spi ON spi.order_sn=dmco.order_sn
+            JOIN doctor d ON cs.doctor_id=d.id
+            JOIN cms_record_agency cr ON cr.id = pt.agency_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY dmco.created_at DESC
+    </select>
+</mapper>

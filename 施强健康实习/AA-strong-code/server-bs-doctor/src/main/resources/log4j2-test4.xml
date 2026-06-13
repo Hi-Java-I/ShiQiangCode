@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--日志级别以及优先级排序: OFF > FATAL > ERROR > WARN > INFO > DEBUG > TRACE > ALL -->
+<!--Configuration后面的status，这个用于设置log4j2自身内部的信息输出，可以不设置，当设置成trace时，你会看到log4j2内部各种详细输出-->
+<!-- monitorInterval配置成一个正整数，则每隔这么久的时间（秒），log4j2会刷新一次配置。如果不配置则不会动态刷新 -->
+<!--<Configuration status="WARN" monitorInterval="300">-->
+<Configuration status="WARN">
+    <properties>
+        <!--自定义一些常量，之后使用${变量名}引用-->
+        <property name="log.home">logs</property>
+        <property name="console.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:%L] [0] %X{X-B3-TraceId} - %msg%n</property>
+        <property name="asyn.base-package">com.naiterui.ehp.bp.support.aspect.ControllerLogAspect</property>
+        <property name="server.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:%L] [0] %X{X-B3-TraceId} - %msg%n</property>
+        <property name="request.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:] [%X{timeCost}] %X{X-B3-TraceId} - %msg%n</property>
+    </properties>
+    <!-- 先定义所有的appender -->
+    <Appenders>
+        <!-- 这个输出控制台的配置 -->
+        <Console name="CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout pattern="${console.pattern}"/>
+        </Console>
+
+        <!-- INFO以上级别的应用日志 -->
+        <RollingRandomAccessFile name="ROLLING-FILE-SERVER" fileName="${log.home}/server.log"
+                                 filePattern="${log.home}/%d{yyyy-MM-dd}/server_%i.log.gz"
+                                 immediateFlush="false"
+                                 append="true">
+            <PatternLayout pattern="${server.pattern}"/>
+            <Filters>
+                <ThresholdFilter level="INFO"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <!--<SizeBasedTriggeringPolicy size="10 MB"/>-->
+            </Policies>
+            <DefaultRolloverStrategy max="20"/>
+        </RollingRandomAccessFile>
+
+        <!-- 应用请求日志 -->
+        <RollingRandomAccessFile name="ROLLING-FILE-REQUEST" fileName="${log.home}/request.log"
+                                 filePattern="${log.home}/%d{yyyy-MM-dd}/request_%i.log.gz"
+                                 immediateFlush="false"
+                                 append="true">
+            <PatternLayout pattern="${request.pattern}"/>
+            <Filters>
+                <ThresholdFilter level="INFO"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+            </Policies>
+            <DefaultRolloverStrategy max="20"/>
+        </RollingRandomAccessFile>
+
+    </Appenders>
+    <Loggers>
+        <!-- 应用日志，采用异步模式，name根据实际的包名修改；生产环境中additivity建议设置为false以避免在root logger中重复打印，默认为false -->
+        <!--经过测试发现：
+            （1）如果additivity设置为true，并且使用Root作为控制台的根节点，则控制台会输出应用日志，日志文件中含有位置信息
+            （2）如果additivity设置为false，并且使用Root作为控制台的根节点，则控制台不会输出应用日志，日志文件中含有位置信息
+            （3）如果没有设置additivity属性，并且使用Root作为控制台的根节点，则控制台会输出应用日志，日志文件中含有位置信息
+            （4）如果additivity设置为true，并且使用AsyncRoot作为控制台的根节点，则控制台会输出应用日志，日志文件中不会含有位置信息
+            （5）如果additivity设置为false，并且使用AsyncRoot作为控制台的根节点，则控制台不会输出应用日志，日志文件中含有位置信息
+            （6）如果没有设置additivity属性，并且使用AsyncRoot作为控制台的根节点，则控制台会输出应用日志，日志文件中不会含有位置信息
+
+         总结：当设置includeLocation="true"时，有如下结论：
+              （1）如果additivity设置为true或者没有设置additivity属性，则控制台会输出应用日志；
+              （2）如果additivity设置为false，则控制台不会输出应用日志
+              （3）如果使用Root作为控制台的根节点或者additivity设置为false，则日志文件中含有位置信息；否则日志文件不会含有位置信息
+        -->
+        <AsyncLogger name="com.alibaba.nacos.client" level="ERROR" additivity="false">
+            <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="ROLLING-FILE-SERVER"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="${asyn.base-package}" level="INFO" includeLocation="false" additivity="false">
+            <AppenderRef ref="ROLLING-FILE-REQUEST"/>
+        </AsyncLogger>
+
+        <!-- root是默认的logger，也就是公共的logger，供记录一些不常打印的系统参数或者其他组件参数 -->
+        <AsyncRoot level="INFO" includeLocation="true">
+            <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="ROLLING-FILE-SERVER"/>
+        </AsyncRoot>
+
+    </Loggers>
+</Configuration>
+
+        <!--
+        1、日志模式使用注意事项和调优：
+        （1）如果使用异步，建议使用AsyncLogger实现而不是AsyncAppender
+        （2）如果使用异步，AsyncLogger、AsyncAppender和全局异步只能使用一种，
+        不可以同时配置AsyncAppender和AsyncLogger，或者配置了异步的情况下启用了全局异步
+        （3）推荐在Configuration中添加monitorInterval以支持动态刷新
+        （4）推荐使用异步日志而不是同步日志，可以是混合异步也可以是全局异步
+        （5）不推荐配置AsyncAppender，如果需要混合异步，使用AsyncLogger
+        （6）PatternLayout不要使用%L、%C、%method等含有“位置信息”的配置项，非常影响性能。
+        同时logger配置中需要加上inclueLocation="false"，这样即使配置了位置信息也会被忽略
+        （7）推荐使用RollingRandomAccessFile作为appender
+        （8）推荐基于大小和时间的双重文件滚动策略，并配合压缩
+
+        2、日志空间需求=日志滚动阈值（例如500M）+ 日志留存个数*日志滚动阈值*1/压缩比(对于gz压缩比一般会是几十，具体根据应用日志压缩后计算)
+        例如假设压缩比为50，则500M的文件压缩后只有10M，那么上述配置总空间大小是
+        日志空间需求=500M+20*500*1/50=700M
+        -->
+

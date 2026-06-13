@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.DrMessageConsultChargeMapper">
+
+    <insert id="batchSaveOrUpdate" parameterType="java.util.List">
+        INSERT INTO dr_message_consult_charge (
+            doctor_id,
+            patient_id,
+            charge,
+            created_at,
+            created_by,
+            changed_at,
+            changed_by,
+            uc_doctor_id,
+            uc_patient_id
+        )
+        VALUES
+        <foreach collection ="list" item="consultCharge" separator =",">
+            (
+            #{consultCharge.doctorId},
+            #{consultCharge.patientId},
+            #{consultCharge.charge},
+            now(),
+            #{consultCharge.createdBy},
+            now(),
+            #{consultCharge.changedBy},
+            #{consultCharge.ucDoctorId},
+            #{consultCharge.ucPatientId}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        charge = VALUES(charge),
+        created_at = VALUES(created_at),
+        created_by = VALUES(created_by),
+        changed_at = VALUES(changed_at),
+        changed_by = VALUES(changed_by),
+        uc_doctor_id = VALUES(uc_doctor_id),
+        uc_patient_id =VALUES(uc_patient_id)
+    </insert>
+</mapper>

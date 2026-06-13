@@ -1,0 +1,61 @@
+server:
+  port: 9001
+spring:
+  application:
+    name: health-third-party
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      #       设置单个文件大小
+      max-file-size: 10MB
+      #       设置单次请求文件的总大小
+      max-request-size: 50MB
+app:
+  id: health-third-party
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.redis,hhjk.rocketmq,hhjk.arthas,hhjk.third-account,hhjk.mysql
+    eagerLoad:
+      enabled: false
+healthlog:
+  enable: true
+
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: full
+        connectTimeout: 10000
+        readTimeout: 60000
+  hystrix:
+    enabled: true
+hystrix:
+  command:
+    default: #也可以针对多个服务
+      execution:
+        timeout:
+          enabled: true
+        isolation:
+          thread:
+            timeoutInMilliseconds: 20000
+
+logging:
+  level:
+    com:
+      drstrong:
+        health:
+          third:
+            party:
+              payment:
+                remote:
+                  PaymentRemoteApi: debug
+              invoice:
+                remote:
+                  B2CRemoteApi: debug
+
+
+
+

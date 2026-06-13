@@ -1,0 +1,39 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+title 根任务状态图
+
+hide empty description
+[*] --> pending : 根任务创建时
+
+state "未开始" as pending {
+}
+
+state "进行中" as doing {
+    state "未超时" as notTimeout {
+
+    }
+    state "已超时" as timeout {
+
+    }
+
+    notTimeout -> timeout: 当前时间 > 根任务结束时间
+}
+
+state "已完成" as finished {
+    state "未超时" as notTimeout1 {
+
+    }
+    state "已超时" as timeout1 {
+
+    }
+
+    notTimeout1 -> timeout1 : 当前时间 > 根任务结束时间
+}
+
+pending --> doing : 当前时间 > 根任务开始时间
+
+doing --> finished : 根任务下所有任务全部完成
+
+
+@enduml

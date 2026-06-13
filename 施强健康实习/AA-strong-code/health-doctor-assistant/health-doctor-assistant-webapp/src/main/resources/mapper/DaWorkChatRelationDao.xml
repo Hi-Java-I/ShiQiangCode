@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.drstrong.health.assistant.dao.DaWorkChatRelationDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.drstrong.health.assistant.entity.DaWorkChatRelationEntity" id="daWorkChatRelationMap">
+        <result property="id" column="id"/>
+        <result property="ucPatientId" column="uc_patient_id"/>
+        <result property="workOrderId" column="work_order_id"/>
+        <result property="workTime" column="work_time"/>
+        <result property="msgId" column="msg_id"/>
+        <result property="groupId" column="group_id"/>
+        <result property="orderStatus" column="order_status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="createdBy" column="created_by"/>
+        <result property="changedAt" column="changed_at"/>
+        <result property="changedBy" column="changed_by"/>
+    </resultMap>
+    <update id="updateByGroupId">
+        update da_work_chat_relation set del_flag = #{entity.delFlag} where  group_id = #{entity.groupId} and del_flag = 0
+    </update>
+    <update id="invalidMsg">
+        update da_work_chat_relation set del_flag = 1 where  msg_id = #{msgId} and del_flag = 0
+    </update>
+    <update id="updateBatch">
+        update da_work_chat_relation set del_flag = 1 where id in
+        <foreach collection="entityIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="getBeWorkOrder" resultType="com.drstrong.health.assistant.entity.DaWorkChatRelationEntity">
+        select *
+        from da_work_chat_relation
+        where now() > date_add( created_at ,interval #{timeOut} minute)
+          and created_at > date_add( now() ,interval #{invalidTimeOut} minute)
+          and del_flag = 0 and order_status = 0
+        order by created_at;
+    </select>
+
+    <select id="getPendingWorkOrder" resultType="integer">
+        select count(1)  from da_work_order
+        where event_id='CreatePrivateChat' and  uc_patient_id = #{ucPatientId}   and assistant_patient_group_id = #{groupId}  and order_status in (1,2,3);
+    </select>
+
+    <select id="getCompletedWorkOrder" resultType="integer">
+        select count(1) from da_work_order
+        where event_id in ('CreatePrivateChat','CreatePrivateChatTimeOut')
+          and uc_patient_id = #{ucPatientId}
+          and assistant_patient_group_id = #{groupId}
+          and now() <![CDATA[<]]> date_add(changed_at, interval #{timeOut} minute)
+          and order_status = 4;
+    </select>
+
+
+</mapper>

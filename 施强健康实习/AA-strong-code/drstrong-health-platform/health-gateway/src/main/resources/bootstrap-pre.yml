@@ -1,0 +1,24 @@
+# 预发环境
+spring:
+  profiles:
+    active: pre
+  cloud:
+    nacos:
+      config:
+        server-addr: 192.168.1.5:8848
+        file-extension: yaml
+        namespace: 1736d936-4744-4ba1-8495-99b3594e1de6
+
+logging:
+  config: classpath:log4j2-pre.xml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - "prometheus"
+          - "health"
+        exclude:
+          - "solr"
+          - "elasticsearch"

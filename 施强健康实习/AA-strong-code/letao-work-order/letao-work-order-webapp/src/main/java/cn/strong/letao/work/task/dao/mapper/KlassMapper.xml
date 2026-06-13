@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.KlassMapper">
+
+    <select id="findTeacherClasses" resultType="cn.strong.letao.work.task.entity.Klass">
+        SELECT b.classId, b.className
+          FROM mid_klass_teacher a
+        LEFT JOIN mid_klass b ON a.classId = b.classId
+         WHERE a.userId = #{userId}
+           AND a.isDeleted = 0
+           AND b.isDeleted = 0
+           AND b.isExpired = 0
+           AND b.type in (1, 3)
+    </select>
+
+    <select id="findStudentClasses" resultType="cn.strong.letao.work.task.entity.Klass">
+        SELECT b.classId, b.className
+          FROM mid_klass_student a
+        LEFT JOIN mid_klass b on a.classId = b.classId
+         WHERE a.userId = #{userId}
+           AND a.isDeleted = 0
+           AND b.isDeleted = 0
+           AND b.isExpired = 0
+           AND b.type in (1, 3)
+    </select>
+
+    <select id="findClassNameByClassId" resultType="java.lang.String">
+        SELECT className
+          FROM mid_klass
+         WHERE classId = #{classId}
+           AND isDeleted = 0
+    </select>
+
+</mapper>

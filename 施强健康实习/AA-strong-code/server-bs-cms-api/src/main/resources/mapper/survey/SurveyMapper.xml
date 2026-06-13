@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.survey.mapper.SurveyMapper">
+
+    <insert id="insertSurvey" useGeneratedKeys="true" keyProperty="id" parameterType="com.naiterui.ehp.bs.cms.modules.survey.entity.Survey">
+        insert into dr_survey(name,url,`type`,send_method,description,warm_reminder,created_at) values
+        (#{survey.name},#{survey.url},#{survey.type},#{survey.sendMethod},#{survey.description},#{survey.warmReminder},#{survey.createdAt})
+  	</insert>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.survey.vo.SurveyVO">
+        SELECT
+	        t.id id,
+	        t.NAME name,
+	        t.url url,
+	        t.send_method,
+		    t.description,
+		    t.warm_reminder,
+            t.clinical_flag,
+		    IFNULL(ssr.send_count,0) sendCount,
+		    IFNULL(ssr.submit_count,0) submitCount,
+		    IFNULL(ssr.guide_count,0) guideCount
+        FROM dr_survey t
+        JOIN dr_survey_send_report ssr ON t.id = ssr.survey_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <update id="updateSurvey" parameterType="com.naiterui.ehp.bs.cms.modules.survey.entity.Survey">
+        update dr_survey set name=#{survey.name},url=#{survey.url} where id=#{survey.id}
+    </update>
+
+    <select id="findById" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.Survey">
+        select t.id id, t.name name, t.url url, t.type, t.send_method, t.description, t.warm_reminder, t.created_at createdAt from dr_survey t where t.id = #{id}
+    </select>
+
+    <select id="findByNameAndNotId" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.Survey">
+        select t.id id, t.name name, t.url url, t.created_at createdAt from dr_survey t where t.name = #{name} and t.id != #{id}
+    </select>
+
+    <select id="findByName" resultType="com.naiterui.ehp.bs.cms.modules.survey.entity.Survey">
+        select t.id id, t.name name, t.url url, t.created_at createdAt from dr_survey t where t.name = #{name}
+    </select>
+</mapper>

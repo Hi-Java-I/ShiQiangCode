@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.TodoMapper">
+
+    <select id="selectTodoRepresentListPage" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.RepresentInfoDTO">
+        SELECT
+            bui.id representId,bui.user_name representName,bui.erp_id
+        FROM
+            bs_user_info bui
+        WHERE
+            bui.account_status=0 
+        AND bui.department_id IS NULL
+        <if test="representId != null">
+            AND bui.id = #{representId}
+        </if>
+        <if test="searchKey != null">
+            AND (bui.user_name LIKE CONCAT("%",#{searchKey},"%") OR erp_id = #{searchKey})
+        </if>
+        ORDER BY created_at DESC 
+    </select>
+    
+    <select id="selectTodoRepresentListById" resultType="java.lang.Long">
+        SELECT
+            id
+        FROM
+            bs_user_info
+        WHERE
+            id = #{representId}
+        AND account_status=0
+        AND department_id IS NULL
+    </select>
+    
+    <update id="updateBsUserDept">
+        UPDATE bs_user_info SET department_id = #{myDepartmentId},changed_at=NOW(),changed_by=1  WHERE id = #{representId};
+    </update>
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.uaa.mapper.UcRoleMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.uaa.domain.UcRole">
+        <id column="id" property="id" />
+        <result column="parent_id" property="parentId" />
+        <result column="role_name" property="roleName" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+        <collection property="permissionList"
+                    ofType="java.lang.String"
+                    javaType="java.util.List"
+                    select="com.drstrong.health.uaa.mapper.UcRolePermissionMapper.selectPermsByRoleId"
+                    column="id">
+        </collection>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, parent_id, role_name, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        select
+        ur.id, ur.parent_id, ur.role_name, ur.created_at, ur.created_by, ur.changed_at, ur.changed_by, ur.del_flag
+        from uc_user_role uur
+        left join uc_role ur on uur.role_id = ur.id
+        where uur.user_id = #{userId}
+        and uur.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}'
+        and ur.del_flag = '${@com.drstrong.health.common.enums.DelFlagEnum@NO.getValue()}';
+    </select>
+
+</mapper>

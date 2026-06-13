@@ -1,0 +1,13 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+Caller -> Event: 创建/访问
+Event -> RuleFactory: 获取Rule对象
+RuleFactory -> Rule: createRule(Event)
+RuleFactory <-- Rule: 返回Rule对象
+Event <-- RuleFactory: 返回Rule对象
+Caller <-- Event: 返回Rule对象
+
+@enduml

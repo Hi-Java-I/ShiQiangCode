@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.DrMessageConsultOrderMapper">
+
+    <select id="getSessionIdAndPriceByDoctorId" resultType="com.naiterui.ehp.bp.domain.DrMessageConsultOrder">
+        select consult_session_id, price from dr_message_consult_order where doctor_id = #{doctorId};
+    </select>
+</mapper>

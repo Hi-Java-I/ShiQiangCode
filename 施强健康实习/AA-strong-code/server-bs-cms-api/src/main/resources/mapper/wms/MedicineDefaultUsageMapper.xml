@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.wms.mapper.MedicineDefaultUsageMapper">
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuUsageLiteVO">
+        select
+        s.id sku_id,
+        p.number,
+        s.number sku_number,
+        s.name sku_name,
+        pm.medicine_attribute_id medicineAttributeId,
+        if(u.sku_id>0,true,false) is_set
+        from p_sku s 
+        join p_product p on s.product_id=p.id
+        join p_medicine pm ON pm.product_id = s.product_id
+        left join p_medicine_default_usage u on u.sku_id=s.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getSkuById" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuInfoVO">
+        select s.number sku_number,
+               s.name   sku_name,
+               c.name   agent_classification_name,
+               s.specification,
+               s.packing_unit,
+               s.packing_unit_limit,
+               m.usage_dosage
+        from p_sku s
+                 join p_product p on p.id = s.product_id
+                 join p_medicine m on m.product_id = p.id
+                 left join p_classification c on m.agent_classification_id = c.id and c.type = 2
+        where s.id = #{skuId}
+    </select>
+    <select id="getUsageById" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.UsageVO">
+        select *
+        from p_medicine_default_usage
+        where sku_id = #{skuId}
+    </select>
+    <select id="getUnsetUsageSkuList" resultType="com.naiterui.ehp.bs.cms.modules.wms.vo.SkuUsageExcelVO">
+        select s.id                               skuId,
+               s.number,
+               if(m.nmpa_type = 1, '处方药', '非处方药') nmpa,
+               s.name,
+               m.specification,
+               s.packing_spec,
+               m.usage_dosage,
+               m.packing_unit_limit               each_dose_unit
+        from p_sku s
+                 join p_medicine m on s.product_id = m.product_id
+                 left join p_medicine_default_usage u on u.sku_id = s.id
+        where u.id is null
+    </select>
+</mapper>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ActivityTemplateRelationMapper">
+
+    <select id="getUnderwayActivityReleationIds" resultType="java.lang.Long">
+        SELECT
+        atr.relation_id
+        FROM
+        activity_template_relation atr
+        JOIN activity_template a ON a.id = atr.activity_template_id
+        <where>
+            a.template_status = 0
+            <if test="id != null">
+                AND atr.activity_template_id != #{id}
+            </if>
+            AND NOW() BETWEEN a.begin_time AND a.end_time AND atr.relation_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getActivityRecordListByRecomIdSet" resultType="com.naiterui.ehp.bs.recommend.dto.RecomAndActivityDTO">
+        SELECT
+        atr.relation_id AS recommendId,
+        act.id AS activityId,
+        act.activity_template_name AS activityTemplateName,
+        act.activity_group_name AS activityGroupName,
+        act.activity_group_introduction AS activityGroupIntroduction,
+        act.begin_time AS beginTime,
+        act.end_time AS endTime
+        FROM
+        activity_template_relation atr
+        JOIN activity_template act ON act.id = atr.activity_template_id
+        <where>
+            act.template_status = 0
+            AND NOW() BETWEEN act.begin_time AND act.end_time
+            AND atr.relation_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getActivityTemplateId" resultType="java.lang.Long">
+        SELECT
+        a.id
+        FROM
+        activity_template_relation atr
+        JOIN
+        activity_template a ON a.id = atr.activity_template_id
+        join activity_template_diagnosis dtd on a.id = dtd.activity_template_id
+        <where>
+            a.template_status = 0 AND NOW() BETWEEN a.begin_time AND a.end_time AND atr.relation_id = #{prescriptionId}
+            And atr.relation_type = #{relationType}
+            AND dtd.diagnosis_id IN
+            <foreach collection="diagnosisIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </where>
+        LIMIT 1
+    </select>
+
+    <select id="getById" resultType="com.naiterui.ehp.bp.domain.activity.ActivityTemplate">
+        select *
+        from   activity_template where id = #{activityTemplateId};
+    </select>
+    <select id="selectList" resultType="com.naiterui.ehp.bp.domain.activity.ActivityTemplate">
+        select *
+        from activity_template
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectRelationList" resultType="com.naiterui.ehp.bp.domain.activity.ActivityTemplateRelation">
+        select *
+        from activity_template_relation where activity_template_id = #{activityTemplateId};
+    </select>
+    <select id="getPrescriptionRecomByActivityTemplateId"
+            resultType="com.naiterui.ehp.bs.recommend.vo.activity.PrescriptionRecomInfoVO">
+        select atr.id,
+        atr.activity_template_id,
+        atr.relation_id,
+        atr.relation_type
+        from activity_template_relation atr
+        <where>
+            <foreach collection="activityTemplateIdList" open="and activity_template_id in (" separator="," close=")"
+                     item="activityTemplateId">
+                #{activityTemplateId}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="getActivityIdBySerialNumber" resultType="long">
+        SELECT distinct ar.activity_template_id
+        FROM activity_record ar
+        JOIN activity_pres_relation apr
+        ON ar.serial_number = apr.serial_number
+        WHERE ar.serial_number = #{serialNumber} AND apr.activity_flag = 1
+    </select>
+
+    <select id="listActivityIdBySerialNumber" resultType="com.naiterui.ehp.bs.recommend.dto.ActivityInfoDTO">
+        select serial_number,activity_flag
+        from activity_pres_relation where serial_number in
+        <foreach collection="serialNumberList" item="serialNumber" open="(" separator="," close=")">
+            #{serialNumber}
+        </foreach>
+        and delete_flag = 0
+    </select>
+
+    <select id="getActivityRecordByRecomId" resultType="com.naiterui.ehp.bs.recommend.dto.RecomAndActivityDTO">
+        SELECT
+        apr.prescription_id AS recommendId,
+        act.id AS activityId,
+        act.activity_template_name AS activityTemplateName,
+        act.activity_group_name AS activityGroupName,
+        act.activity_group_introduction AS activityGroupIntroduction,
+        act.begin_time AS beginTime,
+        act.end_time AS endTime,
+        act.id as activityTemplateId,
+        act.grouping_mode as groupingMode,
+        atr.relation_type as relationType,
+        atr.relation_id as relationId
+        FROM
+        activity_pres_relation apr
+        JOIN activity_template act ON act.id = apr.activity_template_id
+        JOIN activity_template_relation atr ON atr.activity_template_id = act.id
+        WHERE act.template_status = 0
+        AND NOW() BETWEEN act.begin_time AND act.end_time
+        AND apr.activity_flag = 1
+        AND apr.prescription_id = #{recomId}
+        LIMIT 1
+    </select>
+</mapper>

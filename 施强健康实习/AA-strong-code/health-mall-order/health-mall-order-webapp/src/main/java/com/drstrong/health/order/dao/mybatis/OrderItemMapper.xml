@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderItemMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderItemDO">
+        <id column="id" property="id"/>
+        <result column="order_sn" property="orderSn"/>
+        <result column="buy_way" property="buyWay"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="store_id" property="storeId"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="sku_id" property="skuId"/>
+        <result column="sku_code" property="skuCode"/>
+        <result column="sku_name" property="skuName"/>
+        <result column="product_type" property="productType"/>
+        <result column="master_image_url" property="masterImageUrl"/>
+        <result column="spu_code" property="spuCode"/>
+        <result column="product_id" property="productId"/>
+        <result column="product_name" property="productName"/>
+        <result column="product_amount" property="productAmount"/>
+        <result column="pay_amount" property="payAmount"/>
+        <result column="one_sku_pay_amount" property="oneSkuPayAmount"/>
+        <result column="pack_value" property="packValue"/>
+        <result column="has_discount" property="hasDiscount"/>
+        <result column="quantity" property="quantity"/>
+        <result column="purchase_price" property="purchasePrice"/>
+        <result column="product_category_id" property="productCategoryId"/>
+        <result column="comm_attribute" property="commAttribute"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id,order_sn,buy_way,doctor_id,store_id,supplier_id,sku_id,sku_code,sku_name,sku_type,master_image_url,product_id,spu_code,product_name,product_amount,pack_value,pay_amount,has_discount,quantity,purchase_price,product_category_id,comm_attribute,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+
+    <resultMap id="findOrderItemDTOByOrderSnMap" type="com.drstrong.health.order.model.dto.OrderItemDTO">
+        <result column="buy_way" property="buyWay"></result>
+        <result column="business_sn" property="businessSn"></result>
+        <result column="business_type" property="businessType"></result>
+        <result column="business_id" property="businessId"></result>
+        <result column="sku_code" property="skuCode"></result>
+        <result column="sku_name" property="skuName"></result>
+        <result column="sku_id" property="skuId"></result>
+        <result column="pack_value" property="packValue"></result>
+        <result column="productType" property="productType"></result>
+        <result column="salePrice" property="salePrice"></result>
+        <result column="skuRealPrice" property="skuRealPrice"></result>
+        <result column="buyQuantity" property="buyQuantity"></result>
+        <result column="realAmount" property="realAmount"></result>
+        <result column="discount_info" property="discountInfo"
+                typeHandler="com.drstrong.health.order.handler.OrderDiscountInfoTypeHandler"></result>
+        <result column="rx" property="rx"></result>
+        <result column="imageUrl" property="imageUrl"></result>
+    </resultMap>
+
+    <select id="findOrderItemDTOByOrderSn" resultMap="findOrderItemDTOByOrderSnMap">
+        SELECT oi.buy_way,
+        op.business_sn,
+        op.business_type,
+        op.business_id,
+        oi.sku_code,
+        oi.sku_name,
+        oi.sku_id,
+        oi.pack_value,
+        oi.order_sn,
+        oi.product_type as productType,
+        ROUND(oi.product_amount / 100, 2) as salePrice,
+        ROUND(oi.one_sku_pay_amount / 100, 2) as skuRealPrice,
+        oi.quantity as buyQuantity,
+        ROUND(oi.pay_amount / 100, 2) as realAmount,
+        oi.discount_info as discountInfo,
+        oi.rx as rx,
+        oi.master_image_url as imageUrl
+        FROM oms_order_item oi
+        JOIN oms_order_item_prescription op
+        ON oi.order_sn = op.order_sn and oi.sku_code = op.sku_code And oi.business_id = op.business_id AND op.del_flag = 0
+        WHERE oi.del_flag = 0
+        AND oi.order_sn = #{orderSn}
+    </select>
+    <sql id="buyItem">
+        select
+        i.order_sn,
+        i.sku_code,
+        i.sku_name,
+        ROUND(i.product_amount / 100, 2) as productAmount,
+        ROUND(i.pay_amount / 100, 2) as payAmount,
+        ROUND(i.one_sku_pay_amount / 100, 2) as oneSkuPayAmount,
+        ROUND(i.quantity / 1000, 2) as quantity,
+        ROUND((ROUND(i.quantity / 1000, 2) * i.product_amount) / 100, 2) as productTotalAmount,
+        ROUND(i.product_amount / 100, 2) as productAmount,
+        ooi.invoice_num as invoiceNum,
+        o.supplier_id,
+        o.store_id,
+        o.created_at,
+        IF(o.pay_status = 0,NULL,o.payment_time) as paymentTime,
+        IF(o.order_status IN (3,4),o.delivery_time,NULL) as deliveryTime,
+        IF(o.pay_status = 0,NULL,o.pay_channel) as payChannel,
+        o.pay_transaction_id,
+        o.order_status,
+        o.order_sub_status
+        from oms_order_item i
+        JOIN oms_order o on o.order_sn = i.order_sn and o.del_flag = 0 and o.order_Type = 2
+        LEFT JOIN oms_order_invoice ooi on ooi.order_id = o.id
+        where i.del_flag = 0
+        <if test="request.orderSn != null">
+            and i.order_sn = #{request.orderSn}
+        </if>
+        <if test="request.skuCode != null">
+            and i.sku_code = #{request.skuCode}
+        </if>
+        <if test="request.skuName != null">
+            AND i.sku_name LIKE CONCAT('%', #{request.skuName}, '%')
+        </if>
+        <if test="request.payTransactionId != null">
+            and o.pay_transaction_id = #{request.payTransactionId}
+        </if>
+        <if test="request.storeId != null">
+            and o.store_id = #{request.storeId}
+        </if>
+        <if test="request.supplierId != null">
+            and o.supplier_id = #{request.supplierId}
+        </if>
+        <if test="request.payChannel != null">
+            and o.pay_channel = #{request.payChannel}
+            AND o.pay_status != 0
+        </if>
+        <if test="request.orderCreateStartTime != null and request.orderCreateEndTime != null ">
+            AND o.created_at BETWEEN #{request.orderCreateStartTime} AND #{request.orderCreateEndTime}
+        </if>
+        <if test="request.payStartTime != null and request.payEndTime != null ">
+            AND o.payment_time BETWEEN #{request.payStartTime} AND #{request.payEndTime}
+            AND o.pay_status != 0
+        </if>
+        <if test="request.deliveryStartTime != null and request.deliveryEndTime != null ">
+            AND o.delivery_time BETWEEN #{request.deliveryStartTime} AND #{request.deliveryEndTime}
+            AND o.order_status IN (3,4)
+        </if>
+        ORDER BY o.id DESC
+    </sql>
+    <sql id="buyFreight">
+        select
+        o.order_sn,
+        o.supplier_id,
+        o.store_id,
+        o.created_at,
+        IF(o.pay_status = 0,NULL,o.payment_time) as paymentTime,
+        IF(o.order_status IN (3,4),o.delivery_time,NULL) as deliveryTime,
+        IF(o.pay_status = 0,NULL,o.pay_channel) as payChannel,
+        o.pay_transaction_id,
+        o.order_status,
+        o.order_sub_status,
+        ROUND(o.delivery_amount / 100, 2) as freight
+        from oms_order o
+        WHERE o.del_flag = 0
+        and order_sn not like '00%'
+        and o.delivery_amount > 0
+        <if test="request.orderSn != null">
+            and o.order_sn = #{request.orderSn}
+        </if>
+        <if test="request.payTransactionId != null">
+            and o.pay_transaction_id = #{request.payTransactionId}
+        </if>
+        <if test="request.storeId != null">
+            and o.store_id = #{request.storeId}
+        </if>
+        <if test="request.supplierId != null">
+            and o.supplier_id = #{request.supplierId}
+        </if>
+        <if test="request.payChannel != null">
+            and o.pay_channel = #{request.payChannel}
+            AND o.pay_status != 0
+        </if>
+        <if test="request.orderCreateStartTime != null and request.orderCreateEndTime != null ">
+            AND o.created_at BETWEEN #{request.orderCreateStartTime} AND #{request.orderCreateEndTime}
+        </if>
+        <if test="request.payStartTime != null and request.payEndTime != null ">
+            AND o.payment_time BETWEEN #{request.payStartTime} AND #{request.payEndTime}
+            AND o.pay_status != 0
+        </if>
+        <if test="request.deliveryStartTime != null and request.deliveryEndTime != null ">
+            AND o.delivery_time BETWEEN #{request.deliveryStartTime} AND #{request.deliveryEndTime}
+            AND o.order_status IN (3,4)
+        </if>
+        ORDER BY o.id DESC
+    </sql>
+
+    <select id="buyItemPage"
+            resultType="com.drstrong.health.order.model.response.financial.FinancialBuyItemResponse">
+        <include refid="buyItem"></include>
+    </select>
+
+    <select id="buyItemList"
+            resultType="com.drstrong.health.order.model.response.financial.FinancialBuyItemResponse">
+        <include refid="buyItem"></include>
+    </select>
+
+    <select id="buyFreightPage"
+            resultType="com.drstrong.health.order.model.response.financial.FinancialBuyFreightResponse">
+        <include refid="buyFreight"></include>
+    </select>
+    <select id="buyFreightList"
+            resultType="com.drstrong.health.order.model.response.financial.FinancialBuyFreightResponse">
+        <include refid="buyFreight"></include>
+    </select>
+    <select id="getFinancialResponseByOrderSns"
+            resultType="com.drstrong.health.order.model.response.financial.FinancialResponse">
+        select
+        o.order_sn,
+        o.created_at,
+        o.payment_time,
+        IF(o.order_status IN (3,4),o.delivery_time,NULL) as deliveryTime
+        from oms_order o
+        WHERE o.del_flag = 0
+        <if test="orderSns != null and orderSns.size > 0">
+            AND o.order_sn IN
+            <foreach collection="orderSns" item="sn" open="(" close=")" separator=",">
+                #{sn}
+            </foreach>
+        </if>
+        <if test="request.payStartTime != null and request.payEndTime != null ">
+            AND o.payment_time BETWEEN #{request.payStartTime} AND #{request.payEndTime}
+        </if>
+        <if test="request.deliveryStartTime != null and request.deliveryEndTime != null ">
+            AND o.delivery_time BETWEEN #{request.deliveryStartTime} AND #{request.deliveryEndTime}
+            AND o.order_status IN (3,4)
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.OrganizationMapper">
+
+    <select id="selectDeptRepresent" resultType="com.naiterui.ehp.bs.cms.modules.represent.dto.RepresentInfoDTO">
+        select
+        bui.id representId,bui.user_name representName,bui.erp_id,bui.title_id userTitleId
+        from
+        bs_user_info bui
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <select id="selectBsUserInfo" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.BsUserInfoVO">
+        select
+        bui.id representId,bui.user_name,bui.erp_id,bui.title_id,bui.department_id,bui.erp_id
+        from
+        bs_user_info bui
+        WHERE 
+            <if test="erpId != null">
+                bui.erp_id = #{erpId}
+            </if>
+            <if test="representId != null">
+                bui.id = #{representId}
+            </if>
+        LIMIT 1
+    </select>
+    
+    <select id="selectRepresentInfoList" resultType="com.naiterui.ehp.bs.cms.modules.represent.vo.BsUserInfoVO">
+        select id representId,user_name,erp_id,department_id,title_id,phone from bs_user_info WHERE account_status = 0
+    </select>
+    <select id="selectIsBindDoctor" resultType="java.lang.Long">
+        SELECT id FROM bs_user_doctor WHERE business_id = #{representId} AND ud_status=0 LIMIT 1
+    </select>
+    
+    <update id="updateBsUserInfo">
+        UPDATE bs_user_info 
+        SET 
+        <if test="bs.userName != null">
+            user_name = #{bs.userName},
+        </if>
+        <if test="bs.departmentId != null">
+            department_id = #{bs.departmentId},
+        </if>
+        <if test="bs.titleId != null">
+            title_id = #{bs.titleId},
+        </if>
+        <!--更新用户的手机号码-->
+        <if test="bs.phone !=null">
+            phone = #{bs.phone},
+        </if>
+
+        <if test="bs.accountStatus != null">
+            account_status = 1,
+            resignation_time = NOW(),
+        </if>
+        changed_by = #{bs.changedBy},
+        changed_at = #{bs.changedAt}
+        WHERE
+            id = #{bs.representId}
+    </update>
+    
+    <select id="selectRepresentDoctor" resultType="java.lang.Long">
+        SELECT DISTINCT doctor_id FROM bs_user_doctor WHERE business_id = #{representId} AND ud_status=0
+    </select>
+
+    <select id="selectDoctorRepresent" resultType="java.lang.Long">
+        SELECT DISTINCT business_id
+        FROM bs_user_doctor
+        WHERE ud_status = 0
+        AND doctor_id IN
+        <foreach collection="doctorIdList" item="doctorId" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        LIMIT 1
+    </select>
+
+    <update id="removeRepresentDoctorRelation">
+        UPDATE 
+        bs_user_doctor 
+        set ud_status = 1,changed_at=NOW(),changed_by=#{userId} 
+        WHERE ud_status=0 
+        AND doctor_id IN 
+        <foreach collection="doctorIdList" item="doctorId" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+    </update>
+    
+    <insert id="insertRepresentDoctor">
+        INSERT INTO bs_user_doctor (business_id, doctor_id, created_at, created_by) VALUES
+        <foreach collection="doctorIdList" item="id" separator=",">
+            (#{representId}, #{id}, NOW(),#{userId})
+        </foreach>
+    </insert>
+    
+    <update id="updateRepresentDeptTitle">
+        UPDATE bs_user_info SET department_id = #{myDepartmentId},title_id = #{userTitleId},changed_at=NOW(),changed_by=#{userId} WHERE id = #{representId}
+    </update>
+
+    <!--批量根据主键id更新用户信息-->
+    <update id="updateBatchBsUserInfo">
+        <foreach collection="list" item="bs" index="index" separator=";">
+            UPDATE bs_user_info
+            SET
+            <if test="bs.userName != null">
+                user_name = #{bs.userName},
+            </if>
+            <if test="bs.departmentId != null">
+                department_id = #{bs.departmentId},
+            </if>
+            <if test="bs.titleId != null">
+                title_id = #{bs.titleId},
+            </if>
+            <!--更新用户的手机号码-->
+            <if test="bs.phone !=null">
+                phone = #{bs.phone},
+            </if>
+            changed_at = now(),
+            changed_by = 'system'
+            WHERE id = #{bs.representId}
+        </foreach>
+    </update>
+
+</mapper>

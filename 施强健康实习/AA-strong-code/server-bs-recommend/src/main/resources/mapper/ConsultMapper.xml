@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ConsultMapper">
+    <select id="getConsultDetailVO" resultType="com.naiterui.ehp.bs.recommend.vo.ConsultDetailVO">
+        SELECT
+            bb.id,
+            bb.order_sn,
+            bb.doctor_id,
+            bb.created_at,
+            bb.price,
+            aa.amount,
+            aa.pay_type,
+            aa.pay_time,
+            bb.status as status_code,
+            bb.changed_at as canceled_at
+        FROM
+            consult_bill aa
+                right JOIN dr_message_consult_order bb ON aa.consult_session_id = bb.consult_session_id
+        WHERE
+            bb.id =  #{id};
+    </select>
+
+
+</mapper>

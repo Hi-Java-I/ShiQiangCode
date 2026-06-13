@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrMedicationRecomDetailMapper">
+
+    <select id="listBySerialNumberAndType" resultType="com.naiterui.ehp.bs.recommend.dto.MedicationRecomDetailDTO">
+        select a.serial_number as serialNumber,
+               a.recom_type    as recomType,
+               b.sku_id        as skuId,
+               b.name          as name,
+               b.common_name   as commonName
+        from dr_medication_recom a
+                 left join dr_medication_recom_detail b on a.id = b.recommend_id
+        where a.serial_number = #{serialNumber}
+        group by b.sku_id
+    </select>
+
+    <select id="listBySerialNumberAndTypes" resultType="com.naiterui.ehp.bs.recommend.dto.MedicationRecomDetailDTO">
+        select a.serial_number as serialNumber,
+               a.recom_type    as recomType,
+               b.recommend_id  as recommendId,
+               b.sku_id        as skuId,
+               b.name          as skuName
+        from dr_medication_recom a
+                 left join dr_medication_recom_detail b on a.id = b.recommend_id
+        where a.serial_number in
+            <foreach collection="serialNumbers" item="serialNumber" separator="," open="(" close=")">
+                #{serialNumber}
+            </foreach>
+        group by b.recommend_id,a.recom_type, b.sku_id
+    </select>
+</mapper>

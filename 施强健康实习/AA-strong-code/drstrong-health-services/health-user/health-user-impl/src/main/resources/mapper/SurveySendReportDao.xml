@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.SurveySendReportDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.SurveySendReportEntity">
+        <id column="id" property="id" />
+        <result column="survey_id" property="surveyId" />
+        <result column="send_count" property="sendCount" />
+        <result column="submit_count" property="submitCount" />
+        <result column="guide_count" property="guideCount" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="version" property="version" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, survey_id, send_count, submit_count, guide_count, created_at, changed_at, created_by, changed_by, version
+    </sql>
+
+
+    <update id="updateSubmitCount">
+      update dr_survey_send_report set submit_count = (submit_count + #{offset}) where survey_id = #{surveyId}
+    </update>
+</mapper>

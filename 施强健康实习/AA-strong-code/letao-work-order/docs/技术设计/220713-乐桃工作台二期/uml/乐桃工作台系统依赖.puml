@@ -1,0 +1,55 @@
+@startuml
+!include https://gitee.com/coder4/C4-PlantUML/raw/master/mirror/C4_Component.puml
+
+!define DEVICONS https://gitee.com/coder4/plantuml-icon-font-sprites/raw/master/mirror/devicons
+!define DEVICONS2 https://gitee.com/coder4/plantuml-icon-font-sprites/raw/master/mirror/devicons2
+!include DEVICONS/java.puml
+!include DEVICONS2/csharp.puml
+!include DEVICONS/mysql.puml
+!include DEVICONS/webplatform.puml
+
+
+title 乐桃工作台系统依赖
+
+System_Ext(huihui, "茴茴医助平台", $sprite="java")
+
+System_Ext(erp, "ERP系统", $sprite="csharp")
+
+
+System_Boundary(leke, "乐课网") {
+    System_Ext(notice, "乐课网消息服务", $sprite="java")
+    System_Ext(tutor, "乐课网用户服务", $sprite="java")
+}
+
+System_Boundary(letao, "乐桃平台") {
+    Container(gateway, "网关", "Http Proxy", $sprite="java")
+
+    Container(workorder, "工单系统", "Rest Services", $sprite="java")
+    Container(message, "消息服务", "Rest Services & Dubbo", $sprite="java")
+    Container(apps, "应用中心", "Rest Services & Dubbo", $sprite="java")
+    Container(oauth, "开放接口认证中心", "Rest Services & Dubbo", $sprite="java")
+    Container(user,"用户中心", "Rest Services & Dubbo", $sprite="java")
+    Container(account,"账号中心", "Rest Services & Dubbo", $sprite="java")
+    Container(auth,"认证中心", "Dubbo", $sprite="java")
+
+    Rel(gateway, auth, "调用", "dubbo")
+    Rel(gateway, account, "调用", "dubbo")
+    Rel(gateway, oauth, "调用", "dubbo")
+
+    Rel(gateway, account, "代理", "http")
+    Rel(gateway, user, "代理", "http")
+    Rel(gateway, oauth, "代理", "http")
+    Rel(gateway, apps, "代理", "http")
+    Rel(gateway, message, "代理", "http")
+    Rel(gateway, workorder, "代理", "http")
+    Rel(workorder, message, "调用", "dubbo")
+    Rel(account,auth, "调用", "dubbo")
+    Rel(user, account, "调用", "dubbo")
+}
+
+Rel(huihui,workorder, "调用", "http")
+Rel(message,notice, "调用", "http")
+Rel(user,erp, "调用", "http")
+Rel(user,tutor, "调用", "http")
+
+@enduml

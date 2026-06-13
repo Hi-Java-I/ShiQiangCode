@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.drstrong.health.log.utils.TraceUtil,\
+com.drstrong.health.log.aspect.ControllerLogAspect,\
+com.drstrong.health.log.config.TLogStrongIdGenerator,\
+com.drstrong.health.log.config.DynamicLog4j2Configuration

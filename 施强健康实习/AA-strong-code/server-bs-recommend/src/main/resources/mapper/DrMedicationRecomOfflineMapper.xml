@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrMedicationRecomOfflineMapper">
+
+    <select id="getOfflinePrescriptionList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.OfflinePrescriptionVO">
+        SELECT
+        dmro.id,
+        dmro.serial_number,
+        dmro.uc_doctor_id,
+        dmro.patient_id,
+        dmro.uc_patient_id,
+        dmro.patient_profile_id,
+        dmro.medicine_cycle,
+        dmro.created_at,
+        dmro.created_by,
+        dmro.upload_type,
+        dmro.doctor_permission,
+        dmro.patient_permission,
+        dmro.assist_permission,
+        dmro.purchase_time,
+        dmro.doctor_assistant_permission,
+        dmro.doctor_helper_permission,
+        apr.activity_flag,
+        ar.cure_status,
+        ar.account_status,
+        ar.da_plan_id,
+        ar.pres_send_time,
+        ar.assert_account_time,
+        ar.activity_template_name,
+        ar.patient_name,
+        ar.doctor_name,
+        ar.assert_cure_time,
+        da.real_name assertCureName
+        FROM
+        dr_medication_recom_offline dmro
+        LEFT JOIN activity_pres_relation apr ON dmro.id = apr.prescription_id
+        LEFT JOIN activity_record ar ON dmro.id = ar.recommend_id
+        LEFT JOIN da_doctor_assistant da ON da.uc_user_id = ar.assert_cure_by
+        where
+            dmro.delete_flag = 0
+            <if test="prescriptionDTO!=null and prescriptionDTO.ucDoctorId!=null">
+                and dmro.uc_doctor_id=#{prescriptionDTO.ucDoctorId}
+            </if>
+            <if test="prescriptionDTO!=null and prescriptionDTO.ucPatientId!=null">
+                and dmro.uc_patient_id=#{prescriptionDTO.ucPatientId}
+            </if>
+            <if test="@com.drstrong.health.common.enums.AccountTypeEnum@isPatient(role)">
+                and dmro.patient_permission = 1
+            </if>
+            <if test="@com.drstrong.health.common.enums.AccountTypeEnum@isDoctor(role)">
+                and dmro.doctor_permission = 1
+            </if>
+            <if test="@com.drstrong.health.common.enums.AccountTypeEnum@isAssistant(role)">
+                and dmro.assist_permission = 1
+            </if>
+            <if test="@com.drstrong.health.common.enums.AccountTypeEnum@isDoctorAssistant(role)">
+                and dmro.doctor_assistant_permission = 1
+            </if>
+            <if test="@com.drstrong.health.common.enums.AccountTypeEnum@isDoctorHelper(role)">
+                and dmro.doctor_helper_permission = 1
+            </if>
+        order by dmro.created_at desc
+    </select>
+
+    <select id="getOfflinePatientIdArchiveListByDoctorId" resultType="java.lang.Long">
+        SELECT
+            dmro.patient_id
+        FROM
+            dr_medication_recom_offline dmro
+        WHERE
+            dmro.doctor_id = #{doctorId}
+        GROUP BY
+            dmro.patient_id
+    </select>
+    <select id="getOfflineDrugByDoctorIdAndDate"
+            resultType="com.drstrong.health.order.model.vo.RecomMaxEndTimeVO">
+        SELECT
+            patient_id,
+            doctor_id,
+            uc_patient_id,
+            time maxEndTime,
+            id recomId,
+            medicine_cycle medicineCycle
+        FROM
+            (
+            SELECT
+            ppd.doctor_id,
+            ppd.patient_id,
+            ppd.uc_patient_id,
+            dmro.medicine_cycle,
+            dmro.id,
+            date_add( dmro.purchase_time, INTERVAL dmro.medicine_cycle DAY ) time
+            FROM
+            patient_personal_doctor ppd
+            INNER JOIN dr_medication_recom_offline dmro ON ( ppd.doctor_id = dmro.doctor_id AND ppd.patient_id = dmro.patient_id )
+            WHERE
+            ppd.doctor_id = #{doctorId}
+            AND ppd.relation_flag = 0
+            ORDER BY
+            date_add( dmro.purchase_time, INTERVAL dmro.medicine_cycle DAY ) DESC
+            ) a
+        GROUP BY
+            patient_id
+    </select>
+    <select id="getSnByTime" resultType="java.lang.String">
+        select serial_number from dr_medication_recom_offline
+        where uc_patient_id = #{ucPatientId}
+        <if test="timeFrom != null">
+            AND created_at >= #{timeFrom}
+        </if>
+        <if test="timeTo != null">
+            AND created_at &lt;=  #{timeTo}
+        </if>
+        <if test="uploadType != null">
+            AND  upload_type = #{uploadType}
+        </if>
+        <if test="businessId != null">
+            AND business_id = #{businessId}
+        </if>
+
+    </select>
+    <select id="getOfflinePrescriptionTimeDTOBySn"
+            resultType="com.drstrong.health.common.dto.prescription.OfflinePrescriptionTimeDTO">
+        select serial_number, purchase_time, medicine_cycle
+        from dr_medication_recom_offline
+        where delete_flag = 0
+          AND serial_number in
+        <foreach collection="snList" open="(" separator="," close=")" item="sn">
+            #{sn}
+        </foreach>
+    </select>
+
+    <select id="getInitMedicationOffRecomListByDate" resultType="com.drstrong.health.common.dto.prescription.MedicationDealDTO">
+        SELECT 3 AS recomType,
+        serial_number AS serialNumber,
+        id AS recomId,
+        doctor_id AS doctorId,
+        patient_id AS patientId,
+        DATE_FORMAT(purchase_time, '%Y-%m-%d %H:%i:%s') AS dealDate
+        FROM dr_medication_recom_offline
+        WHERE purchase_time BETWEEN #{startDate} AND #{endDate}
+        AND patient_permission = 1
+        AND doctor_assistant_permission = 1
+        ORDER BY id DESC
+    </select>
+
+</mapper>

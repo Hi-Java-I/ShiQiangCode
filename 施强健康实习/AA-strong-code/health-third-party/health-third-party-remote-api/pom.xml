@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.drstrong.health</groupId>
+        <artifactId>health-third-party</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath/>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>health-third-party-remote-api</artifactId>
+    <version>${huihui.version}</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-third-party-model</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>strong-crm-remote-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>letao-work-order-model</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.drstrong.health</groupId>
+            <artifactId>health-mall-order-model</artifactId>
+            <version>${huihui.version}</version>
+            <exclusions>
+
+                <exclusion>
+                    <groupId>com.naiterui.ehp</groupId>
+                    <artifactId>bp-bo</artifactId>
+                </exclusion>
+
+                <exclusion>
+                    <groupId>com.drstrong.health</groupId>
+                    <artifactId>health-common</artifactId>
+                </exclusion>
+
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-data-mongodb</artifactId>
+                </exclusion>
+
+                <exclusion>
+                    <groupId>com.baomidou</groupId>
+                    <artifactId>mybatis-plus-annotation</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>health-mybatis-plus-starter</artifactId>
+                    <groupId>com.drstrong.health</groupId>
+                </exclusion>
+                <exclusion>
+                    <groupId>cn.hutool</groupId>
+                    <artifactId>hutool-all</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>cn.strong</groupId>
+            <artifactId>custom-form-model</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
+
+</project>

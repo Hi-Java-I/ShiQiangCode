@@ -1,0 +1,357 @@
+@startuml
+!theme toy
+
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单-工单系统与茴茴健康的交互
+
+participant "茴茴" as huihui
+participant "工单系统" as workorder
+
+
+group#gold #edebdd 1. BD回复患者私聊消息超时
+huihui -> workorder : 1. 茴茴发送创建【BD私聊回复工单】请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送创建【BD私聊回复工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "type": 1001,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "extraInfo": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送创建【BD私聊回复工单】请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送创建【BD私聊回复工单】请求
+<code>
+{
+  "workOrderId": "<工单id>",
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "timeoutTime": "工单超时时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 1,
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题>",
+  "type": 1001,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "extraInfo": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>",
+    "acceptorId": "<工单受理者ID>",
+    "acceptorName": "<工单受理者姓名>",
+    "sessionTimeoutSeconds": "<创建私聊工单的超时时间，单位：秒>"
+  }
+}
+
+</code>
+end note
+end group
+
+group#gold #edebdd 2. 工单处理完成
+
+huihui -> workorder: 1. 茴茴发送工单完成请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送工单完成请求
+<code>
+{
+  "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+  "eventType": 2,
+  "erpSn": "<工单完成者的ERP员工号>",
+  "roleId": "工单完成者角色，可选值：1:BD;2:医助;",
+  "workOrderId": "<工单ID>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  }
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统发送工单完成请求
+deactivate workorder
+deactivate huihui
+
+rnote right #fbe7cf
+// 2. 工单系统发送工单完成请求
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 3. BD处理【回复工单】超时
+
+workorder -> huihui: 1. 工单系统发送创建【医助跟进工单】请求
+activate workorder #black
+activate huihui #black
+
+rnote right #fbe7cf
+// 1. 工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui -> workorder: 2. 茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 2. 茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "extraInfo": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+
+group#gold #edebdd 5. 换绑BD
+
+huihui -> workorder: 1. 茴茴发送换绑BD事件
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+//1. 茴茴发送换绑BD事件
+<code>
+{
+  "eventType": 5,
+  "workOrderId": "<工单ID>",
+  "createTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>"
+}
+</code>
+end note
+
+workorder -> huihui: 2. 工单系统响应【BD回复工单】已过期
+rnote right #fbe7cf
+// 2. 工单系统响应【BD回复工单】已过期
+<code>
+{
+  "eventType": 2,
+  "completeStates": [
+    {
+      "completeTime": "<工单完成时间，格式：yyyy-MM-dd hh:mm:ss>",
+      "state": "<完成状态，200:已完成;300:已过期;400:已失效;>",
+      "workOrderId": "<工单ID>"
+    }
+  ]
+}
+</code>
+end note
+
+workorder --> huihui: 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+
+
+rnote right #fbe7cf
+// 3.1. （可选）工单系统发送创建【医助跟进工单】请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "eventType": 3,
+  "type": 1002
+}
+</code>
+end note
+
+huihui --> workorder: 3.2. （可选）茴茴发送工单创建请求
+deactivate workorder
+deactivate huihui
+
+rnote left #d9e7d6
+// 3.2. （可选）茴茴发送工单创建请求
+<code>
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "workOrderId": "<工单id>",
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "title": "<标题: “张XX“(患者)跟进工单>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "extraInfo": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}
+</code>
+end note
+end group
+
+group#gold #edebdd 7. 绑定医助
+
+huihui -> workorder: 1. 茴茴发送绑定医助请求
+activate huihui #black
+activate workorder #black
+
+rnote left #d9e7d6
+// 1. 茴茴发送绑定医助请求
+<code>
+{
+  "eventType": 7,
+  "workOrderId": "<工单ID>",
+  "daUser": {
+    "userId": "<用户id>",
+    "username": "<用户名>",
+    "erpSn": "<erp账号>"
+  }
+}
+</code>
+end note
+
+deactivate workorder
+deactivate huihui
+
+end group
+
+
+@enduml

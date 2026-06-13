@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ScaleCenterResultMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.scale.ScaleCenterResultEntity">
+        <id property="id" column="id" />
+        <result property="scaleCenterId" column="scale_center_id" />
+        <result property="writingUserType" column="writing_user_type" />
+        <result property="writingUserId" column="writing_user_id" />
+        <result property="writingProfileId" column="writing_profile_id" />
+        <result property="writingName" column="writing_name" />
+        <result property="writingFirstNamePinyin" column="writing_first_name_pinyin" />
+        <result property="ucPatientId" column="uc_patient_id" />
+        <result property="ucDoctorId" column="uc_doctor_id" />
+        <result property="scaleStatus" column="scale_status" />
+        <result property="scaleResultId" column="scale_result_id" />
+        <result property="scaleEvaluationSource" column="scale_evaluation_source" />
+        <result property="extraInfo" column="extra_info" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result property="version" column="version" />
+        <result property="createdAt" column="created_at" />
+        <result property="createdBy" column="created_by" />
+        <result property="changedAt" column="changed_at" />
+        <result property="changedBy" column="changed_by" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,scale_center_id,writing_user_type,writing_user_id,writing_profile_id,writing_name,writing_first_name_pinyin,uc_patient_id,uc_doctor_id,scale_result_id,
+        scale_evaluation_source,extra_info,version,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+</mapper>

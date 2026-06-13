@@ -1,0 +1,32 @@
+## 预发布
+#spring:
+#  profiles:
+#    active: test3
+#  cloud:
+#    nacos:
+#      config:
+#        server-addr: 192.168.21.121:8848
+#        file-extension: yaml
+#rocketmq:
+#  name-server: 192.168.21.121:9876
+#  producer:
+#    group: work_order_producer_group
+#logging:
+#  config: classpath:log4j2-test3.xml
+#
+#bs:
+#  doctor:
+#    rocketmq:
+#      topic:
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

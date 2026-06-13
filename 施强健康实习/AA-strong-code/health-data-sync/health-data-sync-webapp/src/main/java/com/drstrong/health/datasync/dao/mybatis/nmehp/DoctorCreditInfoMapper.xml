@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.nmehp.DoctorCreditInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.nmehp.entity.DoctorCreditInfo">
+        <id column="id" property="id" />
+        <result column="doc_name" property="docName" />
+        <result column="id_card" property="idCard" />
+        <result column="org_code" property="orgCode" />
+        <result column="org_name" property="orgName" />
+        <result column="punish_reason" property="punishReason" />
+        <result column="punish_result" property="punishResult" />
+        <result column="punish_time" property="punishTime" />
+        <result column="updated_last" property="updatedLast" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, doc_name, id_card, org_code, org_name, punish_reason, punish_result, punish_time, updated_last
+    </sql>
+
+</mapper>

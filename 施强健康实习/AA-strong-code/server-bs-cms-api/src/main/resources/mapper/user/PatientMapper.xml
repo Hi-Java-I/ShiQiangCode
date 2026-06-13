@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.PatientMapper">
+
+    <sql id="queryPatientVO">
+        SELECT t.id,t.uc_user_id,t.party_user_id,t.open_id,t.union_id,t.app_open_id,t.qlk_id,t.name,t.status,
+        t.gender,t.age,t.city_id,t.encrypt_mobile as phone,t.token,t.height,t.weight,t.created_at,t.head_url,
+        t.account_status,t.nick_name,t.marital_status,t.recom_doctor,t.old_id,t.label_type,
+        t.regist_source,t.cancel,t.cancel_at,t.type,t.first_case_tag,t.device_sn,t.model,
+        t.ip,t.login_addr,t.encrypt_id_card as id_card,t.birthday,t.changed_at,t.agency_id,
+        d.name as recom_doctor_name,
+        cc.full_name as city_name
+        FROM patient t
+                 left join cms_city cc on t.city_id = cc.id
+                 left join doctor d on t.recom_doctor = d.id
+    </sql>
+
+    <select id="get" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.PatientBaseInfoVO">
+        <include refid="queryPatientVO"/>
+        where t.id = #{patientId}
+    </select>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.PatientPageVO">
+        <include refid="queryPatientVO"/>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+</mapper>

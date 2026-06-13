@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.freight.mapper.FreightMapper">
+    
+    <select id="selectWarehousePharmacyFreightList" resultType="com.naiterui.ehp.bs.cms.modules.freight.vo.FreightListVO">
+        SELECT
+            IFNULL(fp.warehouse_id,fp.pharmacy_id) wpId,
+            IF(fp.warehouse_id IS NULL,1,0) wpType,
+            IFNULL(pp.name,pw.name) wpName,
+            fp.free_shipping_price
+        FROM
+            freight_pharmacy fp
+            LEFT JOIN p_pharmacy pp ON fp.pharmacy_id = pp.id
+            LEFT JOIN p_warehouse pw ON fp.warehouse_id = pw.id
+        WHERE fp.del_flag = 0
+    </select>
+    
+    <insert id="savePharmacyFreight">
+        INSERT INTO freight_pharmacy(warehouse_id, pharmacy_id, free_shipping_price, created_at, created_by) 
+        VALUES (#{freightPharmacyPO.warehouseId}, #{freightPharmacyPO.pharmacyId}, #{freightPharmacyPO.freeShippingPrice}, NOW(), #{freightPharmacyPO.createdBy});
+    </insert>
+    
+    <insert id="savePharmacyAreaFreight">
+        INSERT INTO freight_pharmacy_area ( warehouse_id, pharmacy_id, area_id, freight_price, created_at, created_by)
+        VALUES
+            <foreach collection="list" item="l" separator=",">
+                (#{l.warehouseId}, #{l.pharmacyId}, #{l.areaId}, #{l.freightPrice},NOW(), #{l.createdBy})
+            </foreach>
+    </insert>
+    
+    <update id="deletePharmacyAreaFreight">
+        UPDATE freight_pharmacy_area SET del_flag = 1,changed_at=NOW(),changed_by=#{changedBy}  
+        WHERE
+        <if test="warehouseId != null">
+            warehouse_id = #{warehouseId}
+        </if>
+        <if test="pharmacyId != null">
+            pharmacy_id = #{pharmacyId}
+        </if>
+    </update>
+
+    <select id="selectAreaProvince" resultType="com.naiterui.ehp.bs.cms.modules.freight.po.AreaProvinceRelationPO">
+        SELECT
+            apr.area_name, apr.province_id, cc.name provinceName
+        FROM
+            area_province_relation apr
+            JOIN cms_city cc ON apr.province_id = cc.id
+        WHERE apr.del_flag = 0 AND cc.available = 1
+    </select>
+    
+    <select id="selectFreight" resultType="com.naiterui.ehp.bs.cms.modules.freight.po.FreightPO">
+        SELECT fp.warehouse_id,fp.pharmacy_id,fp.free_shipping_price,fpa.area_id,fpa.freight_price
+        FROM
+            freight_pharmacy fp
+            JOIN freight_pharmacy_area fpa ON fp.warehouse_id = fpa.warehouse_id OR fp.pharmacy_id = fpa.pharmacy_id
+        WHERE fp.del_flag = 0 AND fpa.del_flag = 0 
+         <if test="wpPO.warehouseId != null">
+             AND fp.warehouse_id = #{wpPO.warehouseId}
+         </if>
+         <if test="wpPO.pharmacyId != null">
+             AND fp.pharmacy_id = #{wpPO.pharmacyId}
+         </if>
+        ORDER BY fpa.created_at
+    </select>
+    
+    <update id="deleteTotalOrderShippingPrice">
+        UPDATE freight_total_order SET del_flag = 1,changed_at=NOW(),changed_by=#{changedBy}
+    </update> 
+    
+    <insert id="saveTotalOrderShippingPrice">
+        INSERT INTO freight_total_order(free_shipping_price, created_at, created_by) VALUES (#{price},NOW(),#{createdBy});
+    </insert>
+    
+    <select id="selectTotalOrderShippingPrice" resultType="java.lang.Integer">
+        SELECT free_shipping_price FROM freight_total_order WHERE del_flag = 0 LIMIT 1
+    </select>
+    
+    <update id="deletePharmacyFreight">
+        UPDATE freight_pharmacy 
+          SET del_flag = 1,changed_at=NOW(),changed_by= #{changedBy} 
+        WHERE 
+        <if test="warehouseId != null">
+            warehouse_id = #{warehouseId}
+        </if>
+        <if test="pharmacyId != null">
+            pharmacy_id = #{pharmacyId}
+        </if>
+    </update>
+    
+    <update id="deleteAreaFreight">
+        UPDATE freight_pharmacy_area
+        SET del_flag = 1,changed_at=NOW(),changed_by= #{changedBy}
+        WHERE
+        <if test="warehouseId != null">
+            warehouse_id = #{warehouseId}
+        </if>
+        <if test="pharmacyId != null">
+            pharmacy_id = #{pharmacyId}
+        </if>
+    </update>
+    
+    <insert id="saveAreaProcince">
+        INSERT INTO area_province_relation(area_name, province_id, created_at, created_by) 
+        VALUES 
+        <foreach collection="list" item="l" separator=",">
+            (#{l.areaName}, #{l.provinceId},NOW(),'system')
+        </foreach>
+    </insert>
+</mapper>

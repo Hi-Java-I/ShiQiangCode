@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.EfEvaluationMapper">
+
+
+    <select id="getAvgEvaluationByEvaluationQueryDTO" resultType="decimal">
+        select avg(score)
+        from ef_evaluation
+        where
+        uc_doctor_id = #{evaluationQueryDTO.ucDoctorId}
+        and evaluate_status = 1
+        and business_type = 1
+        <if test="evaluationQueryDTO.evaluateStartTime!=null and evaluationQueryDTO.evaluateStartTime!='' and evaluationQueryDTO.evaluateEndTime!=null and evaluationQueryDTO.evaluateEndTime!=''">
+            and evaluate_time between #{evaluationQueryDTO.evaluateStartTime} and #{evaluationQueryDTO.evaluateEndTime}
+        </if>
+    </select>
+
+    <select id="score" resultType="com.drstrong.health.cure.vo.ef.EvaluationScoreVO">
+        SELECT
+        ifnull(round(AVG(score),1),0) score,
+        ifnull(round(avg(score) * 20,2),0) percent
+        FROM
+        ef_evaluation
+        where uc_doctor_id = #{ucDoctorId}
+        and audit_status =1
+        and business_type=1
+        and delete_flag=0
+        <if test="type !=null">
+            <if test=" type ==1 or type ==2">
+                and evaluate_time >= #{localDateTime}
+            </if>
+        </if>
+    </select>
+    <select id="batchScore" resultType="com.drstrong.health.cure.vo.ef.EvaluationScoreVO">
+        SELECT
+        uc_doctor_id,
+        ifnull(round(AVG(score),1),0) score,
+        ifnull(round(avg(score) * 20,2),0) percent
+        FROM
+        ef_evaluation
+        where  audit_status =2
+        and business_type=1
+        and delete_flag=0
+        and audit_time >= #{localDateTime}
+        and  uc_doctor_id in
+        <foreach collection="doctorIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        group by uc_doctor_id
+
+    </select>
+
+    <select id="getEvaluateNumberByIdList" resultType="java.lang.Integer">
+        select count(1)
+        from ef_evaluation
+        where evaluate_status = 1
+        <foreach collection="list" open="and id in (" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="getDoctorAvgEvaluationScore" resultType="com.drstrong.health.cure.vo.ef.EvaluationScoreVO">
+        SELECT
+            d.id AS doctorId,
+            ROUND( AVG( IFNULL( e.score, 5 ) * 20 ), 2 ) AS score
+        FROM
+            doctor d
+        LEFT JOIN ef_evaluation e ON d.id = e.doctor_id
+             AND e.evaluate_status = 1
+             AND e.business_type = 1
+             AND e.delete_flag = 0
+            <if test="evaluationQueryDTO.evaluateStartTime != null and evaluationQueryDTO.evaluateStartTime != '' and evaluationQueryDTO.evaluateEndTime != null and evaluationQueryDTO.evaluateEndTime != ''">
+                AND e.evaluate_time between #{evaluationQueryDTO.evaluateStartTime} and #{evaluationQueryDTO.evaluateEndTime}
+            </if>
+        WHERE
+            d.id IN
+        <foreach collection="evaluationQueryDTO.doctorIds" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+            GROUP BY
+            d.id;
+    </select>
+</mapper>

@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.order.dao.mybatis.WorkorderInfoPostGreMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.order.model.WorkorderInfoPostGre">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="business_type" property="businessType"/>
+        <result column="type" property="type"/>
+        <result column="priority" property="priority"/>
+        <result column="source" property="source"/>
+        <result column="state" property="state"/>
+        <result column="sub_state" property="subState"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="system_id" property="systemId"/>
+        <result column="remark" property="remark"/>
+        <result column="belong_user_id" property="belongUserId"/>
+        <result column="complete_user_id" property="completeUserId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="timeout_time" property="timeoutTime"/>
+        <result column="complete_time" property="completeTime"/>
+        <result column="deal_time" property="dealTime"/>
+        <result column="duration" property="duration"/>
+        <result column="extra_info" property="extraInfo"/>
+        <result column="created_on" property="createdOn"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="modified_on" property="modifiedOn"/>
+        <result column="modified_by" property="modifiedBy"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="allocated_num" property="allocatedNum"/>
+        <result column="state_tag" property="stateTag"/>
+        <result column="suspend_tag" property="suspendTag"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, title, business_type, type, priority, source, state, sub_state, parent_id, system_id, remark, belong_user_id, complete_user_id, start_time, timeout_time, complete_time, deal_time, duration, extra_info, created_on, created_by, modified_on, modified_by, is_deleted, tenant_id, allocated_num, state_tag, suspend_tag
+    </sql>
+
+    <sql id="WorkOrder_Query">
+        FROM workorder_info
+        WHERE source in (1, 2)
+        AND is_deleted = 0
+        <if test="req.workOrderIdList != null and req.workOrderIdList.size > 0">
+            AND id in
+            <foreach collection="req.workOrderIdList" item ="workOrderId" open="(" close=")" separator=",">
+                #{workOrderId}
+            </foreach>
+        </if>
+        <choose>
+            <when test="req.type != null">
+                AND type = #{req.type}
+            </when>
+            <otherwise>
+                AND type in (1001, 1002)
+            </otherwise>
+        </choose>
+        <if test="req.longBelongUserId != null">
+            AND belong_user_id = #{req.longBelongUserId}
+        </if>
+        <if test="req.workOrderId != null">
+            AND id = #{req.workOrderId}
+        </if>
+        <if test="req.businessType != null">
+            AND business_type = #{req.businessType}
+        </if>
+        <if test="req.state != null">
+            AND state = #{req.state}
+        </if>
+        <if test="req.stateList != null and req.stateList.size > 0">
+            AND state in
+            <foreach collection="req.stateList" item ="state" open="(" close=")" separator=",">
+                #{state}
+            </foreach>
+        </if>
+        <if test="req.subState != null">
+            AND sub_state_secondState = #{req.subState}
+        </if>
+        <if test="req.transferFlag != null">
+            AND extra_info @> ('{"transferFlag":' || #{req.transferFlag} || '}')::jsonb
+        </if>
+        <if test="req.doctorPatientGroupId != null and req.doctorPatientGroupId != ''">
+            AND extra_info_doctorPatientGroupId = '"' || #{req.doctorPatientGroupId} || '"'
+        </if>
+        <if test="req.assistantPatientGroupId != null and req.assistantPatientGroupId != ''">
+            AND extra_info_assistantPatientGroupId = '"' || #{req.assistantPatientGroupId} || '"'
+        </if>
+        <if test="req.createTimeStart != null">
+            AND created_on &gt;= #{req.createTimeStart}
+        </if>
+        <if test="req.createTimeEnd != null">
+            AND created_on &lt;= #{req.createTimeEnd}
+        </if>
+        <if test="req.allocateTimeStart != null">
+            AND start_time &gt;= #{req.allocateTimeStart}
+        </if>
+        <if test="req.allocateTimeEnd != null">
+            AND start_time &lt;= #{req.allocateTimeEnd}
+        </if>
+        <if test="req.dealTimeStart != null">
+            AND deal_time &gt;= #{req.dealTimeStart}
+        </if>
+        <if test="req.dealTimeEnd != null">
+            AND deal_time &lt;= #{req.dealTimeEnd}
+        </if>
+        <if test="req.completeTimeStart != null">
+            AND complete_time &gt;= #{req.completeTimeStart}
+        </if>
+        <if test="req.completeTimeEnd != null">
+            AND complete_time &lt;= #{req.completeTimeEnd}
+        </if>
+        <if test="req.name != null">
+            AND ( extra_info ->> 'ucPatientName' like concat('%', #{req.name}, '%') or extra_info ->> 'ucDoctorName' like concat('%', #{req.name}, '%') )
+        </if>
+        <if test="req.reminder != null and req.reminder != ''">
+            AND extra_info ->> 'reminder' like concat('%', #{req.reminder}, '%')
+        </if>
+        <if test="req.ucPatientId != null">
+            AND extra_info_ucPatientId = #{req.ucPatientId}
+        </if>
+        <if test="req.ucDoctorId != null">
+            AND extra_info_ucDoctorId = #{req.ucDoctorId}
+        </if>
+        <if test="req.ucPatientIdList != null and req.ucPatientIdList.size > 0">
+            AND extra_info_ucPatientId in
+            <foreach collection="req.ucPatientIdList" item ="ucPatientId" open="(" close=")" separator=",">
+                #{ucPatientId}
+            </foreach>
+        </if>
+        <if test="req.ucDoctorIdList != null and req.ucDoctorIdList.size > 0">
+            AND extra_info_ucDoctorId in
+            <foreach collection="req.ucDoctorIdList" item ="ucDoctorId" open="(" close=")" separator=",">
+                #{ucDoctorId}
+            </foreach>
+        </if>
+        <if test="req.businessTypeList != null and req.businessTypeList.size > 0">
+            AND business_type in
+            <foreach collection="req.businessTypeList" item ="businessType" open="(" close=")" separator=",">
+                #{businessType}
+            </foreach>
+        </if>
+        <if test="req.acceptorName != null and req.acceptorName != ''">
+            AND extra_info ->> 'acceptorName' like concat('%', #{req.acceptorName}, '%')
+        </if>
+        <if test="req.isValid != null">
+            AND ( state = 200
+            <choose>
+                <when test="req.isValid == 1">
+                    AND extra_info_isValid = #{req.isValid}
+                </when>
+                <otherwise>
+                    AND ( extra_info_isValid is null or extra_info_isValid = #{req.isValid} )
+                </otherwise>
+            </choose>
+            )
+        </if>
+        <if test="req.stateTag != null">
+            AND state_tag = #{req.stateTag}
+        </if>
+        <if test="req.allocateTag != null">
+            AND extra_info @> ('{"allocateTag":' || #{req.allocateTag} || '}')::jsonb
+        </if>
+        <if test="req.suspendTag != null">
+            AND suspend_tag = #{req.suspendTag}
+        </if>
+        <if test="req.suspendTags != null and req.suspendTags.size > 0">
+            AND suspend_tag in
+            <foreach collection="req.suspendTags" item ="suspendTag" open="(" close=")" separator=",">
+                #{suspendTag}
+            </foreach>
+        </if>
+        <if test="req.allocatedNumType != null">
+            <choose>
+                <when test="req.allocatedNumType &lt; 5">
+                    AND allocated_num = #{req.allocatedNumType}
+                </when>
+                <otherwise>
+                    AND allocated_num &gt;= #{req.allocatedNumType}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="req.unAllocatedFlag != null">
+            AND state = 1
+            AND created_on &lt;= now() -interval '${req.unAllocatedFlag} H'
+            AND allocated_num = 0
+        </if>
+        <choose>
+            <when test="req.orderByModifiedOn != null">
+                <choose>
+                    <when test="req.orderByModifiedOn == 1">
+                        ORDER BY modified_on desc
+                    </when>
+                    <otherwise>
+                        ORDER BY modified_on asc
+                    </otherwise>
+                </choose>
+            </when>
+            <when test="req.sort != null and req.sort != ''">
+                ORDER BY ${req.sort}
+            </when>
+        </choose>
+    </sql>
+
+    <sql id="Query_Sql">
+        SELECT <include refid="Base_Column_List" />
+        <include refid="WorkOrder_Query" />
+    </sql>
+
+    <select id="queryPage" resultMap="BaseResultMap">
+        SELECT id
+        <include refid="WorkOrder_Query" />
+    </select>
+
+    <select id="queryList" resultMap="BaseResultMap">
+        <include refid="Query_Sql" /> limit 30000
+    </select>
+
+    <sql id="Base_Query">
+        FROM workorder_info
+        WHERE source in (1, 2)
+          AND is_deleted = 0
+        <if test="req.tenantId != null">
+            AND tenant_id = #{req.tenantId}
+        </if>
+        <if test="req.belongUserId != null">
+            AND belong_user_id = #{req.belongUserId}
+        </if>
+        <if test="req.state != null">
+            AND state = #{req.state}
+        </if>
+        <if test="req.businessType != null">
+            AND business_type = #{req.businessType}
+        </if>
+        <if test="req.belongUserIds != null and req.belongUserIds.size > 0">
+            AND belong_user_id in
+            <foreach collection="req.belongUserIds" item ="belongUserId" open="(" close=")" separator=",">
+                #{belongUserId}
+            </foreach>
+        </if>
+        <if test="req.states != null and req.states.size > 0">
+            AND state in
+            <foreach collection="req.states" item ="state" open="(" close=")" separator=",">
+                #{state}
+            </foreach>
+        </if>
+        <if test="req.businessTypes != null and req.businessTypes.size > 0">
+            AND business_type in
+            <foreach collection="req.businessTypes" item ="businessType" open="(" close=")" separator=",">
+                #{businessType}
+            </foreach>
+        </if>
+        <if test="req.createdOnFrom != null">
+            AND created_on &gt;= #{req.createdOnFrom}
+        </if>
+        <if test="req.createdOnTo != null">
+            AND created_on &lt;= #{req.createdOnTo}
+        </if>
+        <if test="req.startTimeFrom != null">
+            AND start_time &gt;= #{req.startTimeFrom}
+        </if>
+        <if test="req.startTimeTo != null">
+            AND start_time &lt;= #{req.startTimeTo}
+        </if>
+        <if test="req.dealTimeFrom != null">
+            AND deal_time &gt;= #{req.dealTimeFrom}
+        </if>
+        <if test="req.dealTimeTo != null">
+            AND deal_time &lt;= #{req.dealTimeTo}
+        </if>
+        <if test="req.completeTimeFrom != null">
+            AND complete_time &gt;= #{req.completeTimeFrom}
+        </if>
+        <if test="req.completeTimeTo != null">
+            AND complete_time &lt;= #{req.completeTimeTo}
+        </if>
+        <if test="req.type != null">
+            AND type = #{req.type}
+        </if>
+        <if test="req.stateTag != null">
+            AND state_tag = #{req.stateTag}
+        </if>
+        <if test="req.ucPatientId != null">
+            AND extra_info_ucPatientId = #{req.ucPatientId}
+        </if>
+        <if test="req.ucDoctorId != null">
+            AND extra_info_ucDoctorId = #{req.ucDoctorId}
+        </if>
+        <if test="req.doctorPatientGroupId != null and req.doctorPatientGroupId != ''">
+            AND extra_info_doctorPatientGroupId = '"' || #{req.doctorPatientGroupId} || '"'
+        </if>
+        <if test="req.assistantPatientGroupId != null and req.assistantPatientGroupId != ''">
+            AND extra_info_assistantPatientGroupId = '"' || #{req.assistantPatientGroupId} || '"'
+        </if>
+        <if test="req.ucPatientIds != null and req.ucPatientIds.size > 0">
+            AND extra_info_ucPatientId in
+            <foreach collection="req.ucPatientIds" item ="ucPatientId" open="(" close=")" separator=",">
+                #{ucPatientId}
+            </foreach>
+        </if>
+        <if test="req.ucDoctorIds != null and req.ucDoctorIds.size > 0">
+            AND extra_info_ucDoctorId in
+            <foreach collection="req.ucDoctorIds" item ="ucDoctorId" open="(" close=")" separator=",">
+                #{ucDoctorId}
+            </foreach>
+        </if>
+        <if test="req.doctorPatientGroupIds != null and req.doctorPatientGroupIds.size > 0">
+            AND extra_info_doctorPatientGroupId in
+            <foreach collection="req.doctorPatientGroupIds" item ="doctorPatientGroupId" open="(" close=")" separator=",">
+                #{doctorPatientGroupId}
+            </foreach>
+        </if>
+        <if test="req.assistantPatientGroupIds != null and req.assistantPatientGroupIds.size > 0">
+            AND extra_info_assistantPatientGroupId in
+            <foreach collection="req.assistantPatientGroupIds" item ="assistantPatientGroupId" open="(" close=")" separator=",">
+                #{assistantPatientGroupId}
+            </foreach>
+        </if>
+        <if test="req.suspendTag != null">
+            AND suspend_tag = #{req.suspendTag}
+        </if>
+        <if test="req.suspendTags != null and req.suspendTags.size > 0">
+            AND suspend_tag in
+            <foreach collection="req.suspendTags" item ="suspendTag" open="(" close=")" separator=",">
+                #{suspendTag}
+            </foreach>
+        </if>
+        <if test="req.allocateTag != null">
+            AND extra_info @> ('{"allocateTag":' || #{req.allocateTag} || '}')::jsonb
+        </if>
+        <if test="req.transferFlag != null">
+            AND extra_info @> ('{"transferFlag":' || #{req.transferFlag} || '}')::jsonb
+        </if>
+        <if test="req.allocateTags != null and req.allocateTags.size > 0">
+            AND (extra_info ->> 'allocateTag')::int in
+            <foreach collection="req.allocateTags" item ="allocateTag" open="(" close=")" separator=",">
+                #{allocateTag}
+            </foreach>
+        </if>
+    </sql>
+
+    <sql id="Base_Query_Sql">
+        SELECT <include refid="Base_Column_List" />
+        <include refid="Base_Query" />
+    </sql>
+
+    <sql id="Count_Query_Sql">
+        SELECT COUNT(*)
+        <include refid="Base_Query" />
+    </sql>
+
+    <select id="queryPostGreList" resultMap="BaseResultMap">
+        <include refid="Base_Query_Sql" />
+        <if test="req.ids != null and req.ids.size > 0">
+            AND id in
+            <foreach collection="req.ids" item ="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="req.guideConsultGroupId != null">
+            AND extra_info @> ('{"guideConsultGroupId":' || #{req.guideConsultGroupId} || '}')::jsonb
+        </if>
+        <if test="req.guideConsultGroupIds != null and req.guideConsultGroupIds.size > 0">
+            AND extra_info ->> 'guideConsultGroupId' in
+            <foreach collection="req.guideConsultGroupIds" item ="guideConsultGroupId" open="(" close=")" separator=",">
+                #{guideConsultGroupId}
+            </foreach>
+        </if>
+
+        <if test="req.sort != null and req.sort != ''">
+            ORDER BY ${req.sort}
+        </if>
+        <if test="req.limit != null">
+            LIMIT #{req.limit}
+        </if>
+    </select>
+
+    <select id="queryPostGreIdList" resultType="java.lang.Long">
+        SELECT id
+        <include refid="Base_Query" />
+        <if test="req.ids != null and req.ids.size > 0">
+            AND id in
+            <foreach collection="req.ids" item ="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="req.guideConsultGroupId != null">
+            AND extra_info @> ('{"guideConsultGroupId":' || #{req.guideConsultGroupId} || '}')::jsonb
+        </if>
+        <if test="req.guideConsultGroupIds != null and req.guideConsultGroupIds.size > 0">
+            AND extra_info ->> 'guideConsultGroupId' in
+            <foreach collection="req.guideConsultGroupIds" item ="guideConsultGroupId" open="(" close=")" separator=",">
+                #{guideConsultGroupId}
+            </foreach>
+        </if>
+
+        <if test="req.sort != null and req.sort != ''">
+            ORDER BY ${req.sort}
+        </if>
+        <if test="req.limit != null">
+            LIMIT #{req.limit}
+        </if>
+    </select>
+
+    <select id="queryPostGrePage" resultMap="BaseResultMap">
+        SELECT id
+        <include refid="Base_Query" />
+        <if test="req.sort != null and req.sort != ''">
+            ORDER BY ${req.sort}
+        </if>
+    </select>
+
+    <select id="queryToBePayListByPrescriptionId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM workorder_info
+        WHERE extra_info_prescriptionId = #{prescriptionId}
+          AND business_type = 5
+          AND type in
+        <foreach collection="types" item ="type" open="(" close=")" separator=",">
+            #{type}
+        </foreach>
+          AND state in
+        <foreach collection="states" item ="state" open="(" close=")" separator=",">
+            #{state}
+        </foreach>
+         AND tenant_id = 1
+         AND is_deleted = 0
+    </select>
+
+    <select id="queryCompleteCount"
+            resultType="cn.strong.letao.work.order.model.response.healthResponse.PersonWorkOrderNumRespDto">
+        <!--        SELECT extra_info ->> 'erpSn' as erpSn, count(1) AS num, extra_info ->> 'acceptorName' as acceptorName-->
+        <!--          FROM workorder_info-->
+        <!--         WHERE tenant_id = 1-->
+        <!--           AND state = 200-->
+        <!--           AND type = 1002-->
+        <!--           AND complete_time &gt;= #{startTime}-->
+        <!--           AND complete_time &lt; #{endTime}-->
+        <!--           AND is_deleted = 0-->
+        <!--           AND extra_info ->> 'erpSn' is not null-->
+        <!--        GROUP BY erpSn, acceptorName-->
+        SELECT extra_info ->> 'erpSn' as erpSn, count(1) AS num
+        FROM workorder_info
+        WHERE tenant_id = 1
+        AND state = 200
+        AND type = 1002
+        AND complete_time &gt;= #{startTime}
+        AND complete_time &lt; #{endTime}
+        AND is_deleted = 0
+        AND extra_info ->> 'erpSn' is not null
+        GROUP BY erpSn
+    </select>
+
+    <select id="queryTaskOverdueList" resultType="java.lang.Long">
+        SELECT id
+        FROM workorder_info
+        WHERE source = 3
+          AND state IN (99, 100, 101, 600)
+          AND timeout_time &gt; #{timeoutTimeFrom}
+          AND timeout_time &lt; #{timeoutTimeTo}
+          AND is_deleted = 0
+          AND (sub_state_secondState IS NULL OR sub_state_secondState &lt;&gt; 6)
+    </select>
+
+    <select id="queryPostGreCount" resultType="java.lang.Long">
+        <include refid="Count_Query_Sql" />
+        <if test="req.ids != null and req.ids.size > 0">
+            AND id in
+            <foreach collection="req.ids" item ="id" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
+        <if test="req.guideConsultGroupId != null">
+            AND extra_info @> ('{"guideConsultGroupId":' || #{req.guideConsultGroupId} || '}')::jsonb
+        </if>
+        <if test="req.guideConsultGroupIds != null and req.guideConsultGroupIds.size > 0">
+            AND extra_info ->> 'guideConsultGroupId' in
+            <foreach collection="req.guideConsultGroupIds" item ="guideConsultGroupId" open="(" close=")" separator=",">
+                #{guideConsultGroupId}
+            </foreach>
+        </if>
+        <if test="req.limit != null">
+            LIMIT #{req.limit}
+        </if>
+    </select>
+    <select id="queryToBePayByPrescriptionId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM workorder_info
+        WHERE extra_info_prescriptionId = #{prescriptionId}
+        AND state in
+        <foreach collection="states" item ="state" open="(" close=")" separator=",">
+            #{state}
+        </foreach>
+        AND business_type = 5
+        AND type = #{type}
+        AND source IN (1, 2)
+        AND is_deleted = 0
+        LIMIT 1
+    </select>
+</mapper>

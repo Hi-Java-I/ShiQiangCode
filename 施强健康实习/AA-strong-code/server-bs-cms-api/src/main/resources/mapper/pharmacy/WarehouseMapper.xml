@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.pharmacy.mapper.WarehouseMapper">
+    <select id="getSelectList" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.WarehouseSelectVO">
+        select id, name, status
+        from p_warehouse
+    </select>
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.WarehouseVO">
+        select t.sync_status status,t.* from p_warehouse t
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getWareHouseById" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.WarehouseVO">
+        SELECT
+            pw.*,cra.name agencyName
+        FROM
+            p_warehouse pw
+            JOIN cms_record_agency cra ON pw.agency_id = cra.id
+        WHERE
+            pw.id = #{id}
+    </select>
+</mapper>

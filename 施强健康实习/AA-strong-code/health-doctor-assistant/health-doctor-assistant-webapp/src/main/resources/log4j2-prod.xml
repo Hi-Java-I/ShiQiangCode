@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--日志级别以及优先级排序: OFF > FATAL > ERROR > WARN > INFO > DEBUG > TRACE > ALL -->
+<!--Configuration后面的status，这个用于设置log4j2自身内部的信息输出，可以不设置，当设置成trace时，你会看到log4j2内部各种详细输出-->
+<!-- monitorInterval配置成一个正整数，则每隔这么久的时间（秒），log4j2会刷新一次配置。如果不配置则不会动态刷新 -->
+<!--<Configuration status="WARN" monitorInterval="300">-->
+<Configuration status="WARN">
+    <properties>
+        <!--自定义一些常量，之后使用${变量名}引用-->
+        <property name="log.home">logs</property>
+        <property name="console.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:%L] [0] %X{X-B3-TraceId} - %msg%n</property>
+        <property name="asyn.base-package">com.drstrong.health.common.aspect.ControllerLogAspect</property>
+        <property name="server.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:%L] [0] %X{X-B3-TraceId} - %msg%n</property>
+        <property name="request.pattern">%d{yyyy-MM-dd HH:mm:ss.SSS} %level [%t] [%logger{50}:] [%X{timeCost}] %X{X-B3-TraceId} - [%X{x-call-chain}] [%X{x-request-id}] %msg%n</property>
+    </properties>
+    <!-- 先定义所有的appender -->
+    <Appenders>
+        <!-- 这个输出控制台的配置 -->
+        <Console name="CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout pattern="${console.pattern}"/>
+        </Console>
+
+        <!-- INFO以上级别的应用日志 -->
+        <RollingRandomAccessFile name="ROLLING-FILE-SERVER" fileName="${log.home}/server.log"
+                                 filePattern="${log.home}/%d{yyyy-MM-dd}/server_%i.log.gz"
+                                 immediateFlush="false"
+                                 append="true">
+            <PatternLayout pattern="${server.pattern}"/>
+            <Filters>
+                <ThresholdFilter level="INFO"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <!--<SizeBasedTriggeringPolicy size="10 MB"/>-->
+            </Policies>
+
+
+            <!-- 删除策略配置 -->
+            <DefaultRolloverStrategy max="20">
+                <Delete basePath="${log.home}" maxDepth="2">
+                    <IfFileName glob="server_*.log.gz"/>
+                    <IfLastModified age="7d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+
+        <!-- 应用请求日志 -->
+        <RollingRandomAccessFile name="ROLLING-FILE-REQUEST" fileName="${log.home}/request.log"
+                                 filePattern="${log.home}/%d{yyyy-MM-dd}/request_%i.log.gz"
+                                 immediateFlush="false"
+                                 append="true">
+            <PatternLayout pattern="${request.pattern}"/>
+            <Filters>
+                <ThresholdFilter level="INFO"/>
+            </Filters>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+            </Policies>
+
+            <!-- 删除策略配置 -->
+            <DefaultRolloverStrategy max="20">
+                <Delete basePath="${log.home}" maxDepth="2">
+                    <IfFileName glob="request_*.log.gz"/>
+                    <IfLastModified age="7d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+
+    </Appenders>
+    <Loggers>
+        <AsyncLogger name="com.alibaba.nacos.client" level="ERROR" additivity="false">
+             <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="ROLLING-FILE-SERVER"/>
+        </AsyncLogger>
+
+        <AsyncLogger name="${asyn.base-package}" level="INFO" includeLocation="false" additivity="false">
+            <AppenderRef ref="ROLLING-FILE-REQUEST"/>
+        </AsyncLogger>
+
+        <!-- root是默认的logger，也就是公共的logger，供记录一些不常打印的系统参数或者其他组件参数 -->
+        <AsyncRoot level="INFO" includeLocation="true">
+             <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="ROLLING-FILE-SERVER"/>
+        </AsyncRoot>
+
+    </Loggers>
+</Configuration>

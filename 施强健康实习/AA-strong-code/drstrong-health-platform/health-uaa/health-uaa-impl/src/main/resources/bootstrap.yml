@@ -1,0 +1,39 @@
+#server:
+#  port: 10010
+#
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      config:
+        enabled: false
+##  profiles:
+##    active: test3
+#    include: apollo
+#  application:
+#    name: health-uaa
+#  jackson:
+#    #日期格式化
+#    date-format: yyyy-MM-dd HH:mm:ss
+#    time-zone: GMT+8
+#    serialization:
+#      #格式化输出
+#      indent_output: true
+#      #忽略无法转换的对象
+#      fail_on_empty_beans: false
+#    deserialization:
+#      #允许对象忽略json中不存在的属性
+#      fail_on_unknown_properties: false
+#    parser:
+#      #允许出现特殊字符和转义符
+#      allow_unquoted_control_chars: true
+#      #允许出现单引号
+#      allow_single_quotes: true
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.health-uaa-commom,hhjk.health-uaa-nacos,hhjk.mysqlcontainer,hhjk.redis,hhjk.rocketmq
+    eagerLoad:
+      enabled: false

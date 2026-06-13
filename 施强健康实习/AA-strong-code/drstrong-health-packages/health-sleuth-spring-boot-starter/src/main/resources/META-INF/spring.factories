@@ -1,0 +1,2 @@
+# Auto Configure
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=com.drstrong.health.sleuth.autoconfigure.SleuthAutoConfiguration,\com.drstrong.health.sleuth.utils.SpringContextUtil

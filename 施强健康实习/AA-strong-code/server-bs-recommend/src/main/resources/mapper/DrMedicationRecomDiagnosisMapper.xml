@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.DrMedicationRecomDiagnosisMapper">
+
+    <select id="listDiagnosisBySerialNumber" resultType="com.naiterui.ehp.bs.recommend.bean.DrMedicationRecomDiagnosis">
+        select c.*
+        from dr_medication_recom a
+        left join dr_medication_recom_diagnosis c
+        on a.id = c.recommend_id
+        where c.prescription_type = 0 and diagnosis_type > 0 and a.serial_number in
+            <foreach collection="instanceSns" item="serialNumber" separator="," open="(" close=")">
+                #{serialNumber}
+            </foreach>
+        group by c.diagnosis_id,c.diagnosis_type
+    </select>
+
+    <select id="listDiagnosisBySerialNumbers" resultType="com.naiterui.ehp.bs.recommend.bo.DrMedicationRecomInfoBO">
+        select a.serial_number serialNumber,
+               a.recom_type recomType,
+               c.recommend_id recommendId,
+               c.diagnosis_id diagnosisId,
+               c.name diagnosisName,
+               c.diagnosis_type diagnosisType
+        from dr_medication_recom a
+                 left join dr_medication_recom_diagnosis c
+                           on a.id = c.recommend_id
+        where c.prescription_type = 0 and diagnosis_type > 0 and a.serial_number in
+        <foreach collection="instanceSns" item="serialNumber" separator="," open="(" close=")">
+            #{serialNumber}
+        </foreach>
+        group by c.recommend_id,c.diagnosis_type,c.diagnosis_id
+    </select>
+
+    <select id="getLastPatientDiagnosisInfoByUcPatientId"
+            resultType="com.drstrong.health.common.vo.recom.PatientDiagnosisInfoVO">
+        select
+            p.id as patientId,
+            p.uc_user_id as ucPatientId,
+            p.gender as sex,
+            p.id_card as idCard
+        from patient p
+        <where>
+            p.uc_user_id = #{ucPatientId}
+        </where>
+        limit 1
+    </select>
+
+    <select id="selectRecomWithDiagnosis" resultType="com.naiterui.ehp.bs.recommend.dto.diagnosis.MedicationRecomWithDiagnosisDTO">
+        SELECT
+        dmr.id as recommendId,
+        dmr.serial_number as recommendSerialNumber,
+        dmr.recom_type,
+        dmr.created_at,
+        dmrd.diagnosis_id,
+        dmrd.diagnosis_type,
+        dmrd.name as diagnosisName
+        FROM
+        dr_medication_recom dmr
+        LEFT JOIN
+        dr_medication_recom_diagnosis dmrd ON dmr.id = dmrd.recommend_id
+        WHERE
+        dmr.uc_doctor_id = #{ucDoctorId}
+        AND dmr.uc_patient_id = #{ucPatientId}
+        order by dmr.created_at desc
+    </select>
+
+    <select id="selectRecomWithDiagnosisByRecommendId" resultType="com.naiterui.ehp.bs.recommend.dto.diagnosis.MedicationRecomWithDiagnosisDTO">
+        SELECT
+            dmr.id as recommendId,
+            dmr.serial_number as recommendSerialNumber,
+            dmr.recom_type,
+            dmr.created_at,
+            dmrd.diagnosis_id,
+            dmrd.diagnosis_type,
+            dmrd.name as diagnosisName
+        FROM
+            dr_medication_recom dmr
+                LEFT JOIN
+            dr_medication_recom_diagnosis dmrd ON dmr.id = dmrd.recommend_id
+        WHERE
+            dmr.id = #{recommendId}
+        order by dmr.created_at desc
+    </select>
+</mapper>

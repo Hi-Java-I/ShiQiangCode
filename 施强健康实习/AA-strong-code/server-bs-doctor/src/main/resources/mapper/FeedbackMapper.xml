@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.FeedbackMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bp.domain.Feedback">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="user_name" property="userName" />
+        <result column="feedback_type" property="feedbackType" />
+        <result column="feedback_detail" property="feedbackDetail" />
+        <result column="pic_urls" property="picUrls" />
+        <result column="phone" property="phone" />
+        <result column="feedback_source" property="feedbackSource" />
+        <result column="feedback_logs" property="feedbackLogs" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="version" property="version" />
+        <result column="encrypt_mobile" property="encryptMobile" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, user_name, feedback_type, feedback_detail, pic_urls, phone, feedback_source, feedback_logs, created_at, created_by, changed_by, changed_at, is_deleted, version, encrypt_mobile
+    </sql>
+
+
+
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.PrescriptionRecomDiagnosisMapper">
+
+    <select id="getRecomIdByDiagnosisIds" resultType="java.lang.Long">
+        select prescription_recom_id from prescription_recom_diagnosis
+        where
+        delete_flag = 0
+        and invalid = 0 and recom_type = 1
+        and (agency_id = 0 or agency_id = #{agencyId})
+        and diagnosis_id in
+        <foreach collection="diagnosisIds" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+    </select>
+
+    <select id="selectActivityDiagnosis" resultType="com.naiterui.ehp.bs.recommend.vo.diagnosis.ActivityDiagnosisVO">
+        SELECT DISTINCT
+            prd.diagnosis_id AS diagnosisId,
+            prd.diagnosis_name AS diagnosisName,
+            prd.recom_type AS diagnosisType
+        FROM prescription_recom_diagnosis prd
+        JOIN activity_template_relation atr ON atr.relation_id = prd.prescription_recom_id AND atr.activity_type IN (0,2)
+        JOIN activity_template atp ON atp.id = atr.activity_template_id
+        <if test="statusFlag == 0">
+            AND atp.template_status = 0
+            AND atp.end_time > NOW()
+        </if>
+        <if test="statusFlag == 1">
+            <![CDATA[ AND (atp.template_status = 1 OR atp.end_time < NOW()) ]]>
+            JOIN activity_group_patient_detail agpd ON agpd.activity_template_id = atp.id AND agpd.doctor_id = #{doctorId}
+        </if>
+        WHERE prd.agency_id IN (0, #{agencyId})
+        <if test="diagnosisName != null">
+            AND prd.diagnosis_name LIKE CONCAT('%',#{diagnosisName},'%')
+        </if>
+        and prd.delete_flag = 0
+    </select>
+
+    <select id="selectActivitayTemplateIdByDiagnosisList" resultType="long">
+        SELECT DISTINCT
+        atr.activity_template_id
+        FROM prescription_recom_diagnosis prd
+        JOIN activity_template_relation atr ON atr.relation_id = prd.prescription_recom_id AND atr.activity_type IN (0,2)
+        WHERE prd.diagnosis_id IN
+        <foreach collection="activityDiagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+            #{diagnosisId}
+        </foreach>
+        and prd.delete_flag = 0
+    </select>
+
+</mapper>

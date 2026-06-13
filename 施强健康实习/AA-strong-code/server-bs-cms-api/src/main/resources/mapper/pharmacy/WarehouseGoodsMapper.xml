@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.pharmacy.mapper.WarehouseGoodsMapper">
+
+    <select id="queryPage" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.WarehouseGoodsVO">
+        select
+        t.product_id,
+        t.id as sku_id,
+        t.name,
+        t.number,
+        t.sale_price,
+        pp.classification_id as pharmacology_classification_id,
+        pc.name as pharmacology_classification_name,
+        pm.medicine_attribute_id
+        from p_sku t
+        left join p_product pp on t.product_id = pp.id
+        left JOIN p_medicine pm on pm.product_id = pp.id
+        left join p_classification pc on pp.classification_id = pc.id
+        where t.id not in (select sku_id from p_warehouse_goods where warehouse_id = #{warehouseId})
+        <if test="ew.sqlSegment != null and ew.sqlSegment != '' ">
+            AND ${ew.sqlSegment}
+        </if>
+    </select>
+    <select id="selectList" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.WarehouseGoodsVO">
+        select t.*, ps.sale_price sale_price, pc.name pharmacology_classification_name
+        from p_warehouse_goods t
+                 left join p_sku ps on t.sku_id = ps.id
+                 left join p_classification pc on t.pharmacology_classification_id = pc.id
+        where t.warehouse_id = #{warehouseId}
+    </select>
+
+	<update id="updateStatus">
+    	update p_warehouse_goods set `status` = #{status} where sku_id = #{skuId}
+    </update>
+    
+</mapper>

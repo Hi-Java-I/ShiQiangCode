@@ -1,0 +1,33 @@
+{
+  "createTime": "工单创建时间，格式：yyyy-MM-dd hh:mm:ss",
+  "eventType": 3,
+  "relatePrivateChatWorkOrderId": "关联私聊工单ID",
+  "priority": "<工单等级，10:低;20:中;30:高;>",
+  "remark": "<工单备注>",
+  "type": 1002,
+  "belongUserErpSn": "<工单所属用户的ERP员工号>",
+  "content": {
+    "title": "<标题: “患者”发送了一条消息，“张伟明”（BD）超过15分钟未回复，推送工单>",
+    "sessionId": "<私聊会话id>",
+    "messages": [
+      {
+        "content": "<消息内容，类型为文本时有值>",
+        "createTime": "<消息发送时间，格式：yyyy-MM-dd hh:mm:ss\t>",
+        "roleId": "<消息发送者角色，可选值 1:患者;2:BD;3:医助;>",
+        "type": "<消息类型，可选值 txt:文本;img:图片;audio:语音;video:视频;>",
+        "url": "<媒体类消息url，类型为图片、语音、视频时有值>",
+        "username": "<消息发送者>"
+      }
+    ],
+    "user": {
+      "avatar": "<用户头像>",
+      "roleType": "<用户角色，可选值 1:患者;2:BD;3:医助;>",
+      "userId": "<用户id，ERP档案号>",
+      "username": "<用户名>"
+    }
+  },
+  "extraInfo": {
+    "patientId": "<患者ID>",
+    "patientName": "<患者姓名>"
+  }
+}

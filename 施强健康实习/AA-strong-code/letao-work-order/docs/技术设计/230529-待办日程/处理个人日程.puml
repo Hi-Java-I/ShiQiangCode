@@ -1,0 +1,27 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 处理个人日程
+
+:参数校验;
+
+partition #palegreen 校验处理链 {
+    :应用校验：应用中心鉴权;
+    :用户鉴权：判断是否可处理个人日程;
+}
+
+partition #gold 核心处理 {
+    :设置systemId：任务系统;
+    :设置任务类型为个人日程;
+}
+
+partition #pink 后置处理 {
+    :任务系统：任务处理流程;
+
+}
+
+stop
+
+@enduml

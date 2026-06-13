@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.ConsultReservationInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.ConsultReservationInfo">
+        <id column="id" property="id" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="consult_id" property="consultId" />
+        <result column="patient_profile_id" property="patientProfileId" />
+        <result column="patient_name" property="patientName" />
+        <result column="patient_gender" property="patientGender" />
+        <result column="patient_age" property="patientAge" />
+        <result column="patient_phone" property="patientPhone" />
+        <result column="patient_first_name_pinyin" property="patientFirstNamePinyin" />
+        <result column="patient_full_name_pinyin" property="patientFullNamePinyin" />
+        <result column="medical_condition_description_id" property="medicalConditionDescriptionId" />
+        <result column="talk_time_remark" property="talkTimeRemark" />
+        <result column="expected_start_time" property="expectedStartTime" />
+        <result column="expected_end_time" property="expectedEndTime" />
+        <result column="confirm_status" property="confirmStatus" />
+        <result column="completion_status" property="completionStatus" />
+        <result column="additional_notes" property="additionalNotes" />
+        <result column="confirm_time" property="confirmTime" />
+        <result column="real_start_time" property="realStartTime" />
+        <result column="real_end_time" property="realEndTime" />
+        <result column="communication_status" property="communicationStatus" />
+        <result column="confirm_record_id" property="confirmRecordId" />
+        <result column="version" property="version" />
+        <result column="del_flag" property="delFlag" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, uc_doctor_id, uc_patient_id, consult_id, patient_profile_id, patient_name, patient_gender, patient_age, patient_phone, patient_first_name_pinyin, patient_full_name_pinyin, medical_condition_description_id, talk_time_remark, expected_start_time, expected_end_time, confirm_status, confirm_time, real_start_time, real_end_time, communication_status,  confirm_record_id, completion_status, additional_notes, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+    <select id="queryConfirmedByUcDoctorIdAndTime"
+            resultType="com.drstrong.health.common.response.cure.ConsultReservationConfirmedResponse">
+        SELECT
+            ri.uc_doctor_id AS ucDoctorId ,
+            ri.uc_patient_id AS ucPatientId,
+            ri.consult_id AS consultId,
+            ri.patient_name AS patientName,
+            ri.confirm_time AS confirmStartTime,
+        DATE_ADD(ri.confirm_time, INTERVAL cd.duration MINUTE) AS confirmEndTime
+        FROM
+            consult_reservation_info ri
+        LEFT JOIN cure_consult cc on cc.id = ri.consult_id and cc.consult_status = 1
+        LEFT JOIN consult_fee_config_detail cd on cd.consult_id = cc.id
+        <where>
+            cc.doctor_id = #{ucDoctorId}
+            AND cc.consult_status = 1
+            AND ri.confirm_status = 1
+            AND cc.delete_flag = 0
+            <if test="localDates != null and localDates.size() > 0">
+                AND (
+                <foreach collection="localDates" item="d" separator=" OR ">
+                    ri.confirm_time BETWEEN
+                    CONCAT(#{d}, ' 00:00:00')
+                    AND
+                    CONCAT(#{d}, ' 23:59:59')
+                </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="getConfirmTimeRepeatCount" resultType="java.lang.Integer">
+        SELECT count(cc.id) FROM cure_consult cc
+        LEFT JOIN consult_reservation_info i ON i.consult_id = cc.id
+        <where>
+            cc.doctor_id = #{ucDoctorId}
+            AND cc.consult_status = 1
+            AND i.confirm_time IS NOT NULL
+            AND i.confirm_time = #{confirmTime}
+            <if test="excludeConsultIds != null and excludeConsultIds.size() > 0">
+                AND cc.id NOT IN
+                <foreach collection="excludeConsultIds" item="consultId" open="(" separator="," close=")">
+                    #{consultId}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

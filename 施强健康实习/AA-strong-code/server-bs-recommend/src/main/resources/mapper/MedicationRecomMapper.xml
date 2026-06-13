@@ -1,0 +1,1440 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.MedicationRecomMapper">
+
+    <select id="getLastMedicationRecomId" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT r.id, r.diagnosis, r.usage_dosage AS usageDosage
+        FROM dr_medication_recom r
+                 JOIN recom_audit_log a ON a.recom_id = r.id
+        WHERE r.invalid = 0
+          AND a.status = 1
+          AND r.recom_type = #{recomType}
+          AND r.doctor_id = #{doctorId}
+          AND r.patient_id = #{patientId}
+        ORDER BY r.id DESC LIMIT 1
+    </select>
+
+
+    <select id="getLastMedicationRecomIdPatientMerge" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT r.id, r.diagnosis
+        FROM dr_medication_recom r
+        JOIN recom_audit_log a ON a.recom_id = r.id
+        JOIN prescription_instance_relation ir ON ir.instance_id = r.id
+        WHERE r.invalid = 0
+          AND a.status = 1
+        <if test="recomType != null">
+            AND r.recom_type = #{recomType}
+        </if>
+        <if test="patientProfileId != null">
+            and ir.patient_profile_id = #{patientProfileId}
+        </if>
+          AND r.doctor_id = #{doctorId}
+          AND r.uc_patient_id = #{ucPatientId}
+        ORDER BY r.id DESC LIMIT 1
+    </select>
+
+
+    <insert id="insertChineseCustomPrescriptionDiagnosisBatch">
+        insert into chinese_custom_prescription_diagnosis
+        (prescription_id,diagnosis_id,diagnosis_name,created_at,created_by,changed_at,changed_by,version,invalid)
+        values
+        <foreach collection="list" separator="," close="" open="" item="t">
+            (#{t.prescriptionId},#{t.diagnosisId},#{t.diagnosisName},
+            #{t.createdAt},#{t.createdBy},#{t.changedAt},#{t.changedBy},0,#{t.invalid})
+        </foreach>
+    </insert>
+
+    <insert id="insertDrCommonPrescriptionDiagnosisBatch">
+        insert into dr_common_prescription_diagnosis
+        (prescription_id,diagnosis_id,diagnosis_name,created_at,created_by,changed_at,changed_by,version)
+        values
+        <foreach collection="list" separator="," close="" open="" item="t">
+            (#{t.prescriptionId},#{t.diagnosisId},#{t.diagnosisName},
+            #{t.createdAt},#{t.createdBy},#{t.changedAt},#{t.changedBy},0)
+        </foreach>
+    </insert>
+    <insert id="insertDrMedicationRecomDetailBatch">
+        insert into dr_medication_recom_detail
+        (recommend_id,sku_id,name,quantity,created_at,changed_at,sale_price)
+        values
+        <foreach collection="list" separator="," close="" open="" item="t">
+            (#{t.recommendId},#{t.skuId},#{t.name},#{t.quantity},
+            #{t.createdAt},#{t.changedAt},#{t.salePrice})
+        </foreach>
+    </insert>
+
+
+    <select id="getMedicationRecomByPatient" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT id,doctor_id, patient_id, status, recom_type, created_at, expire_at,diagnosis,posts_num,recom_name,recom_source, prescription_amount, summation, invalid
+        from dr_medication_recom
+        where patient_id = #{patientId}
+        and force_recom in(1, 2)
+        <if test="queryType != null and queryType != '' or queryType == 0" >
+            <choose>
+                <when test="queryType == 0">
+                    and status = 0
+                    and expire_at > now()
+                    and invalid = 0
+                </when>
+                <when test="queryType == 1">
+                    and status in(1,2,3)
+                    and invalid = 0
+                </when>
+                <otherwise>
+                    and (invalid = 1 or (now() > expire_at and status not in (1,2,3)) or status = 4)
+                </otherwise>
+            </choose>
+        </if>
+        order by created_at desc
+            limit #{pageNo}, #{pageSize}
+    </select>
+
+
+
+    <select id="getMedicationRecomByPatientUserCenter" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT
+               dmr.id AS id,
+               dmr.serial_number AS serialNumber,
+               dmr.doctor_id AS doctorId,
+               dmr.patient_id AS patientId,
+               dmr.status AS status,
+               dmr.recom_type AS recomType,
+               dmr.created_at AS createdAt,
+               dmr.expire_at AS expireAt,
+               dmr.diagnosis AS diagnosis,
+               dmr.usage_dosage AS usageDosage,
+               dmr.posts_num AS postsNum,
+               dmr.recom_name AS recomName,
+               dmr.recom_source AS recomSource,
+               dmr.prescription_amount AS prescriptionAmount,
+               dmr.summation AS summation,
+               dmr.invalid AS invalid,
+               dmr.agency_id AS agencyId,
+               dmr.recom_name AS prescriptionName,
+               ir.instance_business_type AS instanceBusinessType,
+               ir.prescription_sn as prescriptionSn,
+               ral.doctor_name as doctorName,
+               ral.patient_name as patientName,
+               ral.status as auditStatus
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id and (ir.parent_sn = '' or ir.parent_sn like 'T%')
+        where dmr.force_recom in(1, 2)
+        <if test="listRecommendByParamDTO.ucPatientIds != null">
+            and dmr.uc_patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucPatientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null">
+            and dmr.uc_doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucDoctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientIds != null">
+            and dmr.patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.patientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.doctorIds != null">
+            and dmr.doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.doctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="queryType != null" >
+            <choose>
+                <when test="queryType == 0">
+                    and (ral.status = 2 or (dmr.status = 0 and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="queryType == 1">
+                    and dmr.status in(1,2,3)
+                    and dmr.invalid = 0
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        <if test="listRecommendByParamDTO.auditStatus != null">
+            and ral.status = #{listRecommendByParamDTO.auditStatus}
+        </if>
+        <if test="listRecommendByParamDTO.recomStatusList != null">
+            and dmr.status in
+            <foreach collection="listRecommendByParamDTO.recomStatusList" open="(" separator="," close=")" item="status">
+                #{status}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (ral.patient_name like #{listRecommendByParamDTO.searchName} or ral.doctor_name like #{listRecommendByParamDTO.searchName})
+        </if>
+        <if test="listRecommendByParamDTO.recommendCreateAtStr != null and listRecommendByParamDTO.recommendCreateAtStr != '' ">
+            and dmr.created_at > #{listRecommendByParamDTO.recommendCreateAtStr}
+        </if>
+        order by dmr.created_at desc
+        limit #{pageNo}, #{pageSize}
+    </select>
+
+    <select id="getRecomIdsByParam" resultType="java.lang.Long">
+        SELECT
+            dmr.id
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id and (ir.parent_sn = '' or ir.parent_sn like 'T%')
+        where dmr.force_recom in(1, 2)
+        <if test="listRecommendByParamDTO.ucPatientIds != null">
+            and dmr.uc_patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucPatientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientProfileIds != null and listRecommendByParamDTO.patientProfileIds.size() > 0">
+            and dmr.patient_profile_id in
+            <foreach collection="listRecommendByParamDTO.patientProfileIds" open="(" separator="," close=")" item="patientProfileId">
+                #{patientProfileId}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null">
+            and dmr.uc_doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucDoctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientIds != null">
+            and dmr.patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.patientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.doctorIds != null">
+            and dmr.doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.doctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.queryType != null" >
+            <choose>
+                <when test="listRecommendByParamDTO.queryType == 0">
+                    and (ral.status = 2 or (dmr.status = 0 and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 1">
+                    and dmr.status in(1,2,3)
+                    and dmr.invalid = 0
+                </when>
+                <!-- 目前仅有 BD 端处方订单列表使用的是 10 和 11 -->
+                <when test="listRecommendByParamDTO.queryType == 10">
+                    and ral.status = 1
+                    and dmr.status in (0,2)
+                    and dmr.expire_at > now()
+                    and dmr.invalid = 0
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 11">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        <if test="listRecommendByParamDTO.auditStatus != null">
+            and ral.status = #{listRecommendByParamDTO.auditStatus}
+        </if>
+        <if test="listRecommendByParamDTO.recomStatusList != null">
+            and dmr.status in
+            <foreach collection="listRecommendByParamDTO.recomStatusList" open="(" separator="," close=")" item="status">
+                #{status}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (ral.patient_name like #{listRecommendByParamDTO.searchName} or ral.doctor_name like #{listRecommendByParamDTO.searchName})
+        </if>
+        <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+            and dmr.created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+        </if>
+        <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+            and dmr.created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+        </if>
+        order by dmr.created_at desc
+        limit #{pageNo}, #{pageSize}
+    </select>
+
+    <select id="getRecomIdsByParamList" resultType="java.lang.Long">
+        SELECT
+        dmr.id
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id and (ir.parent_sn = '' or ir.parent_sn like 'T%')
+        where dmr.force_recom in(1, 2)
+        <if test="listRecommendByParamDTO.ucPatientIds != null">
+            and dmr.uc_patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucPatientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null">
+            and dmr.uc_doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucDoctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientIds != null">
+            and dmr.patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.patientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.doctorIds != null">
+            and dmr.doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.doctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.queryType != null" >
+            <choose>
+                <when test="listRecommendByParamDTO.queryType == 0">
+                    and (ral.status = 2 or (dmr.status in (0,2) and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 1">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <!-- 目前仅有 BD 端处方订单列表使用的是 10 和 11 -->
+                <when test="listRecommendByParamDTO.queryType == 10">
+                    and ral.status = 1
+                    and dmr.status in (0,2)
+                    and dmr.expire_at > now()
+                    and dmr.invalid = 0
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 11">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        <if test="listRecommendByParamDTO.auditStatus != null">
+            and ral.status = #{listRecommendByParamDTO.auditStatus}
+        </if>
+        <if test="listRecommendByParamDTO.recomStatusList != null">
+            and dmr.status in
+            <foreach collection="listRecommendByParamDTO.recomStatusList" open="(" separator="," close=")" item="status">
+                #{status}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (ral.patient_name like #{listRecommendByParamDTO.searchName} or ral.doctor_name like #{listRecommendByParamDTO.searchName})
+        </if>
+        <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+            and dmr.created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+        </if>
+        <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+            and dmr.created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+        </if>
+        order by dmr.created_at desc
+    </select>
+
+    <select id="getRecomDetailByIds" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT
+        dmr.id AS id,
+        dmr.serial_number AS serialNumber,
+        dmr.doctor_id AS doctorId,
+        dmr.patient_id AS patientId,
+        dmr.uc_patient_id AS ucPatientId,
+        dmr.patient_profile_id AS patientProfileId,
+        dmr.status AS status,
+        dmr.recom_type AS recomType,
+        dmr.created_at AS createdAt,
+        dmr.expire_at AS expireAt,
+        dmr.diagnosis AS diagnosis,
+        dmr.usage_dosage AS usageDosage,
+        dmr.posts_num AS postsNum,
+        dmr.recom_name AS recomName,
+        dmr.recom_source AS recomSource,
+        dmr.prescription_amount AS prescriptionAmount,
+        dmr.summation AS summation,
+        dmr.invalid AS invalid,
+        dmr.agency_id AS agencyId,
+        dmr.recom_name AS prescriptionName,
+        ir.instance_business_type AS instanceBusinessType,
+        ir.prescription_sn as prescriptionSn,
+        ral.doctor_name as doctorName,
+        ral.patient_name as patientName,
+        ral.status as auditStatus
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id
+        where
+        <if test="recommendIds != null and recommendIds.size() > 0">
+            dmr.id in
+            <foreach open="(" separator="," close=")" item="id"  collection="recommendIds">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="medicationRecomByInstanceSnList" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT
+               dmr.id AS id,
+               dmr.serial_number AS serialNumber,
+               dmr.doctor_id AS doctorId,
+               dmr.patient_id AS patientId,
+               dmr.uc_patient_id AS ucPatientId,
+               dmr.patient_profile_id AS patientProfileId,
+               dmr.status AS status,
+               dmr.recom_type AS recomType,
+               dmr.created_at AS createdAt,
+               dmr.expire_at AS expireAt,
+               dmr.diagnosis AS diagnosis,
+               dmr.usage_dosage AS usageDosage,
+               dmr.posts_num AS postsNum,
+               dmr.recom_name AS recomName,
+               dmr.recom_source AS recomSource,
+               dmr.prescription_amount AS prescriptionAmount,
+               dmr.summation AS summation,
+               dmr.invalid AS invalid,
+               dmr.agency_id AS agencyId,
+               dmr.recom_name AS prescriptionName,
+               ir.instance_business_type AS instanceBusinessType,
+               ir.parent_sn AS parentSn,
+               ir.prescription_sn as prescriptionSn,
+               ir.send_state as sendState,
+               ral.doctor_name as doctorName,
+               ral.patient_name as patientName,
+               ral.status as auditStatus
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        LEFT JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id
+        left join patient p on p.id = dmr.patient_id
+        where dmr.serial_number in
+        <foreach collection="instanceSnList" open="(" separator="," close=")" item="sn">
+            #{sn}
+        </foreach>
+        and dmr.force_recom in(1, 2)
+        <if test="listRecommendByParamDTO.queryType != null and listRecommendByParamDTO.queryType != '' or listRecommendByParamDTO.queryType == 0">
+            <choose>
+                <when test="listRecommendByParamDTO.queryType == 0">
+                    <if test="listRecommendByParamDTO.queryAll == null or !listRecommendByParamDTO.queryAll">
+                        and ral.status = 1
+                    </if>
+                    and dmr.status in (0,2)
+                    and dmr.expire_at > now()
+                    and dmr.invalid = 0
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 1">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <!-- 目前仅有 BD 端处方订单列表使用的是 10 和 11 -->
+                <when test="listRecommendByParamDTO.queryType == 10">
+                    and ral.status = 1
+                    and dmr.status in (0,2)
+                    and dmr.expire_at > now()
+                    and dmr.invalid = 0
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 11">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        <if test="listRecommendByParamDTO.auditStatus != null">
+            and ral.status = #{listRecommendByParamDTO.auditStatus}
+        </if>
+        <if test="listRecommendByParamDTO.recomStatusList != null">
+            and dmr.status in
+            <foreach collection="listRecommendByParamDTO.recomStatusList" open="(" separator="," close=")" item="status">
+                #{status}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (ral.patient_name like #{listRecommendByParamDTO.searchName} or ral.doctor_name like #{listRecommendByParamDTO.searchName} or p.phone like #{listRecommendByParamDTO.searchName})
+        </if>
+        order by dmr.created_at desc
+    </select>
+
+    <select id="medicationRecomList" resultType="com.naiterui.ehp.bs.recommend.vo.ApplicationRecordVO">
+        SELECT
+        dmr.id AS id,
+        dmr.serial_number AS instanceSn,
+        dmr.recom_type AS recomType,
+        dmr.created_at AS createdAt,
+        ir.instance_business_type AS instanceBusinessType,
+        ir.parent_sn AS parentSn,
+        ir.prescription_sn as prescriptionSn
+        from dr_medication_recom dmr
+        LEFT JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id
+        where dmr.serial_number in
+        <foreach collection="instanceSnList" open="(" separator="," close=")" item="sn">
+            #{sn}
+        </foreach>
+        order by dmr.created_at desc
+    </select>
+    <select id="listMedicationRecomByInstanceSn" resultType="com.naiterui.ehp.bs.recommend.vo.ApplicationRecordVO">
+        SELECT
+            dmr.id AS id,
+            dmr.serial_number AS instanceSn,
+            dmr.recom_type AS recomType,
+            dmr.created_at AS createdAt,
+            ir.instance_business_type AS instanceBusinessType,
+            ir.parent_sn AS parentSn,
+            ir.prescription_sn AS prescriptionSn
+        FROM dr_medication_recom dmr
+        LEFT JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id
+        WHERE dmr.serial_number = #{instanceSn}
+        ORDER BY dmr.created_at DESC
+    </select>
+    <select id="unitedHealthRecomByInstanceSnList" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT
+        dhp.id AS id,
+        dhp.serial_number AS serialNumber,
+        dhp.doctor_id AS doctorId,
+        dhp.patient_id AS patientId,
+        dhp.uc_patient_id AS ucPatientId,
+        dhp.patient_profile_id AS patientProfileId,
+        dhp.status AS status,
+        3 AS recomType,
+        dhp.created_at AS createdAt,
+        dhp.expire_at AS expireAt,
+        dhp.total_price AS prescriptionAmount,
+        dhp.invalid AS invalid,
+        dhp.agency_id AS agencyId,
+        dhp.recom_name AS prescriptionName,
+        ir.instance_business_type AS instanceBusinessType,
+        ir.parent_sn AS parentSn,
+        ir.prescription_sn as prescriptionSn,
+        ir.send_state as sendState,
+        dhp.doctor_name as doctorName,
+        dhp.patient_name as patientName
+        from dr_health_prescription dhp
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dhp.id and ir.instance_type = 3
+        left join patient p on p.id = dhp.patient_id
+        where dhp.serial_number in
+        <foreach collection="instanceSnList" open="(" separator="," close=")" item="sn">
+            #{sn}
+        </foreach>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (dhp.patient_name like #{listRecommendByParamDTO.searchName} or dhp.doctor_name like #{listRecommendByParamDTO.searchName} or p.phone like #{listRecommendByParamDTO.searchName})
+        </if>
+        order by dhp.created_at desc
+    </select>
+
+
+    <select id="getMedicationRecomByDoctorAssistant" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT
+        dmr.id AS id,
+        dmr.serial_number AS serialNumber,
+        dmr.doctor_id AS doctorId,
+        dmr.uc_patient_id AS ucPatientId,
+        dmr.patient_profile_id AS patientProfileId,
+        dmr.patient_id AS patientId,
+        dmr.status AS status,
+        dmr.recom_type AS recomType,
+        dmr.created_at AS createdAt,
+        dmi.patient_name AS patientName,
+        dmi.doctor_name AS doctorName,
+        dmr.expire_at AS expireAt,
+        dmr.diagnosis AS diagnosis,
+        dmr.posts_num AS postsNum,
+        dmr.recom_name AS recomName,
+        dmr.recom_source AS recomSource,
+        dmr.prescription_amount AS prescriptionAmount,
+        dmr.summation AS summation,
+        dmr.invalid AS invalid,
+        dmr.agency_id AS agencyId,
+        IFNULL( ar.cure_status, 0 ) AS cureStatus,
+        ar.assert_cure_time AS assertCureTime,
+        da.real_name AS assertCureName,
+        CASE
+            WHEN amr.id IS NOT NULL
+                AND amr.medical_record_type = 3
+                AND amr.information_state != 1
+            THEN 2
+            ELSE 1
+        END AS unionPrescriptionInnerType
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        join dr_medication_recom_info dmi on dmi.recommend_id = dmr.id
+        left join activity_record ar on ar.recommend_id = dmr.id
+        left join da_doctor_assistant da on ar.assert_cure_by = da.uc_user_id
+        LEFT JOIN prescription_instance_relation pir ON pir.instance_sn COLLATE utf8mb4_general_ci = dmr.serial_number COLLATE utf8mb4_general_ci
+        LEFT JOIN amr_relation_prescription arp ON arp.prescription_sn COLLATE utf8mb4_general_ci = pir.parent_sn COLLATE utf8mb4_general_ci
+        LEFT JOIN advance_medical_record amr ON amr.id = arp.advance_medical_record_id
+        where dmr.uc_patient_id = #{ucPatientId}
+        and dmr.force_recom in(1, 2)
+        <if test="queryType != null and queryType != '' or queryType == 0" >
+            <choose>
+                <when test="queryType == 0">
+                    and (ral.status = 2 or (dmr.status = 0 and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="queryType == 1">
+                    and dmr.status in(1,2)
+                    and dmr.invalid = 0
+                </when>
+                <when test="queryType == 4">
+                    and dmr.status = 3
+                    and dmr.invalid = 0
+                </when>
+                <when test="queryType == 2">
+                    and dmr.status = 0
+                    and now() > dmr.expire_at
+                </when>
+                <when test="queryType == 3">
+                    and dmr.status = 4
+                    and dmr.invalid = 0
+                </when>
+                <when test="queryType == 5">
+                    and dmr.invalid = 1
+                </when>
+                <when test="queryType == -1">
+
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        having unionPrescriptionInnerType != 2
+        order by dmr.created_at desc
+        limit #{pageNo}, #{pageSize}
+    </select>
+
+    <select id="getMedicationRecomByPatientCount" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom
+        where patient_id = #{patientId}
+        and force_recom in(1, 2)
+        <if test="queryType != null and queryType != '' or queryType == 0" >
+            <choose>
+                <when test="queryType == 0">
+                    and status = 0
+                    and expire_at > now()
+                    and invalid = 0
+                </when>
+                <when test="queryType == 1">
+                    and status in(1,2)
+                    and invalid = 0
+                </when>
+                <when test="queryType == 4">
+                    and status = 3
+                    and invalid = 0
+                </when>
+                <otherwise>
+                    and (invalid = 1 or (now() > expire_at and status not in (1,2,3)) or status = 4)
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <select id="getMedicationRecomByPatientCountUserCenter" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id and (ir.parent_sn = '' or ir.parent_sn like 'T%')
+        where dmr.force_recom in(1, 2)
+        <if test="listRecommendByParamDTO.ucPatientIds != null">
+            and dmr.uc_patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucPatientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null">
+            and dmr.uc_doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.ucDoctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientIds != null">
+            and dmr.patient_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.patientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.doctorIds != null">
+            and dmr.doctor_id in
+            <foreach open="(" separator="," close=")" item="id"  collection="listRecommendByParamDTO.doctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.queryType != null and listRecommendByParamDTO.queryType != '' or listRecommendByParamDTO.queryType == 0" >
+            <choose>
+                <when test="listRecommendByParamDTO.queryType == 0">
+                    and (ral.status = 2 or (dmr.status = 0 and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 1">
+                    and dmr.status in(1,2,3)
+                    and dmr.invalid = 0
+                </when>
+                <!-- 目前仅有 BD 端处方订单列表使用的是 10 和 11 -->
+                <when test="listRecommendByParamDTO.queryType == 10">
+                    and ral.status = 1
+                    and dmr.status in (0,2)
+                    and dmr.expire_at > now()
+                    and dmr.invalid = 0
+                </when>
+                <when test="listRecommendByParamDTO.queryType == 11">
+                    and dmr.status in(1,3)
+                    and dmr.invalid = 0
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+        <if test="listRecommendByParamDTO.auditStatus != null">
+            and ral.status = #{listRecommendByParamDTO.auditStatus}
+        </if>
+        <if test="listRecommendByParamDTO.recomStatusList != null">
+            and dmr.status in
+            <foreach collection="listRecommendByParamDTO.recomStatusList" open="(" separator="," close=")" item="status">
+                #{status}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.searchName != null and listRecommendByParamDTO.searchName != '' ">
+            and (ral.patient_name like #{listRecommendByParamDTO.searchName} or ral.doctor_name like #{listRecommendByParamDTO.searchName})
+        </if>
+        <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+            and dmr.created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+        </if>
+        <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+            and dmr.created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+        </if>
+    </select>
+
+    <select id="getMedicationRecomByPatientCountDoctorAssistant" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        where dmr.uc_patient_id = #{ucPatientId}
+        and dmr.force_recom in(1, 2)
+        <if test="queryType != null and queryType != '' or queryType == 0" >
+            <choose>
+                <when test="queryType == 0">
+                    and (ral.status = 2 or (dmr.status = 0 and (dmr.expire_at > now()) and dmr.invalid = 0))
+                </when>
+                <when test="queryType == 1">
+                    and dmr.status in(1,2)
+                    and invalid = 0
+                </when>
+                <when test="queryType == 2">
+                    and dmr.status = 0
+                    and now() > dmr.expire_at
+                </when>
+                <when test="queryType == 3">
+                    and dmr.status = 4
+                    and dmr.invalid = 0
+                </when>
+                <when test="queryType == 4">
+                    and dmr.status = 3
+                    and dmr.invalid = 0
+                </when>
+                <when test="queryType == 5">
+                    and dmr.invalid = 1
+                </when>
+                <when test="queryType == -1">
+
+                </when>
+                <otherwise>
+                    and (dmr.invalid = 1 or (now() > dmr.expire_at and dmr.status not in (1,2,3)))
+                    and ral.status != 2
+                </otherwise>
+            </choose>
+        </if>
+    </select>
+
+    <select id="getMedicationRecomByPatientAndStatus" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT id,
+               doctor_id,
+               patient_id,
+               status,
+               recom_type,
+               created_at,
+               expire_at,
+               diagnosis,
+               posts_num,
+               recom_name,
+               recom_source,
+               prescription_amount,
+               summation
+        from dr_medication_recom
+        where patient_id = #{patientId}
+          and expire_at > now()
+          and status = #{status}
+          and force_recom in (1, 2)
+          and invalid = 0
+        order by changed_at desc
+    </select>
+
+    <select id="getMedicationRecomByPatientAndStatusCount" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom
+        where patient_id = #{patientId}
+          and expire_at > now()
+          and status = #{status}
+          and force_recom in (1, 2)
+          and invalid = 0
+    </select>
+
+
+    <select id="getNoPayList" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT id,
+               doctor_id,
+               patient_id,
+               status,
+               recom_type,
+               created_at,
+               expire_at,
+               diagnosis,
+               posts_num,
+               recom_name,
+               recom_source,
+               prescription_amount,
+               summation
+        from dr_medication_recom
+        where status = 0
+          and patient_id = #{patientId}
+          and force_recom in (1, 2)
+          and invalid = 0
+          and expire_at > now()
+        order by created_at desc
+    </select>
+
+
+    <select id="getMedicationRecomPay" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT id,
+               doctor_id,
+               patient_id,
+               status,
+               recom_type,
+               created_at,
+               expire_at,
+               diagnosis,
+               posts_num,
+               recom_name,
+               recom_source,
+               prescription_amount,
+               summation
+        from dr_medication_recom
+        where patient_id = #{patientId}
+          and status in (1, 3)
+          and force_recom in (1, 2)
+          and invalid = 0
+        order by changed_at desc
+    </select>
+
+    <select id="getMedicationRecomPayCount" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom
+        where patient_id = #{patientId}
+          and status in (1, 3)
+          and force_recom in (1, 2)
+          and invalid = 0
+    </select>
+
+
+    <select id="getMedicationRecomUnpaidCount" resultType="int">
+        SELECT COUNT(1)
+        from dr_medication_recom
+        where patient_id = #{patientId}
+          and status = 0
+          and force_recom in(1, 2)
+          and invalid = 0
+    </select>
+
+
+    <select id="getMedicationByRecomIds" resultType="com.naiterui.ehp.bs.recommend.vo.MedicationRecomVO">
+        SELECT id,doctor_id, patient_id, status, recom_type, created_at, expire_at, diagnosis,
+        posts_num,recom_name,recom_source, prescription_amount, summation
+        from dr_medication_recom
+        where id in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="recomId">
+            #{recomId}
+        </foreach>
+        and expire_at > now()
+        and invalid = 0
+        order by changed_at desc
+    </select>
+
+
+    <select id="getMallRecomByRecomIds" resultType="com.naiterui.ehp.bs.recommend.vo.mall.MallPrescriptionVO">
+        SELECT id as prescriptionId, status, invalid, serial_number,doctor_id, patient_id, uc_doctor_id, uc_patient_id,  recom_type, created_at, dosage_type, agency_id, expire_at, diagnosis,
+        posts_num, prescription_amount, summation
+        from dr_medication_recom
+        where id in
+        <foreach collection="prescriptionIds" open="(" separator="," close=")" item="prescriptionId">
+            #{prescriptionId}
+        </foreach>
+<!--        and expire_at > now()-->
+<!--        and invalid = 0-->
+        order by changed_at desc
+    </select>
+
+
+    <select id="getMallEffectiveRecomByRecomIds" resultType="com.naiterui.ehp.bs.recommend.vo.mall.MallPrescriptionVO">
+        SELECT id as prescriptionId, status, invalid, serial_number,doctor_id, patient_id, uc_doctor_id, uc_patient_id,  recom_type, created_at, dosage_type, agency_id, expire_at, diagnosis,
+        posts_num, prescription_amount, summation
+        from dr_medication_recom
+        where id in
+        <foreach collection="prescriptionIds" open="(" separator="," close=")" item="prescriptionId">
+            #{prescriptionId}
+        </foreach>
+        and expire_at > now()
+        and invalid = 0
+        order by changed_at desc
+    </select>
+
+
+
+    <update id="updatePrescriptionStatus">
+        update dr_medication_recom set status= #{status}, changed_at=now()
+        where id in
+        <foreach collection="prescriptionIds" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectRecommendCountByDoctorId" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        WHERE dmr.doctor_id = #{doctorId}
+          and ral.status = 1
+          and dmr.created_at BETWEEN #{startDate} AND #{endDate}
+          and dmr.session_id is not null
+
+    </select>
+
+    <update id="updateRecomStatusById">
+        UPDATE dr_medication_recom SET
+        invalid = #{invalid},
+        invalid_at = #{invalidAt},
+        changed_at = #{changedAt} WHERE id = #{id}
+    </update>
+
+
+    <select id="getRecomDiagnosisByDoctorIdAndPatientId" resultType="com.naiterui.ehp.bs.recommend.vo.recom.SimpleRecomDiagnosisVO">
+        SELECT
+            r.id recomId,
+            r.created_at createdAt,
+            r.recom_type recomType,
+            d.`name` diagnosisName
+        FROM
+            `dr_medication_recom` r,
+            `dr_medication_recom_diagnosis` d
+        WHERE
+            r.id = d.recommend_id
+        and r.force_recom in (1,2)
+        and r.invalid = 0
+        and d.prescription_type = 0
+        and r.doctor_id = #{doctorId}
+        and r.patient_id = #{patientId}
+        and r.created_at BETWEEN date_sub(now(), interval 30 day) and  now()
+            order by r.id desc
+    </select>
+    <select id="getDiagnosisInfo" resultType="com.naiterui.ehp.bs.recommend.vo.DiagnosisRecomVO">
+        select
+               diagnosis_id as diagnosisId,
+               recommend_id,
+               name diagnosisName,
+               diagnosis_type diagnosisType,
+               remark
+        from dr_medication_recom_diagnosis where recommend_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and prescription_type =0
+    </select>
+    <select id="getDiagnosisInfoOffline" resultType="com.naiterui.ehp.bs.recommend.vo.DiagnosisRecomVO"
+           >
+        select recommend_id,name diagnosisName,remark from dr_medication_recom_diagnosis where  recommend_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        and prescription_type =1
+    </select>
+    <select id="getOnlinePrescriptionPageList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.OnlinePrescriptionVO">
+        SELECT
+        dmr.id,
+        dmr.serial_number,
+        dmr.order_id,
+        dmr.uc_doctor_id,
+        dmr.uc_patient_id,
+        dmr.recom_type,
+        dmr.patient_profile_id,
+        dmr.summation,
+        dmr.medicine_detail,
+        dmr.usage_dosage,
+        dmr.is_modify,
+        dmr.`status`,
+        apr.activity_flag,
+        ar.activity_template_name,
+        ar.da_plan_id,
+        ar.pres_send_time,
+        ar.purchase_time,
+        ar.patient_name,
+        ar.cure_status,
+        ar.account_status,
+        dmr.diagnosis,
+        dmr.created_at,
+        dmr.changed_at,
+        dmr.expire_at,
+        dmr.recom_name,
+        dmr.refund_status,
+        dmr.prescription_source,
+        dmr.posts_num postsNum,
+        dmr.recom_name prescriptionName,
+        ir.instance_business_type instanceBusinessType,
+        if(pa.name is null,pa.nick_name,pa.name) patientName,
+        pa.head_url patientHeadUrl,
+        doc.name doctorName
+        FROM
+        dr_medication_recom dmr
+        LEFT JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        LEFT JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id
+        LEFT JOIN activity_pres_relation apr ON dmr.id = apr.prescription_id
+        LEFT JOIN activity_record ar ON dmr.id = ar.recommend_id
+        LEFT JOIN patient pa ON pa.id = dmr.patient_id
+        LEFT JOIN doctor doc ON doc.id = dmr.doctor_id
+        WHERE
+        dmr.invalid = 0
+        and dmr.force_recom in (1,2)
+        AND dmr.uc_patient_id=#{prescriptionDTO.ucPatientId}
+        AND dmr.refund_status != 3
+        <if test="prescriptionDTO!=null and prescriptionDTO.ucDoctorId!=null">
+            and dmr.uc_doctor_id=#{prescriptionDTO.ucDoctorId}
+        </if>
+        <if test="prescriptionDTO!=null and prescriptionDTO.auditStatus!=null">
+            and ral.status = #{prescriptionDTO.auditStatus}
+        </if>
+        <if test="prescriptionDTO!=null">
+            <foreach open="and dmr.status in(" close=")" item="status" separator="," collection="statusList">
+                #{status}
+            </foreach>
+        </if>
+        order by dmr.created_at desc
+    </select>
+
+    <select id="getOnlinePrescriptionList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.OnlinePrescriptionVO">
+        SELECT
+        dmr.id,
+        dmr.serial_number,
+        dmr.order_id,
+        dmr.uc_doctor_id,
+        dmr.uc_patient_id,
+        dmr.recom_type,
+        dmr.summation,
+        dmr.medicine_detail,
+        dmr.usage_dosage,
+        dmr.is_modify,
+        dmr.`status`,
+        apr.activity_flag,
+        ar.activity_template_name,
+        ar.da_plan_id,
+        ar.pres_send_time,
+        ar.purchase_time,
+        ar.patient_name,
+        ar.cure_status,
+        ar.account_status,
+        dmr.diagnosis,
+        dmr.created_at,
+        dmr.changed_at,
+        dmr.expire_at,
+        dmr.recom_name,
+        dmr.refund_status,
+        dmr.prescription_source,
+        if(pa.name is null,pa.nick_name,pa.name) patientName,
+        pa.head_url patientHeadUrl,
+        doc.name doctorName,
+        dmr.plan_end_date
+        FROM
+        dr_medication_recom dmr
+        LEFT JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+        LEFT JOIN activity_pres_relation apr ON dmr.id = apr.prescription_id
+        LEFT JOIN activity_record ar ON dmr.id = ar.recommend_id
+        LEFT JOIN patient pa ON pa.id = dmr.patient_id
+        LEFT JOIN doctor doc ON doc.id = dmr.doctor_id
+        WHERE
+        <if test="recommendIdList!=null">
+            <foreach open=" dmr.id in(" close=")" item="recommendId" separator="," collection="recommendIdList">
+                #{recommendId}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getLastMedicationByUcDoctorIdAndUcPatientId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+               r.id,
+               r.medicine_detail,
+               r.uc_patient_id,
+               r.patient_profile_id,
+               r.usage_dosage,
+               r.dosage_type,
+               r.taboo,
+               r.advice,
+               r.posts_num,
+               r.patient_id,
+               r.recom_name
+        FROM dr_medication_recom r
+        JOIN recom_audit_log a ON a.recom_id = r.id
+        WHERE r.invalid = 0
+            AND a.status = 1
+            AND r.recom_type = #{recomType}
+            AND r.uc_doctor_id = #{ucDoctorId}
+            AND r.uc_patient_id = #{ucPatientId}
+            <if test="patientProfileId!=null">
+                    AND r.patient_profile_id = #{patientProfileId}
+            </if>
+            <foreach open="and r.status in(" close=")" item="status" separator="," collection="statusList">
+                #{status}
+            </foreach>
+        ORDER BY r.id DESC LIMIT 1
+    </select>
+
+    <select id="getChineseDiagnosisList" resultType="com.naiterui.ehp.bs.recommend.vo.DiagnosisRecomVO">
+        select
+            rd.diagnosis_id diagnosisId,
+            rd.diagnosis_type diagnosisType,
+            rd.recommend_id recommendId,
+            rd.name diagnosisName,
+            rd.remark remark,
+            cd.gb21_name gb21DiagnosisName
+        from
+            dr_medication_recom_diagnosis rd
+        join chinese_diagnosis cd on cd.id = rd.diagnosis_id
+        where rd.prescription_type = 0 and rd.recommend_id = #{recomId}
+    </select>
+
+    <select id="getDiagnosisListByRecomId" resultType="com.drstrong.health.common.vo.recom.DiagnosisVO">
+        select diagnosis_id   id,
+               diagnosis_type diagnosisType,
+               name           name
+        from dr_medication_recom_diagnosis
+        where prescription_type = 0
+          and recommend_id = #{recomId}
+    </select>
+
+    <select id="listDiagnosisListByRecomIds" resultType="com.drstrong.health.common.vo.recom.DiagnosisVO">
+        select diagnosis_id   id,
+               diagnosis_type diagnosisType,
+               name           name
+        from dr_medication_recom_diagnosis
+        where prescription_type = 0
+          and recommend_id in
+        <foreach collection="recomIds" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+
+    <select id="getMallPrescriptionBaseInfo" resultType="com.naiterui.ehp.bs.recommend.dto.MallPrescriptionBaseInfoDTO">
+        select id as prescriptionId,
+        doctor_id,
+        patient_id,
+        uc_doctor_id,
+        uc_patient_id,
+        serial_number,
+        recom_type as type,
+        agency_id
+        from dr_medication_recom
+        where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="getMallPrescriptionBaseInfoBySn" resultType="com.naiterui.ehp.bs.recommend.dto.MallPrescriptionBaseInfoDTO">
+        select id as prescriptionId,
+        doctor_id,
+        patient_id,
+        uc_doctor_id,
+        uc_patient_id,
+        serial_number,
+        recom_type as type,
+        agency_id
+        from dr_medication_recom
+        where serial_number in
+        <foreach item="serialNumber" collection="serialNumbers" open="(" separator="," close=")">
+            #{serialNumber}
+        </foreach>
+    </select>
+
+    <select id="getSignExceptionRecom" resultType="com.naiterui.ehp.bs.recommend.bo.RecomSignExceptionBO">
+        SELECT
+            r.id id,
+            r.doctor_id doctorId,
+            d.NAME doctorName,
+            dl.number idCard,
+            al.pharmacist_id pharmacistId,
+            rp.prescription_photo_url  recomFilePath
+        FROM
+            dr_medication_recom r
+                JOIN dr_medication_recom_info ri ON r.id = ri.recommend_id
+                JOIN recom_audit_log al ON r.id = al.recom_id
+                JOIN doctor d ON d.id = r.doctor_id
+                JOIN dr_licence dl ON dl.doctor_id = d.id
+                JOIN recomm_prescription rp ON rp.recommend_id = r.id
+        WHERE
+            r.force_recom = 2
+          AND r.changed_at > '2022-07-15'
+          AND ri.doctor_sign_status = 0
+          AND dl.type = 4
+          AND rp.type = 1
+        <if test="recomId != null">
+            AND r.id = #{recomId}
+        </if>
+    </select>
+
+    <select id="getRecomByUcDoctorIdAndUcPatientIdAndTime"
+            resultType="com.drstrong.health.common.vo.recom.SimpleRecomVO">
+        select id as recomId,
+               created_at as createdAt
+        from dr_medication_recom
+        where uc_doctor_id = #{ucDoctorId}
+          and uc_patient_id = #{ucPatientId}
+          and created_at between #{timeFrom} and #{timeTo}
+    </select>
+    <select id="getRecomDTOByUcDoctorIdAndUcPatientIdAndTime"
+            resultType="com.drstrong.health.common.dto.recommend.MedicationRecommendDTO">
+        select *
+        from dr_medication_recom
+        where uc_doctor_id = #{ucDoctorId}
+          and uc_patient_id = #{ucPatientId}
+          and created_at between #{timeFrom} and #{timeTo}
+    </select>
+
+    <select id="getLastXdfMedicationRecom" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT r.*
+            FROM dr_medication_recom r
+            JOIN recom_audit_log a ON a.recom_id = r.id
+            JOIN prescription_instance_relation ir ON  ir.instance_id = r.id AND ir.instance_business_type = 1
+        WHERE r.invalid = 0
+            AND a.status = 1
+            AND r.doctor_id = #{doctorId}
+            AND r.uc_patient_id = #{ucPatientId}
+            <if test="patientProfileId != null">
+                and r.patient_profile_id = #{patientProfileId}
+            </if>
+        ORDER BY r.id DESC LIMIT 1
+    </select>
+    <select id="selectDiagnosisByRecommendIdList"
+            resultType="com.naiterui.ehp.bs.recommend.vo.chinese.req.sub.Diagnosis">
+        SELECT DISTINCT diagnosis_id AS id, name, recommend_id AS recommendId, remark, diagnosis_type AS diagnosisType
+        FROM dr_medication_recom_diagnosis
+        WHERE recommend_id IN
+        <foreach collection="recommendList" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectDiagnosisByRecommendIdListReturnRecommendId"
+            resultType="com.naiterui.ehp.bs.recommend.vo.chinese.req.sub.Diagnosis">
+        select
+        distinct diagnosis_id as id,
+        name,
+        recommend_id as recommendId,
+        remark,
+        diagnosis_type as diagnosisType
+        FROM dr_medication_recom_diagnosis
+        WHERE recommend_id IN
+        <foreach collection="recommendList" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getDiagnosisInfoByType" resultType="com.naiterui.ehp.bs.recommend.vo.DiagnosisRecomVO">
+        select
+            diagnosis_id as diagnosisId,
+            recommend_id,
+            name diagnosisName,
+            diagnosis_type diagnosisType,
+            remark
+        from dr_medication_recom_diagnosis where recommend_id = #{recomId} and diagnosis_type = #{diagnosisType}
+        and prescription_type =0
+    </select>
+
+    <select id="getLastChineseUsage" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT r.id, r.diagnosis, r.usage_dosage AS usageDosage
+        FROM dr_medication_recom r
+        JOIN recom_audit_log a ON a.recom_id = r.id
+        JOIN prescription_instance_relation ir ON ir.instance_id = r.id AND ir.instance_business_type = 0 AND ir.instance_type = 2
+        WHERE r.invalid = 0
+          AND a.status = 1
+          AND r.recom_type = #{recomType}
+          AND r.doctor_id = #{doctorId}
+          AND r.patient_id = #{patientId}
+        ORDER BY r.id DESC LIMIT 1
+    </select>
+
+    <select id="getRecomDTOByUcDoctorIdAndUcPatientIdAndDateTime"
+            resultType="com.drstrong.health.common.dto.recommend.MedicationRecommendDTO">
+        select *
+        from dr_medication_recom
+        where uc_doctor_id = #{ucDoctorId}
+        and uc_patient_id = #{ucPatientId}
+        and created_at between #{timeFrom} and #{timeTo}
+    </select>
+
+    <select id="getRecomDTOByRequest"
+            resultType="com.drstrong.health.common.dto.recommend.MedicationRecommendDTO">
+        select *
+        from dr_medication_recom
+        where uc_patient_id in
+        <foreach item="ucPatientId" collection="ucPatientIdList" open="(" separator="," close=")">
+            #{ucPatientId}
+        </foreach>
+        and created_at between #{timeFrom} and #{timeTo}
+    </select>
+
+    <select id="getRecentDiagnosisInfo" resultType="java.lang.Long">
+        select dmr.id
+        from dr_medication_recom dmr
+        join dr_medication_recom_diagnosis dmrd on dmrd.recommend_id = dmr.id
+        where dmr.uc_doctor_id = #{ucDoctorId}
+          and dmr.uc_patient_id = #{ucPatientId}
+          and dmr.invalid = 0
+        order by dmr.id desc limit 1
+    </select>
+
+    <select id="getSignExceptionRecomByRecomId" resultType="com.naiterui.ehp.bs.recommend.bo.RecomSignExceptionBO">
+        SELECT
+            r.id id,
+            r.doctor_id doctorId,
+            d.NAME doctorName,
+            dl.number idCard,
+            al.pharmacist_id pharmacistId,
+            rp.prescription_photo_url recomFilePath
+        FROM
+            dr_medication_recom r
+        JOIN dr_medication_recom_info ri ON r.id = ri.recommend_id
+        JOIN recom_audit_log al ON r.id = al.recom_id
+        JOIN doctor d ON d.id = r.doctor_id
+        JOIN dr_licence dl ON dl.doctor_id = d.id
+        JOIN recomm_prescription rp ON rp.recommend_id = r.id
+        WHERE r.id = #{recomId}
+        AND ri.doctor_sign_status = 0
+        AND dl.type = 4
+        AND rp.type = 1
+        limit 1
+    </select>
+
+    <select id="queryRecommendBaseInfoByParentSn" resultType="com.drstrong.health.common.vo.recom.QueryEffectiveRecommendVO">
+        (
+        SELECT
+            ir.parent_sn,
+            dmr.serial_number,
+            ir.uc_doctor_id,
+            ir.uc_patient_id,
+            ir.created_at,
+            dmr.recom_type,
+            dmr.status,
+            dmr.expire_at,
+            dmr.invalid
+        from dr_medication_recom dmr
+        JOIN recom_audit_log ral ON ral.recom_id = dmr.id
+        LEFT JOIN prescription_instance_relation ir ON ir.instance_id = dmr.id and ir.instance_type != 3
+        where dmr.force_recom in (1, 2)
+        and ral.status = 1
+        <if test="listRecommendByParamDTO.queryType != null and listRecommendByParamDTO.queryType == 10">
+            and dmr.status in (0, 2)
+            and dmr.expire_at > now()
+            and dmr.invalid = 0
+        </if>
+        <if test="listRecommendByParamDTO.parentSns != null and listRecommendByParamDTO.parentSns.size() > 0">
+            and ir.parent_sn in
+            <foreach open="(" separator="," close=")" item="sn" collection="listRecommendByParamDTO.parentSns">
+                #{sn}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null and listRecommendByParamDTO.ucDoctorIds.size() > 0">
+            and ir.uc_doctor_id in
+            <foreach open="(" separator="," close=")" item="id" collection="listRecommendByParamDTO.ucDoctorIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucPatientIds != null and listRecommendByParamDTO.ucPatientIds.size() > 0">
+            and ir.uc_patient_id in
+            <foreach open="(" separator="," close=")" item="id" collection="listRecommendByParamDTO.ucPatientIds">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+            and ir.created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+        </if>
+        <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+            and ir.created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+        </if>
+        )
+        union
+        (SELECT
+            ir.parent_sn,
+            dhp.serial_number,
+            ir.uc_doctor_id,
+            ir.uc_patient_id,
+            ir.created_at,
+            3 as recom_type,
+            dhp.status,
+            dhp.expire_at,
+            dhp.invalid
+        from dr_health_prescription dhp
+        INNER JOIN prescription_instance_relation ir ON ir.instance_id = dhp.id and ir.instance_type = 3
+        <where>
+            <if test="listRecommendByParamDTO.queryType != null and listRecommendByParamDTO.queryType == 10">
+                and dhp.status in (0, 2)
+                and dhp.expire_at > now()
+                and dhp.invalid = 0
+            </if>
+            <if test="listRecommendByParamDTO.parentSns != null and listRecommendByParamDTO.parentSns.size() > 0">
+                and ir.parent_sn in
+                <foreach open="(" separator="," close=")" item="sn" collection="listRecommendByParamDTO.parentSns">
+                    #{sn}
+                </foreach>
+            </if>
+            <if test="listRecommendByParamDTO.ucDoctorIds != null and listRecommendByParamDTO.ucDoctorIds.size() > 0">
+                and ir.uc_doctor_id in
+                <foreach open="(" separator="," close=")" item="id" collection="listRecommendByParamDTO.ucDoctorIds">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="listRecommendByParamDTO.ucPatientIds != null and listRecommendByParamDTO.ucPatientIds.size() > 0">
+                and ir.uc_patient_id in
+                <foreach open="(" separator="," close=")" item="id" collection="listRecommendByParamDTO.ucPatientIds">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+                and ir.created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+            </if>
+            <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+                and ir.created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+            </if>
+        </where>
+        )
+        order by created_at desc;
+    </select>
+    <select id="selectNonZeroRequireIdsBySerialNumbers" resultType="java.lang.Long">
+        SELECT DISTINCT require_id
+        FROM dr_medication_recom
+        WHERE require_id IS NOT NULL
+        AND require_id != 0
+        AND serial_number IN
+        <foreach collection="serialNumbers" item="sn" open="(" separator="," close=")">
+            #{sn}
+        </foreach>
+    </select>
+
+</mapper>

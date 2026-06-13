@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.pharmacy.mapper.PharmacyMapper">
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyVO">
+        select t.* from p_pharmacy t
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <select id="getAllPharmacy" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyVO">
+        select t.* from p_pharmacy t 
+        <if test="status != null">
+            WHERE status = #{status}
+        </if>
+    </select>
+    
+    <select id="getPharmacyById" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyVO">
+        SELECT
+            pw.*
+        FROM
+            p_pharmacy pw
+        WHERE
+            pw.id = #{id}
+    </select>
+</mapper>

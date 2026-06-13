@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.datasync.dao.mybatis.hainanehp.HaiNanDrLoginMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.datasync.model.hainanehp.entity.HaiNanDrLogin">
+        <id column="id" property="id" />
+        <result column="phone_num" property="phoneNum" />
+        <result column="password" property="password" />
+        <result column="inviter_code" property="inviterCode" />
+        <result column="type" property="type" />
+        <result column="relation_id" property="relationId" />
+        <result column="salt" property="salt" />
+        <result column="recomm_code" property="recommCode" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="token" property="token" />
+        <result column="device_sn" property="deviceSn" />
+        <result column="model" property="model" />
+        <result column="ip" property="ip" />
+        <result column="login_addr" property="loginAddr" />
+        <result column="last_pwd_modify" property="lastPwdModify" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="reg_type" property="regType" />
+        <result column="uc_user_id" property="ucUserId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, phone_num, password, inviter_code, type, relation_id, salt, recomm_code, last_login_time, token, device_sn, model, ip, login_addr, last_pwd_modify, created_by, created_at, changed_by, changed_at, reg_type, uc_user_id
+    </sql>
+
+</mapper>

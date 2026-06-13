@@ -1,0 +1,22 @@
+## 开发环境
+#spring:
+#  profiles:
+#    active: dev
+#  cloud:
+#    nacos:
+#      config:
+#        server-addr: 192.168.20.169:8848
+#        file-extension: yaml
+#rocketmq:
+#  name-server: 192.168.21.3:9876
+#  producer:
+#    group: work_order_producer_group
+#logging:
+#  config: classpath:log4j2-dev.xml
+#
+#
+#bs:
+#  doctor:
+#    rocketmq:
+#      topic:
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order

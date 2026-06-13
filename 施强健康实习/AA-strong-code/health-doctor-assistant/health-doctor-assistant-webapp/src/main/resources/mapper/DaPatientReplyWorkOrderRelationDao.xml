@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.DaPatientReplyWorkOrderRelationDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.DaPatientReplyWorkOrderRelationEntity">
+        <id column="id" property="id" />
+        <result column="group_type" property="groupType" />
+        <result column="group_id" property="groupId" />
+        <result column="work_order_id" property="workOrderId" />
+        <result column="patient_reply_at" property="patientReplyAt" />
+        <result column="delete_flag" property="deleteFlag" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, group_type, group_id, work_order_id, patient_reply_at, delete_flag, created_at, created_by, changed_at, changed_by
+    </sql>
+
+    <update id="delReplyByWorkOrderIdList">
+        update da_patient_reply_work_order_relation set delete_flag = 1 where work_order_id in
+        <foreach collection="workOrderIdList" item="workOrderId" open="(" separator="," close=")">
+            #{workOrderId}
+        </foreach>
+    </update>
+
+</mapper>

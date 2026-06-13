@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionInstanceRelationMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceRelation">
+        <id column="id" property="id"/>
+        <result column="instance_id" property="instanceId"/>
+        <result column="instance_sn" property="instanceSn"/>
+        <result column="instance_type" property="instanceType"/>
+        <result column="instance_business_type" property="instanceBusinessType"/>
+        <result column="prescription_sn" property="prescriptionSn"/>
+        <result column="parent_sn" property="parentSn"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="uc_doctor_id" property="ucDoctorId"/>
+        <result column="patient_id" property="patientId"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="modify_state" property="modifyState"/>
+        <result column="doctor_team_id" property="doctorTeamId"/>
+        <result column="send_state" property="sendState"/>
+        <result column="instance_num" property="instanceNum"/>
+        <result column="buy_state" property="buyState"/>
+        <result column="postsale_state" property="postsaleState"/>
+        <result column="refund_at" property="refundAt"/>
+        <result column="agency_id" property="agencyId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="version" property="version"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, instance_id, instance_sn, instance_type, instance_business_type, prescription_sn, parent_sn, doctor_id, uc_doctor_id, patient_id, uc_patient_id, modify_state, doctor_team_id, send_state, instance_num, buy_state, postsale_state, refund_at, created_at, created_by, changed_at, changed_by, del_flag, version
+    </sql>
+    <insert id="batchInsert">
+        INSERT INTO prescription_instance_relation (
+        instance_id,
+        instance_sn,
+        instance_type,
+        instance_business_type,
+        prescription_sn,
+        parent_sn,
+        doctor_id,
+        uc_doctor_id,
+        patient_id,
+        uc_patient_id,
+        doctor_team_id,
+        modify_state,
+        send_state,
+        instance_num,
+        buy_state,
+        postsale_state,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by,
+        del_flag,
+        version
+        ) VALUES
+        <foreach collection="list" item="item" index="index" separator=",">
+            (
+            #{item.instanceId},
+            #{item.instanceSn},
+            #{item.instanceType},
+            #{item.instanceBusinessType},
+            #{item.prescriptionSn},
+            #{item.parentSn},
+            #{item.doctorId},
+            #{item.ucDoctorId},
+            #{item.patientId},
+            #{item.ucPatientId},
+            #{item.doctorTeamId},
+            #{item.modifyState},
+            #{item.sendState},
+            #{item.instanceNum},
+            #{item.buyState},
+            #{item.postsaleState},
+            #{item.createdAt},
+            #{item.createdBy},
+            #{item.changedAt},
+            #{item.changedBy},
+            #{item.delFlag},
+            #{item.version}
+            )
+        </foreach>
+    </insert>
+
+    <update id="updateSendStateByInstanceId">
+        UPDATE prescription_instance_relation
+        SET send_state = 1
+        WHERE instance_id = #{instanceId}
+        OR parent_sn IN (SELECT instance_sn FROM prescription_instance_relation WHERE instance_id = #{instanceId});
+    </update>
+
+    <select id="getPrescriptionSnsByInstanceId" resultType="java.lang.String" >
+        select prescription_sn
+        from prescription_instance_relation
+        where instance_id = #{instanceId}
+    </select>
+
+    <select id="queryInstanceInfo"
+            resultType="com.drstrong.health.common.vo.prescription.PrescriptionInstanceInfoVO">
+        SELECT
+            pir.instance_id recommendId,
+            pir.instance_sn serialNumber,
+            pir.prescription_sn prescriptionSn,
+            pir.instance_type recommendType,
+            p.prescription_type prescriptionType,
+            p.prescription_business_type prescriptionBusinessType,
+            p.prescription_name prescriptionName,
+            pir.instance_num instanceNum
+        FROM prescription_instance_relation pir
+        LEFT JOIN prescription p ON p.prescription_sn = pir.prescription_sn
+        WHERE pir.instance_id = #{instanceId}
+    </select>
+
+    <select id="listInstanceInfo"
+            resultType="com.drstrong.health.common.vo.prescription.PrescriptionInstanceInfoVO">
+        SELECT
+            pir.instance_id recommendId,
+            pir.instance_sn serialNumber,
+            pir.prescription_sn prescriptionSn,
+            pir.instance_type recommendType,
+            p.prescription_type prescriptionType,
+            p.prescription_business_type prescriptionBusinessType,
+            p.prescription_name prescriptionName,
+            pir.instance_num instanceNum
+        FROM prescription_instance_relation pir
+                 LEFT JOIN prescription p ON p.prescription_sn = pir.prescription_sn
+        WHERE pir.instance_id in
+        <foreach collection="instanceIds" open="(" separator="," close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectByImportPrescriptionRequest"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.PrescriptionVO">
+        select
+            pir.id as id,
+            pir.patient_profile_id as patientProfileId,
+            pir.instance_sn as instanceSn,
+            pir.instance_id as instanceId,
+            pir.instance_type as instanceType,
+            pir.instance_business_type as instanceBusinessType,
+            pir.prescription_sn as prescriptionSn,
+            pir.created_at as createdAt,
+            dmr.recom_name as `name`,
+            dmr.main_complaint as mainComplaint,
+            pir.parent_sn as parentSn,
+            dmr.posts_num as quantity,
+            pir.instance_num as instanceNum
+        from prescription_instance_relation pir
+        LEFT JOIN dr_medication_recom dmr on dmr.id = pir.instance_id
+        WHERE pir.del_flag = 0 AND pir.send_state = 1
+        <if test="request.ucDoctorId != null">
+            and pir.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.doctorId != null">
+            and pir.doctor_id = #{request.doctorId}
+        </if>
+        <if test="request.ucPatientId != null">
+            and pir.uc_patient_id = #{request.ucPatientId}
+        </if>
+        <if test="request.patientId != null">
+            and pir.patient_id = #{request.patientId}
+        </if>
+        <if test="request.parentSn !=null">
+            and pir.parent_sn in
+            <foreach open="(" close=")" item="sn" separator="," collection="request.parentSn">
+                #{sn}
+            </foreach>
+        </if>
+        <if test="request.parentSn == null">
+            and pir.parent_sn = ''
+        </if>
+        <if test="request.prescriptionSn !=null ">
+            and pir.prescription_sn = #{request.prescriptionSn}
+        </if>
+        <if test="request.prescriptionSnList != null and request.prescriptionSnList.size > 0">
+            and pir.prescription_sn in
+            <foreach open="(" close=")" item="sn" separator="," collection="request.prescriptionSnList">
+                #{sn}
+            </foreach>
+        </if>
+        <if test="request.buyState != null">
+            and pir.buy_state = #{request.buyState}
+        </if>
+        <if test="request.instanceBusinessType != null">
+            and pir.instance_business_type = #{request.instanceBusinessType}
+        </if>
+        <if test="request.patientProfileId != null">
+            AND pir.patient_profile_id = #{request.patientProfileId}
+        </if>
+        ORDER BY pir.id desc
+    </select>
+
+    <select id="queryParentInstanceByInstanceId"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceRelation">
+        SELECT * FROM prescription_instance_relation
+        WHERE instance_sn = (
+            SELECT parent_sn FROM prescription_instance_relation WHERE instance_id = #{instanceId}
+            )
+    </select>
+
+    <select id="queryMedicationRecomRefundStatus" resultType="java.lang.Integer">
+        SELECT refund_status
+        FROM dr_medication_recom r
+        JOIN prescription_instance_relation ir ON ir.instance_id = r.id
+        WHERE ir.parent_sn = #{parentSn}
+    </select>
+
+    <select id="queryMedicationRecomBuyStatus" resultType="java.lang.Integer">
+        SELECT status
+        FROM dr_medication_recom r
+        JOIN prescription_instance_relation ir ON ir.instance_id = r.id
+        WHERE ir.parent_sn = #{parentSn}
+    </select>
+
+    <select id="getRecommendHistoryCount" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM dr_medication_recom dmr
+                 LEFT JOIN prescription_instance_relation AS pir ON dmr.id = pir.instance_id
+                 JOIN  prescription_recom pr ON pr.id = origin_recom
+        WHERE ((dmr.prescription_source = 1 and origin_recom != '') or (dmr.prescription_source = 1 and origin_recom is not null))
+          AND pir.instance_id IS NULL
+          AND dmr.id between #{request.idFrom} AND #{request.idTo}
+    </select>
+
+    <select id="getRecommendHistor" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT dmr.*,pr.prescription_sn as prescriptionSn
+        FROM dr_medication_recom dmr
+                 LEFT JOIN prescription_instance_relation AS pir ON dmr.id = pir.instance_id
+                 JOIN  prescription_recom pr ON pr.id = origin_recom
+        WHERE ((dmr.prescription_source = 1 and origin_recom != '') or (dmr.prescription_source = 1 and origin_recom is not null))
+          AND pir.instance_id IS NULL
+          AND dmr.id between #{request.idFrom} AND #{request.idTo}
+          ORDER BY id
+    </select>
+    <select id="queryEffectiveXdfInstance" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRecom">
+        SELECT
+            r.*,
+            p.prescription_sn AS prescriptionSn
+        FROM
+            dr_medication_recom r
+            JOIN prescription_instance_relation p ON p.instance_id = r.id
+        WHERE
+            r.`status` = 0
+          AND r.invalid = 0
+          AND expire_at > NOW()
+          AND p.instance_business_type = 1
+            <if test="prescriptionSn != null and prescriptionSn != ''">
+                AND p.prescription_sn = #{prescriptionSn}
+            </if>
+            <if test="ids != null and ids.size > 0">
+                AND p.instance_id IN
+                <foreach collection="ids" open="(" separator="," close=")" item="id">
+                    #{id}
+                </foreach>
+            </if>
+    </select>
+
+    <select id="getPatientPreInstancePageList"
+            resultType="com.drstrong.health.common.vo.prescription.UnifiedPrescriptionInstanceInfoVO">
+        select instance_id   as prescriptionInstanceId,
+               instance_sn   as serialNumber,
+               patient_profile_id as patientProfileId,
+               instance_type as prescriptionInstanceType,
+               instance_business_type as prescriptionBusinessType,
+               prescription_sn as prescriptionSn,
+               created_at    as createdAt,
+               parent_sn     as parentInstanceSn,
+               buy_state     as buyStatus,
+               doctor_id     as doctorId,
+               uc_doctor_id  as ucDoctorId,
+               patient_id    as patientId,
+               uc_patient_id as ucPatientId
+        from prescription_instance_relation
+        where uc_patient_id = #{request.ucPatientId} and uc_doctor_id = #{request.ucDoctorId}
+            and ((instance_id = -1 and instance_sn like 'L%')
+           or (instance_id != -1 and instance_sn like 'R%' and (parent_sn = '' or parent_sn like 'T%')))
+        order by id desc
+    </select>
+
+    <select id="listParentInstanceRelation" resultType="java.lang.String">
+        select distinct(parent_sn)
+        from prescription_instance_relation
+        where
+            parent_sn != ''
+            and instance_type in (1,2)
+            and instance_business_type !=4
+        <if test="listRecommendByParamDTO.queryAll == null or !listRecommendByParamDTO.queryAll">
+            and send_state = 1
+        </if>
+            and del_flag = 0
+            and parent_sn like 'L%'
+        <if test="listRecommendByParamDTO.patientProfileIds != null and listRecommendByParamDTO.patientProfileIds.size() > 0">
+            and patient_profile_id in
+            <foreach collection="listRecommendByParamDTO.patientProfileIds" open="(" separator="," close=")" item="patientProfileId">
+                #{patientProfileId}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucDoctorIds != null and listRecommendByParamDTO.ucDoctorIds.size() > 0">
+            and uc_doctor_id in
+            <foreach collection="listRecommendByParamDTO.ucDoctorIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.ucPatientIds != null and listRecommendByParamDTO.ucPatientIds.size() > 0">
+            and uc_patient_id in
+            <foreach collection="listRecommendByParamDTO.ucPatientIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.doctorIds != null and listRecommendByParamDTO.doctorIds.size() > 0">
+            and doctor_id in
+            <foreach collection="listRecommendByParamDTO.doctorIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.patientIds != null and listRecommendByParamDTO.patientIds.size() >0">
+            and patient_id in
+            <foreach collection="listRecommendByParamDTO.patientIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="listRecommendByParamDTO.createAtStart != null and listRecommendByParamDTO.createAtStart != '' ">
+            and created_at &gt;= #{listRecommendByParamDTO.createAtStart}
+        </if>
+        <if test="listRecommendByParamDTO.createAtEnd != null and listRecommendByParamDTO.createAtEnd != '' ">
+            and created_at &lt;= #{listRecommendByParamDTO.createAtEnd}
+        </if>
+        <if test="listRecommendByParamDTO.parentSns != null and listRecommendByParamDTO.parentSns.size() > 0">
+            and parent_sn in
+            <foreach collection="listRecommendByParamDTO.parentSns" open="(" separator="," close=")" item="instanceSn">
+                #{instanceSn}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="pageQueryUnitePrescription" resultType="com.naiterui.ehp.bs.recommend.vo.UnitePrescriptionVO">
+        select pir.instance_sn as parentSerialNumber,
+               p.name          as patientName,
+               d.name          as doctorName,
+               pir.patient_profile_id as patientProfileId,
+               pir.uc_patient_id as ucPatientId,
+               pir.created_at  as createTime
+        from prescription_instance_relation pir
+                 left join patient p
+                           on p.id = pir.patient_id
+                 left join doctor d on d.id = pir.doctor_id
+        where pir.uc_patient_id = #{ucPatientId}
+          and pir.instance_id = -1
+          and pir.parent_sn = ''
+          and pir.instance_sn like 'L%'
+          and pir.send_state = 1
+        order by pir.id desc
+    </select>
+
+    <select id="selectHistoryPrePage" resultMap="historyPreMap">
+        SELECT
+            pir.id AS id,
+            pir.instance_sn AS parentInstanceSn,
+            pir.instance_id AS instanceId,
+            pir.instance_type AS instanceType,
+            pir.instance_business_type AS instanceBusinessType,
+            rd.diagnosis_id AS diagnosisId,
+            rd.name AS diagnosisName,
+            rd.diagnosis_type AS diagnosisType,
+            rd.remark AS remark,
+            mr.recom_name AS name,
+            COALESCE(r.instance_sn, pir.instance_sn) AS serialNumber,
+            COALESCE(r.instance_id, pir.instance_id) AS recommendId,
+            COALESCE(r.instance_type, pir.instance_type) AS recomType,
+            COALESCE(r.instance_business_type, pir.instance_business_type) AS sourceType,
+            COALESCE(r.instance_num, 1) AS instanceNum
+        FROM prescription_instance_relation pir
+            LEFT JOIN prescription_instance_relation r ON pir.instance_sn = r.parent_sn
+            LEFT JOIN dr_medication_recom mr ON mr.id = r.instance_id
+            LEFT JOIN dr_medication_recom_diagnosis rd ON rd.recommend_id = r.id AND rd.prescription_type = 0
+        WHERE pir.del_flag = 0 AND pir.send_state = 1 AND (pir.instance_id = -1 OR (pir.instance_id != -1 AND (pir.parent_sn = '' OR pir.parent_sn IS NULL)))
+        <if test="request.ucDoctorId != null">
+            and pir.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.ucPatientId != null">
+            and pir.uc_patient_id = #{request.ucPatientId}
+        </if>
+        order by pir.id desc
+    </select>
+
+    <select id="selectParentIds" resultType="java.lang.Long">
+        SELECT
+        parent_pir.id
+        FROM
+        prescription_instance_relation child_pir
+        INNER JOIN
+        prescription_instance_relation parent_pir ON child_pir.parent_sn = parent_pir.instance_sn
+        WHERE parent_pir.del_flag = 0
+        <if test="request.ucDoctorId != null">
+            AND child_pir.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.ucPatientId != null">
+            AND child_pir.uc_patient_id = #{request.ucPatientId}
+        </if>
+        GROUP BY parent_pir.id
+        HAVING COUNT(child_pir.parent_sn) = 1 AND MAX(child_pir.instance_business_type) = 3
+    </select>
+
+    <select id="selectParentPage"
+            resultType="com.drstrong.health.common.vo.prescription.HistoryPrescriptionInfoVO">
+        SELECT
+            pir.id AS instanceRelationId
+        FROM prescription_instance_relation pir
+        WHERE pir.del_flag = 0 AND pir.send_state = 1 AND (pir.instance_id = -1 OR (pir.instance_id != -1 AND (pir.parent_sn = '' OR pir.parent_sn IS NULL)))
+        <if test="request.ucDoctorId != null">
+            AND pir.uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.ucPatientId != null">
+            AND pir.uc_patient_id = #{request.ucPatientId}
+        </if>
+        <if test="request.patientProfileId != null">
+            AND pir.patient_profile_id = #{request.patientProfileId}
+        </if>
+        <!-- 仅当 parentIds 非空时生成 NOT IN 子句,否则会报错(因为老写法中,子查询会优化为空的情况,但是直接传入 id 的场景下会报错) -->
+        <if test="request.parentIds != null and request.parentIds.size() > 0">
+            AND pir.id NOT IN
+            <foreach collection="request.parentIds" open="(" separator="," close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+        ORDER BY pir.id DESC
+    </select>
+
+    <select id="selectPreInstanceByParenIds" resultMap="historyPreMap">
+        SELECT
+            pir.id AS instanceRelationId,
+            pir.patient_profile_id AS patientProfileId,
+            pir.instance_sn AS parentInstanceSn,
+            pir.instance_id AS instanceId,
+            pir.instance_type AS instanceType,
+            pir.instance_business_type AS instanceBusinessType,
+            pir.created_at AS createdAt,
+            CASE
+                WHEN r.instance_sn IS NOT NULL THEN mr.recom_name
+                ELSE mr2.recom_name
+            END AS name,
+            COALESCE(r.instance_sn, pir.instance_sn) AS serialNumber,
+            COALESCE(r.instance_id, pir.instance_id) AS recommendId,
+            COALESCE(r.instance_type, pir.instance_type) AS recomType,
+            COALESCE(r.instance_business_type, pir.instance_business_type) AS sourceType,
+            COALESCE(r.instance_num, pir.instance_num) AS instanceNum
+        FROM prescription_instance_relation pir
+            LEFT JOIN prescription_instance_relation r ON pir.instance_sn = r.parent_sn
+            LEFT JOIN dr_medication_recom mr ON mr.id = r.instance_id
+            LEFT JOIN dr_medication_recom mr2 ON pir.instance_id = mr2.id
+            LEFT JOIN dr_medication_recom_diagnosis rd ON rd.recommend_id = r.id AND rd.prescription_type = 0
+        WHERE pir.id in
+        <foreach collection="parentIds" item="parentId" open="(" separator="," close=")">
+            #{parentId}
+        </foreach>
+        order by pir.id desc
+    </select>
+
+    <select id="selectHistoryPrescriptionInfoByParentSn"
+            resultType="com.naiterui.ehp.bs.recommend.vo.recom.res.PrescriptionVO">
+        select
+            pir.id as id,
+            pir.patient_profile_id as patientProfileId,
+            pir.instance_sn as instanceSn,
+            pir.instance_id as instanceId,
+            pir.instance_type as instanceType,
+            pir.instance_business_type as instanceBusinessType,
+            pir.prescription_sn as prescriptionSn,
+            pir.created_at as createdAt,
+            dmr.recom_name as `name`,
+            dmr.main_complaint as mainComplaint,
+            pir.parent_sn as parentSn,
+            dmr.posts_num as quantity,
+            pir.instance_num as instanceNum
+        from prescription_instance_relation pir
+        left join dr_medication_recom dmr on dmr.id = pir.instance_id
+        where  pir.parent_sn = #{parentSn} limit 1
+    </select>
+
+    <select id="queryParentInstanceByInstanceSn"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceRelation">
+        SELECT * FROM prescription_instance_relation
+        WHERE instance_sn = (
+            SELECT parent_sn FROM prescription_instance_relation WHERE instance_sn = #{instanceSn}
+        )
+    </select>
+
+    <select id="queryParentPrescriptionInstance" resultMap="parentInstanceMap">
+        SELECT
+            parent.*,
+            child.instance_id AS childInstanceId
+        FROM
+            prescription_instance_relation parent
+            LEFT JOIN prescription_instance_relation child ON parent.instance_sn = child.parent_sn
+        <where>
+            parent.parent_sn = '' AND parent.send_state = 1 AND parent.del_flag = 0
+            AND parent.created_at BETWEEN #{request.createdAtStartTime} AND #{request.createdAtEndTime}
+        </where>
+    </select>
+
+    <select id="queryAllChildInstanceByInstanceSn"
+            resultType="com.naiterui.ehp.bs.recommend.bean.prescription.PrescriptionInstanceRelation">
+        SELECT * FROM prescription_instance_relation
+        WHERE parent_sn = (
+            SELECT parent_sn FROM prescription_instance_relation WHERE instance_sn = #{instanceSn}
+        )
+    </select>
+
+    <select id="getDoctorRecomCount" resultType="integer">
+        select count(1)
+        from prescription_instance_relation
+        where doctor_id = #{req.doctorId}
+        and instance_id = -1
+        and del_flag = 0
+        and send_state = 1
+        and created_at between #{req.startDate} and #{req.endDate}
+    </select>
+
+    <select id="getWaitBuyParentSnByUcPatientIdIdAndUcDoctorId" resultType="java.lang.String">
+        SELECT DISTINCT
+            pir.parent_sn
+        FROM
+            prescription_instance_relation pir
+                LEFT JOIN dr_medication_recom dmr ON pir.instance_type IN (1, 2) AND pir.instance_id = dmr.id
+                LEFT JOIN dr_health_prescription dhp ON pir.instance_type = 3 AND pir.instance_id = dhp.id
+        WHERE
+          pir.uc_doctor_id = #{ucDoctorId}
+          AND pir.uc_patient_id = #{ucPatientId}
+          AND pir.created_at >= NOW() - INTERVAL 3 DAY
+          AND pir.send_state = 1
+          AND (
+            (dmr.id IS NOT NULL AND dmr.STATUS = 0 AND dmr.invalid = 0 AND (dmr.expire_at IS NULL OR dmr.expire_at > NOW()))
+           OR (dmr.id IS NULL AND dhp.STATUS = 0 AND dhp.invalid = 0 AND (dhp.expire_at IS NULL OR dhp.expire_at > NOW())))
+        ORDER BY pir.id desc
+    </select>
+
+    <select id="queryLastTreatmentPlanAssociatedCombination" resultType="java.lang.String">
+        select pir.parent_sn
+        from prescription_instance_relation pir
+        join dr_medication_recom_diagnosis dmrd on pir.instance_id = dmrd.recommend_id
+        join prescription_recommendation_relation prr on pir.parent_sn = prr.parent_sn
+        where pir.uc_doctor_id = #{ucDoctorId}
+          AND pir.uc_patient_id = #{ucPatientId}
+          AND pir.instance_type IN (1, 2)
+          AND pir.created_at >= NOW() - INTERVAL 6 MONTH
+          AND pir.del_flag = 0
+          AND prr.del_flag = 0
+        <if test="patientProfileId != null">
+            AND pir.patient_profile_id = #{patientProfileId}
+        </if>
+          AND (
+            <!-- 西医诊断条件 -->
+            <if test="diagnosisIdList != null and !diagnosisIdList.isEmpty()">
+                (dmrd.diagnosis_type = 1 AND dmrd.diagnosis_id IN
+                <foreach collection="diagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                    #{diagnosisId}
+                </foreach>)
+            </if>
+
+            <!-- 当两个列表都存在时添加OR连接 -->
+            <if test="(diagnosisIdList != null and !diagnosisIdList.isEmpty())
+                    and (chineseDiagnosisIdList != null and !chineseDiagnosisIdList.isEmpty())">
+                OR
+            </if>
+
+            <!-- 中医证型条件 -->
+            <if test="chineseDiagnosisIdList != null and !chineseDiagnosisIdList.isEmpty()">
+                (dmrd.diagnosis_type = 2 AND dmrd.diagnosis_id IN
+                <foreach collection="chineseDiagnosisIdList" item="diagnosisId" open="(" separator="," close=")">
+                    #{diagnosisId}
+                </foreach>)
+            </if>
+          )
+        order by pir.id desc
+        limit 1
+    </select>
+
+    <select id="checkExistByTreatment" resultType="java.lang.Boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM (
+                     -- 快速获取符合条件的父处方ID
+                     SELECT instance_sn
+                     FROM prescription_instance_relation
+                     WHERE uc_doctor_id = #{ucDoctorId}
+                       AND uc_patient_id = #{ucPatientId}
+                       AND instance_type = 0
+                       AND instance_business_type = 0
+                       AND del_flag = 0
+                 ) parents
+            WHERE NOT EXISTS (
+                -- 高效检查健康辅助方排除条件
+                SELECT 1
+                FROM prescription_instance_relation children
+                WHERE children.parent_sn = parents.instance_sn
+                  AND del_flag = 0
+                GROUP BY children.parent_sn
+                HAVING
+                    COUNT(*) = 1  -- 只有一个子处方
+                   AND SUM(instance_type = 3 AND instance_business_type = 3) = 1  -- 且是健康辅助方
+            )
+            LIMIT 1  -- 优化性能，找到第一条即返回
+        ) AS exist_flag
+    </select>
+
+    <select id="queryMedicationPeriodLessThanThreeDays" resultType="com.naiterui.ehp.bs.recommend.dto.XuFangRemindBacklogDTO">
+        SELECT
+            pir.uc_patient_id AS ucPatientId,
+            pir.parent_sn AS parentInstanceSn,
+            MAX(dmr.posts_num) AS maxPostsNum
+        FROM prescription_instance_relation pir
+            INNER JOIN dr_medication_recom dmr
+                ON pir.instance_sn COLLATE utf8mb4_general_ci = dmr.serial_number COLLATE utf8mb4_general_ci
+        WHERE pir.instance_type = 2
+            AND pir.instance_business_type = 0
+            AND pir.buy_state = 2
+            AND pir.del_flag = 0
+            AND pir.created_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+            <if test="ucUserId != null and ucUserId != ''">
+                AND pir.uc_patient_id = #{ucUserId}
+            </if>
+        GROUP BY pir.parent_sn, pir.uc_patient_id
+        ORDER BY maxPostsNum DESC
+    </select>
+    <select id="findLatestRecomParentByUcIds" resultType="com.naiterui.ehp.bs.recommend.controller.response.PrescriptionParentInfoResponse">
+        SELECT
+            pir.parent_sn AS parentSn,
+            pir.prescription_sn AS prescriptionSn,
+            pir.instance_sn AS instanceSn,
+            pir.created_at AS pirCreatedAt,
+            dr.created_at AS instanceCreatedAt
+        FROM prescription_instance_relation pir
+                 JOIN dr_medication_recom dr
+                      ON dr.serial_number = pir.instance_sn
+        WHERE dr.uc_doctor_id = #{ucDoctorId}
+          AND dr.uc_patient_id = #{ucPatientId}
+          AND dr.invalid = 0           -- dr_medication_recom 未作废
+          AND pir.del_flag = 0        -- 关联表未删除
+        ORDER BY dr.created_at DESC
+            LIMIT 1
+    </select>
+    <select id="findLatestHealthParentByUcIds" resultType="com.naiterui.ehp.bs.recommend.controller.response.PrescriptionParentInfoResponse">
+        SELECT
+            pir.parent_sn AS parentSn,
+            pir.prescription_sn AS prescriptionSn,
+            pir.instance_sn AS instanceSn,
+            pir.created_at AS pirCreatedAt,
+            hp.created_at AS instanceCreatedAt
+        FROM prescription_instance_relation pir
+                 JOIN dr_health_prescription hp
+                      ON hp.serial_number = pir.instance_sn
+        WHERE hp.uc_doctor_id = #{ucDoctorId}
+          AND hp.uc_patient_id = #{ucPatientId}
+          AND hp.invalid = 0          -- dr_health_prescription 未作废
+          AND pir.del_flag = 0
+        ORDER BY hp.created_at DESC
+            LIMIT 1
+    </select>
+
+
+    <resultMap id="historyPreMap" type="com.drstrong.health.common.vo.prescription.HistoryPrescriptionInfoVO">
+        <result property="instanceRelationId" column="instanceRelationId"/>
+        <result property="parentInstanceSn" column="parentInstanceSn"/>
+        <result property="instanceType" column="instanceType"/>
+        <result property="instanceBusinessType" column="instanceBusinessType"/>
+        <result property="createdAt" column="createdAt"/>
+        <collection property="diagnoses" resultMap="historyDiagnosesMap"/>
+        <collection property="prescriptionInstances" resultMap="historyInstanceMap"/>
+    </resultMap>
+
+    <resultMap id="historyDiagnosesMap" type="com.drstrong.health.common.vo.recom.DiagnosisVO">
+        <result property="id" column="diagnosisId"/>
+        <result property="name" column="diagnosisName"/>
+        <result property="diagnosisType" column="diagnosisType"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap id="historyInstanceMap" type="com.drstrong.health.common.vo.prescription.HistoryPrescriptionInfoVO$PrescriptionInstanceVO">
+        <result property="recommendId" column="recommendId"/>
+        <result property="name" column="name"/>
+        <result property="serialNumber" column="serialNumber"/>
+        <result property="recomType" column="recomType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="instanceNum" column="instanceNum"/>
+    </resultMap>
+
+    <resultMap id="parentInstanceMap" type="com.drstrong.health.common.response.prescription.ParentPreInstanceRelationResponse">
+        <result property="id" column="id"/>
+        <result property="instanceId" column="instance_id"/>
+        <result property="instanceSn" column="instance_sn"/>
+        <result property="instanceType" column="instance_type"/>
+        <result property="instanceBusinessType" column="instance_business_type"/>
+        <result property="prescriptionSn" column="prescription_sn"/>
+        <result property="parentSn" column="parent_sn"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="ucDoctorId" column="uc_doctor_id"/>
+        <result property="patientId" column="patient_id"/>
+        <result property="ucPatientId" column="uc_patient_id"/>
+        <result property="modifyState" column="modify_state"/>
+        <result property="doctorTeamId" column="doctor_team_id"/>
+        <result property="sendState" column="send_state"/>
+        <result property="instanceNum" column="instance_num"/>
+        <result property="buyState" column="buy_state"/>
+        <result property="agencyId" column="agency_id"/>
+        <result property="createdAt" column="created_at"/>
+        <collection property="childPrescriptionInstanceIds" ofType="java.lang.Long">
+            <result column="childInstanceId"/>
+        </collection>
+    </resultMap>
+
+</mapper>

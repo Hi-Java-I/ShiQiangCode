@@ -1,0 +1,57 @@
+server:
+  port: 9000
+spring:
+  application:
+    name: health-doctor-assistant
+#  profiles:
+#    active: apollo
+  main:
+    allow-bean-definition-overriding: true
+  jackson:
+    #日期格式化
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    serialization:
+      #格式化输出
+      indent_output: true
+      #忽略无法转换的对象
+      fail_on_empty_beans: false
+    deserialization:
+      #允许对象忽略json中不存在的属性
+      fail_on_unknown_properties: false
+    parser:
+      #允许出现特殊字符和转义符
+      allow_unquoted_control_chars: true
+      #允许出现单引号
+      allow_single_quotes: true
+app:
+  id: health-doctor-assistant
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.mysql,hhjk.rocketmq,hhjk.xxl,hhjk.redis,hhjk.arthas,hhjk.clickhouse
+    eagerLoad:
+      enabled: false
+
+# https://blog.csdn.net/youbl/article/details/109047987
+logging:
+  level:
+    com.drstrong.health.assistant.feign.ILeTaoWorkOrderFeignClient: debug
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: full
+
+#mybatis-plus:
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+healthlog:
+  enable: true
+
+#arthas:
+#  tunnel-server: ws://192.168.24.2:7777/ws
+#  telnet-port: -1
+#  http-port: -1

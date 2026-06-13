@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.OrderDrugMapper">
+    <select id="selectDrugPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderDrugVO" fetchSize="2000">
+           SELECT
+				t.id,				 t.order_sn,
+                t.user_id,
+                u.NAME userName,
+                d.NAME doctorName,
+                t.agency_id,
+                eoi.sku_name,
+                dmrdc.name dmrdName,
+                ifnull(eoi.sale_price,dmrdc.sale_price) productUnitPrice,
+                ifnull(eoi.quantity  ,  dmrdc.quantity) procuctQuantity ,
+                epi.channel_trade_sn  channelTradeSn,
+                epi.channel_type,
+                ifnull(ROUND(eoi.purchase_price / 100,2), 0) costUnitPrice,
+                t.order_status,
+                t.pay_status,
+                t.created_at,
+                c.posts_num,
+                epi.pay_time,
+                epi.channel_trade_sn as paySerialNumber,
+                t.send_time,
+                t.recom_id,
+                t.warehouse_id,
+                t.pharmacy_id,
+                t.returned,
+                eov.invoice_num ,
+                t.recom_type recom_type,
+                ps.number as skuCode,
+               IFNULL(pw.name,pp.name) AS wpName
+            FROM
+				e_order t
+        LEFT JOIN e_order_item eoi ON t.id = eoi.order_id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN dr_medication_recom c ON IFNULL(t.recom_id,eoi.recom_id) = c.id
+        LEFT JOIN dr_medication_recom_detail dmrdc ON dmrdc.recommend_id = c.id  and c.recom_type=2 and dmrdc.prescription_type = 0
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+--         LEFT JOIN e_order_invoice eov on eov.order_id = t.id and eov.type=1
+        LEFT JOIN e_order_invoice eov on eov.order_sn = t.order_sn and eov.type=1
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN p_sku ps ON eoi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="selectReturnDrugPage" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ReturnOrderDrugVO" fetchSize="2000">
+        SELECT
+        epo.id,
+        epo.sales_sn,
+        epo.order_sn,
+        epi.sku_name,
+        ps.number as skuCode,
+        IFNULL(p.name,w.name) AS wpName,
+        epo.warehouse_id,
+        epo.pharmacy_id,
+        epi.return_quantity,
+        epi.return_price  ,
+        epi.sale_price ,
+        epi.should_refund,
+        epo.sales_status,
+        epo.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        IFNULL(sri.changed_at,epo.refund_at) refundAt ,
+        spi.channel_trade_sn trade_sn ,
+        eo.send_time ,
+        epo.returned_at,
+        eo.agency_id,
+        eo.recom_type
+        FROM
+        e_postsale_order_item  epi
+        LEFT JOIN 	e_postsale_order epo  ON epi.sales_id = epo.id
+        LEFT JOIN   p_pharmacy p ON  p.id = epo.pharmacy_id
+        LEFT JOIN   p_warehouse w ON   w.id = epo.warehouse_id
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = epo.order_sn and sri.status = 2
+        LEFT JOIN 	e_order eo	ON epo.order_sn = eo.order_sn
+        LEFT JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        LEFT JOIN   p_sku ps ON epi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectAllDrug" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderDrugVO" fetchSize="2000">
+           SELECT
+        				 t.order_sn,
+        t.user_id,
+        u.NAME userName,
+        d.NAME doctorName,
+        t.agency_id,
+        eoi.sku_name,
+        dmrdc.name dmrdName,
+        ifnull(eoi.sale_price,dmrdc.sale_price) productUnitPrice,
+        ifnull(eoi.quantity  ,  dmrdc.quantity) procuctQuantity ,
+        epi.channel_trade_sn  channelTradeSn,
+        t.order_status,
+        t.pay_status,
+        t.created_at,
+        c.posts_num,
+        epi.pay_time,
+        epi.channel_trade_sn as paySerialNumber,
+        ifnull(ROUND(eoi.purchase_price / 100,2), 0) costUnitPrice,
+        epi.channel_type,
+        t.send_time,
+        t.recom_id,
+        t.warehouse_id,
+        t.pharmacy_id,
+        t.returned,
+        t.recom_type recom_type,
+        eov.invoice_num ,
+        ps.number as skuCode,
+        IFNULL(pw.name,pp.name) AS wpName
+        FROM
+        e_order t
+        LEFT JOIN e_order_item eoi ON t.id = eoi.order_id
+        LEFT JOIN patient u ON t.user_id = u.id
+        LEFT JOIN service_pay_info epi ON IF(t.order_sn LIKE '%-%',left(t.order_sn,char_length(t.order_sn)-3),t.order_sn) = epi.order_sn
+        LEFT JOIN dr_medication_recom c ON IFNULL(t.recom_id,eoi.recom_id) = c.id
+        LEFT JOIN dr_medication_recom_detail dmrdc ON dmrdc.recommend_id = c.id  and c.recom_type=2  and dmrdc.prescription_type = 0
+        LEFT JOIN doctor d ON d.id = c.doctor_id
+--         LEFT JOIN e_order_invoice eov on eov.order_id = t.id and eov.type=1
+        LEFT JOIN e_order_invoice eov on eov.order_sn = t.order_sn and eov.type=1
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN p_pharmacy pp ON t.pharmacy_id = pp.id
+        LEFT JOIN   p_sku ps ON eoi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY  t.id DESC
+    </select>
+    <select id="selectAllReturnDrug" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.ReturnOrderDrugVO" fetchSize="2000">
+        SELECT
+        epo.sales_sn,
+        epo.order_sn,
+        epi.sku_name,
+        IFNULL(p.name,w.name) AS wpName,
+        epi.return_quantity,
+        epi.return_price,
+        epi.should_refund,
+        epi.sale_price,
+        epo.sales_status,
+        ROUND(epi.return_price / 100,2) returnTotPrice,
+        epo.created_at,
+        spi.pay_time,
+        spi.channel_type,
+        IFNULL(sri.changed_at,epo.refund_at) refundAt ,
+        spi.channel_trade_sn trade_sn ,
+        eo.send_time ,
+        epo.warehouse_id,
+        epo.pharmacy_id,
+        epo.returned_at,
+        eo.agency_id,
+        ps.number as skuCode,
+        eo.recom_type
+        FROM
+        e_postsale_order_item  epi
+        LEFT JOIN 	e_postsale_order epo  ON epi.sales_id = epo.id
+        LEFT JOIN   p_pharmacy p ON  p.id = epo.pharmacy_id
+        LEFT JOIN   p_warehouse w ON   w.id = epo.warehouse_id
+        LEFT JOIN   service_refund_info sri ON   sri.order_sn = epo.order_sn and sri.status = 2
+        LEFT JOIN 	e_order eo	ON epo.order_sn = eo.order_sn
+        LEFT JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        LEFT JOIN   p_sku ps ON epi.sku_id = ps.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        ORDER BY   epo.id DESC
+    </select>
+    <select id="selectFeightIncome" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.FeightIncomeVO">
+        select eo.id, eo.order_sn,eo.created_at,eo.order_status,spi.channel_type,   spi.pay_time,eo.returned,
+               spi.channel_trade_sn paySerialNumber ,   ROUND(eo.freight / 100,2) freight,ifnull(eo.pharmacy_id,eo.warehouse_id) wpId,eo.agency_id
+        from e_order eo
+        left join service_pay_info spi on IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="selectFeightRefund" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.FeightRefundVO">
+        select eo.id, eo.sales_sn, eo.order_sn,eo.created_at,eo.sales_status,spi.channel_type,
+               spi.channel_trade_sn paySerialNumber ,ROUND(eo.freight / 100,2) freight,ROUND(eo.should_refund_freight / 100,2) shouldRefundFreight,ifnull(eo.pharmacy_id,eo.warehouse_id) wpId,eod.agency_id, spi.pay_time,
+               IFNULL(sri.changed_at,eo.refund_at) refundAt
+        from e_postsale_order eo
+        left join   e_order eod on eod.order_sn=eo.order_sn
+        left join service_pay_info spi on IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        left join service_refund_info sri ON   sri.order_sn = eo.order_sn and sri.status = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getFeightIncome" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.FeightIncomeVO">
+        select eo.id, eo.order_sn,eo.created_at,eo.order_status,spi.channel_type,   spi.pay_time,eo.returned,
+        spi.channel_trade_sn paySerialNumber ,   ROUND(eo.freight / 100,2) freight,ifnull(eo.pharmacy_id,eo.warehouse_id) wpId,eo.agency_id
+        from e_order eo
+        left join service_pay_info spi on IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    <select id="getFeightRefund" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.FeightRefundVO">
+        select eo.id, eo.sales_sn, eo.order_sn,eo.created_at,eo.sales_status,spi.channel_type,
+        spi.channel_trade_sn paySerialNumber ,ROUND(eo.freight / 100,2) freight,ROUND(eo.should_refund_freight / 100,2) shouldRefundFreight,ifnull(eo.pharmacy_id,eo.warehouse_id) wpId,eod.agency_id, spi.pay_time,
+        IFNULL(sri.changed_at,eo.refund_at) refundAt
+        from e_postsale_order eo
+        left join   e_order eod on eod.order_sn=eo.order_sn
+        left join service_pay_info spi on IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        left join service_refund_info sri ON   sri.order_sn = eo.order_sn and sri.status = 2
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

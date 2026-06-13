@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.ck.AdsHuihuiEffectResultStatMapper">
+
+    <sql id="Base_Column_List">
+        diagnosis_id,
+        diagnosis_type,
+        business_type,
+        business_code,
+        effective_cnt,
+        cure_cnt,
+        invalid_cnt,
+        loss_cnt,
+        no_judge_cnt,
+        valid_rate,
+        cure_rate
+    </sql>
+    <select id="getEffectiveResult" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        select
+            <include refid="Base_Column_List"/>
+        from ads_huihui_effect_result_stat final
+        where diagnosis_id = #{diagnosisId}
+        and diagnosis_type = #{diagnosisType}
+        and business_type = #{businessType}
+        and business_code = #{businessCode}
+    </select>
+
+    <select id="findEffectiveResults" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM ${param.dwLibrary}.ads_huihui_effect_result_stat final
+        WHERE (diagnosis_type, diagnosis_id, business_type, business_code) IN
+        <foreach collection="param.diagnosisTypes" item="diagnosisType" index="index" open="(" separator="," close=")">
+            (#{diagnosisType}, #{param.diagnosisIds[${index}]}, #{param.businessTypes[${index}]}, #{param.businessCodes[${index}]})
+        </foreach>
+    </select>
+
+
+    <select id="diagnosisEffectiveResults" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+            business_code AS businessCode,
+            business_type AS businessType,
+            valid_rate AS validRate,
+            cure_rate AS cureRate
+        FROM ${param.dwLibrary}.ads_huihui_effect_result_stat_1 final
+        WHERE (business_type, business_code) IN (
+        <foreach collection="param.diagnosisTypes" item="diagnosisType" index="index" open="(" separator="," close=")">
+            (#{param.diagnosisTypes[${index}]}, toString(#{param.diagnosisIds[${index}]}))
+        </foreach>
+            )
+    </select>
+
+
+    <select id="combinationEffectiveResults" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        business_code AS businessCode,
+        business_type AS businessType,
+        valid_rate AS validRate,
+        cure_rate AS cureRate
+        FROM ${param.dwLibrary}.ads_huihui_effect_result_stat final
+        WHERE business_type = 3
+        AND business_code IN
+        <foreach collection="combinationSns" item="combinationSn" index="index" open="(" separator="," close=")">
+            #{combinationSn}
+        </foreach>
+    </select>
+
+
+    <select id="calculateMedicineEffectiveRate" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        business_code AS businessCode,
+        valid_rate AS validRate,
+        cure_rate AS cureRate
+        FROM ${dwLibrary}.ads_huihui_effect_result_stat_1 final
+        WHERE business_type = 0
+        AND business_code IN
+        <foreach collection="skuCodes" item="skuCode" index="index" open="(" separator="," close=")">
+            #{skuCode}
+        </foreach>
+    </select>
+
+    <select id="calculateDiagnosisMedicineEffectiveRate" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        avg(CASE WHEN valid_rate > 0 THEN valid_rate END) AS validRate,
+        avg(CASE WHEN cure_rate > 0 THEN cure_rate END) AS cureRate
+        FROM ${dwLibrary}.ads_huihui_effect_result_stat final
+        WHERE diagnosis_id = #{diagnosisId}
+        AND diagnosis_type = #{diagnosisType}
+        AND business_code IN
+        <foreach collection="skuCodes" item="skuCode" index="index" open="(" separator="," close=")">
+            #{skuCode}
+        </foreach>
+    </select>
+
+    <select id="calculateBatchDiagnosisMedicineEffectiveRate" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        business_code,
+        avg(CASE WHEN valid_rate > 0 THEN valid_rate END) AS validRate,
+        avg(CASE WHEN cure_rate > 0 THEN cure_rate END) AS cureRate
+        FROM ${dwLibrary}.ads_huihui_effect_result_stat final
+        WHERE diagnosis_id = #{diagnosisId}
+        AND diagnosis_type = #{diagnosisType}
+        AND business_code IN
+        <foreach collection="skuCodes" item="skuCode" index="index" open="(" separator="," close=")">
+            #{skuCode}
+        </foreach>
+        GROUP BY business_code
+    </select>
+
+    <select id="calculateDiagnosisToMedicineEffectiveRate" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        business_code AS businessCode,
+        business_type AS businessType,
+        valid_rate AS validRate,
+        cure_rate AS cureRate
+        FROM ${dwLibrary}.ads_huihui_effect_result_stat_1 final
+        WHERE (business_type, business_code) IN (
+        <foreach collection="param.businessCodes" item="businessCode" index="index" open="(" separator="," close=")">
+            (#{param.businessTypes[${index}]}, #{param.businessCodes[${index}]})
+        </foreach>
+        )
+    </select>
+
+    <select id="calculateDiagnosisEffectiveRateV2" resultType="com.naiterui.ehp.bs.recommend.dto.EffectiveResultDTO">
+        SELECT
+        business_code AS businessCode,
+        business_type AS businessType,
+        valid_rate AS validRate,
+        cure_rate AS cureRate
+        FROM ${dwLibrary}.ads_huihui_effect_result_stat_1 final
+        <where>
+            <if test="tupleList != null and !tupleList.isEmpty()">
+                (business_type, business_code) IN
+                <foreach collection="tupleList" item="item" open="(" close=")" separator=",">
+                    (
+                    #{item.businessType, jdbcType=INTEGER},
+                    #{item.businessCode, jdbcType=VARCHAR}
+                    )
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

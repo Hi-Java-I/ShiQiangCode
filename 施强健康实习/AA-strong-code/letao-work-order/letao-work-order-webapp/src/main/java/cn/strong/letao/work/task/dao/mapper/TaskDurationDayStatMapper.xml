@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.strong.letao.work.task.dao.mapper.TaskDurationDayStatMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="cn.strong.letao.work.task.entity.TaskDurationDayStat">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="system_id" property="systemId" />
+        <result column="tenant_id" property="tenantId" />
+        <result column="section_id" property="sectionId" />
+        <result column="section_name" property="sectionName" />
+        <result column="task_cnt" property="taskCnt" />
+        <result column="stat_date" property="statDate" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, user_id, system_id, tenant_id, section_id, section_name, task_cnt, stat_date
+    </sql>
+
+</mapper>

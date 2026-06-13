@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentStyleType="text/css" height="693px" preserveAspectRatio="none" style="width:1134px;height:693px;background:#DDDDDD;" version="1.1" viewBox="0 0 1134 693" width="1134px" zoomAndPan="magnify"><defs/><g><rect fill="#DDDDDD" height="26.4883" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="150" x="465.5" y="15"/><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="140" x="470.5" y="33.5352">私聊工单触发事件类型</text><rect fill="#FFA500" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="76" x="10" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="56" x="20" y="363.4648">触发事件</text><rect fill="#9B51E0" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="195" x="136" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="175" x="146" y="81.0234">1. BD回复患者私聊消息超时</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="150" x="381" y="57.4883"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="130" x="391" y="81.0234">创建【BD回复工单】</text><path d="M331,75.7324 L341,75.7324 C356,75.7324 356,75.7324 371,75.7324 L381,75.7324 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,75.7324 126,75.7324 L136,75.7324 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#990033" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="247" x="136" y="198.709"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="227" x="146" y="222.2441">2. 完成【回复工单】或【抄送工单】</text><rect fill="#A4CB9E" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="185" x="433" y="142.2207"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="165" x="443" y="165.7559">2. BD完成【BD回复工单】</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="262" x="668" y="113.9766"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="242" x="678" y="137.5117">将【BD回复工单】状态改为【已完成】</text><path d="M618,160.4648 L628,160.4648 C643,160.4648 643,132.2207 658,132.2207 L668,132.2207 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="454" x="668" y="170.4648"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="434" x="678" y="194">如果存在【医助跟进工单】，将【医助跟进工单】状态改为【已作废】</text><path d="M618,160.4648 L628,160.4648 C643,160.4648 643,188.709 658,188.709 L668,188.709 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M383,216.9531 L393,216.9531 C408,216.9531 408,160.4648 423,160.4648 L433,160.4648 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F1D0CD" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="205" x="433" y="255.1973"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="185" x="443" y="278.7324">4. 医助完成【医助跟进工单】</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="272" x="688" y="226.9531"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="252" x="698" y="250.4883">将【医助跟进工单】状态改为【已完成】</text><path d="M638,273.4414 L648,273.4414 C663,273.4414 663,245.1973 678,245.1973 L688,245.1973 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="434" x="688" y="283.4414"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="414" x="698" y="306.9766">如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】</text><path d="M638,273.4414 L648,273.4414 C663,273.4414 663,301.6855 678,301.6855 L688,301.6855 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M383,216.9531 L393,216.9531 C408,216.9531 408,273.4414 423,273.4414 L433,273.4414 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,216.9531 126,216.9531 L136,216.9531 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#663300" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="167" x="136" y="368.1738"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="147" x="146" y="391.709">3. BD处理回复工单超时</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="160" x="353" y="339.9297"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="140" x="363" y="363.4648">创建【医助跟进工单】</text><path d="M303,386.418 L313,386.418 C328,386.418 328,358.1738 343,358.1738 L353,358.1738 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="178" x="353" y="396.418"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="158" x="363" y="419.9531">创建【BD管理抄送工单】</text><path d="M303,386.418 L313,386.418 C328,386.418 328,414.6621 343,414.6621 L353,414.6621 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,386.418 126,386.418 L136,386.418 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#999933" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="83" x="136" y="481.1504"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="63" x="146" y="504.6855">5. 换绑BD</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="434" x="269" y="452.9063"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="414" x="279" y="476.4414">如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】</text><path d="M219,499.3945 L229,499.3945 C244,499.3945 244,471.1504 259,471.1504 L269,471.1504 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="356" x="269" y="509.3945"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="336" x="279" y="532.9297">如果不存在【医助跟进工单】，创建【医助跟进工单】</text><path d="M219,499.3945 L229,499.3945 C244,499.3945 244,527.6387 259,527.6387 L269,527.6387 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,499.3945 126,499.3945 L136,499.3945 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#F2994A" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="255" x="136" y="565.8828"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="235" x="146" y="589.418">6. BD管理员完成【BD管理抄送工单】</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="276" x="441" y="565.8828"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="256" x="451" y="589.418">将【BD管理抄送工单】状态改为【已完成</text><path d="M391,584.127 L401,584.127 C416,584.127 416,584.127 431,584.127 L441,584.127 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,584.127 126,584.127 L136,584.127 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#0099CC" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="93" x="136" y="622.3711"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="73" x="146" y="645.9063">7. 绑定医助</text><rect fill="#F1F1F1" height="36.4883" rx="3.5" ry="3.5" style="stroke:#181818;stroke-width:1.5;" width="188" x="279" y="622.3711"/><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168" x="289" y="645.9063">将医助绑定到【抄送工单】</text><path d="M229,640.6152 L239,640.6152 C254,640.6152 254,640.6152 269,640.6152 L279,640.6152 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><path d="M86,358.1738 L96,358.1738 C111,358.1738 111,640.6152 126,640.6152 L136,640.6152 " fill="none" style="stroke:#454645;stroke-width:1.0;"/><rect fill="#DDDDDD" height="11.7773" rx="3.5" ry="3.5" style="stroke:#00000000;stroke-width:1.0;" width="173" x="454" y="668.8594"/><text fill="#888888" font-family="sans-serif" font-size="10" lengthAdjust="spacing" textLength="173" x="454" y="678.5273">created by wangfeng1@cnstrong.cn</text><!--MD5=[d47abdf13f36f0be319ed421234ef4c4]
+@startmindmap
+!theme toy
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单触发事件类型
+
+*[#Orange] 触发事件
+**[#9b51e0] 1. BD回复患者私聊消息超时
+*** 创建【BD回复工单】
+
+**[#990033] 2. 完成【回复工单】或【抄送工单】
+***[#a4cb9e] 2. BD完成【BD回复工单】
+**** 将【BD回复工单】状态改为【已完成】
+**** 如果存在【医助跟进工单】，将【医助跟进工单】状态改为【已作废】
+***[#f1d0cd]  4. 医助完成【医助跟进工单】
+**** 将【医助跟进工单】状态改为【已完成】
+**** 如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】
+
+**[#663300]  3. BD处理回复工单超时
+*** 创建【医助跟进工单】
+*** 创建【BD管理抄送工单】
+
+**[#999933]  5. 换绑BD
+*** 如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】
+*** 如果不存在【医助跟进工单】，创建【医助跟进工单】
+**[#f2994a]  6. BD管理员完成【BD管理抄送工单】
+*** 将【BD管理抄送工单】状态改为【已完成
+**[#0099CC]  7. 绑定医助
+*** 将医助绑定到【抄送工单】
+@endmindmap
+
+@startmindmap
+skinparam BackgroundColor DDDDDD
+skinparam shadowing false
+skinparam RoundCorner 7
+skinparam ArrowColor 454645
+skinparam FontColor 454645
+skinparam SequenceLifeLineBorderColor 454645
+skinparam SequenceGroupHeaderFontColor 454645
+skinparam SequenceGroupFontColor 454645
+skinparam SequenceGroupBorderColor 454645
+skinparam SequenceGroupBorderThickness 1
+
+skinparam sequenceDivider {
+    BorderColor 454645
+    BorderThickness 1
+    FontColor 454645
+}
+
+skinparam participant {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor White
+    BorderThickness 1.5
+}
+
+skinparam database {
+    BackgroundColor 98DDDE
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam entity {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam note {
+    BackgroundColor LightGreen
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1
+}
+
+skinparam actor {
+    BackgroundColor 454645
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam boundary {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam control {
+    BackgroundColor FFDA29
+    BorderColor 454645
+    FontColor 454645
+}
+
+skinparam collections {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor 454645
+    BorderThickness 1.5
+}
+
+skinparam queue {
+    BackgroundColor FF6F61
+    BorderColor 454645
+    FontColor FFF
+    BorderThickness 1.5
+}
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单触发事件类型
+
+*[#Orange] 触发事件
+**[#9b51e0] 1. BD回复患者私聊消息超时
+*** 创建【BD回复工单】
+
+**[#990033] 2. 完成【回复工单】或【抄送工单】
+***[#a4cb9e] 2. BD完成【BD回复工单】
+**** 将【BD回复工单】状态改为【已完成】
+**** 如果存在【医助跟进工单】，将【医助跟进工单】状态改为【已作废】
+***[#f1d0cd]  4. 医助完成【医助跟进工单】
+**** 将【医助跟进工单】状态改为【已完成】
+**** 如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】
+
+**[#663300]  3. BD处理回复工单超时
+*** 创建【医助跟进工单】
+*** 创建【BD管理抄送工单】
+
+**[#999933]  5. 换绑BD
+*** 如果存在【BD回复工单】，将【BD回复工单】状态改为【已作废】
+*** 如果不存在【医助跟进工单】，创建【医助跟进工单】
+**[#f2994a]  6. BD管理员完成【BD管理抄送工单】
+*** 将【BD管理抄送工单】状态改为【已完成
+**[#0099CC]  7. 绑定医助
+*** 将医助绑定到【抄送工单】
+@endmindmap
+
+PlantUML version 1.2022.6(Wed Jun 22 01:34:49 CST 2022)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Default Encoding: UTF-8
+Language: zh
+Country: CN
+--></g></svg>

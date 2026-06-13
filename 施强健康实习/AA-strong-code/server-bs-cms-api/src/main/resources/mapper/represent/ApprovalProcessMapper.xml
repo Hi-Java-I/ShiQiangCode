@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.represent.mapper.ApprovalProcessMapper">
+
+
+    <update id="updateApprovalProcess">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            update bd_approval_process
+            <set>
+                approve_status =${item.status}
+            </set>
+            where id = ${item.id}
+        </foreach>
+
+    </update>
+    <select id="selectApprovalProcessStatus" resultType="java.lang.Long">
+
+        SELECT
+            workflowId
+        FROM
+            bd_approval_process
+        WHERE
+            approve_status = 0
+          AND delete_flag =0
+    </select>
+
+    <select id="getDoctorIds" resultType="string">
+        select doctor_id
+        from bd_approval_process
+        where approve_status = #{approveStatus}
+          and delete_flag = #{delFlag}
+    </select>
+    <select id="getIdByWorkflowId" resultType="string">
+
+        select id
+        from bd_approval_process
+        where  workflowId = #{approvalId}
+          and delete_flag = 0
+         limit 1
+    </select>
+
+</mapper>

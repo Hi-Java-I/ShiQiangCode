@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.AmrRelationPrescriptionMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.recommend.bean.AmrRelationPrescription">
+        <id column="id" property="id" />
+        <result column="advance_medical_record_id" property="advanceMedicalRecordId" />
+        <result column="prescription_sn" property="prescriptionSn" />
+        <result column="send_state" property="sendState" />
+        <result column="receive_state" property="receiveState" />
+        <result column="send_message" property="sendMessage" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="version" property="version" />
+        <result column="created_by" property="createdBy" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, advance_medical_record_id, prescription_sn, send_state, receive_state, send_message, doctor_id, uc_doctor_id, patient_id, uc_patient_id, version, created_by, created_at, changed_by, changed_at, del_flag
+    </sql>
+
+    <select id="getBySerialNumber" resultType="com.naiterui.ehp.bs.recommend.bean.AmrRelationPrescription">
+        select arp.* from amr_relation_prescription arp
+        left join prescription_instance_relation r on r.parent_sn = arp.prescription_sn
+        <where>
+            r.instance_sn = #{serialNumber}
+        </where>
+        order by id desc limit 1
+    </select>
+
+</mapper>

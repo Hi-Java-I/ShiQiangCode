@@ -1,0 +1,101 @@
+#spring:
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.1.130:3306,192.168.1.47:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: container
+#    password: EdwfjuwO
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.1.233:6379
+#    host: 192.168.1.233
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  es:
+#    cluster-name: ehp
+#    nodes:
+#      - ip: 192.168.1.176
+#        port: 9200
+#      - ip: 192.168.1.213
+#        port: 9200
+#      - ip: 192.168.1.63
+#        port: 9200
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.1.5:8848
+#rocketmq:
+#  name-server: 192.168.1.186:8100;192.168.1.97:8100
+#  producer:
+#    group: recommend_mq_producer_group
+#bs:
+#  recommend:
+#    rocketmq:
+#      topic:
+#        #延时消息,患者23小时未购处方
+#        prescription-23h-no-buy-delay-msg: topic_prescription_23h_no_buy
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order
+#        prescription-pay-success-delay-msg: topic_prescription_pay_success
+#        topId_doctor_assistant_work_order: topId_doctor_assistant_work_order
+#      consumer-group:
+#        #患者23小时未购处方消费者群组
+#        prescription-23h-no-buy: consumer_group_prescription_23h_no_buy
+#        patient-payment: patient_payment
+#        doctor-prescription: doctor_prescription
+#        prescription-pay-success: consumer_group_prescription_pay_success
+#      tag:
+#        tagId_work_order_generate: tagId_work_order_generate
+#        tagId_work_order_expire: tagId_work_order_expire
+#ehp:
+#  domain:
+#    ap: http://ap.drstrong.cn
+#    ad: http://ad.drstrong.cn
+#    amp: http://amp.drstrong.cn
+#    b2c: http://b2capi.drstrong.cn
+#    search: http://search.drstrong.cn
+#    emr: http://emr.drstrong.cn
+#    ai: http://ai.drstrong.cn
+#    cmsapi: http://cmsapi.drstrong.cn
+#naiterui:
+#  mongo:
+#    - bean-name: imMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.1.52:27017,192.168.1.80:27017,192.168.1.82:27017/ehpIm
+#    - bean-name: pushMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.1.52:27017,192.168.1.80:27017,192.168.1.82:27017/ehpPush
+#    - bean-name: ehpMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.1.52:27017,192.168.1.80:27017,192.168.1.82:27017/ehp
+#
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#logging:
+#  config: classpath:log4j2-prod.xml
+#
+##七牛云图片上传配置项
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://file.drstrong.cn
+#      accessKey: Edoddv4XHu-4HiK7yTIrZS-W9oaj2AlJ55xOAQXw
+#      secretKey: zkrp7Js25iheiXgTKtGh9PPWGAv1EfrLIR_UjQRe
+#      bucket: drstrong
+#    upload:
+#      oldServer: true
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

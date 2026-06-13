@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.PrescriptionRecomMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecom">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="recom_type" property="recomType"/>
+        <result column="prescription_sn" property="prescriptionSn"/>
+        <result column="medicine_type_info" property="medicineTypeInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="agency_id" property="agencyId"/>
+        <result column="usage_dosage" property="usageDosage"/>
+        <result column="prescription_taboo" property="prescriptionTaboo"/>
+        <result column="recom_reason" property="recomReason"/>
+        <result column="invalid" property="invalid"/>
+        <result column="effective" property="effective"/>
+        <result column="prescription_source" property="prescriptionSource"/>
+        <result column="doctor_id" property="doctorId"/>
+        <result column="source_remark" property="sourceRemark"/>
+        <result column="frequency" property="frequency"/>
+        <result column="base_frequency_num" property="baseFrequencyNum"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="suggest_weight" property="suggestWeight"/>
+        <result column="suggestion_cycle_begin" property="suggestionCycleBegin"/>
+        <result column="suggestion_cycle_end" property="suggestionCycleEnd"/>
+        <result column="treatment_course" property="treatmentCourse"/>
+        <result column="recommend_reference" property="recommendReference"/>
+        <result column="used" property="used"/>
+        <result column="associated_business_id" property="associatedBusinessId"/>
+<!--        <result column="self_recommend_doctor_info" property="selfRecommendDoctorInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>-->
+        <result column="self_recommend_doctor_info" property="selfRecommendDoctorInfoIds"/>
+        <result column="first_use_time" property="firstUseTime"/>
+        <result column="version" property="version"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="front_category_info" property="frontCategoryInfo"
+                typeHandler="com.drstrong.health.product.handler.mybatis.LongListTypeHandler"/>
+    </resultMap>
+
+    <update id="updateStatus">
+        UPDATE prescription_recom
+        SET invalid = #{status},
+        changed_at = #{changedAt},
+        changed_by = #{changedBy}
+        <if test="status == 0">
+            , last_use_time = NOW()
+        </if>
+        WHERE id = #{id}
+        AND del_flag = 0
+    </update>
+    <update id="logicDelete">
+        update prescription_recom set del_flag = 1 ,changed_at = #{changedAt}, changed_by = #{changedBy} where id = #{id} and del_flag = 0
+    </update>
+    <update id="logicDeleteBatch">
+        update prescription_recom set del_flag = 1 ,changed_at = #{changedAt}, changed_by = #{changedBy} where id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+        and del_flag = 0
+    </update>
+    <update id="updateSnById">
+        UPDATE prescription_recom set prescription_sn = #{sn} WHERE id = #{id} and del_flag = 0
+    </update>
+    <update id="updateUsed">
+        update prescription_recom set  used = #{used},changed_at = #{changedAt}, changed_by = #{changedBy} where id = #{id} and del_flag = 0
+    </update>
+    <update id="associationById">
+        update prescription_recom set associated_business_id = #{associationId} where id = #{prescriptionRecomId} and del_flag = 0
+    </update>
+    <insert id="updateEffective">
+        update prescription_recom set effective = #{prescriptionRecom.effective} where id = #{prescriptionRecom.id} and del_flag = 0
+    </insert>
+
+    <insert id="saveAuditRecord" useGeneratedKeys="true" keyProperty="auditId">
+        INSERT INTO prescription_recom_audit
+        (prescription_id,
+         prescription_sn,
+         prescription_type,
+         doctor_id,
+         uc_doctor_id,
+         audit_type,
+         audit_status,
+         before_audit_status,
+         audit_role,
+         audit_user_id,
+         audit_name,
+         remark,
+         created_by)
+        VALUES
+        (#{param.prescriptionId},#{param.prescriptionSn},#{param.prescriptionType},#{param.doctorId},
+         #{param.ucDoctorId},#{param.auditType},#{param.beforeAuditStatus},#{param.auditStatus},
+         #{param.auditRole},#{param.auditUserId},#{param.auditName},#{param.remark},#{param.createdBy})
+    </insert>
+
+
+    <select id="searchChineseDiagnosis" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Diagnosis">
+        select
+        a.id id,
+        a.gb21_name name
+        from chinese_diagnosis a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="searchWesternDiagnosis" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Diagnosis">
+        select
+        a.id,
+        a.name
+        from dr_standard_diagnosis a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="selectChineseDiagnosesByIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Diagnosis">
+        select
+            a.id,
+            a.gb21_name as name
+        from chinese_diagnosis a
+            where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectWesternDiagnosesByIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Diagnosis">
+        select
+        a.id,
+        a.name
+        from dr_standard_diagnosis a
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectChineseMedicineByIds" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.ChineseMedicine">
+        select
+        a.id,
+        a.code,
+        a.name
+        from chinese_medicine a
+        where a.invalid = 0
+        <if test="ids != null and ids.size > 0">
+            and a.id in
+            <foreach collection="ids" separator="," open="(" close=")" item="id">
+                #{id}
+            </foreach>
+        </if>
+    </select>
+    <select id="selectWesternMedicineByIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Medicine">
+        select
+        a.id medicineId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.*
+        from p_sku a join p_medicine_default_usage u on a.id = u.sku_id
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+        and a.status = 1
+    </select>
+    <select id="selectAllWesternMedicineByIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Medicine">
+        select
+        a.id medicineId,
+        a.number medicineCode,
+        a.name medicineName,
+        a.status,
+        u.*
+        from p_sku a left join p_medicine_default_usage u on a.id = u.sku_id
+        where a.id in
+        <foreach collection="ids" separator="," open="(" close=")" item="id">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectAllWesternMedicineBySkuCodes"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.Medicine">
+        select
+        a.id medicineId,
+        a.number medicineCode,
+        a.name medicineName,
+        a.status,
+        u.*
+        from p_sku a join p_medicine_default_usage u on a.id = u.sku_id
+        where a.number in
+        <foreach collection="skuCodes" separator="," open="(" close=")" item="code">
+            #{code}
+        </foreach>
+    </select>
+
+    <select id="searchChineseMedicine"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.MedicineVO">
+        select
+        a.id medicineId,
+        a.code medicineCode,
+        a.name medicineName
+        from chinese_medicine a
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="searchWesternMedicine"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.MedicineVO">
+        SELECT t.medicineId,
+        t.agencyId,
+        t.medicineCode,
+        t.medicineName,
+        t.quantityUnit,
+        COUNT(1) num
+        FROM
+        (
+        select
+        a.id medicineId,
+        p.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        from p_sku a
+        join p_warehouse_goods g on a.id = g.sku_id
+        join p_warehouse p on g.warehouse_id = p.id
+        left join p_medicine_default_usage u on a.id = u.sku_id
+        where a.status = 1 and g.status = 0 and p.status = 0 and a.name like concat('%', #{keyword} ,'%') and p.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        UNION
+        SELECT
+        a.id medicineId,
+        ap.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        FROM p_sku a
+        JOIN cms_agency_pharmacy_goods g ON a.id = g.sku_id AND g.status = 0 AND g.invalid = 0
+        JOIN cms_agency_pharmacy ap ON ap.agency_id = g.agency_id AND ap.pharmacy_id = g.pharmacy_id AND ap.invalid = 0
+        JOIN p_pharmacy p ON p.id = ap.pharmacy_id AND p.status = 0
+        LEFT JOIN p_medicine_default_usage u ON a.id = u.sku_id
+        WHERE a.status = 1 and a.name like concat('%', #{keyword} ,'%') and ap.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        )  t
+        GROUP BY t.medicineId HAVING num = #{num}
+    </select>
+
+    <select id="searchWesternMedicineAndTongLuAgreement"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.MedicineVO">
+        SELECT t.medicineId,
+        t.agencyId,
+        t.medicineCode,
+        t.medicineName,
+        t.quantityUnit,
+        COUNT(1) num
+        FROM
+        (
+        select
+        a.id medicineId,
+        p.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        from p_sku a
+        join p_warehouse_goods g on a.id = g.sku_id
+        join p_warehouse p on g.warehouse_id = p.id
+        left join p_medicine_default_usage u on a.id = u.sku_id
+        where a.status = 1 and g.status = 0 and p.status = 0 and a.name like concat('%', #{keyword} ,'%') and p.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        /* 桐庐医院接入GSP，如果是海南医院查询时，需要能查询到桐庐的协定方 start */
+        UNION
+            select a.id            medicineId,
+            p.agency_id     agencyId,
+            a.number        medicineCode,
+            a.name          medicineName,
+            u.quantity_unit quantityUnit
+            from p_sku a
+            join p_warehouse_goods g on a.id = g.sku_id
+            join p_warehouse p on g.warehouse_id = p.id
+            left join p_medicine_default_usage u on a.id = u.sku_id
+            left join p_medicine_category pmc on pmc.product_id = a.product_id
+            where a.status = 1
+            and g.status = 0
+            and p.status = 0
+            and pmc.category_id = #{agreementCategoryId}
+            and a.name like concat('%', #{keyword} ,'%')
+            and p.agency_id IN (2)
+        /* 桐庐医院接入GSP，如果是海南医院查询时，需要能查询到桐庐的协定方 end */
+        UNION
+        SELECT
+        a.id medicineId,
+        ap.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        FROM p_sku a
+        JOIN cms_agency_pharmacy_goods g ON a.id = g.sku_id AND g.status = 0 AND g.invalid = 0
+        JOIN cms_agency_pharmacy ap ON ap.agency_id = g.agency_id AND ap.pharmacy_id = g.pharmacy_id AND ap.invalid = 0
+        JOIN p_pharmacy p ON p.id = ap.pharmacy_id AND p.status = 0
+        LEFT JOIN p_medicine_default_usage u ON a.id = u.sku_id
+        WHERE a.status = 1 and a.name like concat('%', #{keyword} ,'%') and ap.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        )  t
+        GROUP BY t.medicineId HAVING num = #{num}
+    </select>
+
+    <select id="findWesternMedicineByIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.sub.MedicineVO">
+        SELECT t.medicineId,
+        t.agencyId,
+        t.medicineCode,
+        t.medicineName,
+        t.quantityUnit,
+        COUNT(1) agencySize
+        FROM
+        (
+        select *, count(1) validMedicineNum  from 
+        (select
+        a.id medicineId,
+        p.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        from p_sku a
+        join p_warehouse_goods g on a.id = g.sku_id
+        join p_warehouse p on g.warehouse_id = p.id
+        left join p_medicine_default_usage u on a.id = u.sku_id
+        where a.status = 1 and g.status = 0 and p.status = 0
+        <if test="medicineIdList != null and medicineIdList.size > 0">
+            and a.id in
+            <foreach collection="medicineIdList" open="(" separator="," close=")" item="medicineId">
+                #{medicineId}
+            </foreach>
+        </if>
+        and p.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        UNION
+        SELECT
+        a.id medicineId,
+        ap.agency_id agencyId,
+        a.number medicineCode,
+        a.name medicineName,
+        u.quantity_unit quantityUnit
+        FROM p_sku a
+        JOIN cms_agency_pharmacy_goods g ON a.id = g.sku_id AND g.status = 0 AND g.invalid = 0
+        JOIN cms_agency_pharmacy ap ON ap.agency_id = g.agency_id AND ap.pharmacy_id = g.pharmacy_id AND ap.invalid = 0
+        JOIN p_pharmacy p ON p.id = ap.pharmacy_id AND p.status = 0
+        LEFT JOIN p_medicine_default_usage u ON a.id = u.sku_id
+        WHERE a.status = 1 and ap.agency_id IN
+        <foreach collection="agencyIdList" open="(" separator="," close=")" item="agencyId">
+            #{agencyId}
+        </foreach>
+        <if test="medicineIdList != null and medicineIdList.size > 0">
+            and a.id in
+            <foreach collection="medicineIdList" open="(" separator="," close=")" item="medicineId">
+                #{medicineId}
+            </foreach>
+        </if>
+        <!-- 在一个互联网医院中，只要任意一个内部药房有药或者关联的三方药店有药，则认为该药有效 -->
+        ) sku GROUP BY medicineId, agencyId HAVING validMedicineNum >= 1
+        )  t
+        <!-- 如果一个推荐方中关联多个互联网医院，只有当推荐方中的药在所有互联网医院中都有效，该药才有效 -->
+        GROUP BY t.medicineId HAVING agencySize = #{agencySize}
+    </select>
+    
+    <select id="selectPrescriptionRecomList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecom">
+        select
+        distinct a.*
+        from prescription_recom a join prescription_recom_diagnosis b on a.id = b.prescription_recom_id  and a.del_flag = 0 and b.delete_flag = 0
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by a.changed_at desc
+    </select>
+    <select id="exportList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecom">
+        select
+        distinct a.*
+        from prescription_recom a join prescription_recom_diagnosis b on a.id = b.prescription_recom_id and a.del_flag = 0 and b.delete_flag = 0
+        <where>
+            ${ew.sqlSegment}
+        </where>
+        order by a.changed_at desc
+    </select>
+    <select id="selectPrescriptionRecomByName"
+            resultType="int">
+        select count(1) from prescription_recom where name = #{name} and del_flag = 0;
+    </select>
+    <select id="selectAll" resultType="com.naiterui.ehp.bs.cms.modules.recommend.entity.PrescriptionRecom">
+        select * from prescription_recom where del_flag = 0
+    </select>
+    <select id="selectByMedicineTypeInfoId" resultType="java.lang.String">
+        SELECT medicine_type_info
+        FROM prescription_recom
+        WHERE id = #{id} and del_flag = 0
+    </select>
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT * FROM prescription_recom WHERE id = #{id} and del_flag = 0
+    </select>
+    <select id="selectCountByPrescriptionSn" resultType="java.lang.Integer">
+        select count(1) from prescription_instance_relation where prescription_sn = #{prescriptionSn} and del_flag = 0;
+    </select>
+    <select id="selectByPrescriptionSn" resultMap="BaseResultMap">
+        SELECT * FROM prescription_recom WHERE prescription_sn = #{prescriptionSn} and del_flag = 0
+    </select>
+
+    <select id="getPrescriptionRecomAuditRemarkByPreIds"
+            resultType="com.naiterui.ehp.bs.cms.modules.recommend.bo.PrescriptionRecomAuditBO">
+        SELECT
+               ra.id AS auditId,
+               ra.prescription_id AS prescriptionId,
+               ra.remark AS remark
+        FROM prescription_recom_audit ra
+        JOIN prescription_recom r ON r.id = ra.prescription_id
+        WHERE ra.delete_flag = 0 AND r.del_flag = 0 AND ra.prescription_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND ra.id = (
+        SELECT
+            ra_inner.id
+        FROM
+            prescription_recom_audit ra_inner
+        WHERE
+            ra_inner.prescription_id = ra.prescription_id AND ra_inner.delete_flag = 0 ORDER BY ra_inner.id DESC LIMIT 1
+        )
+    </select>
+
+
+</mapper>

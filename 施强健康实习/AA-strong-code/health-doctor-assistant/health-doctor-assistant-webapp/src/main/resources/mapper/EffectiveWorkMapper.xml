@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.assistant.dao.EffectiveWorkMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.assistant.entity.EffectiveWork">
+        <id column="id" property="id"/>
+        <result column="uc_assistant_id" property="ucDoctorAssistantId"/>
+        <result column="assistant_name" property="assistantName"/>
+        <result column="uc_patient_id" property="ucPatientId"/>
+        <result column="doctor_patient_group_id" property="doctorPatientGroupId"/>
+        <result column="assistant_patient_group_id" property="assistantPatientGroupId"/>
+        <result column="erp_id" property="erpId"/>
+        <result column="work_order_id" property="workOrderId"/>
+        <result column="evaluation_id" property="evaluationId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="business_type" property="businessType"/>
+    </resultMap>
+    <select id="getDataAnalyseSumDTO" resultType="com.drstrong.health.assistant.dto.DataAnalyseSumDTO">
+        SELECT uc_doctor_assistant_id as ucDoctorAssistantId, count(id) as effectiveCount
+        FROM da_effective_work
+        WHERE del_flag = 0
+          AND created_at BETWEEN #{timeFrom} AND #{timeTo}
+        GROUP BY uc_doctor_assistant_id;
+    </select>
+
+    <select id="pageEffectiveWork"
+            resultType="com.drstrong.health.assistant.model.response.DataAnalyseWorkOrderPointsResp">
+        <include refid="baseListEffectiveWork"/>
+    </select>
+    <select id="listEffectiveWork"
+            resultType="com.drstrong.health.assistant.model.response.DataAnalyseWorkOrderPointsResp">
+        <include refid="baseListEffectiveWork"/>
+    </select>
+    <select id="findWorkIdByBusinessType" resultType="java.lang.Long">
+        select work_order_id from da_effective_work where business_type = #{businessType}
+    </select>
+
+    <sql id="baseListEffectiveWork">
+        SELECT work_order_id as workOrderId
+        FROM da_effective_work
+        WHERE del_flag = 0
+        AND uc_doctor_assistant_id = #{request.ucUserId}
+        AND created_at between #{timeFrom} AND #{timeTo}
+        <if test="request.workOrderId != null">
+            AND work_order_id = #{request.workOrderId}
+        </if>
+        <if test="request.businessType != null">
+            AND business_type = #{request.businessType}
+        </if>
+        ORDER BY created_at DESC
+    </sql>
+</mapper>

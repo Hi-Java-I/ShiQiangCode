@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.user.mapper.DoctorMapper">
+    <sql id="queryDoctorVO">
+        SELECT t.id,
+               t.name,
+               t.gender,
+               t.encrypt_mobile as phone,
+               t.status,
+               t.title_id,
+               t.department_id,
+               t.custom_department,
+               t.hospital_id,
+               t.introduction,
+               t.expertise,
+               t.outpatien_on,
+               t.account_status,
+               t.head_url,
+               t.city_id,
+               t.recomm_code,
+               t.old_id,
+               t.old_user_id,
+               t.old_parent_id,
+               t.type,
+               t.partner_id,
+               t.created_at,
+               t.changed_at,
+               t.label_type,
+               t.created_by,
+               t.changed_by,
+               t.submit_audit_time,
+               t.id_no,
+               t.cert_no,
+               t.record_status,
+               ru.status as                      record_platform_status,
+               ru.health,
+               ru.education,
+               t.is_public,
+               dh.name  as                       hospital_name,
+               dh.level as                       hospital_level,
+               cc.name  as                       hospital_city_name,
+               CONCAT(dcc.parent_name, dcc.name) city_name,
+               dd.name  as                       department_name,
+               IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+               t.uc_user_id,
+               dl.number as idCard,
+               t.doctor_type,
+               t.auth_data_status,
+               t.record_data_status,
+               t.is_cancel,
+               TIMESTAMPDIFF(DAY,CURRENT_TIMESTAMP,dl.valid_start_time) identityCardEndTime,
+               ( CASE t.title_id WHEN 0 THEN "医师" WHEN 1 THEN "副主任医师" WHEN 2 THEN "主任医师" WHEN 3 THEN "主治医师" WHEN 4 THEN "主院医师" END ) AS title
+        FROM doctor t
+                 left join dr_hospital dh on t.hospital_id = dh.id
+                 left join cms_city cc on dh.city_id = cc.id
+                 left join cms_city dcc on t.city_id = dcc.id
+                 left join dr_department dd on t.department_id = dd.id
+                 left join record_user_info ru on ru.user_id=t.id and ru.user_type=1
+                 LEFT JOIN dr_record_relation dr on dr.doctor_id = t.id
+                 LEFT JOIN cms_record_agency cr on cr.id = dr.agency_id
+                 LEFT JOIN dr_licence dl on t.id=dl.doctor_id and dl.type=4
+    </sql>
+
+    <select id="getById" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.DoctorBaseInfoVO">
+               SELECT t.id,
+               t.name,
+               t.gender,
+               t.encrypt_mobile as phone,
+               t.status,
+               t.record_status as doctorRecordStatus,
+               t.auth_data_status as dataStatus,
+               ru.status as recordStatus,
+               t.title_id,
+               t.title_temporary,
+               t.department_id,
+               t.custom_department,
+               t.hospital_id,
+               t.introduction,
+               t.expertise,
+               t.outpatien_on,
+               t.account_status,
+               t.head_url,
+               t.city_id,
+               t.recomm_code,
+               t.old_id,
+               t.old_user_id,
+               t.old_parent_id,
+               t.type,
+               t.partner_id,
+               t.created_at,
+               t.changed_at,
+               t.label_type,
+               t.created_by,
+               t.changed_by,
+               t.submit_audit_time,
+               t.id_no,
+               t.cert_no,
+               ru.health,
+               ru.education,
+               t.is_public,
+               dh.name  as                       hospital_name,
+               dh.level_type as                       hospital_level,
+               cc.name  as                       hospital_city_name,
+               CONCAT(CONCAT(dcc.parent_name,','),dcc.name) city_name,
+               dd.name  as                       department_name,
+               IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+               t.uc_user_id,
+               dl.number as idCard,
+               t.doctor_type,
+               ru.user_type
+        FROM doctor t
+                 left join dr_hospital dh on t.hospital_id = dh.id
+                 left join cms_city cc on dh.city_id = cc.id
+                 left join cms_city dcc on t.city_id = dcc.id
+                 left join dr_department dd on t.department_id = dd.id
+                 left join record_user_info ru on ru.user_id=t.id and ru.user_type=1
+                 LEFT JOIN dr_record_relation dr on dr.doctor_id = t.id
+                 LEFT JOIN cms_record_agency cr on cr.id = dr.agency_id
+                 LEFT JOIN dr_licence dl on t.id=dl.doctor_id and dl.type=4
+        where t.id = #{doctorId}
+    </select>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.DoctorPageVO">
+        <include refid="queryDoctorVO"/>
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getByPatientId" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.DoctorBaseInfoVO">
+        <include refid="queryDoctorVO"/>
+        where t.id in (select doctor_id from patient_personal_doctor where patient_id =#{patientId} and relation_flag = 0)
+    </select>
+    <select id="getReocrdUserBaseInfo" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.record.ReocrdUserBaseInfoVO">
+        SELECT
+        t.id user_id,
+        t.name name,
+        t.title_id ,
+        t.title_temporary,
+        t.hospital_id as hopitalId,
+        t.head_url,
+        rui.hospital_code,
+        IFNULL(rui.hospital_name, dh.name) hospital_name,
+        t.encrypt_mobile as phone,
+        t.seal_image,
+        t.status,
+        rui.status record_status,
+        t.record_status doctor_record_status,
+        t.record_data_status as dataStatus,
+        t.prac_type,
+        t.doctor_type,
+        drr.agency_id,
+        cc.parent_name as cityParentName
+        FROM
+        doctor t
+        LEFT JOIN dr_hospital dh on t.hospital_id = dh.id
+        left join record_user_info rui on t.id = rui.user_id
+        left join dr_record_relation drr on t.id = drr.doctor_id
+        left join cms_city cc on dh.city_id = cc.id
+        where t.id = #{doctorId}
+    </select>
+
+    <select id="checkUploadDoctor" resultType="java.lang.Long">
+        SELECT
+        dt.id
+        FROM
+        doctor dt
+        JOIN record_user_info rui  ON dt.id = rui.user_id
+        WHERE dt.id IN
+        <foreach collection="doctorIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+        AND dt.account_status = 0 AND rui.health &lt;&gt; #{health} AND rui.education &lt;&gt; #{educationCode} AND rui.status = #{status}
+    </select>
+
+    <select id="selectUserName" resultType="java.lang.String">
+        SELECT
+        dt.name
+        FROM
+        doctor dt
+        WHERE dt.id IN
+        <foreach collection="doctorIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="selectRecordRelation" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.record.RecordAgencyVO">
+        SELECT
+            agency_id agencyId,name agencyName
+        FROM
+            dr_record_relation dr
+            JOIN cms_record_agency cr ON dr.agency_id = cr.id
+        WHERE
+            dr.doctor_id = #{doctorId}
+        ORDER BY
+            dr.created_at DESC
+        LIMIT 1
+    </select>
+    <select id="findList" resultType="com.naiterui.ehp.bs.cms.modules.sys.vo.DoctorVO">
+        SELECT
+        d.id,
+        d.uc_user_id AS ucDoctorId,
+        d.`name`,
+        h.`name` AS hospitalName,
+        ( CASE d.title_id WHEN 0 THEN "医师" WHEN 1 THEN "副主任医师" WHEN 2 THEN "主任医师" WHEN 3 THEN "主治医师" WHEN 4 THEN "主院医师" END ) AS title
+        FROM
+        doctor AS d
+        JOIN dr_hospital AS h ON d.hospital_id = h.id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getDoctorUcUserIdById" resultType="long">
+        SELECT uc_user_id AS ucUserId
+        FROM doctor
+        WHERE id = #{doctorId}
+    </select>
+
+    <select id="getDoctorUcUserIdsByList" resultType="long">
+        SELECT uc_user_id AS ucUserId
+        FROM doctor
+        WHERE id IN
+        <foreach collection="doctorIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getDoctorInfoById" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorInfoDTO">
+        SELECT DISTINCT
+            d.id doctorId,
+            d.uc_user_id ucDoctorId,
+            d.name doctorName,
+            d.encrypt_mobile doctorPhone,
+            IFNULL(dh.name, '') hospitalName
+        FROM doctor d
+        LEFT JOIN dr_hospital dh ON dh.id = d.hospital_id
+        WHERE d.id = #{doctorId} LIMIT 1
+    </select>
+
+    <select id="getDoctorInfoByIdList" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorInfoDTO">
+        SELECT DISTINCT
+        d.id doctorId,
+        d.uc_user_id ucDoctorId,
+        d.name doctorName,
+        d.encrypt_mobile doctorPhone,
+        dh.name hospitalName
+        FROM doctor d
+        LEFT JOIN dr_hospital dh ON dh.id = d.hospital_id
+        WHERE d.id IN
+        <foreach collection="doctorIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getDoctorNameByIdList" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorInfoDTO">
+        SELECT DISTINCT
+        d.id doctorId,
+        d.uc_user_id ucDoctorId,
+        d.name doctorName,
+        d.encrypt_mobile doctorPhone
+        FROM doctor d
+        WHERE d.id IN
+        <foreach collection="doctorIdList" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+    <select id="getDdIds" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorInfoDTO">
+        SELECT
+        bs_user_doctor.doctor_id,
+        bs_user_info.erp_id
+        FROM
+        bs_user_doctor
+        JOIN bs_user_info on bs_user_doctor.business_id=bs_user_info.id
+        WHERE
+        bs_user_doctor.ud_status=0
+        and bs_user_doctor.doctor_id in
+        <foreach collection="doctorIds" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getDdId" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.dto.DoctorInfoDTO">
+        SELECT
+        bs_user_doctor.doctor_id,
+        bs_user_info.erp_id,
+        bs_user_info.name as bdName
+        FROM
+        bs_user_doctor
+        JOIN bs_user_info on bs_user_doctor.business_id=bs_user_info.id
+        WHERE
+        bs_user_doctor.ud_status=0
+        and bs_user_doctor.doctor_id =#{doctorId}
+    </select>
+
+    <select id="searchDoctorByCityInfo" resultType="com.naiterui.ehp.bs.cms.modules.user.dto.SearchDoctorDTO">
+        select
+        d.id,
+        d.uc_user_id,
+        d.name,
+        d.title_id,
+        d.expertise,
+        dd.name as departmentName,
+        d.department_id,
+        dh.name as hospitalName,
+        dh.level as levelType,
+        dh.address,
+        dcc.name as doctorCityName,
+        dcc.parent_name as doctorCityParentName,
+        d.head_url
+        from doctor d
+        left join dr_hospital dh on
+        d.hospital_id = dh.id
+        left join cms_city dcc on
+        d.city_id = dcc.id
+        left join dr_department dd on
+        d.department_id = dd.id
+        where d.status = 1
+        and d.account_status = 0
+        and d.record_status = 2
+        <if test="query.name != null and query.name !=''">
+            and d.name like CONCAT(CONCAT('%', #{query.name}), '%')
+        </if>
+        <if test="query.departmentIdSet != null and query.departmentIdSet.size != 0">
+            and d.department_id in
+            <foreach collection="query.departmentIdSet" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="query.cityIdSet != null and query.cityIdSet.size != 0">
+            and dh.city_id in
+            <foreach collection="query.cityIdSet" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="query.hospitalName != null and query.hospitalName !='' ">
+            and  dh.name like CONCAT('%',#{query.hospitalName},'%')
+        </if>
+        order by d.id desc
+    </select>
+    <select id="selectDoctorIdByErpId" resultType="java.lang.Long">
+        SELECT
+            bs_user_doctor.doctor_id
+        FROM
+            bs_user_doctor
+                JOIN bs_user_info on bs_user_doctor.business_id=bs_user_info.id
+        WHERE
+            bs_user_doctor.ud_status=0
+          and bs_user_info.erp_id =#{erpId}
+    </select>
+    <select id="getIdCardExpireMapByDoctorIdentityCardExpireDayList"
+            resultType="com.naiterui.ehp.bs.cms.modules.user.vo.LicenceVO">
+        SELECT
+            d.uc_user_id ucDoctorId,
+            TIMESTAMPDIFF( DAY, CURRENT_TIMESTAMP, dl.valid_end_time ) expireDay
+        FROM
+            dr_licence dl
+                INNER JOIN doctor d ON dl.doctor_id = d.id
+        WHERE
+            dl.type = 4
+          AND dl.valid_end_time IS NOT NULL
+          AND TIMESTAMPDIFF(DAY, CURRENT_TIMESTAMP, dl.valid_end_time) in
+        <foreach collection="doctorIdentityCardExpireDayList" open="(" separator="," close=")" item="expireDay">
+            #{expireDay}
+        </foreach>
+    </select>
+    <select id="selectByUcUserIds"
+            resultType="com.drstrong.health.message.model.response.middleground.UserQueryResponse">
+        select distinct d.uc_user_id as userId , d.name as userName , dli.id as orgId, dli.label_name as orgName
+        from doctor d
+        join dl_doctor_label_result ddlr on d.id = ddlr.doctor_id
+        join dl_label_info dli on ddlr.label_id = dli.label_id
+        where d.uc_user_id in
+        <foreach item="ucUserId" collection="ucUserIds" open="(" separator="," close=")">
+            #{ucUserId}
+        </foreach>
+    </select>
+
+    <select id="queryDoctorInfoByUcIds" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.DoctorInfoVO">
+        SELECT
+               d.id,
+               d.uc_user_id,
+               d.name,
+               d.title_id,
+               dh.name as hospitalName
+        FROM doctor d
+        LEFT JOIN dr_hospital dh on d.hospital_id = dh.id
+        WHERE uc_user_id IN
+        <foreach item="ucUserId" collection="ucUserIds" open="(" separator="," close=")">
+            #{ucUserId}
+        </foreach>
+    </select>
+
+    <select id="getIdByUcUserId" resultType="java.lang.Long">
+        SELECT id
+        FROM doctor
+        WHERE uc_user_id = #{ucUserId}
+    </select>
+
+    <select id="getDoctorBaseInfos" resultType="com.naiterui.ehp.bs.cms.modules.user.vo.DoctorBaseInfoVO">
+        SELECT
+        t.id,
+        t.name,
+        t.phone,
+        t.title_id AS titleId,
+        t.department_id AS departmentId,
+        dd.NAME AS department_name,
+        t.hospital_id AS hospitalId,
+        dh.NAME AS hospital_name,
+        t.city_id AS cityId,
+        SUBSTRING_INDEX( dcc.parent_name, ',', - 1 ) AS province,
+        dcc.NAME AS city,
+        t.uc_user_id AS ucUserId,
+        dl.number AS idCard
+        FROM
+        doctor t
+        LEFT JOIN dr_hospital dh ON t.hospital_id = dh.id
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id
+        LEFT JOIN cms_city dcc ON t.city_id = dcc.id
+        LEFT JOIN dr_department dd ON t.department_id = dd.id
+        LEFT JOIN dr_licence dl ON t.id = dl.doctor_id
+        AND dl.type = 4
+        WHERE
+        t.id in
+        <foreach collection="doctorIds" item="doctorId" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+    </select>
+
+
+</mapper>

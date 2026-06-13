@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.DrTeamMapper">
+
+
+
+    <sql id="BaseColumn">
+      id, team_type, team_name, group_id, head_image, member_count, hospital_id, hospital_name, department_id, department_name, team_notice, team_introduction, created_at, created_by, changed_at, changed_by, is_deleted, version
+    </sql>
+    <select id="selectOneDrTeam" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        select  <include refid="BaseColumn"><property name="alias" value="t1"/></include> from
+        dr_team where id =#{teamId} for update
+    </select>
+    <select id="judgeIsJoin" resultType="java.lang.Integer">
+    SELECT
+	count( * )
+    FROM
+	dr_team dt
+	JOIN dr_team_member dtm ON dt.id = dtm.team_id
+    WHERE
+	dt.dismiss_flag = 0
+	AND dtm.exit_flag = 0
+	AND dt.id != #{teamId}
+	AND dtm.member_type = 1
+	AND dtm.member_id = #{memberId}
+	and dt.delete_flag= 0
+	and dtm.is_deleted=0
+	and dt.is_deleted=0
+	and dtm.delete_flag=0
+    </select>
+
+
+    <select id="getLeaderName" resultType="java.lang.String">
+    SELECT
+	dt.team_leader_name
+    FROM
+	dr_team dt
+	JOIN dr_team_member dtm ON dt.id = dtm.team_id
+    WHERE
+	dt.dismiss_flag = 0
+	AND dtm.exit_flag = 0
+	AND dt.id != #{teamId}
+	AND dtm.member_type = 1
+	AND dtm.member_id = #{memberId}
+	and dt.delete_flag= 0
+	and dtm.is_deleted=0
+	and dt.is_deleted=0
+	and dtm.delete_flag=0
+	limit 1
+    </select>
+
+    <select id="selectByUserId" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        SELECT
+        *
+        FROM
+        dr_team dt
+        JOIN dr_team_member dtm ON dt.id = dtm.team_id
+        where dtm.member_id=#{doctorId}
+        and dt.dismiss_flag = 0
+        AND dtm.exit_flag = 0
+        <if test="teamId != null">
+            and  dt.id =#{teamId}
+        </if>
+        <if test="memberType != null">
+            and  dtm.member_type = 1
+        </if>
+        and dt.delete_flag= 0
+        and dtm.is_deleted=0
+        and dt.is_deleted=0
+        and dtm.delete_flag=0
+        ORDER BY dt.id DESC LIMIT 1
+    </select>
+
+    <select id="getJoinedTeam" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        SELECT
+            <include refid="BaseColumn"></include>
+        FROM
+        dr_team t
+        WHERE
+        id IN ( SELECT m.team_id FROM dr_team_member m
+                WHERE m.uc_member_id = #{ucUserId} and m.exit_flag = 0 and m.delete_flag = 0 and m.is_deleted = 0)
+        AND t.uc_team_leader_id != #{ucUserId}
+        AND t.dismiss_flag = 0
+        AND t.delete_flag = 0
+        and t.is_deleted=0
+    </select>
+
+    <select id="getJoinedTeamPage" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        SELECT
+        <include refid="BaseColumn"></include>
+        FROM
+        dr_team t
+        WHERE
+        id IN ( SELECT m.team_id FROM dr_team_member m
+        WHERE m.uc_member_id = #{ucUserId} and m.exit_flag = 0 and m.delete_flag = 0 and m.is_deleted = 0)
+        AND t.dismiss_flag = 0
+        AND t.delete_flag = 0
+        and t.is_deleted=0
+    </select>
+
+    <select id="selectByUserIdAndTeamId" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        SELECT
+        *
+        FROM
+        dr_team
+        where id =#{teamId}
+        and delete_flag= 0
+        and is_deleted=0
+    </select>
+    <select id="getTeamIdByDoctorId" resultType="java.lang.Long">
+        SELECT
+            dt.id
+        FROM
+            dr_team dt
+        JOIN dr_team_member dtm ON dt.id = dtm.team_id
+        WHERE dtm.member_id= #{doctorId}
+            AND dt.dismiss_flag = 0
+            AND dtm.exit_flag = 0
+            AND dtm.member_type = 1
+            AND dt.delete_flag= 0
+            AND dtm.is_deleted=0
+            AND dt.is_deleted=0
+            AND dtm.delete_flag=0
+            AND dtm.group_role != 3
+        ORDER BY dtm.id DESC
+        LIMIT 1
+    </select>
+    <select id="getTeamIdByLeaderIdAndName" resultType="java.lang.Long">
+    select dt.id
+    from dr_team dt
+    where  dt.dismiss_flag = 0
+        AND dt.delete_flag= 0
+        AND dt.is_deleted=0
+
+    <if test="leaderId != null ">
+        and dt.team_leader_id = #{leaderId}
+    </if>
+
+    <if test="leaderName != null ">
+        and dt.team_leader_name LIKE CONCAT('%', #{leaderName}, '%')
+    </if>
+    </select>
+    <select id="selectDoctorTeamPatientList" resultType="com.drstrong.health.common.vo.team.DoctorTeamPatientResponse">
+        SELECT
+        ppi.id as doctorTeamPatientInfoId,
+        ppi.bind_doctor_team_id as teamId,
+        ppi.project_id as projectId,
+        am.project_name as projectName,
+        p.id AS patientId,
+        ppi.uc_patient_id as ucPatientId,
+        p.name AS patientName,
+        p.nick_name AS patientNickName,
+        p.head_url AS patientHeadUrl,
+        p.gender AS gender,
+        p.id_card AS idCard,
+        p.age AS patientAge,
+        ppi.pick_time AS pickTime,
+        ppi.bind_doctor_id AS doctorId,
+        ppi.bind_uc_doctor_id AS ucDoctorId,
+        d.name AS doctorName,
+        ppi.bind_status AS bindStatus
+        FROM project_patient_info ppi
+        LEFT JOIN patient p ON ppi.uc_patient_id = p.uc_user_id
+        LEFT JOIN doctor d ON ppi.bind_doctor_id = d.id
+        LEFT JOIN activity_project_manage am ON ppi.project_id = am.id
+        WHERE ppi.bind_doctor_team_id = #{request.teamId}
+        AND ppi.del_flag = 0
+        AND ppi.bind_type = 101
+
+        <if test="request.ucDoctorId != null">
+            AND ppi.bind_uc_doctor_id = #{request.ucDoctorId}
+        </if>
+
+        <if test="request.projectId != null">
+            AND ppi.project_id = #{request.projectId}
+        </if>
+
+        <if test="request.bindStatus != null">
+            AND ppi.bind_status = #{request.bindStatus}
+        </if>
+
+        <if test="request.searchName != null and request.searchName != ''">
+            AND (
+            d.name LIKE CONCAT('%', #{request.searchName}, '%')
+            OR p.name LIKE CONCAT('%', #{request.searchName}, '%')
+            )
+        </if>
+        ORDER BY ppi.pick_time DESC
+
+    </select>
+
+    <select id="getByUcDoctorIdAndMemberType" resultType="com.naiterui.ehp.bp.domain.DrTeam">
+        SELECT
+            dt.*
+        FROM
+        dr_team dt
+        JOIN dr_team_member dtm ON dt.id = dtm.team_id
+        where dtm.uc_member_id=#{ucDoctorId}
+        and dt.dismiss_flag = 0
+        AND dtm.exit_flag = 0
+        AND dtm.member_type IN
+        <foreach collection="memberTypes" item="item" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+        and dt.delete_flag= 0
+        and dtm.is_deleted=0
+        and dt.is_deleted=0
+        and dtm.delete_flag=0
+        ORDER BY dt.id DESC
+    </select>
+
+</mapper>

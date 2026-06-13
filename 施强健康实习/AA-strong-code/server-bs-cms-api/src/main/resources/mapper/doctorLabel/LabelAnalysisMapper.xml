@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.LabelAnalysisMapper">
+
+    <select id="findSummaryData" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO" fetchSize="2000">
+
+        select cdd.doctor_id,cdd.doctor_name, cdd.uc_user_id,cdd.city_name,cdd.gender,cdd.dept_name,cdd.province_name
+        from dwd_crm_doctor_dim  cdd
+          where cdd.doctor_id in
+                <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+                    #{doctorId}
+                </foreach>
+        order by cdd.doctor_id
+        limit #{pageStart},#{pageNum}
+    </select>
+    <select id="exportSummaryData" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO" fetchSize="2000">
+
+        select cdd.doctor_id,cdd.doctor_name, cdd.uc_user_id,cdd.city_name,cdd.gender,cdd.dept_name,cdd.province_name
+        from dwd_crm_doctor_dim  cdd
+        where cdd.doctor_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        order by cdd.doctor_id
+    </select>
+    <select id="findCountAnalysis" resultType="java.lang.Long">
+        select count(1) from  (  select cdd.doctor_id,cdd.doctor_name, cdd.city_id,cdd.city_name
+        from dwd_crm_doctor_dim  cdd
+        where cdd.doctor_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        group by cdd.doctor_id,cdd.doctor_name, cdd.city_id,cdd.city_name ) a
+    </select>
+    <select id="findCmsRecom" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO">
+        select
+        sum(recom_cnt) recomCnt,sum(buy_recom_cnt) buyRecomCnt,ifnull(sum(unit_price),0) unitPrice,ifnull(sum(buy_unit_price),0) buyUnitPrice,
+        sum(buy_recom_cnt) buyRecomCnt,sum(cancel_cnt) cancelCnt,sum(part_cancel_cnt) partCancelCnt,
+        ifnull(ROUND(sum(buy_recom_cnt)/sum(recom_cnt),4),0) conRate,h_id doctorId
+        from    ads_cms_recom_stat
+        where h_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        and   category = 4 and  stat_type=1
+        and  stat_date >= #{dateGte}    and  stat_date <![CDATA[<]]> #{dateLte}
+        group by h_id
+    </select>
+    <select id="findCmsPatient" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO">
+        select
+             sum(patient_cnt) patientCnt ,h_id doctorId
+        from   ads_cms_patient_stat
+        where h_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        and category = 6 and stat_type=1
+        and  stat_date >= #{dateGte}   AND  stat_date <![CDATA[<]]> #{dateLte}
+        group by h_id
+    </select>
+    <select id="findCmsInterview" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO">
+        select  sum(interview_cnt) interviewCnt ,ifnull(sum(interview_sales),0) interviewSales, doctor_id
+        from   ads_cms_interview_stat
+        where  doctor_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        and stat_type=1
+        and  stat_date >= #{dateGte}    and  stat_date <![CDATA[<]]> #{dateLte}
+        group by doctor_id
+    </select>
+    <select id="findCmsSales" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelAnalysisVO">
+        select  ifnull(sum(sp_sales),0) spSales,ifnull(sum(hl_sales),0) hlSales,ifnull(sum(cn_sales),0) cnSales,ifnull(sum(us_sales),0) usSales,h_id doctorId
+        from    ads_cms_sales_stat_new
+        where  h_id in
+        <foreach item="doctorId" collection="doctorIds" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+        and category = 4 and stat_type=1
+        and  stat_date >= #{dateGte}    and  stat_date <![CDATA[<]]> #{dateLte}
+        group by h_id
+    </select>
+</mapper>

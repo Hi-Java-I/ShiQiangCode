@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.recommend.mapper.IntelligenceRecomMapper">
+
+    <select id="queryIntelligenceRecomList" resultType="com.naiterui.ehp.bs.cms.modules.recommend.vo.IntelligenceRecomVO">
+        SELECT
+        recom_id recomId,
+        sum(recom_num) recomNum,
+        sum(recom_unmodify_num) recomUnmodifyNum,
+        sum(recom_modify_num) recomModifyNum,
+        sum(recom_buy_num) recomBuyNum,
+        sum(recom_buy_unmodify_num) recomBuyUnmodifyNum,
+        sum(recom_buy_modify_num) recomBuyModifyNum,
+        sum(recom_sale) recomSale,
+        sum(recom_unmodify_sale) recomUnmodifySale,
+        sum(recom_modify_sale) recomModifySale,
+        sum(recom_buy_sale) recomBuySale,
+        sum(recom_buy_unmodify_sale) recomBuyUnmodifySale,
+        sum(recom_buy_modify_sale) recomBuyModifySale
+        FROM ads_huihui_recom_analysis_day_stat
+        WHERE recom_id IN
+        <foreach item="recomId" collection="request.recomIdList" open="(" separator="," close=")">
+            #{recomId}
+        </foreach>
+        AND stat_date BETWEEN #{request.startDate} AND #{request.endDate}
+        GROUP BY recom_id
+    </select>
+
+</mapper>

@@ -1,0 +1,32 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+participant Client
+participant TaskController
+participant CreateTaskProcessor
+
+Client -> TaskController: 提交新增延时任务请求
+TaskController -> CreateTaskProcessor: 获取创建任务的处理器，\n执行处理方法
+CreateTaskProcessor -> CreateTaskComponent: 创建普通即时任务
+CreateTaskComponent -> CreateTaskComponent: 保存普通任务
+CreateTaskComponent -> CreateTaskComponent: 保存普通任务处理流程
+CreateTaskComponent -> CreateTaskComponent: 消息发送处理
+CreateTaskProcessor -> ScheduleTaskComonent: 创建延时任务
+ScheduleTaskComonent -> ScheduleTaskComonent: 保存延时任务相关参数到计划任务表中
+ScheduleTaskComonent -> ScheduleTaskComonent: 获取当天待处理的计划任务列表ID
+ScheduleTaskComonent -> RocketMQ: 发送当天待处理的计划任务ID\n到RocketMQ延时队列中
+RocketMQ <-- ScheduleTaskListener: 监听RocketMQ延时队列，\n接收计划任务ID消息
+ScheduleTaskListener -> ScheduleTaskListener: 尝试加分布式锁
+ScheduleTaskListener -> ScheduleTaskListener: 加锁失败，快速失败结束
+ScheduleTaskListener -> ScheduleTaskListener: 根据计划任务ID查询计划任务
+ScheduleTaskListener -> ScheduleTaskListener: 如果计划任务的状态为已删除或者已完成，直接结束
+ScheduleTaskListener -> ScheduleTaskListener: 如果计划任务的执行时间\n与当前时间相差大于5秒，直接结束
+ScheduleTaskListener -> ScheduleTaskListener: 根据查询计划任务的相关参数进行回调处理
+ScheduleTaskListener -> ScheduleTaskListener: 如果回调失败，则重试次数+1，计算下一次的重试时间，\n更新任务计划表，发送到RocketMQ重试下一次回调
+ScheduleTaskListener -> ScheduleTaskListener: 如果回调成功，则更新任务为已完成
+ScheduleTaskListener -> ScheduleTaskListener: 方法返回，分布式锁解锁处理
+
+
+@enduml

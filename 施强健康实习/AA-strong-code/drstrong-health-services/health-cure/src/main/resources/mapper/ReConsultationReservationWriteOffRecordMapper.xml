@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.drstrong.health.cure.mapper.ReConsultationReservationWriteOffRecordMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id,
+        uc_user_id,
+        account_type,
+        source_business_type,
+        source_business_id,
+        reserve_sn,
+        work_order_id,
+        delete_flag,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by
+    </sql>
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.ReConsultationReservationWriteOffRecord">
+        <id column="id" property="id"/>
+        <result column="uc_user_id" property="ucUserId"/>
+        <result column="account_type" property="accountType"/>
+        <result column="source_business_type" property="sourceBusinessType"/>
+        <result column="source_business_id" property="sourceBusinessId"/>
+        <result column="reserve_sn" property="reserveSn"/>
+        <result column="work_order_id" property="workOrderId"/>
+        <result column="delete_flag" property="deleteFlag"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="changed_at" property="changedAt"/>
+        <result column="changed_by" property="changedBy"/>
+    </resultMap>
+
+    <insert id="saveReserveInfo"
+            parameterType="com.drstrong.health.cure.entity.ReConsultationReservationWriteOffRecord">
+        INSERT INTO re_consultation_reservation_write_off_record (
+        uc_user_id,
+        account_type,
+        source_business_type,
+        source_business_id,
+        reserve_sn,
+        delete_flag,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by
+        )
+        VALUES
+        (#{ucUserId},
+        #{accountType},
+        #{sourceBusinessType},
+        #{sourceBusinessId},
+        #{reserveSn},
+        #{deleteFlag},
+        #{createdAt},
+        #{createdBy},
+        #{changedAt},
+        #{changedBy}
+        )
+    </insert>
+
+    <insert id="saveReserveListInfo" parameterType="com.drstrong.health.cure.entity.ReConsultationReservationWriteOffRecord">
+        INSERT INTO re_consultation_reservation_write_off_record(
+        uc_user_id,
+        account_type,
+        source_business_type,
+        source_business_id,
+        reserve_sn,
+        work_order_id,
+        delete_flag,
+        created_at,
+        created_by,
+        changed_at,
+        changed_by
+        )
+        values
+        <foreach collection="list" index="index" item="item" separator=",">
+            (#{item.ucUserId},
+            #{item.accountType},
+            #{item.sourceBusinessType},
+            #{item.sourceBusinessId},
+            #{item.reserveSn},
+            #{item.workOrderId},
+            #{item.deleteFlag},
+            #{item.createdAt},
+            #{item.createdBy},
+            #{item.changedAt},
+            #{item.changedBy})
+        </foreach>
+    </insert>
+</mapper>

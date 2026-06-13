@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderInvoiceMapper">
+
+    <select id="pageQueryOrderAgreementInvoiceVO"
+            resultType="com.drstrong.health.order.model.vo.OrderAgreementInvoiceVO">
+        <include refid="queryOrderAgreementInvoiceVO"></include>
+    </select>
+
+    <select id="queryOrderAgreementInvoiceVOList"
+            resultType="com.drstrong.health.order.model.vo.OrderAgreementInvoiceVO">
+        <include refid="queryOrderAgreementInvoiceVO"></include>
+    </select>
+
+    <sql id="queryOrderAgreementInvoiceVO">
+        select
+        oo.order_sn as orderSn,
+        ooi.invoice_num as invoiceSn,
+        oo.store_id as storeId,
+        oo.supplier_id as supplierId,
+        oo.created_at as orderCreateAt,
+        ooi.invoice_type as invoiceType,
+        ooi.invoice_status as invoiceStatus,
+        ooi.issue_time as invoiceCreateAt,
+        ooi.invoice_amount as invoiceTotalAmount,
+        ooip.business_sn as prescriptionSn,
+        oosip.sale_fee_info as saleFeeInfoJson
+        from oms_order_invoice ooi
+        left join oms_order oo on oo.order_sn = ooi.order_sn
+        left join oms_order_item_prescription ooip on ooip.order_sn = ooi.order_sn
+        left join oms_order_sku_incentive_policy oosip on oosip.order_sn = ooi.order_sn
+        where ooi.del_flag = 0
+        and oo.del_flag = 0 and oo.order_type=21 and oo.pay_status >0
+        <if test="orderAgreementInvoiceRequest.orderSn != null and orderAgreementInvoiceRequest.orderSn!= ''">
+            and oo.order_sn=#{orderAgreementInvoiceRequest.orderSn}
+        </if>
+        <if test="orderAgreementInvoiceRequest.invoiceSn != null and orderAgreementInvoiceRequest.invoiceSn!= ''">
+            and ooi.invoice_num=#{orderAgreementInvoiceRequest.invoiceSn}
+        </if>
+        <if test="orderAgreementInvoiceRequest.storeId != null and orderAgreementInvoiceRequest.storeId!= ''">
+            and oo.store_id=#{orderAgreementInvoiceRequest.storeId}
+        </if>
+        <if test="orderAgreementInvoiceRequest.supplierId != null and orderAgreementInvoiceRequest.supplierId!= ''">
+            and oo.supplier_id=#{orderAgreementInvoiceRequest.supplierId}
+        </if>
+        <if test="orderAgreementInvoiceRequest.invoiceStatus != null and orderAgreementInvoiceRequest.invoiceStatus!= ''">
+            and ooi.invoice_status=#{orderAgreementInvoiceRequest.invoiceStatus}
+        </if>
+        <if test="orderAgreementInvoiceRequest.invoiceType != null and orderAgreementInvoiceRequest.invoiceType!= ''">
+            and ooi.invoice_type=#{orderAgreementInvoiceRequest.invoiceType}
+        </if>
+        <if test="orderAgreementInvoiceRequest.orderCreateStartAt != null and orderAgreementInvoiceRequest.orderCreateEndAt != null ">
+            and oo.created_at between #{orderAgreementInvoiceRequest.orderCreateStartAt} and
+            #{orderAgreementInvoiceRequest.orderCreateEndAt}
+        </if>
+        <if test="orderAgreementInvoiceRequest.orderInvoiceStartAt != null and orderAgreementInvoiceRequest.orderInvoiceEndAt != null">
+            and ooi.issue_time between #{orderAgreementInvoiceRequest.orderInvoiceStartAt} and
+            #{orderAgreementInvoiceRequest.orderInvoiceEndAt}
+        </if>
+        <if test="orderAgreementInvoiceRequest.prescriptionSnList != null and orderAgreementInvoiceRequest.prescriptionSnList.size > 0">
+            and ooip.business_sn in
+            <foreach collection="orderAgreementInvoiceRequest.prescriptionSnList" item="item" open="(" close=")"
+                     separator=",">
+                #{item}
+            </foreach>
+        </if>
+        group by ooi.id
+        order by ooi.created_at desc
+    </sql>
+
+    <select id="pageQueryOrderInvoiceDetailVO" resultType="com.drstrong.health.order.model.vo.OrderInvoiceDetailVO">
+        <include refid="queryOrderInvoiceDetailVO"></include>
+    </select>
+
+    <select id="queryOrderInvoiceDetailVOList" resultType="com.drstrong.health.order.model.vo.OrderInvoiceDetailVO">
+        <include refid="queryOrderInvoiceDetailVO"></include>
+    </select>
+
+    <sql id="queryOrderInvoiceDetailVO">
+        SELECT
+        ooi.invoice_num as invoiceSn,
+        o.order_sn as orderSn,
+        o.store_id as storeId,
+        o.supplier_id as supplierId,
+        o.order_type as orderType,
+        o.created_at as orderCreatedAt,
+        ooi.invoice_type as invoiceType,
+        ooi.invoice_status as invoiceStatus,
+        ooi.invoice_amount as invoiceTotalAmount,
+        ooi.issue_time as issueTime,
+        oi.sku_code as skuCode,
+        oi.sku_name as skuName,
+        oi.quantity as quantity,
+        oi.pay_amount as skuPayAmount,
+        oi.business_id as businessId
+        FROM oms_order as o
+        LEFT JOIN oms_order_item oi ON o.order_sn = oi.order_sn
+        LEFT JOIN oms_order_invoice ooi ON ooi.order_id = o.id
+        WHERE o.del_flag = 0
+        AND ooi.expire_status = 1
+        AND ooi.del_flag = 0
+        AND oi.del_flag = 0
+        and o.order_type !=21 and o.order_type !=5
+        <if test="orderInvoiceDetailRequest.invoiceSn != null and orderInvoiceDetailRequest.invoiceSn!= ''">
+            and ooi.invoice_num =#{orderInvoiceDetailRequest.invoiceSn}
+        </if>
+        <if test="orderInvoiceDetailRequest.orderSn != null and orderInvoiceDetailRequest.orderSn!= ''">
+            and ooi.order_sn =#{orderInvoiceDetailRequest.orderSn}
+        </if>
+        <if test="orderInvoiceDetailRequest.skuCode != null and orderInvoiceDetailRequest.skuCode!= ''">
+            and oi.sku_code =#{orderInvoiceDetailRequest.skuCode}
+        </if>
+        <if test="orderInvoiceDetailRequest.skuName != null and orderInvoiceDetailRequest.skuName!= ''">
+            and oi.sku_name LIKE concat('%',#{orderInvoiceDetailRequest.skuName},'%')
+        </if>
+        <if test="orderInvoiceDetailRequest.storeId != null">
+            and o.store_id =#{orderInvoiceDetailRequest.storeId}
+        </if>
+        <if test="orderInvoiceDetailRequest.supplierId != null">
+            and o.supplier_id =#{orderInvoiceDetailRequest.supplierId}
+        </if>
+        <if test="orderInvoiceDetailRequest.invoiceType != null">
+            and ooi.invoice_type =#{orderInvoiceDetailRequest.invoiceType}
+        </if>
+        <if test="orderInvoiceDetailRequest.invoiceStatus != null">
+            and ooi.invoice_status =#{orderInvoiceDetailRequest.invoiceStatus}
+        </if>
+        <if test="orderInvoiceDetailRequest.orderType != null">
+            and o.order_type =#{orderInvoiceDetailRequest.orderType}
+        </if>
+        <if test="orderInvoiceDetailRequest.orderCreateStartTime != null and orderInvoiceDetailRequest.orderCreateEndTime != null ">
+            and o.created_at between #{orderInvoiceDetailRequest.orderCreateStartTime} and
+            #{orderInvoiceDetailRequest.orderCreateEndTime}
+        </if>
+        <if test="orderInvoiceDetailRequest.invoiceStartTime != null and orderInvoiceDetailRequest.invoiceEndTime != null ">
+            and ooi.issue_time between #{orderInvoiceDetailRequest.invoiceStartTime} and
+            #{orderInvoiceDetailRequest.invoiceEndTime}
+        </if>
+        order by ooi.created_at desc
+    </sql>
+
+</mapper>

@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.maintain.mapper.UnitMapper">
+    <select id="getAllExistUnitPage" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,ccy.name provinceName,cct.id cityId,cct.name cityName,cc.id areaId,cc.name areaName,dh.id
+        unitId,dh.name unitName,dh.service_pack_on servicePackOn
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        ORDER BY dh.created_at DESC
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+
+    <select id="getExistUnitByConditionPagination" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,
+        ccy.name provinceName,
+        cct.id cityId,
+        cct.name cityName,
+        cc.id areaId,
+        cc.name areaName,
+        dh.id unitId,
+        dh.name unitName,
+        dh.service_pack_on,
+        dh.address address,
+        dh.phone phone,
+        dh.hospital_type hospitalType,
+        dh.level_type level_type,
+        dh.level level_name,
+        dh.coordinate coordinate
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        <if test="hospitalName != null and hospitalName != ''">
+            AND dh.name like concat('%', #{hospitalName},'%')
+        </if>
+        ORDER BY dh.created_at DESC
+        <where>
+            ${ew.sqlSegment}
+        </where>
+
+
+    </select>
+
+    <select id="getExistUnitByCondition" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,
+        ccy.name provinceName,
+        cct.id cityId,
+        cct.name cityName,
+        cc.id areaId,
+        cc.name areaName,
+        dh.id unitId,
+        dh.name unitName,
+        dh.service_pack_on,
+        dh.address address,
+        dh.phone phone,
+        dh.hospital_type hospitalType,
+        dh.level_type level_type,
+        dh.coordinate coordinate
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        <if test="name != null and name != ''">
+            AND dh.name like concat('%', #{name},'%')
+        </if>
+        ORDER BY dh.created_at DESC
+        limit 2000
+
+    </select>
+
+
+
+
+
+
+
+    <select id="getExistUnitById" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,
+        ccy.name provinceName,
+        cct.id cityId,
+        cct.name cityName,
+        cc.id areaId,
+        cc.name areaName,
+        dh.id unitId,
+        dh.name unitName,
+        dh.service_pack_on,
+        dh.address address,
+        dh.phone phone,
+        dh.hospital_type hospitalType,
+        dh.level_type level_type,
+        dh.level level_name,
+        dh.coordinate coordinate,
+        dh.source_type sourceType,
+        dh.advance_days advanceDays,
+        dh.blacklist_content blacklistContent,
+        dh.medical_notice medicalNotice,
+        dh.registration_guidance registrationGuidance,
+        dh.is_guidance_shown isGuidanceShown,
+        dh.registration_type registrationType,
+        dh.app_id appId,
+        dh.resource_url resourceUrl,
+        dh.warm_prompt warmPrompt,
+        dh.address_switch addressSwitch,
+        dh.shipping_address shippingAddress
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        <if test="unitId != null ">
+            AND dh.id = #{unitId}
+        </if>
+        ORDER BY dh.created_at DESC
+    </select>
+
+
+    <select id="getExistUnitsById" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,
+        ccy.name provinceName,
+        cct.id cityId,
+        cct.name cityName,
+        cc.id areaId,
+        cc.name areaName,
+        dh.id unitId,
+        dh.name unitName,
+        dh.service_pack_on,
+        dh.address address,
+        dh.phone phone,
+        dh.hospital_type hospitalType,
+        dh.level_type level_type,
+        dh.level level_name,
+        dh.coordinate coordinate
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        <if test="unitIds != null ">
+            AND dh.id in
+            <foreach collection="unitIds" item="unitId" index="index"
+                     open="(" close=")" separator=",">
+                #{unitId}
+            </foreach>
+        </if>
+        ORDER BY dh.created_at DESC
+    </select>
+
+
+
+    <update id="updateUnit">
+        UPDATE dr_hospital
+        SET
+        <if test="modifyUnit.areaId != null">
+            city_id = #{modifyUnit.areaId},
+        </if>
+        <if test="modifyUnit.unitName != null">
+            NAME = #{modifyUnit.unitName},
+        </if>
+        <if test="modifyUnit.address != null">
+            address = #{modifyUnit.address},
+        </if>
+        <if test="modifyUnit.servicePackOn != null">
+            service_pack_on = #{modifyUnit.servicePackOn},
+        </if>
+        <if test="modifyUnit.phone != null and modifyUnit.phone != ''">
+            phone = #{modifyUnit.phone},
+        </if>
+        <if test="modifyUnit.hospitalType != null">
+            hospital_type = #{modifyUnit.hospitalType},
+        </if>
+        <if test="modifyUnit.levelType != null">
+            level_type = #{modifyUnit.levelType},
+        </if>
+        <if test="modifyUnit.coordinate != null">
+            coordinate = #{modifyUnit.coordinate},
+        </if>
+        <if test="modifyUnit.sourceType != null">
+            source_type = #{modifyUnit.sourceType},
+        </if>
+        <if test="modifyUnit.advanceDays != null">
+            advance_days = #{modifyUnit.advanceDays},
+        </if>
+        <if test="modifyUnit.blacklistContent != null">
+            blacklist_content = #{modifyUnit.blacklistContent},
+        </if>
+        <if test="modifyUnit.medicalNotice != null">
+            medical_notice = #{modifyUnit.medicalNotice},
+        </if>
+        <if test="modifyUnit.registrationGuidance != null">
+            registration_guidance = #{modifyUnit.registrationGuidance},
+        </if>
+        <if test="modifyUnit.isGuidanceShown != null">
+            is_guidance_shown = #{modifyUnit.isGuidanceShown},
+        </if>
+        <if test="modifyUnit.registrationType != null">
+            registration_type = #{modifyUnit.registrationType},
+        </if>
+        <if test="modifyUnit.appId != null">
+            app_id = #{modifyUnit.appId},
+        </if>
+        <if test="modifyUnit.resourceUrl != null">
+            resource_url = #{modifyUnit.resourceUrl},
+        </if>
+        <if test="modifyUnit.warmPrompt != null">
+            warm_prompt = #{modifyUnit.warmPrompt},
+        </if>
+        <if test="modifyUnit.addressSwitch != null">
+            address_switch = #{modifyUnit.addressSwitch},
+        </if>
+        <if test="modifyUnit.shippingAddress != null and modifyUnit.shippingAddress != ''">
+            shipping_address = #{modifyUnit.shippingAddress},
+        </if>
+        changed_at = NOW(),
+        changed_by = #{userId}
+        WHERE
+        id = #{modifyUnit.unitId}
+    </update>
+
+    <insert id="insertUnit">
+        INSERT INTO dr_hospital
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            city_id,
+            NAME,
+            created_at,
+            created_by,
+            <if test="modifyUnit.address != null">
+                address,
+            </if>
+            <if test="modifyUnit.phone != null and modifyUnit.phone != ''">
+                phone,
+            </if>
+            <if test="modifyUnit.hospitalType != null">
+                hospital_type,
+            </if>
+            <if test="modifyUnit.levelType != null">
+                level_type,
+            </if>
+            <if test="modifyUnit.coordinate != null">
+                coordinate,
+            </if>
+            <if test="modifyUnit.servicePackOn != null">
+                service_pack_on,
+            </if>
+            <if test="modifyUnit.sourceType != null">
+                source_type,
+            </if>
+            <if test="modifyUnit.advanceDays != null">
+                advance_days,
+            </if>
+            <if test="modifyUnit.blacklistContent != null">
+                blacklist_content,
+            </if>
+            <if test="modifyUnit.medicalNotice != null">
+                medical_notice,
+            </if>
+            <if test="modifyUnit.registrationGuidance != null">
+                registration_guidance,
+            </if>
+            <if test="modifyUnit.isGuidanceShown != null">
+                is_guidance_shown,
+            </if>
+            <if test="modifyUnit.registrationType != null">
+                registration_type,
+            </if>
+            <if test="modifyUnit.appId != null">
+                app_id,
+            </if>
+            <if test="modifyUnit.resourceUrl != null">
+                resource_url,
+            </if>
+            <if test="modifyUnit.warmPrompt != null">
+                warm_prompt,
+            </if>
+            <if test="modifyUnit.addressSwitch != null">
+                address_switch,
+            </if>
+            <if test="modifyUnit.shippingAddress != null">
+                shipping_address,
+            </if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            #{modifyUnit.areaId},#{modifyUnit.unitName},NOW(),#{userId},
+            <if test="modifyUnit.address != null">
+                #{modifyUnit.address},
+            </if>
+            <if test="modifyUnit.phone != null and modifyUnit.phone != ''">
+                #{modifyUnit.phone},
+            </if>
+            <if test="modifyUnit.hospitalType != null">
+                #{modifyUnit.hospitalType},
+            </if>
+            <if test="modifyUnit.levelType != null">
+                #{modifyUnit.levelType},
+            </if>
+            <if test="modifyUnit.coordinate != null">
+                #{modifyUnit.coordinate},
+            </if>
+            <if test="modifyUnit.servicePackOn != null">
+                #{modifyUnit.servicePackOn},
+            </if>
+            <if test="modifyUnit.sourceType != null">
+                #{modifyUnit.sourceType},
+            </if>
+            <if test="modifyUnit.advanceDays != null">
+                #{modifyUnit.advanceDays},
+            </if>
+            <if test="modifyUnit.blacklistContent != null">
+                #{modifyUnit.blacklistContent},
+            </if>
+            <if test="modifyUnit.medicalNotice != null">
+                #{modifyUnit.medicalNotice},
+            </if>
+            <if test="modifyUnit.registrationGuidance != null">
+                #{modifyUnit.registrationGuidance},
+            </if>
+            <if test="modifyUnit.isGuidanceShown != null">
+                #{modifyUnit.isGuidanceShown},
+            </if>
+            <if test="modifyUnit.registrationType != null">
+                #{modifyUnit.registrationType},
+            </if>
+            <if test="modifyUnit.appId != null">
+                #{modifyUnit.appId},
+            </if>
+            <if test="modifyUnit.resourceUrl != null">
+                #{modifyUnit.resourceUrl},
+            </if>
+            <if test="modifyUnit.warmPrompt != null">
+                #{modifyUnit.warmPrompt},
+            </if>
+            <if test="modifyUnit.addressSwitch != null">
+                #{modifyUnit.addressSwitch},
+            </if>
+            <if test="modifyUnit.shippingAddress != null">
+                #{modifyUnit.shippingAddress},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="hideUnit">
+        UPDATE dr_hospital
+          SET hide = 1, changed_at = NOW(), changed_by = #{userId}
+        WHERE id = #{unitId}
+    </update>
+
+    <select id="selectUnit" resultType="java.lang.Long">
+        SELECT
+            id
+        FROM
+            dr_hospital
+        WHERE
+            NAME = #{unitName}
+            AND city_id = #{cityId}
+            AND hide = 0
+    </select>
+    <select id="getHospitalNameByIds"
+            resultType="com.drstrong.health.cooperation.hospital.analyse.dto.HospitalIdNameDTO">
+        SELECT id,
+        name
+        FROM
+        dr_hospital
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="getSimpleExistUnitByCondition" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.SimpleUnitVO">
+        SELECT
+        id unitId,
+        name unitName
+        FROM
+        dr_hospital
+        WHERE hide = 0
+        <if test="name != null and name != ''">
+            AND name like concat('%', #{name},'%')
+        </if>
+        <if test="limit != null">
+            limit #{limit}
+        </if>
+    </select>
+    <select id="pageExistUnit" resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.AllExistUnitVO">
+        SELECT
+        ccy.id provinceId,
+        ccy.name provinceName,
+        cct.id cityId,
+        cct.name cityName,
+        cc.id areaId,
+        cc.name areaName,
+        dh.id unitId,
+        dh.name unitName,
+        dh.service_pack_on,
+        dh.address address,
+        dh.phone phone,
+        dh.hospital_type hospitalType,
+        dh.level_type level_type,
+        dh.coordinate coordinate
+        FROM
+        dr_hospital dh
+        LEFT JOIN cms_city cc ON dh.city_id = cc.id AND cc.type != 0
+        LEFT JOIN cms_city cct ON cct.id = cc.parent_id AND cct.type != 0
+        LEFT JOIN cms_city ccy ON ccy.id = cct.parent_id AND ccy.type != 0
+        WHERE dh.hide = 0
+        <if test="query.name != null and query.name != ''">
+            AND dh.name like concat('%', #{query.name},'%')
+        </if>
+        ORDER BY dh.created_at DESC
+    </select>
+    <select id="getSimpleUnitBySourceType"
+            resultType="com.naiterui.ehp.bs.cms.modules.maintain.vo.SimpleUnitVO">
+        SELECT
+        id unitId,
+        name unitName
+        FROM
+        dr_hospital
+        WHERE hide = 0
+        <if test="sourceType != null and sourceType != ''">
+            AND source_type = #{sourceType}
+        </if>
+        <if test="hospitalQueryLimit != null">
+            limit #{hospitalQueryLimit}
+        </if>
+    </select>
+</mapper>

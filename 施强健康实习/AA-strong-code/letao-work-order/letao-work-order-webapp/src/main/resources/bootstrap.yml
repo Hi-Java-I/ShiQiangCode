@@ -1,0 +1,155 @@
+server:
+  port: 11009
+#tlog:
+#  pattern: "[$preApp][$preIp][$traceId][$spanId]"
+#  id-generator: cn.strong.letao.work.order.config.CustomTLogIdGenerator
+spring:
+  profiles:
+    include: apollo
+  application:
+    name: letao-work-order
+  cloud:
+    inetutils:
+      preferredNetworks: [ '192.168' ]
+    nacos:
+      config:
+        server-addr: 192.168.40.56:8848 #nacos注册中心地址
+        namespace: test20-2 #对应的namespaceId
+        group: ${spring.application.name} #分组ID，这里使用spring.application.name的值
+        file-extension: properties
+        refresh-enabled: true
+        shared-configs:
+          - data-id: config.properties # 通用配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: true
+          - data-id: cache.properties # 缓存配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: false
+          - data-id: mq.properties # MQ配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: false
+          - data-id: db.properties # 数据库配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: false
+          - data-id: quartz.properties # xxl-job配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: true
+          - data-id: log4j2-spring.xml # log4j2配置
+            group: ${spring.cloud.nacos.config.group}
+            refresh: true
+      discovery:
+        server-addr: ${spring.cloud.nacos.config.server-addr}
+        namespace: ${spring.cloud.nacos.config.namespace}
+        service: ${spring.application.name}
+
+#logging:
+#  config: classpath:log4j2-spring.xml
+dubbo:
+  application:
+    name: ${spring.application.name} # 项目名称
+  scan:
+    base-packages: cn.strong.letao.work.order.remote # 远程接口扫描包
+  protocol:
+    id: dubbo
+    name: dubbo
+    port: -1
+  registry:
+    address: spring-cloud://localhost #通过SpringCloud方式进行注册
+  provider: # 默认服务配置
+    timeout: 30000 # 超时设置
+    retries: 0 # 重试次数
+  consumer: # 消费者配置
+    timeout: 20000 #调用服务超时
+    retries: 0 # 重试次数
+    check: false # 启动不检查服务
+  cloud:
+    subscribed-services:  strong-auth,strong-account,erp-query,letao-msg-center,letao-user-center,letao-org-center # 需要调用接口的订阅项目，多个服务间用逗号分割
+#rocketmq 生产者配置
+rocketmq:
+  #  name-server: 192.168.20.103:30001
+  name-server: 10.43.20.116:9876
+  #  name-server: 10.43.203.106:9876
+  producer:
+    group: letao-work-order-producer
+    # 消息发送超时时长  3秒
+    send-message-timeout: 3000
+    # 同步发送消息失败重试次数
+    retry-times-when-send-failed: 3
+    # 异步发送消息失败重试次数
+    retry-times-when-send-async-failed: 3
+management:
+  health:
+    dubbo:
+      status:
+        defaults: registry,memory,load
+        extras: load,threadpool
+  endpoints:
+    dubbo:
+      enabled: true
+    dubboproperties:
+      enabled: true
+    dubboservices:
+      enabled: true
+    dubboreferences:
+      enabled: true
+    dubboconfigs:
+      enabled: true
+    web:
+      exposure:
+        include:
+          - "serviceregistry"
+          - "prometheus"
+          - "health"
+          - "dubbo"
+          - "dubboproperties"
+          - "dubboservices"
+          - "dubboreferences"
+          - "dubboconfigs"
+          - "dubboshutdown"
+          - "dynamic-tp"
+        exclude:
+          - "solr"
+          - "elasticsearch"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+strong:
+  swagger:
+    enable: true
+    base-package: cn.strong.letao.work
+
+letao:
+  work:
+    order:
+      private-chat:
+        interface-with-access-token: Baisc YWRtaW46YWRtaW4xMjM=
+        interface-with-access-token2: Baisc d3VidXNlci1hZG1pbjoxMjM=
+
+feign:
+  httpclient: # 开启 HttpClient
+    enabled: true
+    max-connections: 200 # 最大连接数
+    max-connections-per-route: 50 #每个路由最大连接数
+    connection-timeout: 5000 #连接超时
+  circuitbreaker:
+    enabled: true
+    alphanumeric-ids:
+      enabled: trueb
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 5000
+        loggerLevel: basic
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      DemoClientgetDemo:
+        minimumNumberOfCalls: 69
+  timelimiter:
+    instances:
+      DemoClientgetDemo:
+        timeoutDuration: 10s
+

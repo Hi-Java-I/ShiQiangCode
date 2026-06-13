@@ -1,0 +1,21 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 超时任务
+
+partition #gold 核心处理 {
+    if (任务是否已撤回或已完成) then (否)
+        if (任务的结束时间 > 当前时间) then (是)
+            :任务子状态修改为“已超时”;
+            if (任务是否有后续联动操作) then (是)
+                :获取后续联动操作，执行联动事件处理;
+            endif;
+        endif;
+    endif;
+}
+
+stop
+
+@enduml

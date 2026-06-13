@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.maintain.mapper.RepresentDoctorMapper">
+    <select id="selectRepresentDept" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.ExcelRepresentDeptPO">
+        SELECT id,dept_name FROM bs_user_dept WHERE dept_status = 0
+    </select>
+    
+    <select id="selectBusInfo" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.ExcelBsPO">
+        SELECT
+        bui.id, erp_id, bud.doctor_id
+        FROM
+        bs_user_info bui LEFT JOIN bs_user_doctor bud ON bui.id = bud.business_id AND bud.ud_status = 0
+        WHERE
+        erp_id IN
+        <foreach item="busErp" collection="busErpList" open="(" separator="," close=")">
+            #{busErp}
+        </foreach>
+        AND bui.account_status = 0
+    </select>
+    
+    <update id="updateBusInfo">
+        <foreach collection="list" item="item">
+        UPDATE
+        bs_user_info
+        SET 
+        changed_at = NOW(),
+        changed_by = #{userId}, 
+        user_name = #{item.representName},
+        department_id = #{item.deptId}
+        WHERE erp_id = #{item.erpId}
+        AND account_status = 0;
+        </foreach>
+    </update>
+    
+    <select id="selectDocInfo" resultType="com.naiterui.ehp.bs.cms.modules.maintain.po.ExcelDoctorPO">
+        SELECT id,encrypt_mobile as phone FROM doctor  WHERE encrypt_mobile IN
+        <foreach item="docPhone" collection="docPhoneList" open="(" separator="," close=")">
+            #{docPhone}
+        </foreach>
+    </select>
+    
+    <insert id="insertRepresent">
+        INSERT INTO bs_user_info(user_name,erp_id,department_id,created_at,created_by) VALUES
+        <foreach collection="noExistReList" item="l" separator=",">
+            (#{l.representName},#{l.erpId},#{l.deptId},NOW(),1)
+        </foreach>
+    </insert>
+    
+    <update id="updateDocRe">
+        <foreach item="docId" collection="docIdList" separator=";">
+            UPDATE bs_user_doctor SET ud_status = 1,changed_at= now(),changed_by= #{userId} WHERE doctor_id = #{docId} AND ud_status = 0
+        </foreach>
+    </update>
+
+    <insert id="insertRepDoctor">
+        INSERT INTO bs_user_doctor(business_id, doctor_id, created_at, created_by) VALUES
+        <foreach collection="list" item="l" separator=",">
+            (#{l.representId}, #{l.doctorId}, NOW(),#{userId})
+        </foreach>
+    </insert>
+    
+</mapper>

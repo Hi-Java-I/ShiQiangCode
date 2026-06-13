@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ScaleCenterDrugSettingMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.scale.ScaleCenterDrugSettingEntity">
+        <id property="id" column="id" />
+        <result property="scaleCenterId" column="scale_center_id" />
+        <result property="combinationId" column="combination_id" />
+        <result property="businessType" column="business_type" />
+        <result property="businessCode" column="business_code" />
+        <result property="businessName" column="business_name" />
+        <result property="businessDesc" column="business_desc" />
+        <result property="businessImg" column="business_img" />
+        <result property="businessUrl" column="business_url" />
+        <result property="version" column="version" />
+        <result property="createdAt" column="created_at" />
+        <result property="createdBy" column="created_by" />
+        <result property="changedAt" column="changed_at" />
+        <result property="changedBy" column="changed_by" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,scale_center_id,combination_id,business_type,business_code,business_name,business_desc,business_img,business_url,
+        version,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+</mapper>

@@ -1,0 +1,22 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 编辑任务类型配置
+
+:参数校验;
+
+partition #palegreen 校验处理链 {
+    :应用校验：应用中心鉴权;
+    :用户鉴权：是否机构管理员;
+}
+
+partition #gold 核心处理 {
+    :设置systemId：任务系统;
+    :修改任务类型配置信息;
+}
+
+stop
+
+@enduml

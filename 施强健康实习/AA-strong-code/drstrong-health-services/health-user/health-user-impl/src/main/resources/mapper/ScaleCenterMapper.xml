@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.user.dao.ScaleCenterMapper">
+
+    <resultMap id="BaseResultMap" type="com.drstrong.health.user.entity.scale.ScaleCenterEntity">
+        <id property="id" column="id" />
+        <result property="scaleType" column="scale_type" />
+        <result property="scaleId" column="scale_id" />
+        <result property="scaleName" column="scale_name" />
+        <result property="scaleIntroduction" column="scale_introduction" />
+        <result property="scaleSubtitle" column="scale_subtitle" />
+        <result property="scaleCoverImg" column="scale_cover_img" />
+        <result property="scaleSort" column="scale_sort" />
+        <result property="selfDesignName" column="self_design_name" />
+        <result property="scaleQuestionNum" column="scale_question_num" />
+        <result property="scaleUsageCount" column="scale_usage_count" />
+        <result property="scaleCenterStatus" column="scale_center_status" />
+        <result property="version" column="version" />
+        <result property="createdAt" column="created_at" />
+        <result property="createdBy" column="created_by" />
+        <result property="changedAt" column="changed_at" />
+        <result property="changedBy" column="changed_by" />
+        <result property="delFlag" column="del_flag" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,scale_type,scale_id,scale_name,scale_introduction,scale_subtitle,scale_cover_img,scale_sort,scale_question_num,
+        self_design_name,scale_usage_count,scale_center_status,version,created_at,created_by,changed_at,changed_by,del_flag
+    </sql>
+</mapper>

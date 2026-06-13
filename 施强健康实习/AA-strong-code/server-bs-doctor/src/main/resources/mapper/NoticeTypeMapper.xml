@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.NoticeTypeMapper">
+  <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.doctor.domain.NoticeType">
+    <id column="id" property="id" />
+    <result column="notice_type_name" property="noticeTypeName" />
+    <result column="notice_type_kind" property="noticeTypeKind" />
+    <result column="notice_type_logo_img" property="noticeTypeLogoImg" />
+    <result column="notice_type_status" property="noticeTypeStatus" />
+    <result column="created_at" property="createdAt" />
+    <result column="changed_at" property="changedAt" />
+    <result column="created_by" property="createdBy" />
+    <result column="changed_by" property="changedBy" />
+    <result column="delete_flag" property="deleteFlag" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    id, notice_type_name, notice_type_kind, notice_type_logo_img, notice_type_status, 
+    created_at, changed_at, created_by, changed_by, delete_flag
+  </sql>
+
+</mapper>

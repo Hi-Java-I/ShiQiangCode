@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.pharmacy.mapper.PharmacyGoodsMapper">
+
+    <select id="queryPage" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyGoodsVO">
+        select
+        t.product_id,
+        t.id as sku_id,
+        t.name,
+        t.number,
+        t.status skuStatus,
+        ifnull(pg.goods_id,'') goods_id,
+        ifnull(pg.purchase_price,0) purchase_price,
+        t.sale_price,
+        pp.classification_id as pharmacology_classification_id,
+        pc.name as pharmacology_classification_name,
+        ifnull(pg.status,1) status
+        from p_sku t
+        left join p_product pp on t.product_id = pp.id
+        left JOIN p_medicine pm on pm.product_id = pp.id
+        left join p_classification pc on pp.classification_id = pc.id
+        <choose>
+            <when test="(goodsId != null and goodsId != '') or status == 0">
+                join p_pharmacy_goods pg on pg.sku_id = t.id
+            </when>
+            <otherwise>
+                left join p_pharmacy_goods pg on pg.sku_id = t.id
+            </otherwise>
+        </choose>
+        <if test="pharmacyId != null">
+            and pg.pharmacy_id = #{pharmacyId}
+        </if>
+        <if test="goodsId != null and goodsId != ''">
+            and pg.goods_id = #{goodsId}
+        </if>
+        <if test="status != null">
+            and pg.status = #{status}
+        </if>
+        <choose>
+            <when test="status == 1">
+                where t.id not in (select sku_id from p_pharmacy_goods where pharmacy_id = #{pharmacyId} and status = 0)
+                <if test="ew.sqlSegment != null and ew.sqlSegment != '' ">
+                    AND ${ew.sqlSegment}
+                </if>
+            </when>
+            <otherwise>
+                <where>
+                    ${ew.sqlSegment}
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="exportList" resultType="com.naiterui.ehp.bs.cms.modules.pharmacy.vo.PharmacyGoodsExcelVO">
+        select
+        t.product_id,
+        t.id as sku_id,
+        t.name,
+        t.number,
+        t.status skuStatus,
+        ifnull(pg.goods_id,'') goods_id,
+        ifnull(pg.purchase_price,0) purchase_price,
+        t.sale_price,
+        pp.classification_id as pharmacology_classification_id,
+        pc.name as pharmacology_classification_name,
+        ifnull(pg.status,1) status
+        from p_sku t
+        left join p_product pp on t.product_id = pp.id
+        left JOIN p_medicine pm on pm.product_id = pp.id
+        left join p_classification pc on pp.classification_id = pc.id
+        <choose>
+            <when test="(goodsId != null and goodsId != '') or status == 0">
+                join p_pharmacy_goods pg on pg.sku_id = t.id
+            </when>
+            <otherwise>
+                left join p_pharmacy_goods pg on pg.sku_id = t.id
+            </otherwise>
+        </choose>
+        <if test="pharmacyId != null">
+            and pg.pharmacy_id = #{pharmacyId}
+        </if>
+        <if test="goodsId != null and goodsId != ''">
+            and pg.goods_id = #{goodsId}
+        </if>
+        <if test="status != null">
+            and pg.status = #{status}
+        </if>
+        <choose>
+            <when test="status == 1">
+                where t.id not in (select sku_id from p_pharmacy_goods where pharmacy_id = #{pharmacyId} and status = 0)
+                <if test="ew.sqlSegment != null and ew.sqlSegment != '' ">
+                    AND ${ew.sqlSegment}
+                </if>
+            </when>
+            <otherwise>
+                <where>
+                    ${ew.sqlSegment}
+                </where>
+            </otherwise>
+        </choose>
+    </select>
+
+</mapper>

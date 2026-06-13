@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpm code="bpm.workOrderAllocate" name="test" type="process" description="This is test demo.">
+  <var name="daWorkOrderEntity" description="&#x5de5;&#x5355;" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+  <var name="whiteDoctorMap" description="&#x533b;&#x751f;&#x767d;&#x540d;&#x5355;" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="whiteDoctorMap" inOutType="param"/>
+  <var name="ucAssistantGroupIdMap" description="&#x533b;&#x52a9;&#x5df2;&#x6709;&#x7fa4;&#x7ec4;" dataType="java.util.Map" contextVarName="ucAssistantGroupIdMap" inOutType="param"/>
+  <var name="pendingList" description="&#x5df2;&#x5206;&#x914d;&#x5217;&#x8868;" dataType="java.util.List&lt;com.drstrong.health.assistant.entity.DaWorkOrderEntity>" contextVarName="pendingList" inOutType="param"/>
+  <var name="ucAssistantWorkOrderNumMap" description="&#x533b;&#x52a9;&#x5df2;&#x6709;&#x5de5;&#x5355;&#x6570;" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="ucAssistantWorkOrderNumMap" inOutType="param"/>
+  <var name="allocatableUcAssistantIdList" description="&#x53ef;&#x5206;&#x914d;&#x533b;&#x52a9;" dataType="java.util.List&lt;java.lang.Long>" contextVarName="allocatableUcAssistantIdList" inOutType="param"/>
+  <var name="doctorBindingBdMap" description="&#x533b;&#x751f;&#x7ed1;&#x5b9a;&#x9500;&#x552e;map" dataType="java.util.Map&lt;java.lang.Long,java.lang.Long>" contextVarName="doctorBindingBdMap" inOutType="param"/>
+  <var name="assistantBdStatusMap" description="&#x9500;&#x552e;&#x72b6;&#x6001;map" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="assistantBdStatusMap" inOutType="param"/>
+  <var name="isAssistantDeal" description="&#x662f;&#x5426;&#x533b;&#x52a9;&#x5904;&#x7406;" dataType="java.lang.Boolean" contextVarName="isAssistantDeal" inOutType="return"/>
+  <var name="isTestAssistantDeal" description="&#x662f;&#x5426;&#x6d4b;&#x8bd5;&#x533b;&#x52a9;&#x5904;&#x7406;" dataType="java.lang.Boolean" contextVarName="isTestAssistantDeal" inOutType="return"/>
+  <var name="isAllocateAssistantBD" description="&#x662f;&#x5426;&#x9500;&#x552e;&#x533b;&#x52a9;&#x5904;&#x7406;" dataType="java.lang.Boolean" contextVarName="isAllocateAssistantBD" inOutType="return"/>
+  <var name="testAssistantWorkOrderNumMap" description="&#x6d4b;&#x8bd5;&#x533b;&#x52a9;&#x5df2;&#x6709;&#x5de5;&#x5355;&#x6570;" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="testAssistantWorkOrderNumMap" inOutType="param"/>
+  <var name="testAllocatableAssistantIdList" description="&#x53ef;&#x5206;&#x914d;&#x6d4b;&#x8bd5;&#x533b;&#x52a9;" dataType="java.util.List&lt;java.lang.Long>" contextVarName="testAllocatableUcAssistantIdList" inOutType="param"/>
+  <var name="workOrderLimit" description="&#x6700;&#x5927;&#x53ef;&#x5904;&#x7406;&#x5de5;&#x5355;" dataType="java.lang.Integer" contextVarName="workOrderLimit" inOutType="param"/>
+  <var name="testUcAssistantGroupIdMap" description="&#x533b;&#x52a9;&#x5df2;&#x6709;&#x7fa4;&#x7ec4;" dataType="java.util.Map" contextVarName="testUcAssistantGroupIdMap" inOutType="param"/>
+  <start id="1" name="&#x5f00;&#x59cb;" g="290,20,30,30">
+    <transition to="1650765158769"/>
+  </start>
+  <autoTask id="1650765182696" name="&#x9500;&#x552e;&#x533b;&#x52a9;&#x5904;&#x7406;" g="485,280,90,50">
+    <transition to="11"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="allocateAssistantBD">
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="pendingList" dataType="java.util.List&lt;com.drstrong.health.assistant.entity.DaWorkOrderEntity>" contextVarName="pendingList" inOutType="param"/>
+        <var name="doctorBindingBdMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Long>" contextVarName="doctorBindingBdMap" inOutType="param"/>
+        <var name="assistantBdStatusMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="assistantBdStatusMap" inOutType="param"/>
+      </actionHandle>
+    </action>
+  </autoTask>
+  <end id="11" name="&#x7ed3;&#x675f;" g="305,415,30,30"/>
+  <autoTask id="1650765176184" name="&#x533b;&#x52a9;&#x5206;&#x914d;" g="490,85,90,50">
+    <transition to="11"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="allocateAssistantByWorkFlow">
+        <var name="ucAssistantGroupIdMap" dataType="java.util.Map&lt;java.lang.Long,java.util.Set&lt;java.lang.String>>" contextVarName="ucAssistantGroupIdMap" inOutType="param"/>
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="pendingList" dataType="java.util.List&lt;com.drstrong.health.assistant.entity.DaWorkOrderEntity>" contextVarName="pendingList" inOutType="param"/>
+        <var name="ucAssistantWorkOrderNumMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="ucAssistantWorkOrderNumMap" inOutType="param"/>
+        <var name="allocatableUcAssistantIdList" dataType="java.util.List&lt;java.lang.Long>" contextVarName="allocatableUcAssistantIdList" inOutType="param"/>
+        <var name="workOrderLimit" dataType="java.lang.Integer" contextVarName="workOrderLimit" inOutType="param"/>
+      </actionHandle>
+    </action>
+  </autoTask>
+  <autoTask id="1650765179679" name="&#x6d4b;&#x8bd5;&#x533b;&#x52a9;&#x5206;&#x914d;" g="490,185,90,50">
+    <transition to="11"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="allocateAssistantByWorkFlow">
+        <var name="testUcAssistantGroupIdMap" dataType="java.util.Map&lt;java.lang.Long,java.util.Set&lt;java.lang.String>>" contextVarName="testUcAssistantGroupIdMap" inOutType="param"/>
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="pendingList" dataType="java.util.List&lt;com.drstrong.health.assistant.entity.DaWorkOrderEntity>" contextVarName="pendingList" inOutType="param"/>
+        <var name="testAssistantWorkOrderNumMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="testAssistantWorkOrderNumMap" inOutType="param"/>
+        <var name="testAllocatableAssistantIdList" dataType="java.util.List&lt;java.lang.Long>" contextVarName="testAllocatableAssistantIdList" inOutType="param"/>
+        <var name="workOrderLimit" dataType="java.lang.Integer" contextVarName="workOrderLimit" inOutType="param"/>
+      </actionHandle>
+    </action>
+  </autoTask>
+  <decision id="1650765163047" name="&#x5224;&#x65ad;&#x6d4b;&#x8bd5;&#x533b;&#x52a9;&#x5904;&#x7406;" g="265,205,90,50">
+    <transition to="1650765179679" expression="isTestAssistantDeal==true"/>
+    <transition to="1650765167167" expression="isTestAssistantDeal==false"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="isTestAssistantDeal">
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="whiteDoctorMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="whiteDoctorMap" inOutType="param"/>
+        <var name="isTestAssistantDeal" dataType="java.lang.Boolean" contextVarName="isTestAssistantDeal" inOutType="return"/>
+      </actionHandle>
+    </action>
+  </decision>
+  <decision id="1650765167167" name="&#x5224;&#x65ad;&#x9500;&#x552e;&#x533b;&#x52a9;&#x5904;&#x7406;" g="265,300,90,50">
+    <transition to="1650765182696" expression="isAllocateAssistantBD==true"/>
+    <transition to="11" expression="isAllocateAssistantBD==false"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="isAllocateAssistantBD">
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="whiteDoctorMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="whiteDoctorMap" inOutType="param"/>
+        <var name="isAllocateAssistantBD" dataType="java.lang.Boolean" contextVarName="isAllocateAssistantBD" inOutType="return"/>
+      </actionHandle>
+    </action>
+  </decision>
+  <decision id="1650765158769" name="&#x5224;&#x65ad;&#x533b;&#x52a9;&#x5904;&#x7406;" g="265,100,90,50">
+    <transition to="1650765176184" expression="isAssistantDeal==true"/>
+    <transition to="1650765163047" expression="isAssistantDeal==false"/>
+    <action type="java">
+      <actionHandle clazz="com.drstrong.health.assistant.service.impl.WorkOrderServiceImpl" method="isAssistantDeal">
+        <var name="daWorkOrderEntity" dataType="com.drstrong.health.assistant.entity.DaWorkOrderEntity" contextVarName="daWorkOrderEntity" inOutType="param"/>
+        <var name="whiteDoctorMap" dataType="java.util.Map&lt;java.lang.Long,java.lang.Integer>" contextVarName="whiteDoctorMap" inOutType="param"/>
+        <var name="isAssistantDeal" dataType="java.lang.Boolean" contextVarName="isAssistantDeal" inOutType="return"/>
+      </actionHandle>
+    </action>
+  </decision>
+</bpm>

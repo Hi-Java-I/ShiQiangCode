@@ -1,0 +1,1012 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.dataCenter.mapper.TimingCollectMapper">
+
+    <select id="operationSummary" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.OperationSummaryPO">
+    SELECT 
+        #{date} collectDate,bui.department_id,bui.erp_id,dt.id doctor_id,
+        IFNULL( b.recom_num, 0 ) recom_num,
+        IFNULL( b.sale_num, 0 ) sale_num,
+        IFNULL( d.sales, 0 ) sales,
+        IFNULL( e.sale_patient_num, 0 ) sale_patient_num,
+        IFNULL( b.not_sale_num, 0 ) not_sale_num,
+        IFNULL( d2.not_sales, 0 ) not_sales,
+        IFNULL( f.consult_num, 0 ) consult_num,
+        IFNULL( h.all_recom_sales, 0 ) all_recom_sales,
+        IFNULL( i.interview_sales, 0 ) interview_sales 
+    FROM
+        doctor dt
+        JOIN record_user_info rui ON dt.id = rui.user_id
+        JOIN bs_user_doctor bud ON bud.doctor_id = dt.id 
+        AND bud.ud_status = 0
+        LEFT JOIN bs_user_info bui ON bud.business_id = bui.id
+        LEFT JOIN(       
+          SELECT
+            dmr.doctor_id,
+			count(IF(dmr.status=1 , 1, null))	sale_num,
+			count(DISTINCT dmr.id)	recom_num,
+			count(IF(dmr.status!=1 , 1, null)) not_sale_num
+        FROM
+            dr_medication_recom dmr
+            JOIN recom_audit_log ral ON dmr.id = ral.recom_id 
+        WHERE
+            ral.STATUS = 1 
+            AND DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{date}
+        GROUP BY
+            dmr.doctor_id 
+        ) b ON b.doctor_id = dt.id
+        LEFT JOIN (
+        SELECT
+            doctor_id,
+            SUM( sales ) sales 
+        FROM
+            (
+            SELECT
+                eoi.doctor_id,
+                SUM( eoi.quantity * eoi.sale_price ) sales 
+            FROM
+                e_order eo
+                JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                JOIN e_order_item eoi ON eoi.order_id = eo.id 
+            WHERE
+                DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                AND eoi.product_id IN ( SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2 ) 
+            GROUP BY
+                eoi.doctor_id 
+            UNION ALL
+            SELECT
+                eo.doctor_id doctor_id,
+                SUM(eo.total_amount) sales 
+            FROM
+                e_order eo
+                JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+            WHERE
+                DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                AND eo.recom_type = 2 
+            GROUP BY
+                eo.doctor_id 
+            ) a1 
+        GROUP BY
+            doctor_id 
+        ) d ON d.doctor_id = dt.id
+        LEFT JOIN (
+        SELECT
+            doctor_id,
+            SUM( sales ) not_sales 
+        FROM
+            (
+            SELECT
+                eoi.doctor_id,
+                SUM( eoi.quantity * eoi.sale_price ) sales 
+            FROM
+                e_order eo
+                JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                JOIN e_order_item eoi ON eoi.order_id = eo.id 
+            WHERE
+                DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                AND eo.pay_status != 1
+            GROUP BY
+                eoi.doctor_id 
+            UNION ALL
+            SELECT
+                eo.doctor_id doctor_id,
+                SUM(eo.total_amount) sales 
+            FROM
+                e_order eo
+                JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn 
+            WHERE
+                DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                AND eo.pay_status != 1 
+                AND eo.recom_type = 2 
+            GROUP BY
+                eo.doctor_id 
+            ) a1 
+        GROUP BY
+            doctor_id 
+        ) d2 ON d2.doctor_id = dt.id
+        LEFT JOIN (
+        SELECT
+            dmr.doctor_id,
+            count(DISTINCT dmr.patient_id ) sale_patient_num 
+        FROM
+            dr_medication_recom dmr 
+        WHERE
+            dmr.STATUS = 1 
+            AND DATE_FORMAT( dmr.created_at, '%Y-%m-%d' ) = #{date}
+        ) e ON e.doctor_id = dt.id
+        LEFT JOIN (
+        SELECT
+            cs.doctor_id,
+            count( cs.id ) consult_num 
+        FROM
+            consult_session cs 
+        WHERE
+            DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) = #{date}
+        ) f ON f.doctor_id = dt.id
+        LEFT JOIN (
+        SELECT
+            a1.doctor_id,
+            SUM( sales ) all_recom_sales 
+        FROM
+            (
+            SELECT
+                dmr.doctor_id,
+                SUM( dmrd.quantity * dmrd.sale_price ) sales 
+            FROM
+                dr_medication_recom dmr
+                JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+                JOIN recom_audit_log ral ON dmr.id = ral.recom_id 
+            WHERE
+                dmrd.prescription_type = 0 and
+                DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{date} AND ral.status = 1 AND dmr.recom_type = 1
+            GROUP BY
+                dmr.doctor_id 
+            UNION ALL
+            SELECT
+                dmr.doctor_id,
+                SUM( dmr.order_amount ) sales 
+            FROM
+                dr_medication_recom dmr
+                JOIN recom_audit_log ral ON dmr.id = ral.recom_id 
+            WHERE
+                DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{date} AND ral.status = 1 AND dmr.recom_type = 2
+            GROUP BY
+                dmr.doctor_id 
+            ) a1 
+            GROUP BY
+                a1.doctor_id 
+            ) h ON h.doctor_id = dt.id
+            LEFT JOIN (
+            SELECT
+                cs.doctor_id,
+                SUM( dmco.price ) interview_sales 
+            FROM
+                consult_session cs
+                JOIN dr_message_consult_order dmco ON cs.id = dmco.consult_session_id 
+            WHERE
+                DATE_FORMAT( dmco.changed_at, '%Y-%m-%d' ) = #{date}
+                AND dmco.pay_status = 2 
+            GROUP BY
+                cs.doctor_id 
+            ) i ON i.doctor_id = dt.id 
+        WHERE
+            dt.record_status = 2 
+        AND DATE_FORMAT( rui.changed_at, '%Y-%m-%d' ) <![CDATA[<=]]> #{date}
+            AND (b.recom_num > 0
+                 OR b.sale_num > 0
+                 OR d.sales > 0
+                 OR e.sale_patient_num > 0
+                 OR b.not_sale_num > 0
+                 OR d2.not_sales > 0
+                 OR f.consult_num > 0
+                 OR h.all_recom_sales > 0
+                 OR i.interview_sales > 0)
+    </select>
+    <select id="operationAnalysis" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.OperationAnalysisPO">
+        SELECT
+            datelist collectDate,    patientSum,    recordSum,    doctorSum,    consultNum,    interviewSalesNum, recomNum, recomSalesNum, recomSalesNum,currentAllSales,
+            currentWesternSales,currentChineseSales,   hnwest.agencyWestSales   HNWestSales ,  tlwest.agencyWestSales   TLWestSales ,  hnzkwest.agencyWestSales   HNzkWestSales ,
+            hnpharmacy.agencyWestSales   HNPharmacySales ,tlpharmacy.agencyWestSales TLPharmacySales ,hnytwest.agencyWestSales   HNytWestSales ,tlytwest.agencyWestSales TLytWestSales ,tlzkwest.agencyWestSales TLzkWestSales ,
+            hnchine.agencyChineSales  HNChineSales ,tlchine.agencyChineSales  TLChineSales, medicationChinaUnitPrice,medicationWestUnitPrice, day(LAST_DAY(datelist))  datecount
+        FROM
+                tmp_calendar cal
+            LEFT JOIN
+            (  SELECT  DATE_FORMAT( created_at, '%Y-%m-%d' ) credate , COUNT(id)  patientSum
+               FROM  patient
+               WHERE    account_status=0
+               GROUP BY   DATE_FORMAT( created_at, '%Y-%m-%d' )) p
+            ON  cal.datelist=p.credate
+                LEFT JOIN
+            (  SELECT    b.created,  b.doctorSum,  IFNULL(b1.record,0) recordSum
+               FROM
+                   (  SELECT  COUNT(id)    doctorSum ,  DATE_FORMAT( created_at, '%Y-%m-%d' ) AS created
+                      FROM   doctor
+                      WHERE   account_status = 0
+                      GROUP BY  DATE_FORMAT( created_at, '%Y-%m-%d' ) ) b
+                       LEFT JOIN
+                   (  SELECT  COUNT(id)   record ,  DATE_FORMAT( created_at, '%Y-%m-%d' ) AS created
+                      FROM  doctor
+                      WHERE   account_status = 0   AND record_status = 2
+                      GROUP BY   DATE_FORMAT( created_at, '%Y-%m-%d' ) ) b1
+                   ON   b.created=b1.created) d
+            ON   cal.datelist=d.created
+                LEFT JOIN
+            (  SELECT  CS.START_TIME,  CS.consultNum,  IFNULL(priceNum,0) interviewSalesNum
+               FROM   (  SELECT  DATE_FORMAT( start_time, '%Y-%m-%d' )start_time ,   COUNT( id )  consultNum
+                         FROM    cure_consult
+                         WHERE  consult_status in (1,2,21)
+                         GROUP BY   DATE_FORMAT( start_time, '%Y-%m-%d' ) ) CS
+                          LEFT JOIN
+                      (  SELECT  DATE_FORMAT( o.changed_at, '%Y-%m-%d' ) changed_at,    COUNT(c.id)   priceNum
+                         FROM    cure_consult c,  cure_consult_order o ,   service_pay_info p
+                         WHERE
+                             c.id = o.consult_id
+                           and p.order_sn = o.order_no
+                           AND o.pay_status =1
+                           and p.`status` != 6
+                         GROUP BY DATE_FORMAT( o.changed_at, '%Y-%m-%d' )) CSP
+                      ON  CSP.changed_at=CS.START_TIME)i
+            ON  cal.datelist=i.START_TIME
+                left join
+            (   select m.created_at,m.recomNum,mb.recomSalesNum
+                from (SELECT  DATE_FORMAT(dmr.created_at,  '%Y-%m-%d' ) created_at , count(id) recomNum
+                      FROM dr_medication_recom dmr
+                      WHERE dmr.invalid = 0
+                      group by DATE_FORMAT(dmr.created_at,  '%Y-%m-%d' ) ) m left join
+                     (SELECT  DATE_FORMAT(dmr.created_at,  '%Y-%m-%d' ) created_at , count(id) recomSalesNum
+                      FROM dr_medication_recom dmr
+                      WHERE dmr.status IN (1,3)
+                      group by DATE_FORMAT(dmr.created_at,  '%Y-%m-%d' ) ) mb on m.created_at=mb.created_at) m
+            ON  cal.datelist=m.created_at
+                left join
+            ( SELECT     collect_date,
+                         ROUND(SUM(all_sales)/100,2) currentAllSales,
+                         ROUND((SUM(all_sales)- SUM(chinese_sales) )/100,2) currentWesternSales,
+                         ROUND(SUM(chinese_sales)/100,2) currentChineseSales
+              FROM  employee_data_center_collect
+              WHERE   del_flag = 0   GROUP BY DATE_FORMAT(collect_date,  '%Y-%m-%d' ) ) empl
+            ON  cal.datelist=empl.collect_date
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) pay_time,  ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and eo.agency_id =1 and eo.pharmacy_id=1    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) hnzkwest
+            on  cal.datelist=hnzkwest.pay_time
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1 and eo.pharmacy_id=2     group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) hnytwest
+            on  cal.datelist=hnytwest.pay_time
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1      group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) hnwest
+            on  cal.datelist=hnwest.pay_time
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2      group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) tlwest
+            on  cal.datelist=tlwest.pay_time
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) pay_time, ROUND(SUM(eo.prescription_amount)/100,2) agencyChineSales
+              FROM e_order eo JOIN service_pay_info spi
+                                   ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.recom_type = 2 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) hnchine
+            on  cal.datelist=hnchine.pay_time
+                left join
+            ( SELECT  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time,  ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2 and eo.pharmacy_id=1    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) tlzkwest
+            on  cal.datelist=tlzkwest.pay_time
+                left join
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) pay_time,  ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2 and eo.pharmacy_id=2    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) tlytwest
+            on  cal.datelist=tlytwest.pay_time
+            left join
+                ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+                  FROM e_order_item eoi JOIN e_order eo
+                                             ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                          ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+                  WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1   and  eo.warehouse_id=89    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) hnpharmacy
+                on  cal.datelist=hnpharmacy.pay_time
+            left join
+                ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+                  FROM e_order_item eoi JOIN e_order eo
+                                             ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                          ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+                  WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2 and  eo.warehouse_id=90    group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) tlpharmacy
+                on  cal.datelist=tlpharmacy.pay_time
+                left join
+            ( SELECT  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time,  ROUND(SUM(eo.prescription_amount)/100,2) agencyChineSales
+              FROM e_order eo JOIN service_pay_info spi
+                                   ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.recom_type = 2 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2     group by  DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )) tlchine
+            on  cal.datelist=tlchine.pay_time
+                left join (
+                SELECT  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' )changed_at,
+                        ROUND(sum(dmrd.quantity * dmrd.sale_price) / 100 / COUNT( DISTINCT(dmr.id)),2) medicationWestUnitPrice
+                FROM
+                    dr_medication_recom dmr
+                        JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+                        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                WHERE  ral.STATUS = 1 AND dmr.recom_type =1 and dmrd.prescription_type = 0
+                GROUP BY  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) ) mw
+                          ON cal.datelist=mw.changed_at
+                left join (SELECT  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' )changed_at,
+                                   ROUND(sum(dmr.prescription_amount) / 100 / COUNT( DISTINCT(dmr.id)),2) medicationChinaUnitPrice
+
+                           FROM
+                               dr_medication_recom dmr
+                                   JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+                           WHERE  ral.STATUS = 1 AND dmr.recom_type =2
+                           GROUP BY  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ))mc
+                          ON cal.datelist=mc.changed_at
+        WHERE   (  p.patientSum IS NOT NULL)  OR  ( d.doctorSum IS NOT NULL) OR  ( i.consultNum IS NOT NULL)
+           OR  ( m.recomNum IS NOT NULL)  OR  (empl.currentAllSales IS NOT NULL)
+           OR (mw.medicationWestUnitPrice IS NOT NULL) OR (mc.medicationChinaUnitPrice IS NOT NULL)
+    </select>
+    <select id="operationAnalysisDaliy" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.OperationAnalysisPO">
+        SELECT
+            #{date} as collect_date ,  patientSum,  recordSum,  doctorSum,   consultNum,  interviewSalesNum,  recomNum,
+            recomSalesNum, currentAllSales, currentWesternSales,currentChineseSales,   hnwest.agencyWestSales   HNWestSales ,tlwest.agencyWestSales TLWestSales ,hnzkwest.agencyWestSales   HNzkWestSales ,
+            hnytwest.agencyWestSales   HNytWestSales ,tlytwest.agencyWestSales TLytWestSales ,tlzkwest.agencyWestSales TLzkWestSales , hnpharmacy.agencyWestSales   HNPharmacySales ,tlpharmacy.agencyWestSales TLPharmacySales ,
+            hnchine.agencyChineSales  HNChineSales ,tlchine.agencyChineSales  TLChineSales,medicationChinaUnitPrice,medicationWestUnitPrice,   DAY(LAST_DAY( #{date} )) datecount
+        FROM
+            (
+                SELECT  COUNT(id)   patientSum
+                FROM  patient
+                WHERE   account_status=0   AND DATE_FORMAT( created_at, '%Y-%m-%d' ) = #{date} ) p,
+            (
+                SELECT   COUNT(id) doctorSum
+                FROM   doctor
+                WHERE   account_status = 0   AND DATE_FORMAT( created_at, '%Y-%m-%d' ) = #{date} ) b,
+            (
+                SELECT      COUNT(id) recordSum
+                FROM     doctor
+                WHERE   account_status = 0   AND record_status = 2   AND DATE_FORMAT( created_at, '%Y-%m-%d' ) = #{date} ) b1,
+            (
+                SELECT    COUNT( id ) consultNum
+                FROM    cure_consult
+                WHERE  consult_status in (1,2,21) and DATE_FORMAT( start_time, '%Y-%m-%d' ) = #{date} ) CS,
+            (
+                SELECT    COUNT(c.id) interviewSalesNum
+                FROM    cure_consult c,  cure_consult_order o ,   service_pay_info p
+                WHERE
+                    c.id = o.consult_id
+                  and p.order_sn = o.order_no
+                  AND o.pay_status =1
+                  and p.`status` != 6
+                 AND DATE_FORMAT( o.changed_at, '%Y-%m-%d' ) = #{date}) CSP,
+            (
+                SELECT    COUNT(id) recomNum
+                FROM   dr_medication_recom dmr
+                WHERE    dmr.invalid = 0   AND DATE_FORMAT(dmr.created_at, '%Y-%m-%d' ) = #{date} ) m ,
+            (
+                SELECT    COUNT(id) recomSalesNum
+                FROM     dr_medication_recom dmr
+                WHERE      dmr.status IN (1,3)   AND DATE_FORMAT(dmr.created_at, '%Y-%m-%d' ) = #{date}) mb,
+            (
+                SELECT       ROUND(SUM(all_sales)/100,2) currentAllSales,  ROUND((SUM(all_sales)- SUM(chinese_sales) )/100,2) currentWesternSales,  ROUND(SUM(chinese_sales)/100,2) currentChineseSales
+                FROM  employee_data_center_collect
+                WHERE   del_flag = 0  and  DATE_FORMAT(collect_date,  '%Y-%m-%d' ) = #{date} ) empl,
+            ( SELECT   ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )= #{date} and eo.agency_id =1 and eo.pharmacy_id=1 ) hnzkwest,
+            ( SELECT   ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )= #{date} and eo.agency_id =1 and eo.pharmacy_id=2  ) hnytwest,
+            ( SELECT  ROUND(SUM(eo.prescription_amount)/100,2) agencyChineSales
+              FROM e_order eo JOIN service_pay_info spi
+                                   ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.recom_type = 2 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date} and eo.agency_id =1 ) hnchine,
+            ( SELECT    ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )= #{date} and eo.agency_id =2 and eo.pharmacy_id=1 ) tlzkwest,
+            ( SELECT    ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )= #{date} and eo.agency_id =2 and eo.pharmacy_id=2 ) tlytwest,
+            ( SELECT   ROUND(SUM(eo.prescription_amount)/100,2) agencyChineSales
+              FROM e_order eo JOIN service_pay_info spi
+                                   ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.recom_type = 2 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL ) and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date} and eo.agency_id =2 ) tlchine,
+            ( SELECT  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' )changed_at, ROUND(sum(dmrd.quantity * dmrd.sale_price) / 100 / COUNT( DISTINCT(dmr.id)),2) medicationWestUnitPrice
+              FROM  dr_medication_recom dmr
+                        JOIN dr_medication_recom_detail dmrd ON dmr.id = dmrd.recommend_id
+                        JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+              WHERE  ral.STATUS = 1 AND dmr.recom_type =1 and dmrd.prescription_type = 0 and   DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{date}) mw ,
+            (SELECT  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' )changed_at, ROUND(sum(dmr.prescription_amount) / 100 / COUNT( DISTINCT(dmr.id)),2) medicationChinaUnitPrice
+             FROM  dr_medication_recom dmr
+                       JOIN recom_audit_log ral ON dmr.id = ral.recom_id
+             WHERE  ral.STATUS = 1 AND dmr.recom_type =2 and  DATE_FORMAT( ral.changed_at, '%Y-%m-%d' ) = #{date} )mc,
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1     and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}) hnwest,
+
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2    and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}) tlwest,
+            ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =1   and  eo.warehouse_id=89    and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}) hnpharmacy,
+           ( SELECT DATE_FORMAT( spi.pay_time, '%Y-%m-%d' )pay_time, ROUND(SUM( eoi.quantity * eoi.sale_price)/100,2) agencyWestSales
+              FROM e_order_item eoi JOIN e_order eo
+                                         ON eoi.order_id = eo.id JOIN service_pay_info spi
+                                                                      ON IF ( eo.order_sn LIKE '%-%', LEFT ( eo.order_sn, char_length( eo.order_sn ) - 3 ), eo.order_sn ) = spi.order_sn
+              WHERE eo.pay_status = 1 AND eo.cancel_reason = 0 AND ( eo.returned = 0 OR eo.returned IS NULL )   and eo.agency_id =2 and  eo.warehouse_id=90    and DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}) tlpharmacy
+     </select>
+    <insert id="insertOrUpdateOperationsCollect">
+        <foreach collection="ospList" item="o" separator=";">
+            INSERT INTO operations_data_center_collect
+            (collect_date, department_id, erp_id, doctor_id, sale_num, sales,
+            sale_patient_num, not_sale_num, not_sales, consult_num, all_recom_sales, interview_sales,created_at)
+            VALUES
+            (#{o.collectDate}, #{o.departmentId}, #{o.erpId}, #{o.doctorId}, #{o.recomNum}, #{o.saleNum}, #{o.sales},
+            #{o.salePatientNum}, #{o.notSaleNum}, #{o.notSales},#{o.consultNum}, #{o.allRecomSales}, #{o.interviewSales},now())
+            ON DUPLICATE KEY UPDATE
+            department_id = #{o.departmentId},
+            recom_num = #{o.recomNum},
+            sale_num = #{o.saleNum},
+            sales = #{o.sales},
+            sale_patient_num = #{o.salePatientNum},
+            not_sale_num = #{o.notSaleNum},
+            not_sales = #{o.notSales},
+            consult_num = #{o.consultNum},
+            all_recom_sales = #{o.allRecomSales},
+            interview_sales = #{o.interviewSales}
+        </foreach>
+    </insert>
+    <update id="deleteOperatAnalysis">
+            UPDATE operat_analysis_date_collect SET del_flag = 1,changed_at=NOW()
+            WHERE
+            <if test="collectDate != null">
+                collect_date = #{collectDate}
+            </if>
+    </update>
+    <insert id="insertOperationsCollect">
+        <foreach collection="ospList" item="o" separator=";">
+            INSERT INTO operations_data_center_collect
+            (collect_date, department_id, erp_id, doctor_id,recom_num, sale_num, sales,
+            sale_patient_num, not_sale_num, not_sales, consult_num, all_recom_sales, interview_sales,created_at)
+            VALUES
+            (#{o.collectDate}, #{o.departmentId}, #{o.erpId}, #{o.doctorId}, #{o.recomNum}, #{o.saleNum}, #{o.sales},
+            #{o.salePatientNum}, #{o.notSaleNum}, #{o.notSales},#{o.consultNum}, #{o.allRecomSales}, #{o.interviewSales},now())
+        </foreach>
+    </insert>
+    <insert id="insertOperatAnalysisCollect">
+        <foreach collection="ospList" item="o" separator=";">
+            INSERT INTO operat_analysis_date_collect
+            (collect_date, patient_sum, record_sum, doctor_sum,consult_sum, interview_sales_num, recom_num,
+            recom_sales_num ,created_at,datecount,all_sales,western_sales,chinese_sales,hnwest_sales,tlwest_sales , hnytwest_sales,hnzkwest_sales,
+            hchine_sales , tlytwest_sales  ,tlzkwest_sales ,  tchine_sales ,medica_west_price,medica_china_price,hn_pharmacySales,tl_pharmacySales)
+            VALUES
+            (#{o.collectDate}, #{o.patientSum}, #{o.recordSum}, #{o.doctorSum}, #{o.consultNum}, #{o.interviewSalesNum}, #{o.recomNum},
+            #{o.recomSalesNum}, now(), #{o.datecount}, #{o.currentAllSales}, #{o.currentWesternSales}, #{o.currentChineseSales},
+            #{o.HNWestSales}, #{o.TLWestSales},#{o.HNytWestSales}, #{o.HNzkWestSales}, #{o.HNChineSales}, #{o.TLytWestSales},#{o.TLzkWestSales},#{o.TLChineSales},
+            #{o.medicationChinaUnitPrice}, #{o.medicationWestUnitPrice}, #{o.HNPharmacySales},#{o.TLPharmacySales}  )
+        </foreach>
+    </insert>
+
+    <insert id="updateOperationsCollect">
+        <foreach collection="ospList" item="o" separator=";">
+            UPDATE operations_data_center_collect
+            SET
+            department_id = #{o.departmentId},
+            recom_num =  #{o.recomNum},
+            sale_num = #{o.saleNum},
+            sales = #{o.sales},
+            sale_patient_num = #{o.salePatientNum},
+            not_sale_num = #{o.notSaleNum},
+            not_sales = #{o.notSales},
+            consult_num = #{o.consultNum},
+            all_recom_sales = #{o.allRecomSales},
+            interview_sales = #{o.interviewSales},
+            changed_at = now()
+            WHERE id = #{o.id}
+        </foreach>
+    </insert>
+    
+    <select id="selectOperationsDataByDate" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.OperationSummaryPO" fetchSize="10000">
+        SELECT 
+            id,collect_date,department_id,erp_id,doctor_id,recom_num,sale_num,sales,sale_patient_num,not_sale_num,
+            not_sales,consult_num,all_recom_sales,interview_sales
+        FROM operations_data_center_collect WHERE collect_date =#{date} AND del_flag = 0
+    </select>
+    
+    <select id="selectSalesDataByDate" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.SalesSummaryPO" fetchSize="10000">
+        SELECT
+            id,collect_date,department_id,erp_id,doctor_id,chinese_sales,western_sales,all_sales,recom_doctor_status,bug_recom_num
+        FROM employee_data_center_collect WHERE collect_date =#{date} AND del_flag = 0
+    </select>
+    <select id="selectOperationAnalysis" resultType="integer"  >
+        SELECT count(1) FROM operat_analysis_date_collect ;
+    </select>
+    <select id="selectDataByDateAndDept" resultType="com.naiterui.ehp.bp.bo.assistant.DoctorSalesDeptInterCollectBO">
+        SELECT
+        bui.department_id id,
+        IFNULL( a.allPatientNum, 0 ) allPatientNum,
+        IFNULL( f.currentPeriodSales, 0.00 ) currentPeriodSales,
+        IFNULL( f.currentPeriodSpecialSales, 0.00 ) currentPeriodSpecialSales,
+        IFNULL( f.currentPeriodChineseSales, 0.00 ) currentPeriodChineseSales,
+        IFNULL( b.currentPeriodRecomNum, 0 ) currentPeriodRecomNum,
+        IFNULL( b.buyRecomNum, 0 ) buyRecomNum,
+        IFNULL( e.currentPeriodPatientNum, 0 ) currentPeriodPatientNum,
+        IFNULL( g.reConsultationNum, 0 ) reConsultationNum,
+        IFNULL( c.noStartDoctorNum, 0 ) noStartDoctorNum,
+        IFNULL( d.upToNowSales, 0.00 ) upToNowSales,
+        IFNULL( d.upToNowSpecialSales, 0.00 ) upToNowSpecialSales,
+        IFNULL( d.upToNowChineseSales, 0.00 ) upToNowChineseSales
+        FROM
+        (SELECT DISTINCT department_id FROM bs_user_info) bui
+        LEFT JOIN
+        (
+        SELECT
+        bui.department_id,count(DISTINCT ppd.patient_id) allPatientNum
+        FROM
+        bs_user_info bui
+        JOIN bs_user_doctor bud ON bui.id = bud.business_id AND bud.ud_status = 0
+        JOIN patient_personal_doctor ppd ON ppd.doctor_id = bud.doctor_id AND ppd.relation_flag = 0
+        WHERE
+        bui.department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")" >
+            #{deptId}
+        </foreach >
+        GROUP BY bui.department_id
+        ) a ON bui.department_id = a.department_id
+        LEFT JOIN
+        (
+        SELECT
+        bui.department_id,count(DISTINCT ppd.patient_id) currentPeriodPatientNum
+        FROM
+        bs_user_info bui
+        JOIN bs_user_doctor bud ON bui.id = bud.business_id AND bud.ud_status = 0
+        JOIN patient_personal_doctor ppd ON ppd.doctor_id = bud.doctor_id AND ppd.relation_flag = 0
+        WHERE
+        DATE_FORMAT(ppd.create_at, '%Y-%m-%d' ) >= #{startDate} AND DATE_FORMAT(ppd.create_at, '%Y-%m-%d' ) <![CDATA[<=]]> #{endDate}
+        AND bui.department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")" >
+            #{deptId}
+        </foreach >
+        GROUP BY bui.department_id
+        ) e ON e.department_id = a.department_id
+        LEFT JOIN (
+        SELECT
+        department_id,
+        SUM( recom_num ) currentPeriodRecomNum,
+        sum( sale_num ) buyRecomNum
+        FROM
+        operations_data_center_collect
+        WHERE
+        collect_date >= #{startDate} AND collect_date <![CDATA[<=]]> #{endDate} AND del_flag = 0
+        AND department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")" >
+            #{deptId}
+        </foreach >
+        GROUP BY
+        department_id
+        ) b ON bui.department_id = b.department_id
+        LEFT JOIN (
+        SELECT
+        bui.department_id,
+        count(DISTINCT dt.id ) noStartDoctorNum
+        FROM
+        bs_user_doctor bud
+        JOIN bs_user_info bui ON bud.business_id = bui.id
+        JOIN doctor dt ON dt.id = bud.doctor_id
+        WHERE
+        dt.record_status != 2
+        AND bud.ud_status = 0
+        AND bui.department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")">
+            #{deptId}
+        </foreach >
+        GROUP BY
+        bui.department_id
+        ) c ON bui.department_id = c.department_id
+        LEFT JOIN (
+        SELECT
+        department_id,
+        ROUND( SUM( all_sales ) / 100, 2 ) upToNowSales,
+        ROUND( SUM( western_sales ) / 100, 2 ) upToNowSpecialSales,
+        ROUND( SUM( chinese_sales ) / 100, 2 ) upToNowChineseSales
+        FROM
+        employee_data_center_collect
+        WHERE
+        del_flag = 0
+        AND department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")" >
+            #{deptId}
+        </foreach >
+        GROUP BY
+        department_id
+        ) d ON bui.department_id = d.department_id
+        LEFT JOIN (
+        SELECT
+        department_id,
+        ROUND( SUM( all_sales ) / 100, 2 ) currentPeriodSales,
+        ROUND( SUM( western_sales ) / 100, 2 ) currentPeriodSpecialSales,
+        ROUND( SUM( chinese_sales ) / 100, 2 ) currentPeriodChineseSales
+        FROM
+        employee_data_center_collect
+        WHERE
+        collect_date >= #{startDate} AND collect_date <![CDATA[<=]]> #{endDate} AND del_flag = 0
+        AND department_id IN
+        <foreach collection = "deptIdSet" item = "deptId" open="(" separator="," close=")" >
+            #{deptId}
+        </foreach >
+        GROUP BY
+        department_id
+        ) f ON bui.department_id = f.department_id
+        LEFT JOIN (
+            SELECT
+            bui.department_id,sum(re.indicators_num) reConsultationNum
+            FROM
+            bs_user_info bui
+            JOIN bs_user_doctor bud ON bui.id = bud.business_id
+            AND bud.ud_status = 0
+            JOIN (
+            SELECT
+            a.doctor_id,
+            count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) ) indicators_num
+            FROM
+            ( SELECT doctor_id, patient_id FROM consult_session cs WHERE DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) >= #{startDate} AND DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) <![CDATA[<=]]> #{endDate}
+            ) a
+            LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM consult_session cs WHERE DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) <![CDATA[<]]> #{startDate}
+            ) b ON a.doctor_id = b.doctor_id
+            AND a.patient_id = b.patient_id
+            GROUP BY
+            doctor_id
+        ) re ON re.doctor_id = bud.doctor_id
+        GROUP BY department_id
+        ) g ON bui.department_id = g.department_id
+        WHERE bui.department_id is NOT NULL
+    </select>
+    
+    <select id="selectDataByDateAndErp" resultType="com.naiterui.ehp.bp.bo.assistant.DoctorSalesDeptInterCollectBO">
+        SELECT
+        bui.erp_id id,
+        bui.user_name name,
+        IFNULL( a.allPatientNum, 0 ) allPatientNum,
+        IFNULL( f.currentPeriodSales, 0.00 ) currentPeriodSales,
+        IFNULL( f.currentPeriodSpecialSales, 0.00 ) currentPeriodSpecialSales,
+        IFNULL( f.currentPeriodChineseSales, 0.00 ) currentPeriodChineseSales,
+        IFNULL( b.currentPeriodRecomNum, 0 ) currentPeriodRecomNum,
+        IFNULL( b.buyRecomNum, 0 ) buyRecomNum,
+        IFNULL( e.currentPeriodPatientNum, 0 ) currentPeriodPatientNum,
+        IFNULL( g.reConsultationNum, 0 ) reConsultationNum,
+        IFNULL( c.noStartDoctorNum, 0 ) noStartDoctorNum,
+        IFNULL( d.upToNowSales, 0.00 ) upToNowSales,
+        IFNULL( d.upToNowSpecialSales, 0.00 ) upToNowSpecialSales,
+        IFNULL( d.upToNowChineseSales, 0.00 ) upToNowChineseSales
+        FROM
+        (SELECT DISTINCT user_name,erp_id
+        FROM
+        bs_user_info
+        WHERE erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND department_id IN 
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        ) bui
+        LEFT JOIN
+        (
+        SELECT
+        bui.erp_id,count(DISTINCT ppd.patient_id) allPatientNum
+        FROM
+        bs_user_info bui
+        JOIN bs_user_doctor bud ON bui.id = bud.business_id AND bud.ud_status = 0
+        JOIN patient_personal_doctor ppd ON ppd.doctor_id = bud.doctor_id AND ppd.relation_flag = 0
+        WHERE
+        bui.erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND bui.department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY bui.erp_id
+        ) a ON bui.erp_id = a.erp_id
+        LEFT JOIN
+        (
+        SELECT
+        bui.erp_id,count(DISTINCT ppd.patient_id) currentPeriodPatientNum
+        FROM
+        bs_user_info bui
+        JOIN bs_user_doctor bud ON bui.id = bud.business_id AND bud.ud_status = 0
+        JOIN patient_personal_doctor ppd ON ppd.doctor_id = bud.doctor_id AND ppd.relation_flag = 0
+        WHERE
+        DATE_FORMAT(ppd.create_at, '%Y-%m-%d' ) >= #{startDate} AND DATE_FORMAT(ppd.create_at, '%Y-%m-%d' ) <![CDATA[<=]]> #{endDate}
+        AND bui.erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND bui.department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY bui.erp_id
+        ) e ON e.erp_id = a.erp_id
+        LEFT JOIN (
+        SELECT
+        erp_id,
+        SUM( recom_num ) currentPeriodRecomNum,
+        sum( sale_num ) buyRecomNum
+        FROM
+        operations_data_center_collect
+        WHERE
+        collect_date >= #{startDate} AND collect_date <![CDATA[<=]]> #{endDate} AND del_flag = 0
+        AND erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY
+        erp_id
+        ) b ON bui.erp_id = b.erp_id
+        LEFT JOIN (
+        SELECT
+        bui.erp_id,
+        count(DISTINCT dt.id ) noStartDoctorNum
+        FROM
+        bs_user_doctor bud
+        JOIN bs_user_info bui ON bud.business_id = bui.id
+        JOIN doctor dt ON dt.id = bud.doctor_id
+        WHERE
+        dt.record_status != 2
+        AND bud.ud_status = 0
+        AND bui.erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND bui.department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY
+        bui.erp_id
+        ) c ON bui.erp_id = c.erp_id
+        LEFT JOIN (
+        SELECT
+        erp_id,
+        ROUND( SUM( all_sales ) / 100, 2 ) upToNowSales,
+        ROUND( SUM( western_sales ) / 100, 2 ) upToNowSpecialSales,
+        ROUND( SUM( chinese_sales ) / 100, 2 ) upToNowChineseSales
+        FROM
+        employee_data_center_collect
+        WHERE
+        del_flag = 0
+        AND erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY
+        erp_id
+        ) d ON bui.erp_id = d.erp_id
+        LEFT JOIN (
+        SELECT
+        erp_id,
+        ROUND( SUM( all_sales ) / 100, 2 ) currentPeriodSales,
+        ROUND( SUM( western_sales ) / 100, 2 ) currentPeriodSpecialSales,
+        ROUND( SUM( chinese_sales ) / 100, 2 ) currentPeriodChineseSales
+        FROM
+        employee_data_center_collect
+        WHERE
+        collect_date >= #{startDate} AND collect_date <![CDATA[<=]]> #{endDate} AND del_flag = 0
+        AND erp_id IN
+        <foreach collection = "erpIdSet" item = "erpId" open="(" separator = "," close = ")">
+            #{erpId}
+        </foreach >
+        <if test="deptIdSet != null and deptIdSet.size != 0">
+            AND department_id IN
+            <foreach collection = "deptIdSet" item = "deptId" open="(" separator = "," close = ")">
+                #{deptId}
+            </foreach >
+        </if>
+        GROUP BY
+        erp_id
+        ) f ON bui.erp_id = f.erp_id
+        LEFT JOIN (
+            SELECT
+            bui.erp_id,sum(re.indicators_num) reConsultationNum
+            FROM
+            bs_user_info bui
+            JOIN bs_user_doctor bud ON bui.id = bud.business_id
+            AND bud.ud_status = 0
+            JOIN (
+            SELECT
+            a.doctor_id,
+            count( a.patient_id ) - count( DISTINCT ( a.patient_id ) ) + count( DISTINCT ( b.patient_id ) ) indicators_num
+            FROM
+            ( SELECT doctor_id, patient_id FROM consult_session cs WHERE DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) >= #{startDate} AND DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) <![CDATA[<=]]> #{endDate}
+            ) a
+            LEFT JOIN ( SELECT DISTINCT doctor_id, patient_id FROM consult_session cs WHERE DATE_FORMAT( cs.start_time, '%Y-%m-%d' ) <![CDATA[<]]> #{startDate}
+            ) b ON a.doctor_id = b.doctor_id
+            AND a.patient_id = b.patient_id
+            GROUP BY
+            doctor_id
+            ) re ON re.doctor_id = bud.doctor_id
+            GROUP BY erp_id
+        ) g ON bui.erp_id = g.erp_id
+        order by currentPeriodSpecialSales desc
+    </select>
+
+    <select id="salesSummary" resultType="com.naiterui.ehp.bs.cms.modules.dataCenter.po.SalesSummaryPO">
+       SELECT
+            #{date} collectDate,bui.department_id,bui.erp_id,bsd.doctor_id,
+            IFNULL(a.chinese_sales,0) chinese_sales,
+            IFNULL(b.western_sales,0) western_sales,
+            IFNULL(c.recom_doctor_status,0) recom_doctor_status,
+            IFNULL(d.bug_recom_num,0) bug_recom_num,
+            IFNULL(e.allSales,0) allSales
+       FROM
+            bs_user_info bui
+            JOIN bs_user_doctor bsd ON bui.id = bsd.business_id AND bsd.ud_status = 0
+            LEFT JOIN (
+        SELECT
+            eo.doctor_id doctor_id,
+            SUM(eo.total_amount) chinese_sales 
+        FROM
+            e_order eo
+            JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+        WHERE
+            DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+            AND eo.pay_status = 1 
+            AND eo.recom_type = 2
+            AND eo.cancel_reason = 0
+        GROUP BY
+            eo.doctor_id 
+            ) a ON a.doctor_id = bsd.doctor_id
+            LEFT JOIN (
+            SELECT
+                eoi.doctor_id,
+                SUM( eoi.quantity * eoi.sale_price ) western_sales 
+            FROM
+                e_order eo
+                JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                JOIN e_order_item eoi ON eoi.order_id = eo.id 
+            WHERE
+                DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                AND eoi.product_id IN ( SELECT product_id FROM p_medicine WHERE medicine_attribute_id = 2 ) 
+            GROUP BY
+                eoi.doctor_id 
+            ) b ON b.doctor_id = bsd.doctor_id
+            LEFT JOIN (
+            SELECT
+                dmr.doctor_id,
+            IF(dmr.id IS NULL, 0, 1) recom_doctor_status 
+            FROM
+                dr_medication_recom dmr 
+            WHERE
+                DATE_FORMAT( dmr.created_at, '%Y-%m-%d' ) = #{date}
+            GROUP BY
+                dmr.doctor_id 
+            ) c ON c.doctor_id = bsd.doctor_id
+            LEFT JOIN (
+            SELECT
+                dmr.doctor_id,
+                count( dmr.id ) bug_recom_num 
+            FROM
+                dr_medication_recom dmr 
+            WHERE
+                DATE_FORMAT( dmr.created_at, '%Y-%m-%d' ) = #{date} AND dmr.status in(1,3)
+            GROUP BY
+            dmr.doctor_id 
+        ) d ON d.doctor_id = bsd.doctor_id
+        LEFT JOIN (
+           select doctor_id,SUM(allSales) allSales 
+            from
+            (
+                SELECT
+                    eoi.doctor_id,
+                    SUM( eoi.quantity * eoi.sale_price ) allSales
+                FROM
+                    e_order eo
+                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                    JOIN e_order_item eoi ON eoi.order_id = eo.id
+                WHERE
+                    DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                    AND eo.pay_status = 1 AND eo.cancel_reason = 0
+                GROUP BY
+                    eoi.doctor_id
+                union all
+                SELECT
+                    eo.doctor_id,
+                    SUM(real_pay) allSales
+                FROM
+                    e_order eo
+                    JOIN service_pay_info spi ON IF(eo.order_sn LIKE '%-%',left(eo.order_sn,char_length(eo.order_sn)-3),eo.order_sn) = spi.order_sn
+                WHERE
+                    DATE_FORMAT( spi.pay_time, '%Y-%m-%d' ) = #{date}
+                    AND eo.pay_status = 1 AND eo.recom_type = 2 AND eo.cancel_reason = 0
+                GROUP BY
+                    eo.doctor_id
+            ) t group by t.doctor_id   
+        ) e ON e.doctor_id = bsd.doctor_id
+        WHERE
+             chinese_sales > 0
+            OR western_sales > 0
+            OR recom_doctor_status > 0
+            OR allSales > 0
+            OR bug_recom_num > 0
+    </select>
+
+    <insert id="insertSalesCollect">
+        <foreach collection="ospList" item="o" separator=";">
+            INSERT INTO employee_data_center_collect
+            (collect_date, department_id, erp_id, doctor_id, chinese_sales,western_sales, all_sales, recom_doctor_status,bug_recom_num,created_at)
+            VALUES
+            (#{o.collectDate}, #{o.departmentId}, #{o.erpId}, #{o.doctorId}, #{o.chineseSales}, #{o.westernSales}, #{o.allSales}, #{o.recomDoctorStatus},#{o.bugRecomNum},now())
+        </foreach>
+    </insert>
+    
+    <insert id="insertOrUpdateSalesSummary">
+        <foreach collection="ospList" item="o" separator=";">
+            INSERT INTO employee_data_center_collect
+            (collect_date, department_id, erp_id, doctor_id, chinese_sales,western_sales, all_sales, recom_doctor_status,bug_recom_num,created_at)
+            VALUES
+            (#{o.collectDate}, #{o.departmentId}, #{o.erpId}, #{o.doctorId}, #{o.chineseSales}, #{o.westernSales}, #{o.allSales}, #{o.recomDoctorStatus},#{o.bugRecomNum},now())
+            ON DUPLICATE KEY UPDATE
+            department_id = #{o.departmentId},
+            chinese_sales = #{o.chineseSales},
+            western_sales = #{o.westernSales},
+            all_sales = #{o.allSales},
+            recom_doctor_status = #{o.recomDoctorStatus},
+            bug_recom_num = #{o.bugRecomNum}
+        </foreach>
+    </insert>
+    
+    <insert id="updateSalesCollect">
+        <foreach collection="ospList" item="o" separator=";">
+        UPDATE
+            employee_data_center_collect
+        SET
+            department_id = #{o.departmentId},
+            chinese_sales = #{o.chineseSales},
+            western_sales =  #{o.westernSales},
+            all_sales = #{o.allSales},
+            recom_doctor_status = #{o.recomDoctorStatus},
+            bug_recom_num = #{o.bugRecomNum},
+            changed_at = now()
+        WHERE id = #{o.id}
+        </foreach>
+    </insert>
+    
+    <update id="updateOperationsDeptIdByErpId">
+        UPDATE operations_data_center_collect SET department_id = #{departmentId}  WHERE erp_id = #{erpId} AND department_id is NULL
+    </update>
+    
+    <update id="updateEmployeeDeptIdByErpId">
+        UPDATE employee_data_center_collect SET department_id = #{departmentId}  WHERE erp_id = #{erpId} AND department_id is NULL
+    </update>
+</mapper>

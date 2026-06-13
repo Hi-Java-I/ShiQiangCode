@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.inventory.mapper.InventoryMapper">
+
+    <select id="getInventoryBySku" resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.InventoryVO">
+
+        SELECT pw.name warehouse_name,
+               t.physical_quantity,
+               t.will_quantity,
+               t.take_up_quantity,
+               t.status
+        FROM e_inventory t
+                 LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+                 LEFT JOIN p_sku ps ON t.sku_id = ps.id
+        WHERE ps.number = #{skuNumber} AND pw.id = #{warehouseId}
+
+    </select>
+
+    <select id="getPage" resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.SkuInventoryVO">
+        select 
+        DISTINCT 
+        t.sku_id,
+        ps.number sku_number,
+        ps.name sku_name,
+        IFNULL(cr.name,"海南施强互联网医院") as agencyName,
+        pw.id as warehouseId,
+        pm.medicine_attribute_id,
+        pp.brand_name,
+        ps.comm_attribute
+        from
+        e_inventory t
+        left join p_sku ps on t.sku_id = ps.id
+        LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+        LEFT JOIN cms_record_agency cr on cr.id = pw.agency_id
+        LEFT JOIN p_medicine pm ON pm.product_id = t.product_id
+        LEFT JOIN p_product pp ON pp.id = t.product_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+    
+    <select id="getAllInventory" resultType="com.naiterui.ehp.bs.cms.modules.inventory.vo.SkuInventoryExcelVO">
+        select
+            DISTINCT 
+            pw.NAME warehouse_name,
+            ps.NAME sku_name,
+            ps.number sku_number,
+            pm.medicine_attribute_id,
+            t.sku_id,
+            IFNULL( cr.NAME, "海南施强互联网医院" ) AS agencyName,
+            pw.id AS warehouseId,
+            t.physical_quantity,
+            t.will_quantity,
+            t.take_up_quantity,
+            t.status,
+            ps.comm_attribute
+        from
+            e_inventory t
+            left join p_sku ps on t.sku_id = ps.id
+            LEFT JOIN p_warehouse pw ON t.warehouse_id = pw.id
+            LEFT JOIN cms_record_agency cr on cr.id = pw.agency_id
+            LEFT JOIN p_medicine pm ON pm.product_id = t.product_id
+            LEFT JOIN p_product pp ON pp.id = t.product_id
+        <where>
+            ${ew.sqlSegment}
+        </where>
+    </select>
+</mapper>

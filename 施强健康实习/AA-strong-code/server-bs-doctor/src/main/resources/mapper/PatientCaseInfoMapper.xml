@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.PatientCaseInfoMapper">
+
+    <select id="selectBySessionId" resultType="com.naiterui.ehp.bs.doctor.domain.PatientCaseInfo">
+        SELECT *
+        FROM patient_case_info
+        WHERE consult_id = #{sessionId}
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+</mapper>

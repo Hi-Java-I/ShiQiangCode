@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.naiterui.ehp.bs.doctor.mapper.AuditRecordLogsMapper">
+
+    <select id="getAllAuditRecordLogs" resultType="com.naiterui.ehp.bs.doctor.vo.record.RecordExportVO">
+        SELECT
+            bui.erp_id AS erpId,
+            d.id as doctorId,
+            d.NAME as doctorName,
+            arl.audit_content,
+            arl.created_at,
+            arl.created_by,
+            arl.audit_type
+        FROM
+            audit_record_logs arl
+            JOIN doctor d ON arl.doctor_id = d.id
+            JOIN bs_user_doctor bud ON bud.doctor_id = d.id and bud.ud_status = 0
+            JOIN bs_user_info bui ON bui.id = bud.business_id
+        WHERE
+            arl.audit_status in
+                <foreach collection="statusList" item="status" separator="," open="(" close=")">
+                    #{status}
+                </foreach>
+            and arl.created_at > #{startDate}
+        ORDER BY
+            arl.created_at DESC
+    </select>
+    <select id="getId" resultType="java.lang.Long">
+        select id from audit_record_logs
+        where doctor_id = #{doctorId} and  audit_type = #{auditType}
+        order by id desc
+        limit 1
+    </select>
+</mapper>

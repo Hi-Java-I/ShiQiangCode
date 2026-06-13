@@ -1,0 +1,8 @@
+package com.drstrong.health.datasync.service.ehp;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.drstrong.health.datasync.model.ehp.entity.DrHospital;
+
+public interface DrHospitalService extends IService<DrHospital> {
+
+}

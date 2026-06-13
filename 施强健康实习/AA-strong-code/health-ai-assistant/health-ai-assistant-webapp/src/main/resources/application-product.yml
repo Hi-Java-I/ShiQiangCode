@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://192.168.1.105:3306/ai?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowMultiQueries=true&tinyInt1isBit=false&allowLoadLocalInfile=true&allowLocalInfile=true&allowUrl
+    username: strongEhp
+    password: 'WgqciKVG#'
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  ai:
+    openai:
+      api-key: strong
+      base-url: http://agi.drstrong.cn
+      chat:
+        options:
+          model: strong-general
+        completions-path: /v1/chat/completions
+    memory:
+      mysql:
+        enabled: true
+
+health-im:
+  url: https://api.drstrong.cn//health-im
+
+health-patient:
+  url: https://api.drstrong.cn/health-patient
+
+health-recommend:
+  url: https://api.drstrong.cn/health-recommend
+
+health-user:
+  url: https://api.drstrong.cn/health-user
+
+health-cure:
+  url: https://api.drstrong.cn/health-cure

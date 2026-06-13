@@ -1,0 +1,37 @@
+app:
+  id: health-cure
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.mysqlcontainer,hhjk.common-health-cure,hhjk.common-health-cure-mq,hhjk.redis,hhjk.rocketmq,hhjk.mongo,hhjk.health-cure-nacos,hhjk.log4j2-spring,hhjk.log,hhjk.arthas,hhjk.change-agency
+    eagerLoad:
+      enabled: false
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+#  profiles:
+#    active: pre
+  application:
+    name: health-cure
+#  jackson:
+#    #日期格式化
+#    date-format: yyyy-MM-dd HH:mm:ss
+#    time-zone: GMT+8
+#    serialization:
+#      #格式化输出
+#      indent_output: true
+#      #忽略无法转换的对象
+#      fail_on_empty_beans: false
+#    deserialization:
+#      #允许对象忽略json中不存在的属性
+#      fail_on_unknown_properties: false
+#    parser:
+#      #允许出现特殊字符和转义符
+#      allow_unquoted_control_chars: true
+#      #允许出现单引号
+#      allow_single_quotes: true
+#mybatis-plus:
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl #开启sql日志

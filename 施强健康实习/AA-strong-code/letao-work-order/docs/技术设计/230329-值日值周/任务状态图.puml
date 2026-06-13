@@ -1,0 +1,65 @@
+@startuml
+'https://plantuml.com/state-diagram
+
+title 子任务状态图
+
+hide empty description
+[*] --> toBeConfirm : 任务创建时
+
+state "待确认" as toBeConfirm {
+'    state "审批中" as approving {
+'
+'    }
+'    state "审批通过" as approveConfirm {
+'
+'    }
+'    state "审批拒绝" as approveDeny {
+'
+'    }
+'
+'    [*] -> approving : 执行人转派任务
+'    approving --> approveConfirm : 负责人审批通过
+'    approving --> approveDeny : 负责人审批拒绝
+}
+
+state "待处理" as pending {
+
+
+}
+state "处理中" as doing {
+
+}
+state "已完成" as finished {
+
+}
+state "已撤回" as revoke {
+
+}
+state "已拒绝" as deny {
+
+}
+
+state "终态" as final {
+
+}
+
+toBeConfirm --> pending : 执行人认领任务\n（点击“认领”）
+toBeConfirm --> deny : 执行人拒绝任务
+deny --> toBeConfirm : 创建人重新编辑任务
+
+pending --> doing : 执行人处理任务\n（点击“立即处理”）
+
+doing --> finished : 执行人完成任务\n（点击“完成”）
+
+toBeConfirm --> revoke : 创建人撤回任务
+pending --> revoke : 创建人撤回任务
+doing --> revoke : 创建人撤回任务
+deny --> revoke : 创建人撤回任务
+
+revoke --> toBeConfirm : 创建人重新编辑任务
+finished --> final : 外部或内部触发条件
+
+
+
+
+@enduml

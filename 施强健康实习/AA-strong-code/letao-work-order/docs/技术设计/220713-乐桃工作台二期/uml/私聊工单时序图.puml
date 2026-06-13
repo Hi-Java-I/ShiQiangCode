@@ -1,0 +1,251 @@
+@startuml
+'hide footbox
+!theme toy
+footer "created by wangfeng1@cnstrong.cn"
+title 私聊工单时序图
+skinparam backgroundColor #f5f5f5
+'skinparam handwritten true
+'skinparam sequenceDiagramSizeRatio 0.8
+
+actor "患者" as patient
+box "茴茴健康"
+participant "医助端" as im
+end box
+
+actor "BD" as bd #FF0033
+actor "BD直属领导" as leader #996633
+actor "医助" as assistant #339933
+actor "管理员" as admin #336633
+
+
+box "乐桃工作台"
+participant "工单系统" as workorder
+participant "消息系统" as message
+end box
+'activate patient #black
+
+autonumber 1
+patient -> im : 发起私聊
+activate im #black
+
+autonumber 2.1
+im -> im : 选择BD
+im -> bd : 接入BD
+activate bd #black
+
+autonumber 3
+im -> im : <back:#red><color #ffffff>定时轮询</color></back>
+group#gold #fdf2d0 规定时间内
+    autonumber 4.1
+    bd -> im : 回复问题
+    deactivate bd
+    im ->o im : 流程结束
+end
+== 无需工单 ==
+deactivate im
+
+group#gold #fdf2d0 超时未处理\n<<BD工单>>
+    autonumber 5.1
+    im -> workorder : 发起【回复工单】
+    activate im #black
+    activate workorder #black
+    workorder -> workorder : 创建【回复工单】
+    workorder -> message : 发送【回复工单】提醒代办给BD
+    activate message #black
+    workorder -> im: 【回复工单】创建成功
+    deactivate workorder
+    deactivate im
+    message -> message : 生成【回复工单】提醒代办\n状态为<color #00CC00>待处理</color>
+    bd <-- message : 收到【回复工单】提醒代办
+    activate bd #black
+    deactivate message
+    deactivate bd
+
+
+
+
+
+
+    workorder -[hidden]-> im
+    activate workorder #black
+    autonumber 6
+    workorder -> workorder : <back:#red><color #ffffff>定时轮询</color></back>
+    workorder -[hidden]-> im
+    deactivate workorder
+
+    autonumber 7.1
+    group#gold #d9e7d6 规定时间内
+
+        activate bd #black
+        bd --> message : 查看【回复工单】提醒代办
+        note left: 可选步骤
+        activate message #black
+        deactivate message
+        bd --> workorder : 查看【回复工单】
+
+        activate workorder #black
+
+        autonumber 8.1
+        bd -> im : 回复患者问题
+        activate im #black
+        deactivate bd
+
+'        im -> im : 确认工单处理完成
+        im -> workorder : 更新【回复工单】状态<color #red>处理完成</color>
+        activate message #black
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate workorder
+        deactivate message
+        im ->o im: 流程结束
+
+    end
+    deactivate im
+    == BD工单 ==
+
+    group#gold #d9e7d6 超时未处理
+        autonumber 3.6
+
+        group#gold #dde8fa <<医助跟进工单>>
+
+
+            im  -[hidden]->  im
+            autonumber 9.1
+            workorder -> im : <color #red>生成超时时间，调用HTTP接口通知【茴茴医助端】工单升级，创建【医助跟进工单】</color>
+            activate workorder #black
+            activate im #black
+
+            im -> im : 选择医助
+            im -> workorder : 创建医助【跟进工单】
+
+            workorder -> message : 发送【跟进工单】提醒代办给医助
+            activate message #black
+            workorder -> im: 【跟进工单】创建成功
+            deactivate im
+            deactivate workorder
+            message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            autonumber 10.1
+            assistant <-- message : 收到【跟进工单】提醒代办
+            note left: 可选步骤
+            activate assistant #black
+
+            assistant --> message : 查看【跟进工单】提醒代办
+            activate workorder #black
+            assistant --> workorder : 查看【跟进工单】内容
+            deactivate message
+            deactivate workorder
+
+            autonumber 11.1
+            activate im #black
+            assistant -> im : 回复患者问题
+            deactivate assistant
+            autonumber 11.2.1
+            group#gold #dfd5e6 BD已回复患者
+                im -> im: BD已回复患者
+                im -> workorder : 更新【跟进工单】状态为<color #red>已失效</color>
+
+                activate workorder #black
+                activate message #black
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+                deactivate message
+                deactivate workorder
+
+            end
+
+            autonumber 11.3.1
+            group#gold #dfd5e6 BD未回复患者
+
+                im -> workorder : 更新【跟进工单】状态为<color #red>处理完成</color>
+                activate workorder #black
+                deactivate im
+                workorder -> workorder: 更新原【回复工单】状态为<color #red>已失效</color>
+                activate message #black
+                workorder -> im: 调用HTTP接口通知【跟进工单】状态为<color #red>已失效</color>
+                activate im #black
+                deactivate im
+                workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+                workorder -> message : 更新【跟进工单】提醒代办状态<color #00CC00>已处理</color>
+
+                deactivate message
+                workorder ->o workorder: 流程结束
+            end
+            deactivate workorder
+'            deactivate im
+        end
+
+        == 医助跟进工单 ==
+        deactivate workorder
+
+
+        group#gold #dde8fa <<BD直属领导抄送工单>>
+            autonumber 12.1
+            workorder -[hidden]-> workorder
+            activate workorder #black
+            workorder -> workorder : 创建BD直属领导【抄送工单】
+            workorder -> message : 发送【抄送工单】提醒代办给BD直属领导
+            activate message #black
+            workorder -> workorder: 【抄送工单】创建成功
+
+            deactivate im
+            message -> message : 生成【抄送工单】提醒代办\n状态为<color #00CC00>待处理</color>
+            deactivate workorder
+            autonumber 13.1
+            activate leader #black
+            leader <-- message : 收到【抄送工单】提醒代办
+            note left: 可选步骤
+            leader --> message : 查看【抄送工单】提醒代办
+            deactivate message
+            autonumber 14.1
+            leader -> workorder : 查看【抄送工单】内容
+            activate workorder #black
+            activate workorder #black
+            leader -> workorder: 确认【抄送工单】状态为<color #red>完成</color>
+            deactivate leader
+            activate message #black
+            workorder -> message : 更新【抄送工单】提醒代办状态<color #00CC00>已处理</color>
+            deactivate message
+            workorder ->o workorder: 流程结束
+
+        end
+        deactivate workorder
+        deactivate workorder
+        == BD直属领导抄送工单 ==
+    end
+end
+group#gold #fdf2d0 医生换绑BD
+    autonumber 15.1
+    admin -> im : 换绑BD
+    activate admin #black
+    activate im #black
+    deactivate admin
+    autonumber 16.1
+    group#gold #d9e7d6 已生成BD【回复工单】
+
+        im -> workorder : 更新【回复工单】状态<color #red>已失效</color>
+        activate workorder #black
+        activate message #black
+
+        workorder -> message : 更新【回复工单】提醒代办状态<color #00CC00>已处理</color>
+        deactivate message
+        workorder ->o workorder : 流程结束
+    end
+    deactivate workorder
+    autonumber 17.1
+    group#gold #d9e7d6 未生成医助【跟进工单】
+
+        im -> workorder : 创建医助【跟进工单】
+        activate workorder #black
+        workorder -> message : 发送【跟进工单】提醒代办给医助
+        activate message #black
+
+        message -> message : 生成【跟进工单】提醒代办\n状态为<color #00CC00>待处理</color>
+        workorder -> im: 【跟进工单】创建成功
+        deactivate message
+        im ->o im : 流程结束
+        deactivate workorder
+    end
+
+    deactivate im
+end
+== 医生换绑BD ==
+
+@enduml

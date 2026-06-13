@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.cure.mapper.RoomAttendeeLogMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.cure.entity.RoomAttendeeLog">
+        <id column="id" property="id"/>
+        <result column="room_id" property="roomId"/>
+        <result column="user_account" property="userAccount"/>
+        <result column="account_type" property="accountType"/>
+        <result column="account_uc_id" property="accountUcId"/>
+        <result column="action_type" property="actionType"/>
+        <result column="member_count" property="memberCount"/>
+        <result column="member_list_account" property="memberListAccount" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result column="action_time" property="actionTime"/>
+        <result column="reason" property="reason"/>
+        <result column="version" property="version"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="changed_by" property="changedBy"/>
+        <result column="changed_at" property="changedAt"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, room_id, user_account, account_type, account_uc_id, action_type, member_count, member_list_account, action_time, reason, version, del_flag, created_by, created_at, changed_by, changed_at
+    </sql>
+
+</mapper>

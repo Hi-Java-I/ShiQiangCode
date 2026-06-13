@@ -1,0 +1,29 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 撤回任务
+
+:参数校验;
+partition #palegreen 校验处理链 {
+    :数据校验：判断任务是否存在;
+    :状态校验：待处理、处理中、已拒绝才可以撤回\n（支持配置可撤回的状态列表）;
+    :权限校验：只有任务创建人可以拒绝;
+}
+
+partition #gold 核心处理 {
+    :修改任务状态为“已撤回”;
+    :新增任务处理过程;
+}
+
+partition #pink 后置处理 {
+    group 消息处理
+        :删除任务创建人的超时待办消息和拒绝待办消息;
+        :删除任务执行人的待办消息;
+    end group
+}
+
+stop
+
+@enduml

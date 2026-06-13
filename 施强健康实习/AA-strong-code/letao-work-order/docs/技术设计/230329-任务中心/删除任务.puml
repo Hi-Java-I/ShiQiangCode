@@ -1,0 +1,36 @@
+@startuml
+'https://plantuml.com/activity-diagram-beta
+
+start
+
+title 删除任务
+
+:参数校验;
+partition #palegreen 校验处理链 {
+    :数据校验：判断任务是否存在;
+    :状态校验：待确认、已拒绝、已撤回、已完成才可以删除\n（支持配置可删除的状态列表）;
+    :权限校验：只有任务创建人可以删除;
+}
+
+partition #gold 核心处理 {
+    :删除任务基本信息;
+    :新增任务处理过程;
+}
+
+partition #pink 后置处理 {
+    fork
+    group 消息处理
+        :删除任务创建人的超时待办消息和拒绝待办消息;
+        :删除任务执行人的待办消息和完成消息;
+    end group
+
+    fork again
+    group 统计数据
+       :删除部门任务信息;
+    end group
+    end fork
+}
+
+stop
+
+@enduml

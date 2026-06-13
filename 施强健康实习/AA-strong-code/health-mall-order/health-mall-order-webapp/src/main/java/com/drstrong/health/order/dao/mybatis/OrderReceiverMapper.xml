@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drstrong.health.order.dao.mybatis.OrderReceiverMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.drstrong.health.order.model.entity.OrderReceiverDO">
+        <id column="id" property="id" />
+        <result column="order_sn" property="orderSn" />
+        <result column="order_type" property="orderType" />
+        <result column="shipping_info_id" property="shippingInfoId" />
+        <result column="receiver_name" property="receiverName" />
+        <result column="phone" property="phone" />
+        <result column="post_code" property="postCode" />
+        <result column="province" property="province" />
+        <result column="city_id" property="cityId" />
+        <result column="city" property="city" />
+        <result column="county" property="county" />
+        <result column="detail_address" property="detailAddress" />
+        <result column="created_at" property="createdAt" />
+        <result column="created_by" property="createdBy" />
+        <result column="changed_at" property="changedAt" />
+        <result column="changed_by" property="changedBy" />
+        <result column="del_flag" property="delFlag" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, order_sn, order_type, shipping_info_id,receiver_name, phone, post_code, province,city_id, city, county, detail_address, created_at, created_by, changed_at, changed_by, del_flag
+    </sql>
+
+</mapper>

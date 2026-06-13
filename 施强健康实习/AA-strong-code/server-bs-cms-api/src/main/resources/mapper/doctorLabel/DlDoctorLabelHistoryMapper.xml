@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.doctorLabel.mapper.DlDoctorLabelHistoryMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelHistoryEntity">
+        <id column="id" property="id" />
+        <result column="label_id" property="labelId" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="doctor_name" property="doctorName" />
+        <result column="operation" property="operation" />
+        <result column="operated_at" property="operatedAt" />
+        <result column="operated_by_id" property="operatedById" />
+        <result column="operated_by_name" property="operatedByName" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, label_id, doctor_id, doctor_name, operation, operated_at, operated_by_id, operated_by_name
+    </sql>
+
+    <update id="batchUpdate">
+        UPDATE dl_doctor_label_history
+        SET operation = #{dto.operation},
+            operated_by_id = #{dto.operatedById},
+            operated_by_name = #{dto.operatedByName},
+            operated_at = #{dto.operatedAt}
+        WHERE label_id = #{dto.labelId}
+        AND doctor_id IN
+        <foreach collection="dto.doctorIdList" item="doctorId" open="(" separator="," close=")">
+            #{doctorId}
+        </foreach>
+    </update>
+
+    <select id="queryDoctorLabelHistoryPage" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.vo.LabelRecordVO">
+        SELECT
+        label_id,
+        doctor_id,
+        doctor_name,
+        operation,
+        operated_at AS updateAt,
+        operated_by_name AS operateBy
+        FROM dl_doctor_label_history
+        WHERE label_id = #{labelId}
+        ORDER BY operated_at DESC
+    </select>
+
+    <delete id="batchDeleteByIdList">
+        DELETE FROM dl_doctor_label_history
+        WHERE id IN
+        <foreach collection="idList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="batchInsertList">
+        <foreach collection="list" item="o" separator=";">
+            INSERT INTO dl_doctor_label_history
+            (label_id, doctor_id, doctor_name, operation, operated_by_id, operated_by_name)
+            VALUES
+            (#{o.labelId}, #{o.doctorId}, #{o.doctorName}, #{o.operation}, #{o.operatedById}, #{o.operatedByName})
+        </foreach>
+    </insert>
+
+    <update id="batchUpdateList">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            update dl_doctor_label_history
+            <set>
+                doctor_name=${item.doctorName},
+                operation=${item.operation}
+            </set>
+            where doctor_id = ${item.doctorId}
+            and label_id = ${item.labelId}
+        </foreach>
+    </update>
+
+    <select id="selectByLabelId" resultType="com.naiterui.ehp.bs.cms.modules.doctorLabel.entity.DlDoctorLabelHistoryEntity">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM dl_doctor_label_history
+        WHERE label_id = #{labelId}
+    </select>
+
+</mapper>

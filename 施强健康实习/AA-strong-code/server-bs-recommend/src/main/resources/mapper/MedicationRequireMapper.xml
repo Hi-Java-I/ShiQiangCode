@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.MedicationRequireMapper">
+    <resultMap id="BaseResultMap" type="com.drstrong.health.common.dto.recommend.MedicationRequireDTO">
+        <id column="id" property="id" />
+        <result column="doctor_id" property="doctorId" />
+        <result column="patient_id" property="patientId" />
+        <result column="status" property="status" />
+        <result column="expire_at" property="expireAt" />
+        <result column="space_at" property="spaceAt" />
+        <result column="ext_id" property="extId" />
+        <result column="created_at" property="createdAt" />
+        <result column="changed_at" property="changedAt" />
+        <result column="uc_doctor_id" property="ucDoctorId" />
+        <result column="uc_patient_id" property="ucPatientId" />
+        <result column="former_recommend_id" property="formerRecommendId" />
+        <result column="parent_instance_sn" property="parentInstanceSn" />
+        <result column="apply_status" property="applyStatus" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <sql id="BaseColumn">
+        id, doctor_id, patient_id, status, expire_at, space_at, ext_id,
+        created_at, changed_at, uc_doctor_id, uc_patient_id,
+        former_recommend_id, parent_instance_sn, apply_status, remark
+    </sql>
+
+    <select id="selectMedicationRequireDTOByWorkOrderPerformanceRequest" resultType="com.drstrong.health.common.dto.recommend.MedicationRequireDTO">
+        select
+            <include refid="BaseColumn"/>
+        from dr_medication_require
+        where
+        1 = 1
+        <if test="request.ucPatientId != null">
+            and uc_patient_id = #{request.ucPatientId}
+        </if>
+        <if test="request.ucDoctorId != null">
+            and uc_doctor_id = #{request.ucDoctorId}
+        </if>
+        <if test="request.timeFrom != null and request.timeTo!=null">
+            and created_at between #{request.timeFrom} and #{request.timeTo}
+        </if>
+
+    </select>
+
+    <select id="countMedicationRequireByParentInstanceSn" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM dr_medication_require
+        WHERE parent_instance_sn =#{parentInstanceSn}
+    </select>
+
+    <select id="pageMedicationRequireByParentInstanceSnList" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRequire">
+        SELECT
+            parent_instance_sn AS parentInstanceSn,
+            new_parent_instance_sn AS newParentInstanceSn,
+            apply_status AS applyStatus,
+            apply_sub_status AS applySubStatus,
+            created_at AS createdAt,
+            remark AS remark,
+            id AS id
+        FROM dr_medication_require
+        WHERE parent_instance_sn = #{parentInstanceSn}
+        ORDER BY created_at DESC
+            LIMIT #{start}, #{num}
+    </select>
+
+
+    <select id="listMedicationRequireByRecommendIds" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRequire">
+        select
+        *
+        from dr_medication_require
+        where former_recommend_id in
+        <foreach item="item" collection="recommendIds" separator="," open="(" close=")" index="index">
+            #{item}
+        </foreach>
+        order by id desc
+    </select>
+
+    <select id="listMedicationRequireByParentInstanceSnList" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRequire">
+        select
+        *
+        from dr_medication_require
+        where parent_instance_sn in
+        <foreach item="item" collection="parentInstanceSnList" separator="," open="(" close=")" index="index">
+            #{item}
+        </foreach>
+        order by id desc
+    </select>
+
+    <update id="updateAutoRequireStatus" >
+        update dr_medication_require
+        set apply_status = #{applyStatus},
+        apply_sub_status = #{applySubStatus},
+        new_parent_instance_sn = #{newParentInstanceSn}
+        where id = #{requireId}
+    </update>
+
+    <update id="updateFailRequire" >
+        update dr_medication_require
+        set apply_status = 3,
+        apply_sub_status = -1,
+        remark = #{failReason}
+        where id = #{requireId}
+    </update>
+
+    <select id="getById" resultType="com.naiterui.ehp.bs.recommend.bean.MedicationRequire">
+        select
+        *
+        from dr_medication_require
+        where id = #{id}
+    </select>
+
+
+</mapper>

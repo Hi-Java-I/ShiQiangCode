@@ -1,0 +1,9 @@
+{
+  "eventType": 7,
+  "workOrderId": "<工单ID>",
+  "daUser": {
+    "userId": "<用户id>",
+    "username": "<用户名>",
+    "erpSn": "<erp账号>"
+  }
+}

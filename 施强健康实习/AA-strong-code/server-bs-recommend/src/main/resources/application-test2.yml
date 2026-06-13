@@ -1,0 +1,145 @@
+#spring:
+#  datasource:
+#    url: jdbc:mysql:replication://192.168.21.215:3306,192.168.21.215:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false
+#    username: strongEhp
+#    password: WgqciKVG
+#  redis:
+#    url: redis://cnstrong:KJO!laNrYw0AjHYF@192.168.21.202:6379
+#    host: 192.168.21.202
+#    port: 6379
+#    password: KJO!laNrYw0AjHYF
+#  es:
+#    cluster-name: ehp
+#    nodes:
+#      - ip: 192.168.21.202
+#        port: 9200
+#  cloud:
+#    nacos:
+#      discovery:
+#        serverAddr: 192.168.21.202:8848
+#rocketmq:
+#  name-server: 192.168.21.202:9876
+#  producer:
+#    group: recommend_mq_producer_group
+#bs:
+#  recommend:
+#    rocketmq:
+#      topic:
+#        #延时消息,患者23小时未购处方
+#        prescription-23h-no-buy-delay-msg: topic_prescription_23h_no_buy
+#        doctor-assisant-work-order-topic: topId_doctor_assistant_work_order
+#        prescription-pay-success-delay-msg: topic_prescription_pay_success
+#        topId_doctor_assistant_work_order: topId_doctor_assistant_work_order
+#      consumer-group:
+#        #患者23小时未购处方消费者群组
+#        prescription-23h-no-buy: consumer_group_prescription_23h_no_buy
+#        patient-payment: patient_payment
+#        doctor-prescription: doctor_prescription
+#        prescription-pay-success: consumer_group_prescription_pay_success
+#      tag:
+#        tagId_work_order_generate: tagId_work_order_generate
+#        tagId_work_order_expire: tagId_work_order_expire
+#ehp:
+#  domain:
+#    ap: http://aptest.drstrong.cn
+#    ad: http://adtest.drstrong.cn
+#    amp: http://amptest.drstrong.cn
+#    b2c: http://b2capitest.drstrong.cn
+#    search: http://searchtest.drstrong.cn
+#    emr: http://emrtest.drstrong.cn
+#    ai: http://aitest.drstrong.cn
+#    cmsapi: http://cmsapitest.drstrong.cn
+#naiterui:
+#  mongo:
+#    - bean-name: imMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.213:27000/ehpIm?authSource=admin&authMechanism=SCRAM-SHA-1
+#    - bean-name: pushMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.213:27000/ehpPush?authSource=admin&authMechanism=SCRAM-SHA-1
+#    - bean-name: ehpMongoTemplate
+#      uri: mongodb://ehp_java:brMOiHVtDZt9azEj@192.168.21.213:27000/ehp?authSource=admin&authMechanism=SCRAM-SHA-1
+#
+#cros:
+#  enable: true
+#  allowed-origin: '*'
+#
+#swagger:
+#  enabled: true
+#  title: 推荐服务服务
+#  version: 1.0
+#  description: 推荐服务接口文档
+#  base-package: com.naiterui.ehp.bs.recommend.controller
+#  exclude-path: /ops/**, /error
+#  contact:
+#    name: 医疗服务研发部
+#  ui-config:
+#    doc-expansion: none
+#  global-operation-parameters:
+#    - name: _p
+#      description: 平台(0:android,1:ios,2:pc,3:web)
+#      parameterType: header
+#      modelRef: integer
+#      required: true
+#    - name: _o
+#      description: 应用来源(0:患者APP,1:医生APP,2:患者微信)
+#      parameterType: header
+#      modelRef: integer
+#      required: true
+#    - name: _n
+#      description: 是否原生(0:非原生,1:原生)
+#      parameterType: header
+#      modelRef: integer
+#      required: true
+#    - name: _v
+#      description: 应用版本号
+#      parameterType: header
+#      modelRef: string
+#      required: true
+#    - name: token
+#      description: 令牌
+#      parameterType: query
+#      modelRef: string
+#      required: true
+#      default: 123123
+#    - name: doctorId
+#      description: 医生ID(医生端请求必传)
+#      parameterType: query
+#      modelRef: long
+#      required: false
+#    - name: patientId
+#      description: 患者ID(患者端请求必传)
+#      parameterType: query
+#      modelRef: long
+#      required: false
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000
+#
+#logging:
+#  config: classpath:log4j2-test2.xml
+#
+#strong:
+#  storage:
+#    enabled: true
+#    config:
+#      client: qiniu
+#      domain: https://filetest.drstrong.cn
+#      accessKey: tn-CwnT--UW1hAirRQrihKUxS5LNRBMV0Sr9d_cC
+#      secretKey: yRl_7EzwcDh2-A3Kz0Tw-crd1MtFl8gpRKMnEntk
+#      bucket: strong-health-test
+#    upload:
+#      oldServer: true
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include:
+#          - "prometheus"
+#          - "health"
+#        exclude:
+#          - "solr"
+#          - "elasticsearch"

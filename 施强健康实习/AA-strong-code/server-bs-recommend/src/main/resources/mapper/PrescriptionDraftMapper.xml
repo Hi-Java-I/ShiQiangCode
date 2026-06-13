@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.prescription.PrescriptionDraftMapper">
+
+    <sql id="queryByParam">
+        SELECT
+        DISTINCT
+        p.id id,
+        p.bussiness_sn bussinessSn,
+        p.audit_status auditStatus,
+        p.prescription_sn prescriptionSn,
+        p.prescription_number prescriptionNumber,
+        p.prescription_name prescriptionName,
+        p.agency_id agencyId,
+        p.prescription_type prescriptionType,
+        p.prescription_business_type prescriptionBusinessType,
+        p.usage_dosage usageDosage,
+        p.source_type sourceType,
+        p.source_uc_id sourceUcId,
+        p.efficient_status efficientStatus,
+        p.suggest_weight suggestWeight,
+        p.frequency frequency,
+        p.use_state useState,
+        p.first_use firstUse,
+        p.associated_business_id associatedBusinessId,
+        p.zb_product_code zbProductCode,
+        p.created_at createAt,
+        CASE WHEN EXISTS (SELECT 1 FROM prescription_business_relation br
+        WHERE br.business_code = p.prescription_sn AND br.relation_business_type IN (4, 5, 6, 7) AND br.del_flag = 0
+        ) THEN 1 ELSE 0 END AS relationUnionDrug
+        FROM prescription_draft p
+        JOIN chinese_prescription_info cp on p.bussiness_sn = cp.prescription_sn AND cp.del_flag = 0
+        LEFT JOIN prescription_diagnosis pd on p.bussiness_sn = pd.prescription_sn AND pd.del_flag = 0
+        <where>
+            p.del_flag = 0
+            <if test="request.id != null">
+                AND p.id = #{request.id}
+            </if>
+            <if test="request.auditStatus != null">
+                AND p.audit_status != #{request.auditStatus}
+            </if>
+            <if test="request.prescriptionSn != null and request.prescriptionSn != ''">
+                AND p.prescription_sn LIKE CONCAT('%',#{request.prescriptionSn},'%')
+            </if>
+            <if test="request.prescriptionNumber != null and request.prescriptionNumber != ''">
+                AND p.prescription_number = #{request.prescriptionNumber}
+            </if>
+            <if test="request.prescriptionType != null">
+                AND p.prescription_type = #{request.prescriptionType}
+            </if>
+            <if test="request.prescriptionBusinessType != null">
+                AND p.prescription_business_type = #{request.prescriptionBusinessType}
+            </if>
+            <if test="request.prescriptionName != '' and request.prescriptionName !=null">
+                AND p.prescription_name LIKE CONCAT('%',#{request.prescriptionName},'%')
+            </if>
+            <if test="request.sourceType != null">
+                AND p.source_type = #{request.sourceType}
+            </if>
+            <if test="request.agencyId != null">
+                AND p.agency_id = #{request.agencyId}
+            </if>
+            <if test="request.efficientStatus != null">
+                AND p.efficient_status = #{request.efficientStatus}
+            </if>
+            <if test="request.useState != null">
+                AND p.use_state = #{request.useState}
+            </if>
+            <if test="request.diagnosisName != '' and request.diagnosisName !=null">
+                AND pd.diagnosis_name LIKE CONCAT('%',#{request.diagnosisName},'%')
+            </if>
+            <if test="request.zbProductCode != '' and request.zbProductCode !=null">
+                AND p.zb_product_code = #{request.zbProductCode}
+            </if>
+            <if test="request.prescriptionSnList != null">
+                and p.prescription_sn  in
+                <foreach collection="request.prescriptionSnList" open="(" separator="," close=")" item="sn">
+                    #{sn}
+                </foreach>
+            </if>
+            <if test="request.relationUnionDrug != null">
+                <if test="request.relationUnionDrug == 1">
+                    AND EXISTS (
+                    SELECT 1 FROM prescription_union_use_drug br
+                    WHERE br.business_code = p.prescription_sn AND br.business_type = 1 AND br.del_flag = 0
+                    )
+                </if>
+                <if test="request.relationUnionDrug == 0">
+                    AND NOT EXISTS (
+                    SELECT 1 FROM prescription_union_use_drug br
+                    WHERE br.business_code = p.prescription_sn AND br.business_type = 1  AND br.del_flag = 0
+                    )
+                </if>
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </sql>
+
+    <select id="queryList" resultMap="prescriptionVOResultMap">
+        <include refid="queryByParam"></include>
+    </select>
+
+    <resultMap id="prescriptionVOResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionVO">
+        <id property="id" column="id"/>
+        <result property="id" column="id"/>
+        <result property="bussinessSn" column="bussinessSn"/>
+        <result property="auditStatus" column="auditStatus"/>
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="prescriptionNumber" column="prescriptionNumber"/>
+        <result property="prescriptionName" column="prescriptionName"/>
+        <result property="agencyId" column="agencyId"/>
+        <result property="prescriptionType" column="prescriptionType"/>
+        <result property="prescriptionBusinessType" column="prescriptionBusinessType"/>
+        <result property="sourceType" column="sourceType"/>
+        <result property="sourceUcId" column="sourceUcId"/>
+        <result property="efficientStatus" column="efficientStatus"/>
+        <result property="frequency" column="frequency"/>
+        <result property="suggestWeight" column="suggestWeight"/>
+        <result property="useState" column="useState"/>
+        <result property="firstUse" column="firstUse"/>
+        <result property="associatedBusinessId" column="associatedBusinessId"/>
+        <result property="zbProductCode" column="zbProductCode"/>
+        <result property="createdAt" column="createAt"/>
+        <result property="relationUnionDrug" column="relationUnionDrug"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="usageDosage" column="usageDosage"
+                typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="taboo" column="taboo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <collection property="chinesePrescriptionInfo" resultMap="chinesePrescriptionInfoResultMap"/>
+        <collection property="prescriptionDiagnosisList" resultMap="prescriptionDiagnosisResultMap"/>
+        <collection property="prescriptionSkuList" resultMap="prescriptionSkuResultMap"/>
+    </resultMap>
+
+    <resultMap id="chinesePrescriptionInfoResultMap" type="com.drstrong.health.common.vo.prescription.ChinesePrescriptionInfoVO">
+        <result property="prescriptionSn" column="cpPrescriptionSn"/>
+        <result property="dosageType" column="dosageType"/>
+        <result property="prescriptionTabooInfo" column="prescriptionTabooInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+        <result property="recomReason" column="recomReason"/>
+        <result property="sourceRemark" column="sourceRemark"/>
+        <result property="efficacy" column="efficacy"/>
+        <result property="baseFrequencyNum" column="baseFrequencyNum"/>
+        <result property="imageUrl" column="imageUrl"/>
+        <result property="doctorUseNum" column="doctorUseNum"/>
+        <result property="price" column="price"/>
+        <result property="dosagesShowState" column="dosagesShowState"/>
+        <result property="efficientShowState" column="efficientShowState"/>
+        <result property="bibliography" column="bibliography" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler"/>
+    </resultMap>
+
+    <resultMap id="prescriptionDiagnosisResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionDiagnosisVO">
+        <result property="prescriptionSn" column="pdPrescriptionSn"/>
+        <result property="diagnosisType" column="diagnosisType"/>
+        <result property="diagnosisId" column="diagnosisId"/>
+        <result property="diagnosisName" column="diagnosisName"/>
+        <result property="diagnosisCode" column="diagnosisCode"/>
+    </resultMap>
+
+    <resultMap id="prescriptionSkuResultMap" type="com.drstrong.health.common.vo.prescription.PrescriptionSkuVO">
+        <result property="prescriptionSn" column="prescriptionSn"/>
+        <result property="skuState" column="skuState"/>
+        <result property="skuType" column="skuType"/>
+        <result property="skuCode" column="skuCode"/>
+        <result property="skuName" column="skuName"/>
+        <result property="skuNum" column="skuNum"/>
+    </resultMap>
+
+
+    <update id="associationById">
+        update prescription_draft set associated_business_id = #{associationId} where id = #{prescriptionId}
+    </update>
+
+</mapper>

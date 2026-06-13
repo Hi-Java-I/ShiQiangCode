@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.recommend.mapper.MedicationCyclePlanMapper">
+
+    <select id="queryMedicationPeriodLessThanThreeDays" resultType="com.naiterui.ehp.bs.recommend.dto.XuFangRemindBacklogDTO">
+        -- 用药结束前3天内
+        SELECT
+            mcp.uc_patient_id AS ucPatientId,
+            pir.parent_sn AS parentInstanceSn,
+            MAX(mcp.medication_end_time) AS maxEndTime  -- 取父处方下最晚的用药结束时间
+        FROM
+            medication_cycle_plan mcp
+        LEFT JOIN prescription_instance_relation pir
+          ON pir.instance_sn = mcp.serial_number
+        WHERE
+            mcp.prescription_online = 1
+          AND mcp.medication_cycle_status = 1
+          AND mcp.del_flag = 0
+          AND pir.created_at >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+          <if test="ucUserId != null and ucUserId != ''">
+              AND mcp.uc_patient_id = #{ucUserId}
+          </if>
+        GROUP BY
+            pir.parent_sn, mcp.uc_patient_id
+        HAVING
+            -- 关键逻辑：最晚用药结束时间在[当天, 当天+3天]区间
+            MAX(mcp.medication_end_time) BETWEEN CURDATE() AND CURDATE() + INTERVAL 3 DAY
+    </select>
+
+    <select id="getRequireMedicationCyclePlan" resultType="com.drstrong.health.common.dto.RequireMedicationCycleDTO">
+        SELECT
+            pir.parent_sn,
+            MAX(mcp.medication_end_time) AS medication_end_time
+        FROM medication_cycle_plan mcp LEFT JOIN prescription_instance_relation pir ON pir.instance_sn = mcp.serial_number
+            AND pir.del_flag = 0
+        WHERE mcp.prescription_online = 1
+            AND mcp.medication_cycle_status = 1
+            AND mcp.uc_patient_id = #{ucPatientId}
+            <if test="ucDoctorId != null">
+                AND mcp.uc_doctor_id = #{ucDoctorId}
+            </if>
+            AND mcp.del_flag = 0
+            AND mcp.medication_end_time >= (CURDATE() - INTERVAL 7 DAY)
+            AND mcp.medication_end_time &lt; (CURDATE() + INTERVAL 3 DAY)
+            AND pir.buy_state = 2
+        GROUP BY pir.parent_sn
+        ORDER BY medication_end_time DESC;
+    </select>
+</mapper>

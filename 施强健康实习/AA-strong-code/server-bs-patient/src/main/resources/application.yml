@@ -1,0 +1,67 @@
+#spring:
+#  application:
+#    name: health-patient
+#  profiles:
+#    active: test3
+#  data:
+#    jpa:
+#      repositories:
+#        #这里使用原生hibernate ，所以先不启用jpa
+#        enabled: false
+#naiterui:
+#  hibernate:
+#    packages-to-scan:
+#      - com.naiterui.ehp.bp.domain
+#      - com.naiterui.ehp.bs.patient.domain
+#      - com.naiterui.ehp.bs.shorturl.domain
+#      - com.naiterui.ehp.bs.insurance.domain
+#    tx-pointcut-express: execution(* com.naiterui.ehp.bs.*.service..*.*(..))
+#logging:
+#  pattern:
+#    dateformat: HH:mm:ss.SSS
+#server:
+#  port: 8081
+
+
+app:
+  id: server-bs-patient
+apollo:
+  autoUpdateInjectedSpringProperties: true
+  bootstrap:
+    enabled: true
+    namespaces: application,hhjk.arthas,hhjk.health-patient-common,hhjk.health-patient-mq,hhjk.rocketmq,hhjk.health-patient-mongo,hhjk.redis_container,hhjk.health-patient-nacos,hhjk.health-patient-mysql
+
+    eagerLoad:
+      enabled: false
+
+spring:
+  datasource:
+    url: jdbc:mysql:replication://192.168.1.130:3306,192.168.1.47:3306/ehp?rewriteBatchedStatements=true&useUnicode=true&characterEncoding=UTF8&useSSL=false&serverTimezone=GMT%2B8
+    username: container
+    password: EdwfjuwO
+# Mybatis配置
+#mybatis-plus:
+#  mapper-locations: classpath:mapper/**/*.xml
+#  #实体扫描，多个package用逗号或者分号分隔
+#  typeAliasesPackage: com.naiterui.ehp.bs.b2c.*.entity
+#  global-config:
+#    db-config:
+#      #逻辑删除配置
+#      logic-delete-value: 1
+#      logic-not-delete-value: 0
+#      id-type: auto
+#      field-strategy: not_null
+#      #驼峰下划线转换
+#      table-underline: true
+#    banner: false
+#  configuration:
+#    map-underscore-to-camel-case: true
+#    cache-enabled: false
+#    call-setters-on-nulls: true
+#
+#feign:
+#  client:
+#    config:
+#      default:
+#        connectTimeout: 10000
+#        readTimeout: 60000

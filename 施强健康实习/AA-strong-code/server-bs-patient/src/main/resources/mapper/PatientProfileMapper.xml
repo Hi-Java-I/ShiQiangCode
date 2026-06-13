@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.naiterui.ehp.bs.patient.mapper.PatientProfileMapper">
+
+    <select id="getLatestCureConsultPatientProfile" resultType="com.naiterui.ehp.bs.patient.dto.cure.SimpleConsultInfoDTO"
+            parameterType="com.drstrong.health.common.dto.patient.PatientProfileBusinessDTO">
+        select
+            id AS  cureConsultId,
+            patient_id AS ucPatientId,
+            patient_profile_id AS patientProfileId,
+            consult_status AS consultStatus
+        from
+            cure_consult
+        where
+            patient_id = #{dto.ucPatientId}
+            and doctor_id = #{dto.ucDoctorId}
+        order by id desc
+        limit 1
+    </select>
+    <select id="getLatestReservePatientProfile" resultType="java.lang.Long"
+            parameterType="com.drstrong.health.common.dto.patient.PatientProfileBusinessDTO">
+        select
+            patient_profile_id
+        from
+            cure_reserve_information
+        where
+            uc_patient_id = #{dto.ucPatientId}
+            and uc_doctor_id = #{dto.ucDoctorId}
+        order by id desc
+            limit 1
+    </select>
+    <select id="getPatientProfileIdByParentSn" resultType="java.lang.Long">
+        select
+            patient_profile_id
+            from prescription_instance_relation
+        where
+            parent_sn = #{businessId}
+        order by id desc
+            limit 1
+    </select>
+
+    <select id="getPatientProfileIdByInformationId" resultType="java.lang.Long">
+        select
+            patient_profile_id
+        from cure_reserve_information
+        where
+            id = #{businessId}
+        order by id desc
+            limit 1
+    </select>
+
+    <select id="getPatientProfileIdByFollowUpPlanCardId" resultType="java.lang.Long">
+        select
+            patient_profile_id
+        from follow_up_plan_card
+        where
+            id = #{businessId}
+        order by id desc
+            limit 1
+    </select>
+    <select id="getPatientProfileIdByRecordId" resultType="java.lang.Long">
+        select
+            patient_profile_id
+        from activity_project_scale_record
+        where
+            id = #{businessId}
+        order by id desc
+            limit 1
+    </select>
+
+    <select id="getPatientProfileIdByConsultId" resultType="java.lang.Long">
+        select
+            patient_profile_id
+        from consult_reservation_info
+        where consult_id = #{businessId} and del_flag = 0 order by id desc limit 1
+    </select>
+
+</mapper>

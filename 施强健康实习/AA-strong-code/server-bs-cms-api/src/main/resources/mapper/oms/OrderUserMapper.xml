@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.naiterui.ehp.bs.cms.modules.oms.mapper.OrderUserMapper">
+    <select id="getOrderIdAndType" resultType="com.naiterui.ehp.bs.cms.modules.oms.vo.OrderUserVO">
+        select t.receiver,
+               t.city_id,
+               t.address,
+               t.zipcode,
+               t.phone
+        from e_order_user t
+        where t.order_id = #{orderId}
+          and t.type = #{type}
+    </select>
+</mapper>
